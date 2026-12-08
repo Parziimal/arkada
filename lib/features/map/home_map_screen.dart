@@ -165,7 +165,15 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ).whenComplete(() => _sheetOpen = false);
   }
 
+  DateTime _lastMeetupOpen = DateTime(2000);
+
   void _openMeetup(String id) {
+    // onFeatureTapped ve onMapClick aynı dokunuşta ikisi birden gelebilir.
+    final now = DateTime.now();
+    if (now.difference(_lastMeetupOpen) < const Duration(milliseconds: 800)) {
+      return;
+    }
+    _lastMeetupOpen = now;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MeetupDetailScreen(meetupId: id),
     ));

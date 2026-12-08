@@ -1,0 +1,50 @@
+# Engeller ve geçici çözümler (BLOCKERS)
+
+Gerçekten çözülemeyen ya da bu ortamda doğrulanamayan konular. Her birinin yanında kurulan
+geçici çözüm (varsa) yazıyor.
+
+## 1. Arayüz gerçek cihazda/emülatörde görsel olarak denenmedi
+- **Neden:** Bulut ortamında Android emülatörü (KVM) yok; `tiles.openfreemap.org` bu ortamın ağından
+  erişilemiyor, yani harita stilini tarayıcıda da render edemedim.
+- **Yapılan:** `flutter analyze` temiz, 41 Dart testi (widget testleri dahil) ve 20 Firestore kural testi
+  geçiyor, APK derleniyor. Stil JSON'u testte doğrulanıyor (geçerli JSON, benzersiz katmanlar, 3D bina
+  katmanı, varsayılan yükseklik).
+- **Senden:** APK'yı telefona kurup haritanın renklerine, 3D binalara ve avatarlara bakman lazım.
+  Görsel bir sorun olursa `lib/core/map_style/map_style.dart` içindeki `PastelPalette` tek yerden ayarlanıyor.
+
+## 2. iOS derlemesi yapılamadı
+- **Neden:** iOS derlemesi için macOS + Xcode + CocoaPods gerekiyor.
+- **Yapılan:** iOS kodu ve ayarları hazır: Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`,
+  bundle id `com.arkadatakip.app`, Podfile `platform :ios, '15.0'`.
+
+## 3. Telefonla giriş (SMS) gerçek Firebase'de ek kurulum istiyor
+- **mock modu:** Kod her zaman `123456`.
+- **emulator modu:** SMS gönderilmez; kod emulator terminalinde ve Emulator UI > Authentication'da görünür.
+- **gerçek Firebase:** Android için SHA-1/SHA-256 parmak izlerinin Firebase konsoluna eklenmesi
+  (Play Integrity / reCAPTCHA), iOS için APNs anahtarı gerekir. Spark planında SMS kotası düşük;
+  test numaraları tanımlamak önerilir (README).
+
+## 4. Uygulama tamamen kapatılınca paylaşım durur
+- Android'de ön plan servisi + bildirim, iOS'ta arka plan konum modu ile uygulama **arka plandayken**
+  paylaşım sürüyor. Kullanıcı uygulamayı görev listesinden kaydırıp kapatırsa paylaşım duruyor.
+- Bunu aşmak için ayrı bir "headless" servis veya iOS'ta önemli konum değişikliği izleme gerekir;
+  ilk sürüm için kapsam dışı bırakıldı.
+
+## 5. Çevrimdışı harita: sadece yapı hazır
+- `TILE_SOURCE=pmtiles://file:///...` ile PMTiles arşivi kullanılabiliyor (MapLibre Native `pmtiles://` destekler).
+- Türkiye `.pmtiles` dosyası (OpenMapTiles şemasında, yüzlerce MB) repoya/APK'ya gömülmedi.
+  Fontlar (glyph) hâlâ çevrimiçi. Adımlar README > "Çevrimdışı harita".
+
+## 6. Sesli/adım adım navigasyon yok
+- Rota, kalan mesafe, tahmini varış süresi ve (ORS varsa) sıradaki talimat metni var. Sesli yönlendirme
+  ve şerit bilgisi yok.
+
+## 7. Üretim öncesi yapılması gerekenler
+- `android:usesCleartextTraffic="true"` kaldırılmalı/daraltılmalı (sadece emulator için gerekli).
+- Release APK debug anahtarıyla imzalı; mağaza için kendi keystore'un gerekir.
+- ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
+
+## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)
+- `dl.google.com` başta kapalıydı. Flutter/Android SDK bir Docker imajından alındı, sonra ortamın ağ
+  izinlerine `dl.google.com` eklendi (Gradle Google Maven ve NDK için).
+- Maven Central zaman zaman 429 (hız sınırı) verdi; tekrar deneyerek çözüldü.

@@ -89,3 +89,41 @@ Yürüyüş modunda `fill-extrusion` görünür ve kamera 60° eğik; normal/ara
 `RouteService.route(from, to, mode)`. ORS (`foot-walking`, `driving-car`), OSRM (aynı arayüz, kendi
 sunucun için), düz çizgi fallback (yürüyüş 5 km/s, araç 40 km/s ortalama). `FallbackRouteService`
 birincil servis hata verirse düz çizgiye düşer ve arayüzde "yaklaşık" etiketi gösterilir.
+
+### D17 — Kotlin 2.4.10 / AGP 8.13.2
+`firebase-auth 25` Kotlin 2.4 meta verisiyle derlenmiş; Flutter şablonundaki Kotlin 2.2.20 ile derleme
+hatası veriyordu. `kotlinOptions.jvmTarget` yerine `compilerOptions` DSL'ine geçildi (Kotlin 2.4'te zorunlu).
+
+### D18 — Android'de cleartext trafiğe izin
+Firebase Emulator HTTP (şifresiz) konuştuğu için `android:usesCleartextTraffic="true"` açık.
+Harita, ORS ve gerçek Firebase zaten HTTPS. Mağazaya çıkmadan önce kaldırılmalı ya da
+`network_security_config` ile sadece emulator IP'sine daraltılmalı (BLOCKERS'ta).
+
+### D19 — Mock modda sahte arkadaşlar kullanıcının yanına taşınır
+Seed merkezi Kadıköy. Telefonun konumu merkezden 20 km'den uzaksa sahte arkadaşlar ve buluşma
+pini bir kez kullanıcının konumunun etrafına taşınır; demo her şehirde denenebilir.
+Emulator simülatöründe aynı iş `npm run simulate -- --lat .. --lng ..` ile yapılır.
+
+### D20 — Avatarlar tek GeoJSON kaynağında sembol olarak
+Her kişi için ayrı annotation yerine tek bir GeoJSON kaynağı + `icon-image: ["get","icon"]`
+kullanılıyor. Avatar PNG'leri `dart:ui` ile çiziliyor (fotoğraf / emoji / baş harf, pastel arka
+plan, beyaz kenarlık). Görsel sadece profil değişince yeniden üretilir; konum güncellemesi yalnızca
+kaynağı günceller (performans ve pil).
+
+### D21 — Arkadaş konum dinleyicisi paylaşım belgesine bağlı
+`locations/{uid}` dinleyicisi, arkadaşın `users/{arkadaş}/friends/{ben}.shareLocation` alanı true
+olduğu sürece açık tutulur. Firestore izin hatası dinleyiciyi kapattığı için, arkadaş paylaşımı
+kapatıp açtığında dinlemenin kendiliğinden geri gelmesi bu şekilde sağlandı.
+
+### D22 — Buluşma davetlilerinin arkadaş olup olmadığı kuralda doğrulanmıyor
+Firestore kurallarında liste üzerinde döngü yok. Arkadaş olmayan birini davet etmek ona sadece
+buluşma noktasını ve sahibinin adını gösterir; kimsenin konumu açığa çıkmaz. Kabul ettikten
+sonra paylaşılan bilgi sadece kişinin kendi yazdığı mesafe/ETA'dır. Davetli sayısı 20 ile sınırlı.
+
+### D23 — Kural testleri Node'da
+`@firebase/rules-unit-testing` resmî olarak JS için. Testler `node:test` ile yazıldı (ek test
+framework'ü yok) ve `firebase emulators:exec` ile Firestore emulator'ü içinde çalışıyor.
+
+### D24 — Release APK debug anahtarıyla imzalı
+Yakın çevreye dağıtılacak test sürümü için yeterli. Play Store için kendi keystore'un gerekir
+(README'de adımlar).
