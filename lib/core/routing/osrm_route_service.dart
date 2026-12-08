@@ -43,7 +43,7 @@ class OsrmRouteService implements RouteService {
     if (res.statusCode != 200) {
       throw RouteException('OSRM HTTP ${res.statusCode}');
     }
-    return parse(jsonDecode(res.body) as Map<String, dynamic>);
+    return parse(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
   }
 
   static RouteResult parse(Map<String, dynamic> json) {

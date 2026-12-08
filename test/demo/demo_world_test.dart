@@ -1,0 +1,92 @@
+import 'dart:io';
+
+import 'package:arkada_takip/core/auth/mock_auth_service.dart';
+import 'package:arkada_takip/core/geo/geo.dart';
+import 'package:arkada_takip/data/models/friendship.dart';
+import 'package:arkada_takip/data/repositories/friend_repository.dart';
+import 'package:arkada_takip/demo/demo_world.dart';
+import 'package:arkada_takip/demo/seed_data.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final seed = SeedData.parse(File('assets/seed/seed_data.json').readAsStringSync());
+
+  test('seed dosyası tutarlı', () {
+    final uids = seed.users.map((u) => u.uid).toSet();
+    expect(uids, contains(seed.meUid));
+    for (final (a, b) in [...seed.friendships, ...seed.requests, ...seed.hidden]) {
+      expect(uids, containsAll([a, b]));
+    }
+  });
+
+  test('hareket desenleri: daire ve ileri-geri çizgi', () {
+    final circle = Movement(type: 'circle', radiusM: 100, periodS: 100);
+    final p0 = circle.positionAt(seed.center, 0);
+    final pHalf = circle.positionAt(seed.center, 50);
+    expect(haversineMeters(p0, pHalf), closeTo(200, 2));
+    expect(circle.at(0).speed, closeTo(2 * 3.14159 * 100 / 100, 0.01));
+
+    final line = Movement(type: 'line', from: (0, 0), to: (1000, 0), periodS: 100);
+    expect(line.at(50).east, closeTo(1000, 0.001));
+    expect(line.at(100).east, closeTo(0, 0.001));
+    expect(line.at(25).east, closeTo(500, 0.001));
+  });
+
+  test('seed yazılır: arkadaşlık, gizli paylaşım, hayalet, istek, buluşma', () async {
+    final db = FakeFirebaseFirestore();
+    final world = DemoWorld(db, seed);
+    await world.writeSeed();
+
+    final friends = await FriendRepository(db).watchFriends(seed.meUid).first;
+    expect(friends.length, 6);
+    // Selin konumunu demo kullanıcısından gizliyor.
+    final selinSide = await db.doc('users/u_selin/friends/u_demo').get();
+    expect(selinSide.data()!['shareLocation'], isFalse);
+    // Hayalet Elif'in konumu yok, diğer botların var.
+    expect((await db.doc('locations/u_elif').get()).exists, isFalse);
+    expect((await db.doc('locations/u_ayse').get()).exists, isTrue);
+    // Demo kullanıcısının konumunu bot üretmez.
+    expect((await db.doc('locations/u_demo').get()).exists, isFalse);
+    expect((await db.doc('friendRequests/u_deniz_u_demo').get()).exists, isTrue);
+    expect((await db.doc('meetups/m_kahve').get()).exists, isTrue);
+  });
+
+  test('bot gelen isteği kabul eder', () async {
+    final db = FakeFirebaseFirestore();
+    final world = DemoWorld(db, seed, tick: const Duration(hours: 1));
+    await world.writeSeed();
+    world.start();
+    await FriendRepository(db)
+        .sendRequest(from: seed.meUid, to: 'u_burak', fromName: 'Demo');
+    await Future<void>.delayed(const Duration(seconds: 5));
+    expect((await db.doc('users/u_demo/friends/u_burak').get()).exists, isTrue);
+    expect((await db.doc('friendRequests/${FriendRequest.idFor('u_demo', 'u_burak')}').get())
+        .exists, isFalse);
+    world.dispose();
+  }, timeout: const Timeout(Duration(seconds: 20)));
+
+  test('uzak konumda sahte arkadaşlar kullanıcının yanına taşınır', () async {
+    final db = FakeFirebaseFirestore();
+    final world = DemoWorld(db, seed);
+    await world.writeSeed();
+    const ankara = GeoPoint(39.9334, 32.8597);
+    await world.recenterIfFar(ankara);
+    final d = await db.doc('locations/u_zeynep').get();
+    final p = GeoPoint(d.data()!['lat'] as double, d.data()!['lng'] as double);
+    expect(haversineMeters(p, ankara), lessThan(3000));
+  });
+
+  test('mock auth: seed hesabıyla giriş, kayıt, telefon kodu', () async {
+    final auth = MockAuthService();
+    DemoWorld(FakeFirebaseFirestore(), seed).registerAccounts(auth);
+    final u = await auth.signInWithEmail('ayse@arkada.app', seed.password);
+    expect(u.uid, 'u_ayse');
+    await expectLater(auth.signInWithEmail('ayse@arkada.app', 'yanlis'), throwsA(anything));
+    final n = await auth.registerWithEmail('yeni@x.com', '123456');
+    expect(n.uid, startsWith('local-'));
+    final v = await auth.startPhoneSignIn('+905550000002');
+    await expectLater(v.confirm('000000'), throwsA(anything));
+    expect((await v.confirm(MockAuthService.demoSmsCode)).uid, 'u_mehmet');
+  });
+}

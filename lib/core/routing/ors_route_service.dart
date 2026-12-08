@@ -56,7 +56,7 @@ class OrsRouteService implements RouteService {
     if (res.statusCode != 200) {
       throw RouteException('ORS HTTP ${res.statusCode}: ${res.body}');
     }
-    return parse(jsonDecode(res.body) as Map<String, dynamic>);
+    return parse(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
   }
 
   /// ORS GeoJSON yanıtını ayrıştırır (testlerde doğrudan kullanılır).
