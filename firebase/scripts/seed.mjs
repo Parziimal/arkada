@@ -1,0 +1,110 @@
+// Emulator'e seed kullanıcıları ve verileri yazar.
+// Kullanım:  npm run seed  [-- --lat 39.93 --lng 32.85]
+import {
+  Timestamp,
+  centerFromArgs,
+  connect,
+  hexToArgb,
+  movementAt,
+  offsetMeters,
+  seed,
+  userById,
+} from './common.mjs';
+
+const { db, auth } = connect();
+const center = centerFromArgs();
+
+async function upsertAuthUser(u) {
+  const data = {
+    uid: u.uid,
+    email: u.email,
+    password: seed.password,
+    displayName: u.name,
+    phoneNumber: u.phone,
+    emailVerified: true,
+  };
+  try {
+    await auth.getUser(u.uid);
+    await auth.updateUser(u.uid, data);
+  } catch {
+    await auth.createUser(data);
+  }
+}
+
+async function main() {
+  console.log(`Seed merkezi: ${center.lat}, ${center.lng}`);
+  for (const u of seed.users) await upsertAuthUser(u);
+
+  const batch = db.batch();
+  for (const u of seed.users) {
+    batch.set(db.doc(`users/${u.uid}`), {
+      displayName: u.name,
+      displayNameLower: u.name.toLowerCase(),
+      email: u.email.toLowerCase(),
+      phone: u.phone,
+      emoji: u.emoji,
+      color: hexToArgb(u.color),
+      ghost: !!u.ghost,
+    });
+  }
+  const hidden = new Set((seed.hidden ?? []).map(([a, b]) => `${a}>${b}`));
+  for (const [a, b] of seed.friendships) {
+    batch.set(db.doc(`users/${a}/friends/${b}`), {
+      since: Timestamp.now(),
+      shareLocation: !hidden.has(`${a}>${b}`),
+    });
+    batch.set(db.doc(`users/${b}/friends/${a}`), {
+      since: Timestamp.now(),
+      shareLocation: !hidden.has(`${b}>${a}`),
+    });
+  }
+  for (const [from, to] of seed.requests ?? []) {
+    batch.set(db.doc(`friendRequests/${from}_${to}`), {
+      from,
+      to,
+      fromName: userById(from).name,
+      toName: userById(to).name,
+      createdAt: Timestamp.now(),
+    });
+  }
+  for (const m of seed.meetups ?? []) {
+    const p = offsetMeters(center, m.offset[0], m.offset[1]);
+    const invitees = [...new Set([m.owner, ...m.invitees])];
+    batch.set(db.doc(`meetups/${m.id}`), {
+      ownerId: m.owner,
+      ownerName: userById(m.owner).name,
+      title: m.title,
+      lat: p.lat,
+      lng: p.lng,
+      createdAt: Timestamp.now(),
+      expiresAt: Timestamp.fromMillis(Date.now() + m.hours * 3600e3),
+      active: true,
+      invitees,
+      participants: Object.fromEntries(
+        invitees.map((u) => [u, u === m.owner || m.accepted.includes(u) ? 'accepted' : 'invited']),
+      ),
+      progress: {},
+    });
+  }
+  for (const u of seed.users) {
+    if (u.uid === seed.me || u.ghost) continue;
+    const mv = movementAt(u.movement, 0);
+    const p = offsetMeters(center, mv.east, mv.north);
+    batch.set(db.doc(`locations/${u.uid}`), {
+      lat: p.lat,
+      lng: p.lng,
+      accuracy: 8,
+      heading: mv.heading,
+      speed: mv.speed,
+      updatedAt: Timestamp.now(),
+    });
+  }
+  await batch.commit();
+  console.log(`✔ ${seed.users.length} kullanıcı, ${seed.friendships.length} arkadaşlık yazıldı.`);
+  console.log(`  Giriş: demo@arkada.app / ${seed.password}  (telefon: ${userById(seed.me).phone})`);
+}
+
+main().then(() => process.exit(0), (e) => {
+  console.error(e);
+  process.exit(1);
+});

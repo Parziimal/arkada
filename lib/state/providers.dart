@@ -76,9 +76,24 @@ final friendsProvider = StreamProvider<List<Friendship>>((ref) {
   return ref.watch(friendRepoProvider).watchFriends(uid);
 });
 
-final friendLocationProvider = StreamProvider.family<UserLocation?, String>(
-  (ref, uid) => ref.watch(locationRepoProvider).watch(uid),
-);
+/// Arkadaş konumunu benimle paylaşıyor mu (onun tarafındaki arkadaşlık belgesi).
+final friendSharesWithMeProvider = StreamProvider.family<bool, String>((ref, uid) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(false);
+  return ref
+      .watch(friendRepoProvider)
+      .watchFriendSide(me, uid)
+      .map((f) => f?.shareLocation ?? false)
+      .handleError((Object _) {});
+});
+
+/// Arkadaşın canlı konumu. Paylaşım kapalıysa hiç dinlenmez; tekrar açılınca
+/// dinleme otomatik yeniden başlar (kurallar zaten okumayı engeller).
+final friendLocationProvider = StreamProvider.family<UserLocation?, String>((ref, uid) {
+  final shares = ref.watch(friendSharesWithMeProvider(uid)).value ?? false;
+  if (!shares) return Stream.value(null);
+  return ref.watch(locationRepoProvider).watch(uid);
+});
 
 final incomingRequestsProvider = StreamProvider<List<FriendRequest>>((ref) {
   final uid = ref.watch(currentUidProvider);

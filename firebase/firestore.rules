@@ -1,0 +1,150 @@
+rules_version = '2';
+
+// Arkada güvenlik kuralları
+// Temel ilke: konum SADECE karşılıklı onaylı arkadaşlar arasında ve sahibi
+// o arkadaşla paylaşımı açık tuttuğu sürece okunabilir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    function docPath(path) {
+      return /databases/$(database)/documents/$(path);
+    }
+
+    function friendDoc(owner, other) {
+      return /databases/$(database)/documents/users/$(owner)/friends/$(other);
+    }
+
+    // owner, konumunu viewer ile paylaşıyor mu?
+    function sharesLocationWith(owner, viewer) {
+      return exists(friendDoc(owner, viewer))
+        && get(friendDoc(owner, viewer)).data.shareLocation == true;
+    }
+
+    function pendingRequest(from, to) {
+      return exists(/databases/$(database)/documents/friendRequests/$(from + '_' + to));
+    }
+
+    // ---------------- Profiller ----------------
+    match /users/{uid} {
+      // Arkadaş bulmak için (e-posta/telefon araması) giriş yapmış herkes okuyabilir.
+      // Profilde konum YOKTUR.
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'displayNameLower', 'email', 'phone', 'photo',
+          'emoji', 'color', 'ghost'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 60
+        && (!('photo' in request.resource.data)
+            || request.resource.data.photo.size() < 300000);
+      allow delete: if false;
+
+      // ------------- Arkadaşlıklar -------------
+      // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu.
+      match /friends/{fid} {
+        allow read: if signedIn() && (me() == uid || me() == fid);
+
+        // Arkadaşlık SADECE isteğin alıcısı tarafından ve bekleyen bir istek
+        // varken oluşturulabilir. Böylece karşı taraf kabul etmeden konum görünmez.
+        allow create: if signedIn()
+          && uid != fid
+          && request.resource.data.keys().hasOnly(['since', 'shareLocation'])
+          && request.resource.data.shareLocation is bool
+          && (
+            // Ben (uid) fid'in isteğini kabul ediyorum: kendi tarafım
+            (me() == uid && pendingRequest(fid, uid))
+            // Ben (fid) uid'in isteğini kabul ediyorum: onun tarafı
+            || (me() == fid && pendingRequest(uid, fid))
+          );
+
+        // Sadece sahibi, sadece paylaşım ayarını değiştirebilir.
+        allow update: if signedIn() && me() == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareLocation'])
+          && request.resource.data.shareLocation is bool;
+
+        // Arkadaşlıktan çıkma: iki taraf da iki belgeyi de silebilir.
+        allow delete: if signedIn() && (me() == uid || me() == fid);
+      }
+    }
+
+    // ---------------- Arkadaşlık istekleri ----------------
+    match /friendRequests/{rid} {
+      allow read: if signedIn()
+        && (resource.data.from == me() || resource.data.to == me());
+
+      allow create: if signedIn()
+        && request.resource.data.from == me()
+        && request.resource.data.to is string
+        && request.resource.data.to != me()
+        && rid == me() + '_' + request.resource.data.to
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'createdAt'])
+        && !exists(friendDoc(me(), request.resource.data.to));
+
+      // Reddet / geri çek / kabul sonrası temizle
+      allow delete: if signedIn()
+        && (resource.data.from == me() || resource.data.to == me());
+      allow update: if false;
+    }
+
+    // ---------------- Konumlar ----------------
+    match /locations/{uid} {
+      allow read: if signedIn()
+        && (me() == uid || sharesLocationWith(uid, me()));
+
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt'])
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.updatedAt is timestamp;
+
+      // Hayalet mod: konum belgesi silinir.
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    // ---------------- Buluşmalar ----------------
+    match /meetups/{id} {
+      allow read: if signedIn() && me() in resource.data.invitees;
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == me()
+        && me() in request.resource.data.invitees
+        && request.resource.data.invitees is list
+        && request.resource.data.invitees.size() <= 20
+        && request.resource.data.active == true
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.participants[me()] == 'accepted';
+
+      allow update: if signedIn() && (
+        // Sahibi: bitirebilir / başlık-süre değiştirebilir
+        (me() == resource.data.ownerId
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['active', 'title', 'expiresAt', 'progress'])
+          && (!('progress' in request.resource.data.diff(resource.data).affectedKeys())
+              || request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()])))
+        ||
+        // Davetli: SADECE kendi katılım durumunu ve kendi mesafe/ETA'sını
+        (me() in resource.data.invitees
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants', 'progress'])
+          && request.resource.data.participants.diff(resource.data.participants).affectedKeys().hasOnly([me()])
+          && request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()])
+          && request.resource.data.participants[me()] in ['invited', 'accepted', 'declined'])
+      );
+
+      allow delete: if signedIn() && me() == resource.data.ownerId;
+    }
+  }
+}
