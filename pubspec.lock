@@ -114,7 +114,7 @@ packages:
     source: hosted
     version: "7.1.0"
   cloud_firestore_platform_interface:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: cloud_firestore_platform_interface
       sha256: "5bc4b7e417cbc2d55329211d38356fbf29cd0658b844eec5d277da93b41d34ee"
@@ -204,10 +204,9 @@ packages:
   fake_cloud_firestore:
     dependency: "direct main"
     description:
-      name: fake_cloud_firestore
-      sha256: bb277acd4816d4870d1d101f293adc1fb4e980b5ad1b7a4eb3fcafad9d255ed8
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/fake_cloud_firestore"
+      relative: true
+    source: path
     version: "4.5.0"
   fake_firebase_security_rules:
     dependency: transitive
@@ -782,7 +781,7 @@ packages:
     source: hosted
     version: "3.1.6"
   plugin_platform_interface:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: plugin_platform_interface
       sha256: "4820fbfdb9478b1ebae27888254d445073732dae3d6ea81f0b7e06d5dedc3f02"

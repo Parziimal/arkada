@@ -127,3 +127,12 @@ framework'ü yok) ve `firebase emulators:exec` ile Firestore emulator'ü içinde
 ### D24 — Release APK debug anahtarıyla imzalı
 Yakın çevreye dağıtılacak test sürümü için yeterli. Play Store için kendi keystore'un gerekir
 (README'de adımlar).
+
+### D25 — `fake_cloud_firestore` yamalı kopya (third_party/)
+İlk release APK telefonda "`MockPlatformInterfaceMixin` is not intended for use in release builds"
+hatasıyla açılmadı: `FakeFirebaseFirestore()` kurucusu global `FieldValueFactoryPlatform.instance`
+değerine test amaçlı mixin taşıyan bir sınıf atıyor ve Flutter buna release'de izin vermiyor
+(testler debug modda çalıştığı için yakalanmadı). Paket `third_party/fake_cloud_firestore`
+altına lisansıyla kopyalandı; o sınıf resmî `FieldValueFactoryPlatform`'dan türetildi
+(ARKADA_PATCH.md). Regresyon testi: `test/demo/release_safety_test.dart`.
+Uzun vadede mock modu Firestore'dan bağımsız bir bellek-içi repo katmanıyla değiştirmek de bir seçenek.
