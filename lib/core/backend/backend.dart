@@ -62,12 +62,18 @@ class Backend {
   }
 
   /// Emulator için sahte (demo-) proje ayarları. Gerçek anahtar değildir.
-  static const _demoOptions = FirebaseOptions(
-    apiKey: 'demo-api-key',
-    appId: '1:000000000000:android:0000000000000000',
-    messagingSenderId: '000000000000',
-    projectId: 'demo-arkada',
-  );
+  static FirebaseOptions get _demoOptions {
+    final ios = !kIsWeb && Platform.isIOS;
+    return FirebaseOptions(
+      apiKey: 'demo-api-key',
+      appId: ios
+          ? '1:000000000000:ios:0000000000000000'
+          : '1:000000000000:android:0000000000000000',
+      messagingSenderId: '000000000000',
+      projectId: 'demo-arkada',
+      iosBundleId: ios ? 'com.arkadatakip.app' : null,
+    );
+  }
 
   static Future<Backend> _initEmulator(AppConfig config) async {
     await Firebase.initializeApp(options: _demoOptions);

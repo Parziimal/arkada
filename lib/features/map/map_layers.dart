@@ -230,7 +230,7 @@ class MapLayers {
     await controller.setLayerProperties(
       routeLayer,
       LineLayerProperties(
-        lineDasharray: dashed ? [1.5, 1.5] : null,
+        lineDasharray: dashed ? [1.5, 1.5] : [1, 0],
         lineColor: '#FF8FAB',
         lineWidth: 6,
         lineCap: 'round',
