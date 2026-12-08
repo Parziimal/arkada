@@ -1,0 +1,71 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+/// `users/{ownerUid}/friends/{friendUid}`
+///
+/// [shareLocation]: sahibi (ownerUid) konumunu bu arkadaşla paylaşıyor mu.
+class Friendship {
+  const Friendship({
+    required this.ownerUid,
+    required this.friendUid,
+    required this.shareLocation,
+    this.since,
+  });
+
+  final String ownerUid;
+  final String friendUid;
+  final bool shareLocation;
+  final DateTime? since;
+
+  factory Friendship.fromDoc(
+    String ownerUid,
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final d = doc.data() ?? const {};
+    return Friendship(
+      ownerUid: ownerUid,
+      friendUid: doc.id,
+      shareLocation: d['shareLocation'] as bool? ?? true,
+      since: (d['since'] as Timestamp?)?.toDate(),
+    );
+  }
+}
+
+/// `friendRequests/{from}_{to}`
+class FriendRequest {
+  const FriendRequest({
+    required this.from,
+    required this.to,
+    required this.fromName,
+    this.toName,
+    this.createdAt,
+  });
+
+  final String from;
+  final String to;
+  final String fromName;
+  final String? toName;
+  final DateTime? createdAt;
+
+  String get id => idFor(from, to);
+
+  static String idFor(String from, String to) => '${from}_$to';
+
+  factory FriendRequest.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data() ?? const {};
+    return FriendRequest(
+      from: d['from'] as String,
+      to: d['to'] as String,
+      fromName: d['fromName'] as String? ?? '',
+      toName: d['toName'] as String?,
+      createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        'from': from,
+        'to': to,
+        'fromName': fromName,
+        if (toName != null) 'toName': toName,
+        'createdAt': FieldValue.serverTimestamp(),
+      };
+}

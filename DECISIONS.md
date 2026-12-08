@@ -1,0 +1,91 @@
+# Kararlar (DECISIONS)
+
+Her önemli karar, gerekçesiyle. En yenisi en altta.
+
+### D1 — Mevcut private repo kullanıldı
+`Parziimal/arkada-takip` zaten private olarak mevcuttu ve oturuma bağlıydı; yeni repo açmak yerine
+bu kullanıldı. Çalışma dalı: `ccr-08a1e7d4-np27ef`.
+
+### D2 — Flutter SDK kaynağı
+Bulut ortamında `dl.google.com` erişime kapalı olduğu için Android SDK resmî yoldan indirilemedi.
+Flutter 3.41.6 + Android SDK 36 içeren `instrumentisto/flutter:3.41.6` Docker imajından SDK dosyaları
+çıkarıldı. Senin makinende normal `flutter` kurulumu kullanılır; bunun projeye etkisi yok.
+
+### D3 — Uygulama kimliği
+`applicationId` / bundle id: `com.arkadatakip.app`. Gerçek Firebase'e geçerken Firebase konsolunda bu
+kimlikle Android/iOS uygulaması eklenmeli. minSdk 23 (Firebase ve geolocator gereksinimi).
+
+### D4 — Üç arka uç modu, tek kod: `mock` | `emulator` | `firebase`
+Tüm veri kodu `FirebaseFirestore` / `FirebaseAuth` API'leri üzerine yazıldı.
+- `mock` (varsayılan): `fake_cloud_firestore` + `firebase_auth_mocks` ile uygulama içinde çalışır;
+  seed kullanıcılar ve hareket eden sahte arkadaşlar uygulamanın içinde üretilir. Telefona APK'yı
+  kurup hiçbir sunucu olmadan tüm özellikleri denemek mümkün.
+- `emulator`: Firebase Emulator Suite (Auth + Firestore). Seed ve hareket simülatörü Node scriptleri.
+- `firebase`: gerçek proje. Geçiş sadece `.env` değişikliği.
+Gerekçe: "gerçek Firebase'e geçiş sadece config değişikliği olsun" şartı + emulatörü telefondan
+erişilebilir kılmak (aynı ağ, IP ayarı) zahmetli olduğu için sıfır kurulumlu bir demo yolu da sunmak.
+
+### D5 — Gizli/ortam ayarları: `.env` + `--dart-define-from-file`
+`.env` dosyası `flutter run --dart-define-from-file=.env` ile okunur (Flutter 3.19+ `.env` biçimini
+destekler). Asset olarak paketlenmez; `.env` gitignore'da, `.env.example` repoda. Değer yoksa
+güvenli varsayılanlara (mock arka uç, düz çizgi rota) düşülür. Not: derleme zamanında gömülen her
+anahtar APK'dan çıkarılabilir; ORS anahtarı ücretsiz/kota sınırlı olduğu için demo için kabul
+edilebilir. Üretimde bir proxy (kendi OSRM sunucun ya da Cloud Function) önerilir.
+
+### D6 — Firebase yapılandırması `.env`'den
+`flutterfire configure` ile üretilen `firebase_options.dart` yerine `FirebaseOptions` değerleri
+`.env`'den okunur (FIREBASE_API_KEY, FIREBASE_PROJECT_ID, ...). Böylece repo'da hiçbir proje
+anahtarı bulunmaz ve geçiş gerçekten sadece config değişikliği olur. `google-services.json` /
+`GoogleService-Info.plist` gerekmez (Dart tarafında `Firebase.initializeApp(options:)`).
+Emulator modu `demo-arkada` proje kimliğini kullanır (demo- öneki emulatörün gerçek proje
+gerektirmeden çalışmasını sağlar).
+
+### D7 — Profil fotoğrafları Firestore'da base64
+Firebase Storage, Ekim 2024'ten beri yeni projelerde Blaze (ücretli) plan istiyor. Spark planında
+kalmak için fotoğraf 128 px'e küçültülüp JPEG/base64 olarak `users/{uid}.photo` alanında tutuluyor
+(~10-20 KB). Fotoğraf yoksa isim baş harfli renkli avatar üretilir.
+
+### D8 — Arkadaşlık modeli ve onay
+İstek `friendRequests/{from}_{to}` belgesi. Arkadaşlık belgeleri (`users/{a}/friends/{b}` ve tersi)
+SADECE alıcı tarafından ve SADECE bekleyen istek varken oluşturulabilir (kural ile zorunlu). Böylece
+karşı taraf kabul etmeden hiçbir konum görünmez. Her arkadaşlık belgesinde `shareLocation`
+alanı vardır: "bu kişi benim konumumu görsün mü" — ayarlardaki görünürlük ekranı bunu değiştirir.
+
+### D9 — Konum okuma kuralı belge bazında
+`locations/{uid}` okuması `exists(users/{uid}/friends/{okuyan}) && shareLocation == true`
+koşuluna bağlı. Firestore sorguları bu tür kurallarla filtrelenemediği için istemci her arkadaşın
+konum belgesini ayrı ayrı dinler (küçük arkadaş grupları için ucuz ve basit).
+
+### D10 — Buluşmada ETA'yı herkes kendisi yayınlar
+Buluşma katılımcıları birbirinin arkadaşı olmayabilir; bu yüzden birbirlerinin konumunu okuyamazlar.
+Her katılımcı kendi mesafe/ETA bilgisini `meetups/{id}.progress.{uid}` alanına yazar; kural sadece
+kendi anahtarını değiştirmesine izin verir. Gizlilik korunur, liste herkes için dolu olur.
+
+### D11 — State management: Riverpod
+Basit `Provider`/`StreamProvider`/`Notifier` kullanımı; kod üretimi (build_runner) yok.
+
+### D12 — Navigasyon: Navigator (go_router yok)
+Ekran sayısı az; ek bağımlılığa gerek görülmedi.
+
+### D13 — Konum: geolocator, Android ön plan servisi ile arka plan
+`geolocator`'ın Android foreground service bildirimi ile uygulama arka plandayken konum akışı
+devam eder; iOS'ta `allowBackgroundLocationUpdates` + `UIBackgroundModes: location`. Uygulama
+tamamen kapatılırsa (swipe-kill) paylaşım durur — demo için kabul edildi (README'de yazıyor).
+İzinler iki adımda, her adımdan önce açıklama diyaloğu ile: önce "uygulama kullanılırken",
+sonra (kullanıcı isterse) "her zaman". Android 11+ kuralı gereği arka plan izni ayrı istenir.
+
+### D14 — Pil dostu yükleme politikası
+`UploadPolicy` saf fonksiyon (test edilebilir): hareket varken ~15 sn / 20 m, araçta ~10 sn,
+2 dk'dan uzun süredir hareketsizse 5 dk'da bir "hâlâ buradayım" yazımı. Konum akışında da
+`distanceFilter` kullanılır.
+
+### D15 — Harita stili kod içinde üretiliyor
+Pastel stil JSON'u `MapStyleBuilder` ile üretiliyor. Karo kaynağı tek parametre
+(`TileSource.openFreeMap()` veya `TileSource.pmtiles('file:///...')`). Bina yüksekliği OpenMapTiles
+`render_height` alanından (OSM `height` veya `building:levels × ~3.66 m`), yoksa 6 m varsayılan.
+Yürüyüş modunda `fill-extrusion` görünür ve kamera 60° eğik; normal/araç modunda 2D.
+
+### D16 — Rota servisi soyut
+`RouteService.route(from, to, mode)`. ORS (`foot-walking`, `driving-car`), OSRM (aynı arayüz, kendi
+sunucun için), düz çizgi fallback (yürüyüş 5 km/s, araç 40 km/s ortalama). `FallbackRouteService`
+birincil servis hata verirse düz çizgiye düşer ve arayüzde "yaklaşık" etiketi gösterilir.

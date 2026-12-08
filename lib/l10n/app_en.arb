@@ -1,0 +1,214 @@
+{
+  "@@locale": "en",
+  "appTitle": "Arkada",
+  "signIn": "Sign in",
+  "signUp": "Sign up",
+  "email": "Email",
+  "password": "Password",
+  "phone": "Phone number",
+  "smsCode": "SMS code",
+  "sendCode": "Send code",
+  "verify": "Verify",
+  "noAccount": "Don't have an account? Sign up",
+  "haveAccount": "Already have an account? Sign in",
+  "tabEmail": "Email",
+  "tabPhone": "Phone",
+  "demoAccounts": "Demo accounts (tap to sign in)",
+  "demoPassword": "Demo password: {password}",
+  "@demoPassword": {
+    "placeholders": {
+      "password": {}
+    }
+  },
+  "errorInvalidCredentials": "Email or password is wrong.",
+  "errorEmailInUse": "This email is already registered.",
+  "errorWeakPassword": "Password must be at least 6 characters.",
+  "errorInvalidCode": "The code is wrong.",
+  "errorInvalidPhone": "Invalid phone number. Use +90 5xx xxx xx xx",
+  "errorUnknown": "Something went wrong: {message}",
+  "@errorUnknown": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "profileSetupTitle": "Create your profile",
+  "displayName": "Your name",
+  "continueBtn": "Continue",
+  "choosePhoto": "Choose photo",
+  "mapModeNormal": "Normal",
+  "mapModeWalking": "Walking",
+  "mapModeDriving": "Driving",
+  "ghostMode": "Ghost mode",
+  "ghostModeOn": "Ghost mode is on — nobody sees you",
+  "ghostModeDesc": "When on, your location is never sent. Friends see nothing.",
+  "friends": "Friends",
+  "meetups": "Meetups",
+  "settings": "Settings",
+  "goToFriend": "Go to them",
+  "updatedAgo": "Updated {time}",
+  "@updatedAgo": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "justNow": "just now",
+  "minutesAgo": "{n} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "hoursAgo": "{n} h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "distanceAway": "{distance} away",
+  "@distanceAway": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "locationHidden": "Location not shared with you",
+  "incomingRequests": "Friend requests",
+  "outgoingRequests": "Sent requests",
+  "accept": "Accept",
+  "decline": "Decline",
+  "cancel": "Cancel",
+  "addFriend": "Add friend",
+  "searchHint": "Email or phone number",
+  "search": "Search",
+  "sendRequest": "Send request",
+  "requestSent": "Request sent. They must accept before anyone sees a location.",
+  "requestAccepted": "You are now friends!",
+  "alreadyFriends": "You are already friends.",
+  "cannotAddSelf": "You can't add yourself.",
+  "noResults": "No user found.",
+  "noFriends": "No friends yet. Add someone with their email or phone.",
+  "removeFriend": "Remove friend",
+  "removeFriendConfirm": "Remove {name} from your friends? You will stop seeing each other.",
+  "@removeFriendConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "whoSeesMe": "Who sees my location",
+  "whoSeesMeDesc": "Turn off a friend to stop sharing your location with only them.",
+  "sharingOn": "Can see you",
+  "sharingOff": "Hidden from them",
+  "whoSeesMeGhost": "Ghost mode is on: currently nobody sees your location.",
+  "language": "Language",
+  "turkish": "Türkçe",
+  "english": "English",
+  "signOut": "Sign out",
+  "profile": "Profile",
+  "backgroundSharing": "Share in background",
+  "backgroundSharingDesc": "Keep sharing while the app is in the background. A notification shows while sharing (Android).",
+  "permissionStatus": "Location permission: {status}",
+  "@permissionStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "permAlways": "Always",
+  "permWhileInUse": "While using the app",
+  "permDenied": "Denied",
+  "permServiceOff": "Location services are off",
+  "openSettings": "Open settings",
+  "permTitle": "Share your location with friends",
+  "permBody": "Arkada shows your location on the map only to friends you have accepted. You can hide from everyone with ghost mode or from a single friend in settings at any time.",
+  "permBackgroundTitle": "Share while the app is closed?",
+  "permBackgroundBody": "So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime.",
+  "allow": "Allow",
+  "notNow": "Not now",
+  "permNeeded": "Location permission is needed to see yourself on the map.",
+  "notifTitle": "Arkada is sharing your location",
+  "notifText": "Only your accepted friends can see it. Turn on ghost mode to stop.",
+  "navTitle": "To {name}",
+  "@navTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "remaining": "Remaining",
+  "eta": "ETA",
+  "arrived": "You've arrived!",
+  "approximateRoute": "Approximate straight line (add an OpenRouteService key for real roads)",
+  "recalculating": "Calculating route…",
+  "walking": "Walking",
+  "driving": "Driving",
+  "endNavigation": "End",
+  "waitingLocation": "Waiting for locations…",
+  "targetLocationUnknown": "Their location is not available right now.",
+  "createMeetup": "Create meetup point",
+  "meetupTitle": "Title",
+  "meetupTitleHint": "e.g. Coffee ☕",
+  "duration": "Ends after",
+  "hoursShort": "{n} h",
+  "@hoursShort": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "inviteFriends": "Invite friends",
+  "create": "Create",
+  "meetupCreated": "Meetup created, invitations sent.",
+  "invitedBy": "Invited by {name}",
+  "@invitedBy": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "endMeetup": "End meetup",
+  "endMeetupConfirm": "End this meetup? The pin disappears for everyone.",
+  "participants": "Participants",
+  "statusInvited": "Invited",
+  "statusAccepted": "Coming",
+  "statusDeclined": "Declined",
+  "getDirections": "Get directions",
+  "noMeetups": "No active meetups. Long-press the map to create one.",
+  "expiresIn": "Ends in {time}",
+  "@expiresIn": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "arrivedShort": "Arrived",
+  "noEta": "No info yet",
+  "selectAtLeastOne": "Select at least one friend.",
+  "you": "You",
+  "demoBanner": "Demo: {mode}",
+  "@demoBanner": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "retry": "Retry",
+  "close": "Close",
+  "save": "Save",
+  "ok": "OK",
+  "meetupPin": "Meetup: {title}",
+  "@meetupPin": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "details": "Details",
+  "myLocation": "My location",
+  "pendingInvites": "{n} invitation(s)",
+  "@pendingInvites": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "lastUploaded": "Last shared {time}",
+  "@lastUploaded": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "backgroundActive": "Background sharing active",
+  "about": "About",
+  "mapAttribution": "Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors"
+}

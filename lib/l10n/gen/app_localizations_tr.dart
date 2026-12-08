@@ -1,0 +1,449 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appTitle => 'Arkada';
+
+  @override
+  String get signIn => 'Giriş yap';
+
+  @override
+  String get signUp => 'Kayıt ol';
+
+  @override
+  String get email => 'E-posta';
+
+  @override
+  String get password => 'Şifre';
+
+  @override
+  String get phone => 'Telefon numarası';
+
+  @override
+  String get smsCode => 'SMS kodu';
+
+  @override
+  String get sendCode => 'Kod gönder';
+
+  @override
+  String get verify => 'Doğrula';
+
+  @override
+  String get noAccount => 'Hesabın yok mu? Kayıt ol';
+
+  @override
+  String get haveAccount => 'Zaten hesabın var mı? Giriş yap';
+
+  @override
+  String get tabEmail => 'E-posta';
+
+  @override
+  String get tabPhone => 'Telefon';
+
+  @override
+  String get demoAccounts => 'Demo hesaplar (giriş için dokun)';
+
+  @override
+  String demoPassword(Object password) {
+    return 'Demo şifresi: $password';
+  }
+
+  @override
+  String get errorInvalidCredentials => 'E-posta veya şifre hatalı.';
+
+  @override
+  String get errorEmailInUse => 'Bu e-posta zaten kayıtlı.';
+
+  @override
+  String get errorWeakPassword => 'Şifre en az 6 karakter olmalı.';
+
+  @override
+  String get errorInvalidCode => 'Kod hatalı.';
+
+  @override
+  String get errorInvalidPhone =>
+      'Geçersiz telefon numarası. +90 5xx xxx xx xx biçimini kullan';
+
+  @override
+  String errorUnknown(Object message) {
+    return 'Bir şeyler ters gitti: $message';
+  }
+
+  @override
+  String get profileSetupTitle => 'Profilini oluştur';
+
+  @override
+  String get displayName => 'Adın';
+
+  @override
+  String get continueBtn => 'Devam';
+
+  @override
+  String get choosePhoto => 'Fotoğraf seç';
+
+  @override
+  String get mapModeNormal => 'Normal';
+
+  @override
+  String get mapModeWalking => 'Yürüyüş';
+
+  @override
+  String get mapModeDriving => 'Araç';
+
+  @override
+  String get ghostMode => 'Hayalet mod';
+
+  @override
+  String get ghostModeOn => 'Hayalet mod açık — kimse seni görmüyor';
+
+  @override
+  String get ghostModeDesc =>
+      'Açıkken konumun hiç gönderilmez. Arkadaşların hiçbir şey görmez.';
+
+  @override
+  String get friends => 'Arkadaşlar';
+
+  @override
+  String get meetups => 'Buluşmalar';
+
+  @override
+  String get settings => 'Ayarlar';
+
+  @override
+  String get goToFriend => 'Yanına git';
+
+  @override
+  String updatedAgo(Object time) {
+    return '$time güncellendi';
+  }
+
+  @override
+  String get justNow => 'az önce';
+
+  @override
+  String minutesAgo(Object n) {
+    return '$n dk önce';
+  }
+
+  @override
+  String hoursAgo(Object n) {
+    return '$n sa önce';
+  }
+
+  @override
+  String distanceAway(Object distance) {
+    return '$distance uzakta';
+  }
+
+  @override
+  String get locationHidden => 'Konumunu seninle paylaşmıyor';
+
+  @override
+  String get incomingRequests => 'Arkadaşlık istekleri';
+
+  @override
+  String get outgoingRequests => 'Gönderilen istekler';
+
+  @override
+  String get accept => 'Kabul et';
+
+  @override
+  String get decline => 'Reddet';
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get addFriend => 'Arkadaş ekle';
+
+  @override
+  String get searchHint => 'E-posta veya telefon numarası';
+
+  @override
+  String get search => 'Ara';
+
+  @override
+  String get sendRequest => 'İstek gönder';
+
+  @override
+  String get requestSent =>
+      'İstek gönderildi. Karşı taraf kabul etmeden kimse konum göremez.';
+
+  @override
+  String get requestAccepted => 'Artık arkadaşsınız!';
+
+  @override
+  String get alreadyFriends => 'Zaten arkadaşsınız.';
+
+  @override
+  String get cannotAddSelf => 'Kendini ekleyemezsin.';
+
+  @override
+  String get noResults => 'Kullanıcı bulunamadı.';
+
+  @override
+  String get noFriends =>
+      'Henüz arkadaşın yok. E-posta veya telefonla birini ekle.';
+
+  @override
+  String get removeFriend => 'Arkadaşlıktan çıkar';
+
+  @override
+  String removeFriendConfirm(Object name) {
+    return '$name arkadaşlıktan çıkarılsın mı? Artık birbirinizi göremeyeceksiniz.';
+  }
+
+  @override
+  String get whoSeesMe => 'Konumumu kimler görüyor';
+
+  @override
+  String get whoSeesMeDesc =>
+      'Konumunu sadece bir kişiden gizlemek için onu kapat.';
+
+  @override
+  String get sharingOn => 'Seni görebiliyor';
+
+  @override
+  String get sharingOff => 'Ondan gizli';
+
+  @override
+  String get whoSeesMeGhost =>
+      'Hayalet mod açık: şu anda kimse konumunu görmüyor.';
+
+  @override
+  String get language => 'Dil';
+
+  @override
+  String get turkish => 'Türkçe';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get signOut => 'Çıkış yap';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get backgroundSharing => 'Arka planda paylaş';
+
+  @override
+  String get backgroundSharingDesc =>
+      'Uygulama arka plandayken de paylaşmaya devam et. Paylaşım sırasında bir bildirim görünür (Android).';
+
+  @override
+  String permissionStatus(Object status) {
+    return 'Konum izni: $status';
+  }
+
+  @override
+  String get permAlways => 'Her zaman';
+
+  @override
+  String get permWhileInUse => 'Uygulama kullanılırken';
+
+  @override
+  String get permDenied => 'Reddedildi';
+
+  @override
+  String get permServiceOff => 'Konum servisleri kapalı';
+
+  @override
+  String get openSettings => 'Ayarları aç';
+
+  @override
+  String get permTitle => 'Konumunu arkadaşlarınla paylaş';
+
+  @override
+  String get permBody =>
+      'Arkada konumunu haritada sadece kabul ettiğin arkadaşlarına gösterir. İstediğin zaman hayalet modla herkesten, ayarlardan da tek bir kişiden gizlenebilirsin.';
+
+  @override
+  String get permBackgroundTitle => 'Uygulama kapalıyken de paylaşılsın mı?';
+
+  @override
+  String get permBackgroundBody =>
+      'Uygulamaya bakmadığın zamanlarda da arkadaşların seni bulabilsin diye konuma \"Her zaman\" izni ver. Pil tasarrufu için hareket etmediğinde güncellemeler seyrekleşir. İstediğin zaman kapatabilirsin.';
+
+  @override
+  String get allow => 'İzin ver';
+
+  @override
+  String get notNow => 'Şimdi değil';
+
+  @override
+  String get permNeeded => 'Kendini haritada görmek için konum izni gerekiyor.';
+
+  @override
+  String get notifTitle => 'Arkada konumunu paylaşıyor';
+
+  @override
+  String get notifText =>
+      'Sadece onaylı arkadaşların görebilir. Durdurmak için hayalet modu aç.';
+
+  @override
+  String navTitle(Object name) {
+    return '$name kişisine';
+  }
+
+  @override
+  String get remaining => 'Kalan';
+
+  @override
+  String get eta => 'Tahmini varış';
+
+  @override
+  String get arrived => 'Vardın!';
+
+  @override
+  String get approximateRoute =>
+      'Yaklaşık düz çizgi (gerçek yollar için OpenRouteService anahtarı ekle)';
+
+  @override
+  String get recalculating => 'Rota hesaplanıyor…';
+
+  @override
+  String get walking => 'Yürüyerek';
+
+  @override
+  String get driving => 'Araçla';
+
+  @override
+  String get endNavigation => 'Bitir';
+
+  @override
+  String get waitingLocation => 'Konumlar bekleniyor…';
+
+  @override
+  String get targetLocationUnknown => 'Şu anda konumu alınamıyor.';
+
+  @override
+  String get createMeetup => 'Buluşma noktası oluştur';
+
+  @override
+  String get meetupTitle => 'Başlık';
+
+  @override
+  String get meetupTitleHint => 'ör. Kahve ☕';
+
+  @override
+  String get duration => 'Bitiş süresi';
+
+  @override
+  String hoursShort(Object n) {
+    return '$n sa';
+  }
+
+  @override
+  String get inviteFriends => 'Arkadaş davet et';
+
+  @override
+  String get create => 'Oluştur';
+
+  @override
+  String get meetupCreated => 'Buluşma oluşturuldu, davetler gönderildi.';
+
+  @override
+  String invitedBy(Object name) {
+    return '$name davet etti';
+  }
+
+  @override
+  String get endMeetup => 'Buluşmayı bitir';
+
+  @override
+  String get endMeetupConfirm =>
+      'Buluşma bitirilsin mi? Pin herkesin haritasından kaybolur.';
+
+  @override
+  String get participants => 'Katılımcılar';
+
+  @override
+  String get statusInvited => 'Davetli';
+
+  @override
+  String get statusAccepted => 'Geliyor';
+
+  @override
+  String get statusDeclined => 'Gelmiyor';
+
+  @override
+  String get getDirections => 'Yol tarifi al';
+
+  @override
+  String get noMeetups =>
+      'Aktif buluşma yok. Oluşturmak için haritaya uzun bas.';
+
+  @override
+  String expiresIn(Object time) {
+    return '$time sonra biter';
+  }
+
+  @override
+  String get arrivedShort => 'Vardı';
+
+  @override
+  String get noEta => 'Henüz bilgi yok';
+
+  @override
+  String get selectAtLeastOne => 'En az bir arkadaş seç.';
+
+  @override
+  String get you => 'Sen';
+
+  @override
+  String demoBanner(Object mode) {
+    return 'Demo: $mode';
+  }
+
+  @override
+  String get retry => 'Tekrar dene';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get ok => 'Tamam';
+
+  @override
+  String meetupPin(Object title) {
+    return 'Buluşma: $title';
+  }
+
+  @override
+  String get details => 'Detaylar';
+
+  @override
+  String get myLocation => 'Konumum';
+
+  @override
+  String pendingInvites(Object n) {
+    return '$n davet';
+  }
+
+  @override
+  String lastUploaded(Object time) {
+    return 'Son paylaşım $time';
+  }
+
+  @override
+  String get backgroundActive => 'Arka plan paylaşımı aktif';
+
+  @override
+  String get about => 'Hakkında';
+
+  @override
+  String get mapAttribution =>
+      'Harita: OpenFreeMap © OpenMapTiles, veri © OpenStreetMap katkıcıları';
+}

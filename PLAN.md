@@ -1,0 +1,73 @@
+# Arkada Takip — Plan ve Mimari
+
+Arkadaşların ve ailelerin birbirinin konumunu sevimli, pastel bir haritada gördüğü
+Flutter (Android + iOS) uygulaması. İlk sürüm: yakın çevreyle test edilecek demo.
+
+## 1. Yüksek seviye mimari
+
+```
+┌──────────────────────────── Flutter uygulaması ────────────────────────────┐
+│  UI (screens/, widgets/)  ── Riverpod provider'ları ──  Servisler/Repolar   │
+│                                                                             │
+│  features/                                                                  │
+│    auth/        giriş, kayıt (e-posta/şifre, telefon)                       │
+│    map/         ana harita, avatarlar, 2D/3D modlar, arkadaş kartı          │
+│    friends/     arkadaş listesi, istek gönder/kabul/ret                      │
+│    sharing/     konum paylaşımı, hayalet mod, "konumumu kimler görüyor"     │
+│    navigation/  uygulama içi yol tarifi (arkadaşa / buluşmaya)              │
+│    meetups/     buluşma noktası oluştur/davet/kabul/bitir                   │
+│    settings/    dil, hayalet mod, gizlilik                                  │
+│                                                                             │
+│  core/                                                                      │
+│    config/      AppConfig (.env → --dart-define-from-file), Firebase seçimi │
+│    backend/     BackendMode: mock | emulator | firebase                     │
+│    routing/     RouteService (soyut) → ORS / OSRM / Düz çizgi + Fallback   │
+│    location/    LocationService + UploadPolicy (pil dostu)                  │
+│    map_style/   Pastel MapLibre stili üretici (OpenFreeMap / PMTiles)        │
+│    geo/         haversine, ETA, polyline yardımcıları                       │
+│    l10n/        TR / EN (gen-l10n ARB)                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+            │ cloud_firestore / firebase_auth (aynı kod, 3 arka uç)
+            ▼
+  mock:      fake_cloud_firestore + firebase_auth_mocks (uygulama içi, seed +
+             hareket eden sahte arkadaşlar) — hiçbir kurulum gerekmez
+  emulator:  Firebase Emulator Suite (Auth + Firestore) + Node seed/simülatör
+  firebase:  Gerçek Firebase projesi (Spark plan) — sadece .env değişikliği
+```
+
+Harita: `maplibre_gl` + OpenFreeMap vektör karoları (OpenMapTiles şeması) + kendi
+pastel stilimiz. Stil kod içinde üretilir; karo kaynağı URL'si tek bir yerden gelir, böylece
+ileride `pmtiles://` ile gömülü Türkiye haritasına geçmek bir config değişikliğidir.
+
+Rota: `RouteService` arayüzü. `OrsRouteService` (OpenRouteService, anahtar `.env`),
+`OsrmRouteService` (kendi sunucun için hazır), `StraightLineRouteService` (anahtar yoksa
+düz çizgi + mesafe + tahmini süre), `FallbackRouteService` (önce birincil, hata olursa düz çizgi).
+
+## 2. Firestore veri modeli
+
+| Koleksiyon | Açıklama | Kim okur | Kim yazar |
+|---|---|---|---|
+| `users/{uid}` | Profil: displayName, email(lower), phone, photo(base64), createdAt | giriş yapmış herkes (arama için) | sadece sahibi |
+| `friendRequests/{from_to}` | Bekleyen istek: from, to, fromName, createdAt | from veya to | from oluşturur; from/to siler |
+| `users/{uid}/friends/{fid}` | Arkadaşlık: since, shareLocation (uid'in konumunu fid görsün mü) | uid veya fid | kabul eden (istek varken) oluşturur; uid shareLocation'ı değiştirir; iki taraf da silebilir |
+| `locations/{uid}` | lat, lng, accuracy, heading, speed, updatedAt | sahibi + `users/{uid}/friends/{okuyan}` var VE shareLocation==true | sadece sahibi |
+| `meetups/{id}` | owner, title, lat, lng, invitees[], participants{uid:status}, progress{uid:{distanceM,etaS}}, active, expiresAt | owner + davetliler | owner oluşturur/bitirir; davetli sadece kendi durum/progress anahtarını |
+
+Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
+
+İleride: `chats/`, `notifications/` ve Cloud Functions (Blaze gerekir) — model buna açık.
+
+## 3. Aşamalar
+
+1. **Altyapı**: Flutter projesi, bağımlılıklar, Android/iOS izinleri, .env yapısı, l10n. ✅
+2. **Belgeler**: PLAN.md, DECISIONS.md, BLOCKERS.md. ✅
+3. **Core**: config, backend seçimi, geo yardımcıları, rota servisleri (+ testler).
+4. **Veri katmanı**: modeller + repolar (users, friends, locations, meetups) (+ testler fake_cloud_firestore ile).
+5. **Mock arka uç**: seed kullanıcılar + hareket eden sahte arkadaş simülatörü.
+6. **Harita**: pastel stil, 2D/3D mod, avatar sembolleri, arkadaş kartı "Yanına git".
+7. **Konum paylaşımı**: izin akışı (açıklamalı), arka plan, pil dostu politika, hayalet mod, görünürlük ekranı.
+8. **Navigasyon**: uygulama içi rota, canlı hedef, periyodik yeniden hesaplama, kalan mesafe/ETA.
+9. **Buluşma**: nokta seç, davet, kabul/ret, katılımcı mesafe/ETA, bitir/otomatik sona erme.
+10. **Firebase**: firebase.json, firestore.rules, emulator seed + simülatör scriptleri, kural testleri.
+11. **Kalite**: `flutter analyze`, `flutter test`, kural testleri, `flutter build apk`.
+12. **README**: kurulum, çalıştırma, anahtarlar, çalışan/eksik özellikler.

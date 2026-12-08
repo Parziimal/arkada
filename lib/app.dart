@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'features/auth/login_screen.dart';
+import 'features/auth/profile_setup_screen.dart';
+import 'features/map/home_map_screen.dart';
+import 'l10n/gen/app_localizations.dart';
+import 'state/providers.dart';
+import 'state/settings_controller.dart';
+
+class AppColors {
+  static const pink = Color(0xFFFF8FAB);
+  static const lavender = Color(0xFFCDB4DB);
+  static const mint = Color(0xFFB9FBC0);
+  static const cream = Color(0xFFFBF6EF);
+  static const ink = Color(0xFF4A3F55);
+}
+
+ThemeData buildTheme() {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: AppColors.pink,
+    brightness: Brightness.light,
+    surface: const Color(0xFFFFFBF7),
+  );
+  return ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    scaffoldBackgroundColor: AppColors.cream,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppColors.cream,
+      foregroundColor: AppColors.ink,
+      elevation: 0,
+      centerTitle: true,
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.white,
+      showDragHandle: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+    ),
+    chipTheme: const ChipThemeData(shape: StadiumBorder()),
+  );
+}
+
+class ArkadaApp extends ConsumerWidget {
+  const ArkadaApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(settingsProvider.select((s) => s.locale));
+    return MaterialApp(
+      title: 'Arkada',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const AuthGate(),
+    );
+  }
+}
+
+/// Oturum durumuna göre giriş / profil oluşturma / harita.
+class AuthGate extends ConsumerWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authStateProvider);
+    return auth.when(
+      loading: () => const _Splash(),
+      error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
+      data: (user) {
+        if (user == null) return const LoginScreen();
+        final profile = ref.watch(myProfileProvider);
+        return profile.when(
+          loading: () => const _Splash(),
+          error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
+          data: (p) => p == null
+              ? ProfileSetupScreen(authUser: user)
+              : const HomeMapScreen(),
+        );
+      },
+    );
+  }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(
+          child: Text('🗺️', style: TextStyle(fontSize: 64)),
+        ),
+      );
+}
+
+/// Arka uç başlatılamazsa (ör. eksik Firebase ayarı) gösterilir.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({super.key, required this.error});
+
+  final String error;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        theme: buildTheme(),
+        home: Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('😵', style: TextStyle(fontSize: 56)),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Başlatılamadı / Startup failed',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  SelectableText(error, textAlign: TextAlign.center),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}

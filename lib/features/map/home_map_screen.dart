@@ -1,0 +1,422 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../app.dart';
+import '../../core/geo/geo.dart';
+import '../../state/location_tracker.dart';
+import '../../state/providers.dart';
+import '../../state/settings_controller.dart';
+import '../../widgets/time_format.dart';
+import '../friends/friend_sheet.dart';
+import '../friends/friends_screen.dart';
+import '../meetups/create_meetup_sheet.dart';
+import '../meetups/meetup_detail_screen.dart';
+import '../meetups/meetups_screen.dart';
+import '../settings/settings_screen.dart';
+import '../sharing/permission_flow.dart';
+import 'map_layers.dart';
+
+class HomeMapScreen extends ConsumerStatefulWidget {
+  const HomeMapScreen({super.key});
+
+  @override
+  ConsumerState<HomeMapScreen> createState() => _HomeMapScreenState();
+}
+
+class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
+  MapLibreMapController? _controller;
+  MapLayers? _layers;
+  bool _centeredOnMe = false;
+  Timer? _syncDebounce;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startSharing());
+  }
+
+  @override
+  void dispose() {
+    _syncDebounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _startSharing() async {
+    final l = context.l10n;
+    final tracker = ref.read(locationTrackerProvider.notifier)
+      ..notificationTitle = l.notifTitle
+      ..notificationText = l.notifText;
+    await runPermissionFlow(context, ref);
+    await tracker.start();
+  }
+
+  void _onMapCreated(MapLibreMapController c) {
+    _controller = c;
+    c.onFeatureTapped.add(_onFeatureTapped);
+  }
+
+  Future<void> _onStyleLoaded() async {
+    final c = _controller;
+    if (c == null) return;
+    final layers = MapLayers(c);
+    await layers.init();
+    _layers = layers;
+    await _applyMode(ref.read(settingsProvider).mapMode, animate: false);
+    await _sync();
+  }
+
+  void _scheduleSync() {
+    _syncDebounce?.cancel();
+    _syncDebounce = Timer(const Duration(milliseconds: 150), _sync);
+  }
+
+  Future<void> _sync() async {
+    final layers = _layers;
+    if (layers == null || !layers.ready || !mounted) return;
+    final now = DateTime.now();
+    final me = ref.read(locationTrackerProvider).point;
+    final myProfile = ref.read(myProfileProvider).value;
+    final friends = ref.read(friendViewsProvider);
+    final markers = <PersonMarker>[
+      for (final f in friends)
+        if (f.user != null && f.location != null)
+          PersonMarker(
+            user: f.user!,
+            point: f.location!.point,
+            stale: f.isStale(now),
+          ),
+      if (me != null && myProfile != null)
+        PersonMarker(user: myProfile, point: me, isMe: true),
+    ];
+    await layers.setPeople(markers);
+    await layers.setMeetups([
+      for (final m in ref.read(acceptedMeetupsProvider))
+        MeetupMarker(id: m.id, title: m.title, point: m.point),
+    ]);
+  }
+
+  Future<void> _applyMode(MapMode mode, {bool animate = true}) async {
+    final c = _controller;
+    if (c == null) return;
+    await _layers?.setBuildings3d(mode == MapMode.walking);
+    final pos = c.cameraPosition;
+    final me = ref.read(locationTrackerProvider).point;
+    final target = me != null ? toLatLng(me) : pos?.target;
+    if (target == null) return;
+    final update = CameraUpdate.newCameraPosition(CameraPosition(
+      target: target,
+      zoom: switch (mode) {
+        MapMode.walking => 17.2,
+        MapMode.driving => 14.5,
+        MapMode.normal => math.max(pos?.zoom ?? 15, 14),
+      },
+      tilt: mode == MapMode.walking ? 60 : 0,
+      bearing: mode == MapMode.walking ? (pos?.bearing ?? 0) : 0,
+    ));
+    if (animate) {
+      await c.animateCamera(update, duration: const Duration(milliseconds: 900));
+    } else {
+      await c.moveCamera(update);
+    }
+  }
+
+  Future<void> _recenter() async {
+    final me = ref.read(locationTrackerProvider).point;
+    if (me == null) {
+      await _startSharing();
+      return;
+    }
+    await _controller?.animateCamera(CameraUpdate.newLatLng(toLatLng(me)));
+  }
+
+  void _onFeatureTapped(
+    math.Point<double> point,
+    LatLng latLng,
+    String id,
+    String layerId,
+    Annotation? annotation,
+  ) {
+    if (layerId == MapLayers.peopleLayer) {
+      _openPerson(id);
+    } else if (layerId == MapLayers.meetupLayer) {
+      _openMeetup(id);
+    }
+  }
+
+  Future<void> _onMapClick(math.Point<double> point, LatLng latLng) async {
+    final hit = await _layers?.hitTest(point);
+    if (hit == null) return;
+    if (hit.uid != null) _openPerson(hit.uid!);
+    if (hit.meetupId != null) _openMeetup(hit.meetupId!);
+  }
+
+  bool _sheetOpen = false;
+
+  void _openPerson(String uid) {
+    if (_sheetOpen || uid == ref.read(currentUidProvider)) return;
+    _sheetOpen = true;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => FriendSheet(uid: uid),
+    ).whenComplete(() => _sheetOpen = false);
+  }
+
+  void _openMeetup(String id) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MeetupDetailScreen(meetupId: id),
+    ));
+  }
+
+  void _onLongPress(math.Point<double> point, LatLng latLng) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => CreateMeetupSheet(point: toGeo(latLng)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final style = ref.watch(mapStyleProvider);
+    final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
+    final invites = ref.watch(pendingInvitesCountProvider);
+
+    // Veri değiştikçe haritayı güncelle.
+    ref.listen(friendViewsProvider, (_, _) => _scheduleSync());
+    ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
+    ref.listen(myProfileProvider, (_, _) => _scheduleSync());
+    ref.listen(locationTrackerProvider.select((s) => s.point), (prev, next) {
+      _scheduleSync();
+      if (!_centeredOnMe && next != null && _controller != null) {
+        _centeredOnMe = true;
+        _applyMode(ref.read(settingsProvider).mapMode);
+      }
+    });
+    ref.listen(settingsProvider.select((s) => s.mapMode), (_, m) => _applyMode(m));
+
+    final seedCenter = ref.read(backendProvider).seed?.center ??
+        const GeoPoint(41.0082, 28.9784);
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          MapLibreMap(
+            styleString: style,
+            initialCameraPosition: CameraPosition(
+              target: toLatLng(seedCenter),
+              zoom: 14.5,
+            ),
+            onMapCreated: _onMapCreated,
+            onStyleLoadedCallback: _onStyleLoaded,
+            onMapClick: _onMapClick,
+            onMapLongClick: _onLongPress,
+            trackCameraPosition: true,
+            compassEnabled: true,
+            tiltGesturesEnabled: true,
+            rotateGesturesEnabled: true,
+            attributionButtonPosition: AttributionButtonPosition.bottomLeft,
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: _ModeSelector(mode: settings.mapMode)),
+                      const SizedBox(width: 8),
+                      _GhostButton(on: settings.ghostMode),
+                    ],
+                  ),
+                  if (settings.ghostMode)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _Pill(
+                        color: const Color(0xFFEDE7F6),
+                        child: Text('👻 ${l.ghostModeOn}'),
+                      ),
+                    ),
+                  const Spacer(),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      _RoundButton(
+                        icon: Icons.people_alt_rounded,
+                        label: l.friends,
+                        badge: requests,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      _RoundButton(
+                        icon: Icons.place_rounded,
+                        label: l.meetups,
+                        badge: invites,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const MeetupsScreen()),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      _RoundButton(
+                        icon: Icons.settings_rounded,
+                        label: l.settings,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+                        ),
+                      ),
+                      const Spacer(),
+                      FloatingActionButton(
+                        heroTag: 'recenter',
+                        tooltip: l.myLocation,
+                        backgroundColor: Colors.white,
+                        onPressed: _recenter,
+                        child: const Icon(Icons.my_location_rounded),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeSelector extends ConsumerWidget {
+  const _ModeSelector({required this.mode});
+
+  final MapMode mode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return Material(
+      color: Colors.white,
+      shape: const StadiumBorder(),
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: SegmentedButton<MapMode>(
+          showSelectedIcon: false,
+          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+          segments: [
+            ButtonSegment(
+              value: MapMode.normal,
+              icon: const Icon(Icons.map_outlined),
+              label: Text(l.mapModeNormal),
+            ),
+            ButtonSegment(
+              value: MapMode.walking,
+              icon: const Icon(Icons.directions_walk),
+              label: Text(l.mapModeWalking),
+            ),
+            ButtonSegment(
+              value: MapMode.driving,
+              icon: const Icon(Icons.directions_car),
+              label: Text(l.mapModeDriving),
+            ),
+          ],
+          selected: {mode},
+          onSelectionChanged: (s) =>
+              ref.read(settingsProvider.notifier).setMapMode(s.first),
+        ),
+      ),
+    );
+  }
+}
+
+class _GhostButton extends ConsumerWidget {
+  const _GhostButton({required this.on});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Tooltip(
+        message: context.l10n.ghostMode,
+        child: Material(
+          color: on ? const Color(0xFFCDB4DB) : Colors.white,
+          shape: const CircleBorder(),
+          elevation: 2,
+          child: InkWell(
+            key: const Key('ghost-toggle'),
+            customBorder: const CircleBorder(),
+            onTap: () => ref.read(settingsProvider.notifier).setGhostMode(!on),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(on ? '👻' : '🙂', style: const TextStyle(fontSize: 22)),
+            ),
+          ),
+        ),
+      );
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge = 0,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final int badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Badge(
+          isLabelVisible: badge > 0,
+          label: Text('$badge'),
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(),
+            elevation: 2,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Icon(icon, color: AppColors.ink),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _Pill(
+          color: Colors.white.withValues(alpha: 0.85),
+          child: Text(label, style: const TextStyle(fontSize: 11)),
+        ),
+      ],
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.child, required this.color});
+
+  final Widget child;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: child,
+      );
+}

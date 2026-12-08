@@ -1,0 +1,450 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Arkada';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get phone => 'Phone number';
+
+  @override
+  String get smsCode => 'SMS code';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get noAccount => 'Don\'t have an account? Sign up';
+
+  @override
+  String get haveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get tabEmail => 'Email';
+
+  @override
+  String get tabPhone => 'Phone';
+
+  @override
+  String get demoAccounts => 'Demo accounts (tap to sign in)';
+
+  @override
+  String demoPassword(Object password) {
+    return 'Demo password: $password';
+  }
+
+  @override
+  String get errorInvalidCredentials => 'Email or password is wrong.';
+
+  @override
+  String get errorEmailInUse => 'This email is already registered.';
+
+  @override
+  String get errorWeakPassword => 'Password must be at least 6 characters.';
+
+  @override
+  String get errorInvalidCode => 'The code is wrong.';
+
+  @override
+  String get errorInvalidPhone => 'Invalid phone number. Use +90 5xx xxx xx xx';
+
+  @override
+  String errorUnknown(Object message) {
+    return 'Something went wrong: $message';
+  }
+
+  @override
+  String get profileSetupTitle => 'Create your profile';
+
+  @override
+  String get displayName => 'Your name';
+
+  @override
+  String get continueBtn => 'Continue';
+
+  @override
+  String get choosePhoto => 'Choose photo';
+
+  @override
+  String get mapModeNormal => 'Normal';
+
+  @override
+  String get mapModeWalking => 'Walking';
+
+  @override
+  String get mapModeDriving => 'Driving';
+
+  @override
+  String get ghostMode => 'Ghost mode';
+
+  @override
+  String get ghostModeOn => 'Ghost mode is on — nobody sees you';
+
+  @override
+  String get ghostModeDesc =>
+      'When on, your location is never sent. Friends see nothing.';
+
+  @override
+  String get friends => 'Friends';
+
+  @override
+  String get meetups => 'Meetups';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get goToFriend => 'Go to them';
+
+  @override
+  String updatedAgo(Object time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get justNow => 'just now';
+
+  @override
+  String minutesAgo(Object n) {
+    return '$n min ago';
+  }
+
+  @override
+  String hoursAgo(Object n) {
+    return '$n h ago';
+  }
+
+  @override
+  String distanceAway(Object distance) {
+    return '$distance away';
+  }
+
+  @override
+  String get locationHidden => 'Location not shared with you';
+
+  @override
+  String get incomingRequests => 'Friend requests';
+
+  @override
+  String get outgoingRequests => 'Sent requests';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get addFriend => 'Add friend';
+
+  @override
+  String get searchHint => 'Email or phone number';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get requestSent =>
+      'Request sent. They must accept before anyone sees a location.';
+
+  @override
+  String get requestAccepted => 'You are now friends!';
+
+  @override
+  String get alreadyFriends => 'You are already friends.';
+
+  @override
+  String get cannotAddSelf => 'You can\'t add yourself.';
+
+  @override
+  String get noResults => 'No user found.';
+
+  @override
+  String get noFriends =>
+      'No friends yet. Add someone with their email or phone.';
+
+  @override
+  String get removeFriend => 'Remove friend';
+
+  @override
+  String removeFriendConfirm(Object name) {
+    return 'Remove $name from your friends? You will stop seeing each other.';
+  }
+
+  @override
+  String get whoSeesMe => 'Who sees my location';
+
+  @override
+  String get whoSeesMeDesc =>
+      'Turn off a friend to stop sharing your location with only them.';
+
+  @override
+  String get sharingOn => 'Can see you';
+
+  @override
+  String get sharingOff => 'Hidden from them';
+
+  @override
+  String get whoSeesMeGhost =>
+      'Ghost mode is on: currently nobody sees your location.';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get turkish => 'Türkçe';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get backgroundSharing => 'Share in background';
+
+  @override
+  String get backgroundSharingDesc =>
+      'Keep sharing while the app is in the background. A notification shows while sharing (Android).';
+
+  @override
+  String permissionStatus(Object status) {
+    return 'Location permission: $status';
+  }
+
+  @override
+  String get permAlways => 'Always';
+
+  @override
+  String get permWhileInUse => 'While using the app';
+
+  @override
+  String get permDenied => 'Denied';
+
+  @override
+  String get permServiceOff => 'Location services are off';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get permTitle => 'Share your location with friends';
+
+  @override
+  String get permBody =>
+      'Arkada shows your location on the map only to friends you have accepted. You can hide from everyone with ghost mode or from a single friend in settings at any time.';
+
+  @override
+  String get permBackgroundTitle => 'Share while the app is closed?';
+
+  @override
+  String get permBackgroundBody =>
+      'So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime.';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get permNeeded =>
+      'Location permission is needed to see yourself on the map.';
+
+  @override
+  String get notifTitle => 'Arkada is sharing your location';
+
+  @override
+  String get notifText =>
+      'Only your accepted friends can see it. Turn on ghost mode to stop.';
+
+  @override
+  String navTitle(Object name) {
+    return 'To $name';
+  }
+
+  @override
+  String get remaining => 'Remaining';
+
+  @override
+  String get eta => 'ETA';
+
+  @override
+  String get arrived => 'You\'ve arrived!';
+
+  @override
+  String get approximateRoute =>
+      'Approximate straight line (add an OpenRouteService key for real roads)';
+
+  @override
+  String get recalculating => 'Calculating route…';
+
+  @override
+  String get walking => 'Walking';
+
+  @override
+  String get driving => 'Driving';
+
+  @override
+  String get endNavigation => 'End';
+
+  @override
+  String get waitingLocation => 'Waiting for locations…';
+
+  @override
+  String get targetLocationUnknown =>
+      'Their location is not available right now.';
+
+  @override
+  String get createMeetup => 'Create meetup point';
+
+  @override
+  String get meetupTitle => 'Title';
+
+  @override
+  String get meetupTitleHint => 'e.g. Coffee ☕';
+
+  @override
+  String get duration => 'Ends after';
+
+  @override
+  String hoursShort(Object n) {
+    return '$n h';
+  }
+
+  @override
+  String get inviteFriends => 'Invite friends';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get meetupCreated => 'Meetup created, invitations sent.';
+
+  @override
+  String invitedBy(Object name) {
+    return 'Invited by $name';
+  }
+
+  @override
+  String get endMeetup => 'End meetup';
+
+  @override
+  String get endMeetupConfirm =>
+      'End this meetup? The pin disappears for everyone.';
+
+  @override
+  String get participants => 'Participants';
+
+  @override
+  String get statusInvited => 'Invited';
+
+  @override
+  String get statusAccepted => 'Coming';
+
+  @override
+  String get statusDeclined => 'Declined';
+
+  @override
+  String get getDirections => 'Get directions';
+
+  @override
+  String get noMeetups =>
+      'No active meetups. Long-press the map to create one.';
+
+  @override
+  String expiresIn(Object time) {
+    return 'Ends in $time';
+  }
+
+  @override
+  String get arrivedShort => 'Arrived';
+
+  @override
+  String get noEta => 'No info yet';
+
+  @override
+  String get selectAtLeastOne => 'Select at least one friend.';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String demoBanner(Object mode) {
+    return 'Demo: $mode';
+  }
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String meetupPin(Object title) {
+    return 'Meetup: $title';
+  }
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get myLocation => 'My location';
+
+  @override
+  String pendingInvites(Object n) {
+    return '$n invitation(s)';
+  }
+
+  @override
+  String lastUploaded(Object time) {
+    return 'Last shared $time';
+  }
+
+  @override
+  String get backgroundActive => 'Background sharing active';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get mapAttribution =>
+      'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors';
+}

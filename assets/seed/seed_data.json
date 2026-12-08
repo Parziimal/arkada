@@ -1,0 +1,43 @@
+{
+  "_comment": "Tek kaynak seed verisi. Hem uygulama içi mock arka uç (lib/demo) hem de Firebase Emulator scriptleri (firebase/scripts) bunu kullanır. offset/from/to: merkeze göre [doğu, kuzey] metre.",
+  "center": { "lat": 40.9876, "lng": 29.0287, "name": "Kadıköy, İstanbul" },
+  "password": "demo1234",
+  "me": "u_demo",
+  "users": [
+    { "uid": "u_demo",   "name": "Demo Kullanıcı", "email": "demo@arkada.app",   "phone": "+905550000000", "emoji": "😎", "color": "#FFB5A7",
+      "movement": { "type": "stationary", "offset": [0, 0] } },
+    { "uid": "u_ayse",   "name": "Ayşe Yılmaz",    "email": "ayse@arkada.app",   "phone": "+905550000001", "emoji": "🌸", "color": "#F9C6D3",
+      "movement": { "type": "circle", "offset": [300, 200], "radiusM": 250, "periodS": 600 } },
+    { "uid": "u_mehmet", "name": "Mehmet Kaya",    "email": "mehmet@arkada.app", "phone": "+905550000002", "emoji": "🚶", "color": "#A8DADC",
+      "movement": { "type": "line", "from": [-900, -400], "to": [500, 450], "periodS": 1200 } },
+    { "uid": "u_zeynep", "name": "Zeynep Demir",   "email": "zeynep@arkada.app", "phone": "+905550000003", "emoji": "📚", "color": "#CDB4DB",
+      "movement": { "type": "stationary", "offset": [-250, 420] } },
+    { "uid": "u_can",    "name": "Can Öztürk",     "email": "can@arkada.app",    "phone": "+905550000004", "emoji": "🚗", "color": "#FFE5A0",
+      "movement": { "type": "circle", "offset": [0, 0], "radiusM": 1400, "periodS": 700 } },
+    { "uid": "u_elif",   "name": "Elif Şahin",     "email": "elif@arkada.app",   "phone": "+905550000005", "emoji": "👻", "color": "#B9FBC0", "ghost": true,
+      "movement": { "type": "stationary", "offset": [600, -300] } },
+    { "uid": "u_selin",  "name": "Selin Arslan",   "email": "selin@arkada.app",  "phone": "+905550000006", "emoji": "🎧", "color": "#BDE0FE",
+      "movement": { "type": "circle", "offset": [-500, -200], "radiusM": 150, "periodS": 400 } },
+    { "uid": "u_deniz",  "name": "Deniz Koç",      "email": "deniz@arkada.app",  "phone": "+905550000007", "emoji": "🌊", "color": "#90DBF4",
+      "movement": { "type": "circle", "offset": [800, 600], "radiusM": 200, "periodS": 500 } },
+    { "uid": "u_burak",  "name": "Burak Aydın",    "email": "burak@arkada.app",  "phone": "+905550000008", "emoji": "⚽", "color": "#FFCFD2",
+      "movement": { "type": "line", "from": [-200, 900], "to": [400, 300], "periodS": 800 } }
+  ],
+  "friendships": [
+    ["u_demo", "u_ayse"],
+    ["u_demo", "u_mehmet"],
+    ["u_demo", "u_zeynep"],
+    ["u_demo", "u_can"],
+    ["u_demo", "u_elif"],
+    ["u_demo", "u_selin"],
+    ["u_ayse", "u_mehmet"]
+  ],
+  "_hidden_comment": "[sahip, arkadaş]: sahip konumunu bu arkadaştan gizliyor (shareLocation=false).",
+  "hidden": [["u_selin", "u_demo"]],
+  "requests": [["u_deniz", "u_demo"]],
+  "_bots_comment": "Botlar (u_demo hariç herkes) kendilerine gelen istekleri ve buluşma davetlerini birkaç saniye sonra otomatik kabul eder.",
+  "meetups": [
+    { "id": "m_kahve", "owner": "u_ayse", "title": "Kahve ☕", "offset": [180, -140], "hours": 3,
+      "invitees": ["u_demo", "u_mehmet"], "accepted": ["u_mehmet"] }
+  ]
+}

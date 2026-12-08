@@ -1,0 +1,485 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../app.dart';
+import '../../core/geo/geo.dart';
+import '../../core/navigation/navigation_session.dart';
+import '../../core/routing/route_service.dart';
+import '../../data/models/meetup.dart';
+import '../../state/location_tracker.dart';
+import '../../state/providers.dart';
+import '../../state/settings_controller.dart';
+import '../../widgets/avatar_renderer.dart';
+import '../../widgets/time_format.dart';
+import '../map/map_layers.dart';
+
+/// Uygulamadan ÇIKMADAN yol tarifi. Hedef bir arkadaş (canlı konum) ya da
+/// bir buluşma noktası olabilir.
+class NavigationScreen extends ConsumerStatefulWidget {
+  const NavigationScreen.friend({super.key, required String uid})
+      : friendUid = uid,
+        meetupId = null;
+
+  const NavigationScreen.meetup({super.key, required String id})
+      : meetupId = id,
+        friendUid = null;
+
+  final String? friendUid;
+  final String? meetupId;
+
+  @override
+  ConsumerState<NavigationScreen> createState() => _NavigationScreenState();
+}
+
+class _NavigationScreenState extends ConsumerState<NavigationScreen> {
+  late final NavigationSession _session;
+  StreamSubscription<NavigationSnapshot>? _sub;
+  NavigationSnapshot _snap = const NavigationSnapshot();
+  MapLibreMapController? _controller;
+  MapLayers? _layers;
+  bool _followMe = true;
+  Timer? _progressTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    final mapMode = ref.read(settingsProvider).mapMode;
+    _session = NavigationSession(
+      routeService: ref.read(routeServiceProvider),
+      mode: mapMode == MapMode.driving ? TravelMode.driving : TravelMode.walking,
+    );
+    _sub = _session.stream.listen((s) {
+      if (!mounted) return;
+      setState(() => _snap = s);
+      _syncMap();
+    });
+    _session.start();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final me = ref.read(locationTrackerProvider).point;
+      if (me != null) _session.updateMe(me);
+      final t = _currentTarget();
+      if (t != null) _session.updateTarget(t);
+    });
+    if (widget.meetupId != null) {
+      _progressTimer = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => _publishMeetupProgress(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _progressTimer?.cancel();
+    _session.dispose();
+    super.dispose();
+  }
+
+  GeoPoint? _currentTarget() {
+    if (widget.friendUid != null) {
+      return ref.read(friendViewProvider(widget.friendUid!))?.location?.point;
+    }
+    final m = _meetup();
+    return m?.point;
+  }
+
+  Meetup? _meetup() {
+    for (final m in ref.read(liveMeetupsProvider)) {
+      if (m.id == widget.meetupId) return m;
+    }
+    return null;
+  }
+
+  Future<void> _publishMeetupProgress() async {
+    final uid = ref.read(currentUidProvider);
+    final id = widget.meetupId;
+    final s = _snap;
+    if (uid == null || id == null || s.remainingM == null) return;
+    try {
+      await ref.read(meetupRepoProvider).publishProgress(
+            id,
+            uid,
+            MeetupProgress(
+              distanceM: s.remainingM!,
+              etaS: s.remainingS ?? 0,
+              updatedAt: DateTime.now(),
+              arrived: s.arrived,
+            ),
+          );
+    } catch (_) {}
+  }
+
+  Future<void> _onStyleLoaded() async {
+    final c = _controller;
+    if (c == null) return;
+    final layers = MapLayers(c);
+    await layers.init();
+    await layers.setBuildings3d(_session.mode == TravelMode.walking);
+    _layers = layers;
+    await _syncMap();
+    await _fitAll();
+  }
+
+  Future<void> _syncMap() async {
+    final layers = _layers;
+    if (layers == null || !layers.ready) return;
+    final myProfile = ref.read(myProfileProvider).value;
+    final me = _snap.me;
+    final target = _snap.target;
+    final people = <PersonMarker>[
+      if (me != null && myProfile != null)
+        PersonMarker(user: myProfile, point: me, isMe: true),
+    ];
+    if (widget.friendUid != null && target != null) {
+      final u = ref.read(friendViewProvider(widget.friendUid!))?.user;
+      if (u != null) people.add(PersonMarker(user: u, point: target));
+    }
+    await layers.setPeople(people);
+    final m = widget.meetupId != null ? _meetup() : null;
+    await layers.setMeetups([
+      if (m != null) MeetupMarker(id: m.id, title: m.title, point: m.point),
+    ]);
+    final route = _snap.route;
+    await layers.setRoute(
+      route == null ? null : [...route.points, ?target],
+      dashed: route?.approximate ?? false,
+    );
+    if (_followMe && me != null) {
+      await _controller?.animateCamera(CameraUpdate.newLatLng(toLatLng(me)));
+    }
+  }
+
+  Future<void> _fitAll() async {
+    final me = _snap.me;
+    final t = _snap.target;
+    if (me == null || t == null) return;
+    _followMe = false;
+    final sw = LatLng(math.min(me.lat, t.lat), math.min(me.lng, t.lng));
+    final ne = LatLng(math.max(me.lat, t.lat), math.max(me.lng, t.lng));
+    await _controller?.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(southwest: sw, northeast: ne),
+        left: 60,
+        right: 60,
+        top: 160,
+        bottom: 260,
+      ),
+    );
+  }
+
+  Future<void> _setMode(TravelMode m) async {
+    await _session.setMode(m);
+    await _layers?.setBuildings3d(m == TravelMode.walking);
+    await _controller?.animateCamera(CameraUpdate.tiltTo(
+      m == TravelMode.walking ? 55 : 0,
+    ));
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    // Kendi konumum ve hedef değiştikçe oturumu besle.
+    ref.listen(locationTrackerProvider.select((s) => s.point), (_, p) {
+      if (p != null) _session.updateMe(p);
+    });
+    if (widget.friendUid != null) {
+      ref.listen(friendViewProvider(widget.friendUid!), (_, v) {
+        final p = v?.location?.point;
+        if (p != null) _session.updateTarget(p);
+      });
+    } else {
+      ref.listen(liveMeetupsProvider, (_, _) {
+        final m = _meetup();
+        if (m != null) _session.updateTarget(m.point);
+      });
+    }
+
+    final name = widget.friendUid != null
+        ? ref.watch(friendViewProvider(widget.friendUid!))?.user?.displayName ?? ''
+        : _meetup()?.title ?? '';
+    final targetUser = widget.friendUid != null
+        ? ref.watch(friendViewProvider(widget.friendUid!))?.user
+        : null;
+    final style = ref.watch(mapStyleProvider);
+    final start = _snap.me ??
+        ref.read(locationTrackerProvider).point ??
+        ref.read(backendProvider).seed?.center ??
+        const GeoPoint(41.0082, 28.9784);
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          MapLibreMap(
+            styleString: style,
+            initialCameraPosition: CameraPosition(
+              target: toLatLng(start),
+              zoom: 16,
+              tilt: _session.mode == TravelMode.walking ? 55 : 0,
+            ),
+            onMapCreated: (c) => _controller = c,
+            onStyleLoadedCallback: _onStyleLoaded,
+            onCameraTrackingDismissed: () => _followMe = false,
+            onMapClick: (_, _) => setState(() => _followMe = false),
+            trackCameraPosition: true,
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  _TopBar(
+                    title: l.navTitle(name),
+                    avatar: targetUser,
+                    step: _snap.nextStep?.instruction,
+                    onClose: () => Navigator.of(context).pop(),
+                  ),
+                  if (_snap.approximate)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _InfoChip(text: l.approximateRoute),
+                    ),
+                  const Spacer(),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FloatingActionButton.small(
+                          heroTag: 'fit',
+                          backgroundColor: Colors.white,
+                          onPressed: _fitAll,
+                          child: const Icon(Icons.zoom_out_map),
+                        ),
+                        FloatingActionButton.small(
+                          heroTag: 'follow',
+                          backgroundColor: Colors.white,
+                          onPressed: () {
+                            setState(() => _followMe = true);
+                            _syncMap();
+                          },
+                          child: const Icon(Icons.my_location),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _BottomPanel(
+                    snap: _snap,
+                    mode: _session.mode,
+                    onMode: _setMode,
+                    onEnd: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.title,
+    required this.onClose,
+    this.avatar,
+    this.step,
+  });
+
+  final String title;
+  final VoidCallback onClose;
+  final dynamic avatar;
+  final String? step;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      elevation: 3,
+      borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+        child: Row(
+          children: [
+            IconButton(onPressed: onClose, icon: const Icon(Icons.arrow_back)),
+            if (avatar != null) UserAvatar(user: avatar, radius: 18),
+            if (avatar == null) const Text('📍', style: TextStyle(fontSize: 26)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (step != null && step!.isNotEmpty)
+                    Text(
+                      step!,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF3D6),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(text, style: const TextStyle(fontSize: 12)),
+      );
+}
+
+class _BottomPanel extends StatelessWidget {
+  const _BottomPanel({
+    required this.snap,
+    required this.mode,
+    required this.onMode,
+    required this.onEnd,
+  });
+
+  final NavigationSnapshot snap;
+  final TravelMode mode;
+  final ValueChanged<TravelMode> onMode;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final lang = context.lang;
+    Widget body;
+    if (snap.arrived) {
+      body = Text(
+        '🎉 ${l.arrived}',
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+      );
+    } else if (snap.me == null || snap.target == null) {
+      body = Text(snap.target == null && snap.me != null
+          ? l.targetLocationUnknown
+          : l.waitingLocation);
+    } else {
+      final eta = DateTime.now().add(
+        Duration(seconds: (snap.remainingS ?? 0).round()),
+      );
+      body = Row(
+        children: [
+          Expanded(
+            child: _Metric(
+              label: l.remaining,
+              value: formatDistance(snap.remainingM ?? 0, locale: lang),
+            ),
+          ),
+          Expanded(
+            child: _Metric(
+              label: l.eta,
+              value: formatDuration(snap.remainingS ?? 0, locale: lang),
+              sub: TimeOfDay.fromDateTime(eta).format(context),
+            ),
+          ),
+        ],
+      );
+    }
+    return Material(
+      color: Colors.white,
+      elevation: 4,
+      borderRadius: BorderRadius.circular(28),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            body,
+            if (snap.calculating)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l.recalculating,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: SegmentedButton<TravelMode>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                        value: TravelMode.walking,
+                        icon: const Icon(Icons.directions_walk),
+                        label: Text(l.walking),
+                      ),
+                      ButtonSegment(
+                        value: TravelMode.driving,
+                        icon: const Icon(Icons.directions_car),
+                        label: Text(l.driving),
+                      ),
+                    ],
+                    selected: {mode},
+                    onSelectionChanged: (s) => onMode(s.first),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.pink.withValues(alpha: 0.25),
+                  ),
+                  onPressed: onEnd,
+                  child: Text(l.endNavigation),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value, this.sub});
+
+  final String label;
+  final String value;
+  final String? sub;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          if (sub != null) Text(sub!, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      );
+}

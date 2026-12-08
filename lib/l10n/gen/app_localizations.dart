@@ -1,0 +1,920 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arkada'**
+  String get appTitle;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUp;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phone;
+
+  /// No description provided for @smsCode.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS code'**
+  String get smsCode;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account? Sign up'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get haveAccount;
+
+  /// No description provided for @tabEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get tabEmail;
+
+  /// No description provided for @tabPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get tabPhone;
+
+  /// No description provided for @demoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo accounts (tap to sign in)'**
+  String get demoAccounts;
+
+  /// No description provided for @demoPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo password: {password}'**
+  String demoPassword(Object password);
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is wrong.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered.'**
+  String get errorEmailInUse;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong.'**
+  String get errorInvalidCode;
+
+  /// No description provided for @errorInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid phone number. Use +90 5xx xxx xx xx'**
+  String get errorInvalidPhone;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {message}'**
+  String errorUnknown(Object message);
+
+  /// No description provided for @profileSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your profile'**
+  String get profileSetupTitle;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get displayName;
+
+  /// No description provided for @continueBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueBtn;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get choosePhoto;
+
+  /// No description provided for @mapModeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get mapModeNormal;
+
+  /// No description provided for @mapModeWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get mapModeWalking;
+
+  /// No description provided for @mapModeDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving'**
+  String get mapModeDriving;
+
+  /// No description provided for @ghostMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost mode'**
+  String get ghostMode;
+
+  /// No description provided for @ghostModeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost mode is on — nobody sees you'**
+  String get ghostModeOn;
+
+  /// No description provided for @ghostModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your location is never sent. Friends see nothing.'**
+  String get ghostModeDesc;
+
+  /// No description provided for @friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friends;
+
+  /// No description provided for @meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetups'**
+  String get meetups;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @goToFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to them'**
+  String get goToFriend;
+
+  /// No description provided for @updatedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String updatedAgo(Object time);
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min ago'**
+  String minutesAgo(Object n);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h ago'**
+  String hoursAgo(Object n);
+
+  /// No description provided for @distanceAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} away'**
+  String distanceAway(Object distance);
+
+  /// No description provided for @locationHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not shared with you'**
+  String get locationHidden;
+
+  /// No description provided for @incomingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests'**
+  String get incomingRequests;
+
+  /// No description provided for @outgoingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent requests'**
+  String get outgoingRequests;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get addFriend;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or phone number'**
+  String get searchHint;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. They must accept before anyone sees a location.'**
+  String get requestSent;
+
+  /// No description provided for @requestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now friends!'**
+  String get requestAccepted;
+
+  /// No description provided for @alreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already friends.'**
+  String get alreadyFriends;
+
+  /// No description provided for @cannotAddSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add yourself.'**
+  String get cannotAddSelf;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No user found.'**
+  String get noResults;
+
+  /// No description provided for @noFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Add someone with their email or phone.'**
+  String get noFriends;
+
+  /// No description provided for @removeFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get removeFriend;
+
+  /// No description provided for @removeFriendConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your friends? You will stop seeing each other.'**
+  String removeFriendConfirm(Object name);
+
+  /// No description provided for @whoSeesMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees my location'**
+  String get whoSeesMe;
+
+  /// No description provided for @whoSeesMeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off a friend to stop sharing your location with only them.'**
+  String get whoSeesMeDesc;
+
+  /// No description provided for @sharingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Can see you'**
+  String get sharingOn;
+
+  /// No description provided for @sharingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from them'**
+  String get sharingOff;
+
+  /// No description provided for @whoSeesMeGhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost mode is on: currently nobody sees your location.'**
+  String get whoSeesMeGhost;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @turkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get turkish;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @backgroundSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Share in background'**
+  String get backgroundSharing;
+
+  /// No description provided for @backgroundSharingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep sharing while the app is in the background. A notification shows while sharing (Android).'**
+  String get backgroundSharingDesc;
+
+  /// No description provided for @permissionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission: {status}'**
+  String permissionStatus(Object status);
+
+  /// No description provided for @permAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get permAlways;
+
+  /// No description provided for @permWhileInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'While using the app'**
+  String get permWhileInUse;
+
+  /// No description provided for @permDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get permDenied;
+
+  /// No description provided for @permServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are off'**
+  String get permServiceOff;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @permTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location with friends'**
+  String get permTitle;
+
+  /// No description provided for @permBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Arkada shows your location on the map only to friends you have accepted. You can hide from everyone with ghost mode or from a single friend in settings at any time.'**
+  String get permBody;
+
+  /// No description provided for @permBackgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share while the app is closed?'**
+  String get permBackgroundTitle;
+
+  /// No description provided for @permBackgroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime.'**
+  String get permBackgroundBody;
+
+  /// No description provided for @allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allow;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @permNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is needed to see yourself on the map.'**
+  String get permNeeded;
+
+  /// No description provided for @notifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arkada is sharing your location'**
+  String get notifTitle;
+
+  /// No description provided for @notifText.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your accepted friends can see it. Turn on ghost mode to stop.'**
+  String get notifText;
+
+  /// No description provided for @navTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String navTitle(Object name);
+
+  /// No description provided for @remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get remaining;
+
+  /// No description provided for @eta.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA'**
+  String get eta;
+
+  /// No description provided for @arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve arrived!'**
+  String get arrived;
+
+  /// No description provided for @approximateRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate straight line (add an OpenRouteService key for real roads)'**
+  String get approximateRoute;
+
+  /// No description provided for @recalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating route…'**
+  String get recalculating;
+
+  /// No description provided for @walking.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get walking;
+
+  /// No description provided for @driving.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving'**
+  String get driving;
+
+  /// No description provided for @endNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get endNavigation;
+
+  /// No description provided for @waitingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for locations…'**
+  String get waitingLocation;
+
+  /// No description provided for @targetLocationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Their location is not available right now.'**
+  String get targetLocationUnknown;
+
+  /// No description provided for @createMeetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create meetup point'**
+  String get createMeetup;
+
+  /// No description provided for @meetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get meetupTitle;
+
+  /// No description provided for @meetupTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Coffee ☕'**
+  String get meetupTitleHint;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends after'**
+  String get duration;
+
+  /// No description provided for @hoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String hoursShort(Object n);
+
+  /// No description provided for @inviteFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get inviteFriends;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @meetupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup created, invitations sent.'**
+  String get meetupCreated;
+
+  /// No description provided for @invitedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited by {name}'**
+  String invitedBy(Object name);
+
+  /// No description provided for @endMeetup.
+  ///
+  /// In en, this message translates to:
+  /// **'End meetup'**
+  String get endMeetup;
+
+  /// No description provided for @endMeetupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'End this meetup? The pin disappears for everyone.'**
+  String get endMeetupConfirm;
+
+  /// No description provided for @participants.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get participants;
+
+  /// No description provided for @statusInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get statusInvited;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming'**
+  String get statusAccepted;
+
+  /// No description provided for @statusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get statusDeclined;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get getDirections;
+
+  /// No description provided for @noMeetups.
+  ///
+  /// In en, this message translates to:
+  /// **'No active meetups. Long-press the map to create one.'**
+  String get noMeetups;
+
+  /// No description provided for @expiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends in {time}'**
+  String expiresIn(Object time);
+
+  /// No description provided for @arrivedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get arrivedShort;
+
+  /// No description provided for @noEta.
+  ///
+  /// In en, this message translates to:
+  /// **'No info yet'**
+  String get noEta;
+
+  /// No description provided for @selectAtLeastOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one friend.'**
+  String get selectAtLeastOne;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: {mode}'**
+  String demoBanner(Object mode);
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @meetupPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup: {title}'**
+  String meetupPin(Object title);
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @pendingInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} invitation(s)'**
+  String pendingInvites(Object n);
+
+  /// No description provided for @lastUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Last shared {time}'**
+  String lastUploaded(Object time);
+
+  /// No description provided for @backgroundActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Background sharing active'**
+  String get backgroundActive;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors'**
+  String get mapAttribution;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'tr':
+      return AppLocalizationsTr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,146 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+
+import '../geo/geo.dart';
+import 'upload_policy.dart';
+
+enum LocationAccess {
+  /// Konum servisi (GPS) kapalı.
+  serviceDisabled,
+  denied,
+  deniedForever,
+  whileInUse,
+  always,
+}
+
+/// Cihaz konumu soyutlaması (testlerde sahtesi kullanılır).
+abstract class LocationSource {
+  Future<LocationAccess> checkAccess();
+
+  /// Sistemin izin diyaloğunu gösterir. Önce "uygulama kullanılırken"; zaten
+  /// verilmişse ve [background] true ise "her zaman" istenir (Android 11+ bunu
+  /// ayarlar sayfasına yönlendirerek yapar).
+  Future<LocationAccess> requestAccess({bool background = false});
+
+  Future<void> openSettings();
+
+  Future<LocationSample?> current();
+
+  /// [background]: Android'de ön plan servisi bildirimiyle arka planda da
+  /// konum alınır; iOS'ta arka plan konum güncellemeleri açılır.
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  });
+}
+
+class GeolocatorLocationSource implements LocationSource {
+  const GeolocatorLocationSource();
+
+  static LocationAccess _map(LocationPermission p) => switch (p) {
+        LocationPermission.always => LocationAccess.always,
+        LocationPermission.whileInUse => LocationAccess.whileInUse,
+        LocationPermission.deniedForever => LocationAccess.deniedForever,
+        _ => LocationAccess.denied,
+      };
+
+  @override
+  Future<LocationAccess> checkAccess() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      return LocationAccess.serviceDisabled;
+    }
+    return _map(await Geolocator.checkPermission());
+  }
+
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async {
+    final current = await Geolocator.checkPermission();
+    if (current == LocationPermission.deniedForever) {
+      return LocationAccess.deniedForever;
+    }
+    if (current == LocationPermission.whileInUse && background) {
+      // Android 10+: ikinci istek arka plan iznini ister; 11+ ayarlara gönderir.
+      final p = await Geolocator.requestPermission();
+      if (p == LocationPermission.whileInUse && !kIsWeb && Platform.isAndroid) {
+        await Geolocator.openAppSettings();
+      }
+      return _map(await Geolocator.checkPermission());
+    }
+    if (current == LocationPermission.denied) {
+      return _map(await Geolocator.requestPermission());
+    }
+    return _map(current);
+  }
+
+  @override
+  Future<void> openSettings() async {
+    await Geolocator.openAppSettings();
+  }
+
+  static LocationSample _sample(Position p) => LocationSample(
+        point: GeoPoint(p.latitude, p.longitude),
+        time: p.timestamp,
+        speedMps: p.speed < 0 ? 0 : p.speed,
+        accuracyM: p.accuracy,
+        heading: p.heading < 0 ? 0 : p.heading,
+      );
+
+  @override
+  Future<LocationSample?> current() async {
+    try {
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null) return _sample(last);
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      return _sample(p);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) {
+    final LocationSettings settings;
+    if (!kIsWeb && Platform.isAndroid) {
+      settings = AndroidSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: distanceFilterM,
+        intervalDuration: const Duration(seconds: 5),
+        foregroundNotificationConfig: background
+            ? ForegroundNotificationConfig(
+                notificationTitle: notificationTitle,
+                notificationText: notificationText,
+                enableWakeLock: false,
+                setOngoing: true,
+              )
+            : null,
+      );
+    } else if (!kIsWeb && Platform.isIOS) {
+      settings = AppleSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: distanceFilterM,
+        activityType: ActivityType.other,
+        pauseLocationUpdatesAutomatically: true,
+        allowBackgroundLocationUpdates: background,
+        showBackgroundLocationIndicator: background,
+      );
+    } else {
+      settings = LocationSettings(distanceFilter: distanceFilterM);
+    }
+    return Geolocator.getPositionStream(locationSettings: settings).map(_sample);
+  }
+}

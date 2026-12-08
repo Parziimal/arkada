@@ -1,0 +1,204 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../data/models/app_user.dart';
+
+/// Uid'den deterministik pastel renk.
+Color pastelColorFor(String seed) {
+  const colors = [
+    Color(0xFFFFB5A7),
+    Color(0xFFF9C6D3),
+    Color(0xFFA8DADC),
+    Color(0xFFCDB4DB),
+    Color(0xFFFFE5A0),
+    Color(0xFFB9FBC0),
+    Color(0xFFBDE0FE),
+    Color(0xFF90DBF4),
+  ];
+  var h = 0;
+  for (final c in seed.codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return colors[h % colors.length];
+}
+
+Color avatarColor(AppUser u) =>
+    u.colorValue != null ? Color(u.colorValue!) : pastelColorFor(u.uid);
+
+/// Haritada kullanılacak yuvarlak avatar PNG'si üretir:
+/// beyaz kenarlık + yumuşak gölge + fotoğraf / emoji / baş harfler.
+class AvatarRenderer {
+  static const double size = 128;
+
+  static Future<Uint8List> render(
+    AppUser user, {
+    bool faded = false,
+    bool highlight = false,
+  }) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    const s = size;
+    const center = Offset(s / 2, s / 2 - 4);
+    const radius = s / 2 - 14;
+
+    // Gölge
+    canvas.drawCircle(
+      center.translate(0, 4),
+      radius + 6,
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    // Kenarlık
+    canvas.drawCircle(
+      center,
+      radius + 6,
+      Paint()..color = highlight ? const Color(0xFFFF8FAB) : Colors.white,
+    );
+    // Küçük işaretçi üçgeni (altta)
+    final tri = Path()
+      ..moveTo(s / 2 - 10, s / 2 + radius - 2)
+      ..lineTo(s / 2 + 10, s / 2 + radius - 2)
+      ..lineTo(s / 2, s / 2 + radius + 12)
+      ..close();
+    canvas.drawPath(
+      tri,
+      Paint()..color = highlight ? const Color(0xFFFF8FAB) : Colors.white,
+    );
+
+    final bg = avatarColor(user);
+    canvas.drawCircle(center, radius, Paint()..color = bg);
+
+    ui.Image? photo;
+    if (user.photoBase64 != null && user.photoBase64!.isNotEmpty) {
+      try {
+        final codec =
+            await ui.instantiateImageCodec(base64Decode(user.photoBase64!));
+        photo = (await codec.getNextFrame()).image;
+      } catch (_) {
+        photo = null;
+      }
+    }
+
+    if (photo != null) {
+      canvas.save();
+      canvas.clipPath(
+        Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+      );
+      final src = Rect.fromLTWH(
+        0,
+        0,
+        photo.width.toDouble(),
+        photo.height.toDouble(),
+      );
+      final side = src.shortestSide;
+      final crop = Rect.fromCenter(
+        center: src.center,
+        width: side,
+        height: side,
+      );
+      canvas.drawImageRect(
+        photo,
+        crop,
+        Rect.fromCircle(center: center, radius: radius),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+      canvas.restore();
+    } else {
+      final text = (user.emoji?.isNotEmpty ?? false) ? user.emoji! : user.initials;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontSize: user.emoji != null ? 46 : 38,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF5B4B63),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    if (faded) {
+      canvas.drawCircle(
+        center,
+        radius + 6,
+        Paint()..color = Colors.white.withValues(alpha: 0.45),
+      );
+    }
+
+    final picture = recorder.endRecording();
+    final img = await picture.toImage(s.toInt(), s.toInt());
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
+
+  /// Buluşma pini: yuvarlak pastel damla + emoji.
+  static Future<Uint8List> renderMeetupPin() async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    const s = size;
+    final path = Path()
+      ..addOval(Rect.fromCircle(center: const Offset(s / 2, s / 2 - 12), radius: 38))
+      ..moveTo(s / 2 - 22, s / 2 + 14)
+      ..lineTo(s / 2, s - 6)
+      ..lineTo(s / 2 + 22, s / 2 + 14)
+      ..close();
+    canvas.drawShadow(path, Colors.black, 4, false);
+    canvas.drawPath(path, Paint()..color = const Color(0xFFFF8FAB));
+    canvas.drawCircle(
+      const Offset(s / 2, s / 2 - 12),
+      30,
+      Paint()..color = Colors.white,
+    );
+    final tp = TextPainter(
+      text: const TextSpan(text: '📍', style: TextStyle(fontSize: 32)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(s / 2 - tp.width / 2, s / 2 - 12 - tp.height / 2));
+    final img = await recorder.endRecording().toImage(s.toInt(), s.toInt());
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
+}
+
+/// Flutter arayüzü için avatar widget'ı.
+class UserAvatar extends StatelessWidget {
+  const UserAvatar({super.key, required this.user, this.radius = 22});
+
+  final AppUser? user;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = user;
+    if (u == null) {
+      return CircleAvatar(radius: radius, child: const Icon(Icons.person));
+    }
+    ImageProvider? image;
+    if (u.photoBase64 != null && u.photoBase64!.isNotEmpty) {
+      try {
+        image = MemoryImage(base64Decode(u.photoBase64!));
+      } catch (_) {}
+    }
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: avatarColor(u),
+      backgroundImage: image,
+      child: image == null
+          ? Text(
+              u.emoji ?? u.initials,
+              style: TextStyle(
+                fontSize: radius * (u.emoji != null ? 0.95 : 0.8),
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF5B4B63),
+              ),
+            )
+          : null,
+    );
+  }
+}

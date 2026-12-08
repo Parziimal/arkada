@@ -1,0 +1,174 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/geo/geo.dart';
+import '../core/location/location_source.dart';
+import '../core/location/sharing_engine.dart';
+import '../core/location/upload_policy.dart';
+import '../data/models/user_location.dart';
+import 'providers.dart';
+import 'settings_controller.dart';
+
+class TrackerState {
+  const TrackerState({
+    this.me,
+    this.access,
+    this.tracking = false,
+    this.background = false,
+    this.lastUploadAt,
+  });
+
+  final LocationSample? me;
+  final LocationAccess? access;
+  final bool tracking;
+  final bool background;
+  final DateTime? lastUploadAt;
+
+  GeoPoint? get point => me?.point;
+
+  bool get hasPermission =>
+      access == LocationAccess.whileInUse || access == LocationAccess.always;
+
+  TrackerState copyWith({
+    LocationSample? me,
+    LocationAccess? access,
+    bool? tracking,
+    bool? background,
+    DateTime? lastUploadAt,
+  }) =>
+      TrackerState(
+        me: me ?? this.me,
+        access: access ?? this.access,
+        tracking: tracking ?? this.tracking,
+        background: background ?? this.background,
+        lastUploadAt: lastUploadAt ?? this.lastUploadAt,
+      );
+}
+
+/// Kendi konumumu izler, pil dostu politikayla Firestore'a yükler,
+/// hayalet modda hiçbir şey göndermez.
+class LocationTracker extends Notifier<TrackerState> {
+  StreamSubscription<LocationSample>? _sub;
+  Timer? _heartbeat;
+  late SharingEngine _engine;
+  String notificationTitle = 'Arkada';
+  String notificationText = '';
+  bool? _streamStationary;
+
+  LocationSource get _source => ref.read(locationSourceProvider);
+
+  @override
+  TrackerState build() {
+    _engine = SharingEngine(publish: _publish, clear: _clear);
+    _engine.setGhost(ref.read(settingsProvider).ghostMode);
+    ref.listen(settingsProvider.select((s) => s.ghostMode), (_, ghost) async {
+      await _engine.setGhost(ghost);
+      final uid = ref.read(currentUidProvider);
+      if (uid != null) {
+        unawaited(ref.read(userRepoProvider).setGhostMode(uid, ghost));
+      }
+      if (state.tracking) _restart();
+    });
+    ref.listen(settingsProvider.select((s) => s.backgroundSharing), (_, _) {
+      if (state.tracking) _restart();
+    });
+    ref.onDispose(_stop);
+    return const TrackerState();
+  }
+
+  Future<void> _publish(LocationSample s) async {
+    final uid = ref.read(currentUidProvider);
+    if (uid == null) return;
+    await ref.read(locationRepoProvider).publish(UserLocation(
+          uid: uid,
+          point: s.point,
+          updatedAt: s.time,
+          accuracyM: s.accuracyM,
+          heading: s.heading,
+          speedMps: s.speedMps,
+        ));
+    state = state.copyWith(lastUploadAt: DateTime.now());
+  }
+
+  Future<void> _clear() async {
+    final uid = ref.read(currentUidProvider);
+    if (uid == null) return;
+    try {
+      await ref.read(locationRepoProvider).clear(uid);
+    } catch (_) {}
+  }
+
+  Future<LocationAccess> refreshAccess() async {
+    final a = await _source.checkAccess();
+    state = state.copyWith(access: a);
+    return a;
+  }
+
+  /// İzin verildikten sonra çağrılır.
+  Future<void> start() async {
+    final access = await refreshAccess();
+    if (!state.hasPermission) {
+      state = state.copyWith(access: access, tracking: false);
+      return;
+    }
+    final first = await _source.current();
+    if (first != null) await _onSample(first);
+    _restart();
+  }
+
+  bool get _wantsBackground {
+    final s = ref.read(settingsProvider);
+    // Hayalet modda arka plana gerek yok: hiçbir şey gönderilmiyor.
+    return !s.ghostMode && s.backgroundSharing;
+  }
+
+  void _restart() {
+    _sub?.cancel();
+    final background = _wantsBackground;
+    final stationary = _engine.isStationary;
+    _streamStationary = stationary;
+    _sub = _source
+        .samples(
+          background: background,
+          distanceFilterM:
+              _engine.policy.distanceFilterFor(stationary: stationary),
+          notificationTitle: notificationTitle,
+          notificationText: notificationText,
+        )
+        .listen(_onSample, onError: (_) {});
+    _heartbeat?.cancel();
+    _heartbeat = Timer.periodic(const Duration(minutes: 1), (_) async {
+      await _engine.heartbeat();
+      // Hareketsizlik durumu değiştiyse mesafe filtresini güncelle.
+      if (_engine.isStationary != _streamStationary) _restart();
+    });
+    state = state.copyWith(tracking: true, background: background);
+  }
+
+  Future<void> _onSample(LocationSample s) async {
+    state = state.copyWith(me: s);
+    unawaited(ref.read(backendProvider).demoWorld?.recenterIfFar(s.point));
+    try {
+      await _engine.onSample(s);
+    } catch (_) {
+      // Ağ hatası: bir sonraki örnekte tekrar denenir.
+    }
+  }
+
+  /// Testler ve demo için: konumu elle ayarla.
+  Future<void> injectSample(LocationSample s) => _onSample(s);
+
+  void _stop() {
+    _sub?.cancel();
+    _heartbeat?.cancel();
+  }
+
+  Future<void> stop() async {
+    _stop();
+    state = state.copyWith(tracking: false);
+  }
+}
+
+final locationTrackerProvider =
+    NotifierProvider<LocationTracker, TrackerState>(LocationTracker.new);

@@ -1,0 +1,168 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/auth/auth_service.dart';
+import '../core/backend/backend.dart';
+import '../core/config/app_config.dart';
+import '../core/location/location_source.dart';
+import '../core/map_style/map_style.dart';
+import '../core/routing/fallback_route_service.dart';
+import '../core/routing/route_service.dart';
+import '../data/models/app_user.dart';
+import '../data/models/friendship.dart';
+import '../data/models/meetup.dart';
+import '../data/models/user_location.dart';
+import '../data/repositories/friend_repository.dart';
+import '../data/repositories/location_repository.dart';
+import '../data/repositories/meetup_repository.dart';
+import '../data/repositories/user_repository.dart';
+import 'settings_controller.dart';
+
+/// main() içinde override edilir.
+final backendProvider = Provider<Backend>((ref) => throw UnimplementedError());
+
+final sharedPrefsProvider =
+    Provider<SharedPreferences>((ref) => throw UnimplementedError());
+
+final configProvider = Provider<AppConfig>((ref) => ref.watch(backendProvider).config);
+
+final authServiceProvider = Provider<AuthService>((ref) => ref.watch(backendProvider).auth);
+
+final locationSourceProvider =
+    Provider<LocationSource>((ref) => const GeolocatorLocationSource());
+
+final authStateProvider = StreamProvider<AuthUser?>(
+  (ref) => ref.watch(authServiceProvider).authStateChanges(),
+);
+
+/// Oturum açık kullanıcının uid'i (yoksa null).
+final currentUidProvider = Provider<String?>(
+  (ref) => ref.watch(authStateProvider).value?.uid,
+);
+
+final userRepoProvider =
+    Provider((ref) => UserRepository(ref.watch(backendProvider).db));
+final friendRepoProvider =
+    Provider((ref) => FriendRepository(ref.watch(backendProvider).db));
+final locationRepoProvider =
+    Provider((ref) => LocationRepository(ref.watch(backendProvider).db));
+final meetupRepoProvider =
+    Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
+
+final routeServiceProvider = Provider<RouteService>((ref) {
+  final lang = ref.watch(settingsProvider).localeCode;
+  return createRouteService(ref.watch(configProvider), language: lang);
+});
+
+final mapStyleProvider = Provider<String>((ref) {
+  final source = TileSource.fromConfig(ref.watch(configProvider).tileSource);
+  return MapStyleBuilder(source: source).buildJson();
+});
+
+final myProfileProvider = StreamProvider<AppUser?>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(null);
+  return ref.watch(userRepoProvider).watchUser(uid);
+});
+
+final userProfileProvider = StreamProvider.family<AppUser?, String>(
+  (ref, uid) => ref.watch(userRepoProvider).watchUser(uid),
+);
+
+/// Benim arkadaşlık belgelerim (shareLocation = benim onlarla paylaşımım).
+final friendsProvider = StreamProvider<List<Friendship>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(friendRepoProvider).watchFriends(uid);
+});
+
+final friendLocationProvider = StreamProvider.family<UserLocation?, String>(
+  (ref, uid) => ref.watch(locationRepoProvider).watch(uid),
+);
+
+final incomingRequestsProvider = StreamProvider<List<FriendRequest>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(friendRepoProvider).watchIncoming(uid);
+});
+
+final outgoingRequestsProvider = StreamProvider<List<FriendRequest>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(friendRepoProvider).watchOutgoing(uid);
+});
+
+/// Dakikada bir tetiklenir; süresi dolan buluşma pinlerinin kaybolması için.
+final minuteTickerProvider = StreamProvider<DateTime>(
+  (ref) => Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now()),
+);
+
+/// Aktif ve süresi dolmamış buluşmalarım (davetli olduklarım dahil).
+final meetupsProvider = StreamProvider<List<Meetup>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(meetupRepoProvider).watchMine(uid);
+});
+
+final liveMeetupsProvider = Provider<List<Meetup>>((ref) {
+  ref.watch(minuteTickerProvider);
+  final now = DateTime.now();
+  final list = ref.watch(meetupsProvider).value ?? const [];
+  return list.where((m) => m.isLive(now)).toList()
+    ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
+});
+
+/// Haritada pini görünecek buluşmalar: kabul ettiklerim (ve sahibi olduklarım).
+final acceptedMeetupsProvider = Provider<List<Meetup>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return const [];
+  return ref
+      .watch(liveMeetupsProvider)
+      .where((m) => m.statusOf(uid) == ParticipantStatus.accepted)
+      .toList();
+});
+
+final pendingInvitesCountProvider = Provider<int>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return 0;
+  return ref
+      .watch(liveMeetupsProvider)
+      .where((m) => m.statusOf(uid) == ParticipantStatus.invited)
+      .length;
+});
+
+/// Bir arkadaşın profil + konum + arkadaşlık bilgisi.
+class FriendView {
+  const FriendView({required this.link, this.user, this.location});
+
+  final Friendship link;
+  final AppUser? user;
+
+  /// null: konum yok (hayalet mod / benimle paylaşmıyor / henüz yok).
+  final UserLocation? location;
+
+  String get uid => link.friendUid;
+
+  /// 15 dakikadan eski konum soluk gösterilir.
+  bool isStale(DateTime now) =>
+      location != null && now.difference(location!.updatedAt).inMinutes >= 15;
+}
+
+final friendViewsProvider = Provider<List<FriendView>>((ref) {
+  final friends = ref.watch(friendsProvider).value ?? const [];
+  return [
+    for (final f in friends)
+      FriendView(
+        link: f,
+        user: ref.watch(userProfileProvider(f.friendUid)).value,
+        location: ref.watch(friendLocationProvider(f.friendUid)).value,
+      ),
+  ]..sort((a, b) => (a.user?.displayName ?? '').compareTo(b.user?.displayName ?? ''));
+});
+
+final friendViewProvider = Provider.family<FriendView?, String>((ref, uid) {
+  for (final f in ref.watch(friendViewsProvider)) {
+    if (f.uid == uid) return f;
+  }
+  return null;
+});

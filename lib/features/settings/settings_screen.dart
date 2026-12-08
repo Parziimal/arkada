@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/config/app_config.dart';
+import '../../state/location_tracker.dart';
+import '../../state/providers.dart';
+import '../../state/settings_controller.dart';
+import '../../widgets/time_format.dart';
+import '../sharing/permission_flow.dart';
+import 'language_toggle.dart';
+import 'photo_picker.dart';
+import 'visibility_screen.dart';
+
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(locationTrackerProvider.notifier).refreshAccess();
+  }
+
+  Future<void> _editName(String current) async {
+    final c = TextEditingController(text: current);
+    final l = context.l10n;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.displayName),
+        content: TextField(controller: c, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, c.text.trim()),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+    final me = ref.read(myProfileProvider).value;
+    if (name != null && name.isNotEmpty && me != null) {
+      await ref.read(userRepoProvider).saveProfile(me.copyWith(displayName: name));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final me = ref.watch(myProfileProvider).value;
+    final tracker = ref.watch(locationTrackerProvider);
+    final backend = ref.watch(backendProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.settings)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (me != null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    PhotoPickerAvatar(
+                      user: me,
+                      onPicked: (b64) => ref
+                          .read(userRepoProvider)
+                          .saveProfile(me.copyWith(photoBase64: b64)),
+                    ),
+                    ListTile(
+                      title: Text(me.displayName),
+                      subtitle: Text(me.email ?? me.phone ?? ''),
+                      trailing: const Icon(Icons.edit_outlined),
+                      onTap: () => _editName(me.displayName),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  key: const Key('ghost-switch'),
+                  secondary: const Text('👻', style: TextStyle(fontSize: 24)),
+                  title: Text(l.ghostMode),
+                  subtitle: Text(l.ghostModeDesc),
+                  value: settings.ghostMode,
+                  onChanged: (v) =>
+                      ref.read(settingsProvider.notifier).setGhostMode(v),
+                ),
+                ListTile(
+                  key: const Key('who-sees-me'),
+                  leading: const Icon(Icons.visibility_outlined),
+                  title: Text(l.whoSeesMe),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const VisibilityScreen()),
+                  ),
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.nightlight_outlined),
+                  title: Text(l.backgroundSharing),
+                  subtitle: Text(l.backgroundSharingDesc),
+                  value: settings.backgroundSharing,
+                  onChanged: (v) async {
+                    ref.read(settingsProvider.notifier).setBackgroundSharing(v);
+                    if (v) {
+                      await ref
+                          .read(locationSourceProvider)
+                          .requestAccess(background: true);
+                      await ref.read(locationTrackerProvider.notifier).refreshAccess();
+                    }
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.my_location_outlined),
+                  title: Text(l.permissionStatus(accessLabel(context, tracker.access))),
+                  subtitle: tracker.lastUploadAt == null
+                      ? null
+                      : Text(l.lastUploaded(timeAgo(context, tracker.lastUploadAt!))),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      await runPermissionFlow(context, ref);
+                      await ref.read(locationTrackerProvider.notifier).start();
+                    },
+                    child: Text(l.openSettings),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.translate),
+              title: Text(l.language),
+              trailing: const LanguageToggle(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(l.about),
+                  subtitle: Text(
+                    '${l.mapAttribution}\n'
+                    'Backend: ${backend.mode.name}'
+                    '${backend.mode != BackendMode.firebase ? ' (demo)' : ''} · '
+                    'Routing: ${ref.watch(routeServiceProvider).name}',
+                  ),
+                ),
+                ListTile(
+                  key: const Key('sign-out'),
+                  leading: const Icon(Icons.logout),
+                  title: Text(l.signOut),
+                  onTap: () async {
+                    await ref.read(locationTrackerProvider.notifier).stop();
+                    await ref.read(authServiceProvider).signOut();
+                    if (context.mounted) {
+                      Navigator.of(context).popUntil((r) => r.isFirst);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

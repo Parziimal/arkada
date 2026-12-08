@@ -1,0 +1,102 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../geo/geo.dart';
+import 'route_service.dart';
+
+/// OpenRouteService (https://openrouteservice.org) — ücretsiz plan, API anahtarı gerekir.
+class OrsRouteService implements RouteService {
+  OrsRouteService({
+    required this.apiKey,
+    http.Client? client,
+    this.baseUrl = 'https://api.openrouteservice.org',
+    this.language = 'tr',
+  }) : _client = client ?? http.Client();
+
+  final String apiKey;
+  final String baseUrl;
+  final String language;
+  final http.Client _client;
+
+  @override
+  String get name => 'ors';
+
+  static String profileFor(TravelMode mode) => switch (mode) {
+        TravelMode.walking => 'foot-walking',
+        TravelMode.driving => 'driving-car',
+      };
+
+  @override
+  Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode) async {
+    final uri = Uri.parse('$baseUrl/v2/directions/${profileFor(mode)}/geojson');
+    final http.Response res;
+    try {
+      res = await _client
+          .post(
+            uri,
+            headers: {
+              'Authorization': apiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'application/geo+json, application/json',
+            },
+            body: jsonEncode({
+              'coordinates': [
+                [from.lng, from.lat],
+                [to.lng, to.lat],
+              ],
+              'language': language,
+              'instructions': true,
+            }),
+          )
+          .timeout(const Duration(seconds: 12));
+    } catch (e) {
+      throw RouteException('ORS isteği başarısız: $e');
+    }
+    if (res.statusCode != 200) {
+      throw RouteException('ORS HTTP ${res.statusCode}: ${res.body}');
+    }
+    return parse(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+
+  /// ORS GeoJSON yanıtını ayrıştırır (testlerde doğrudan kullanılır).
+  static RouteResult parse(Map<String, dynamic> json) {
+    final features = json['features'] as List<dynamic>?;
+    if (features == null || features.isEmpty) {
+      throw RouteException('ORS: rota bulunamadı');
+    }
+    final feature = features.first as Map<String, dynamic>;
+    final coords = (feature['geometry']['coordinates'] as List<dynamic>)
+        .map((c) => GeoPoint(
+              (c[1] as num).toDouble(),
+              (c[0] as num).toDouble(),
+            ))
+        .toList();
+    final props = feature['properties'] as Map<String, dynamic>;
+    final summary = (props['summary'] as Map<String, dynamic>?) ?? const {};
+    final steps = <RouteStep>[];
+    for (final seg in (props['segments'] as List<dynamic>? ?? const [])) {
+      for (final s in ((seg as Map<String, dynamic>)['steps'] as List<dynamic>? ??
+          const [])) {
+        final step = s as Map<String, dynamic>;
+        final wp = (step['way_points'] as List<dynamic>?)?.cast<num>();
+        final idx = wp == null || wp.isEmpty
+            ? 0
+            : wp.first.toInt().clamp(0, coords.length - 1);
+        steps.add(RouteStep(
+          instruction: step['instruction'] as String? ?? '',
+          distanceM: (step['distance'] as num?)?.toDouble() ?? 0,
+          location: coords[idx],
+        ));
+      }
+    }
+    return RouteResult(
+      points: coords,
+      distanceM: (summary['distance'] as num?)?.toDouble() ??
+          polylineLengthMeters(coords),
+      durationS: (summary['duration'] as num?)?.toDouble() ?? 0,
+      provider: 'ors',
+      steps: steps,
+    );
+  }
+}
