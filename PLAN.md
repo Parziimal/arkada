@@ -61,13 +61,15 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
 
 1. **Altyapı**: Flutter projesi, bağımlılıklar, Android/iOS izinleri, .env yapısı, l10n. ✅
 2. **Belgeler**: PLAN.md, DECISIONS.md, BLOCKERS.md. ✅
-3. **Core**: config, backend seçimi, geo yardımcıları, rota servisleri (+ testler).
-4. **Veri katmanı**: modeller + repolar (users, friends, locations, meetups) (+ testler fake_cloud_firestore ile).
-5. **Mock arka uç**: seed kullanıcılar + hareket eden sahte arkadaş simülatörü.
-6. **Harita**: pastel stil, 2D/3D mod, avatar sembolleri, arkadaş kartı "Yanına git".
-7. **Konum paylaşımı**: izin akışı (açıklamalı), arka plan, pil dostu politika, hayalet mod, görünürlük ekranı.
-8. **Navigasyon**: uygulama içi rota, canlı hedef, periyodik yeniden hesaplama, kalan mesafe/ETA.
-9. **Buluşma**: nokta seç, davet, kabul/ret, katılımcı mesafe/ETA, bitir/otomatik sona erme.
-10. **Firebase**: firebase.json, firestore.rules, emulator seed + simülatör scriptleri, kural testleri.
-11. **Kalite**: `flutter analyze`, `flutter test`, kural testleri, `flutter build apk`.
-12. **README**: kurulum, çalıştırma, anahtarlar, çalışan/eksik özellikler.
+3. **Core**: config, backend seçimi, geo yardımcıları, rota servisleri (+ testler). ✅
+4. **Veri katmanı**: modeller + repolar (users, friends, locations, meetups) (+ testler fake_cloud_firestore ile). ✅
+5. **Mock arka uç**: seed kullanıcılar + hareket eden sahte arkadaş simülatörü. ✅
+6. **Harita**: pastel stil, 2D/3D mod, avatar sembolleri, arkadaş kartı "Yanına git". ✅
+7. **Konum paylaşımı**: izin akışı (açıklamalı), arka plan, pil dostu politika, hayalet mod, görünürlük ekranı. ✅
+8. **Navigasyon**: uygulama içi rota, canlı hedef, periyodik yeniden hesaplama, kalan mesafe/ETA. ✅
+9. **Buluşma**: nokta seç, davet, kabul/ret, katılımcı mesafe/ETA, bitir/otomatik sona erme. ✅
+10. **Firebase**: firebase.json, firestore.rules, emulator seed + simülatör scriptleri, kural testleri. ✅
+11. **Kalite**: `flutter analyze`, `flutter test`, kural testleri, `flutter build apk`. ✅
+12. **README**: kurulum, çalıştırma, anahtarlar, çalışan/eksik özellikler. ✅
+
+Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.
