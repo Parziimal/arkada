@@ -9,6 +9,10 @@
 // `E2E_PROBE:<ad>` satırında betik `dumpsys` ile servis/bildirim durumunu kaydeder;
 // `E2E_ACTION:home` satırında uygulamayı arka plana atar, sonra geri getirir.
 //
+// Bekleme süreleri cömert: CI emülatöründe GPU yok (yazılımsal çizim); bir kare
+// saniyeler sürebiliyor, sistem diyaloğu 20-30 sn geç açılabiliyor. Süreler
+// yalnızca bir şey yavaşsa harcanır.
+//
 // Çalıştırma: flutter test integration_test/permissions_test.dart -d <cihaz>
 
 import 'dart:async';
@@ -108,7 +112,7 @@ void main() {
       final explained = await waitLive(
         tester,
         () => explain.evaluate().isNotEmpty,
-        timeout: const Duration(seconds: 20),
+        timeout: const Duration(seconds: 60),
       );
       check(
         'konum izni istenmeden önce NEDEN açıklandı (📍 diyaloğu)',
@@ -125,7 +129,7 @@ void main() {
       final bgExplained = await waitLive(
         tester,
         () => explainBg.evaluate().isNotEmpty,
-        timeout: const Duration(seconds: 45),
+        timeout: const Duration(seconds: 150),
       );
       check(
         'arka plan izni istenmeden önce açıklandı (🌙 diyaloğu)',
@@ -141,7 +145,7 @@ void main() {
       final onboarded = await waitLive(
         tester,
         () => container.read(settingsProvider).onboardingDone,
-        timeout: const Duration(seconds: 90),
+        timeout: const Duration(seconds: 180),
       );
       check('izin akışı tamamlandı', onboarded);
       final perm = await Geolocator.checkPermission();
@@ -163,7 +167,7 @@ void main() {
         await waitLive(
           tester,
           () => s().tracking && s().background,
-          timeout: const Duration(seconds: 30),
+          timeout: const Duration(seconds: 60),
         ),
         'tracking=${s().tracking} background=${s().background} access=${s().access}',
       );
@@ -172,7 +176,7 @@ void main() {
         await waitLive(
           tester,
           () => s().me != null,
-          timeout: const Duration(seconds: 45),
+          timeout: const Duration(seconds: 90),
         ),
       );
       final me = s().me?.point;
@@ -189,7 +193,7 @@ void main() {
         await waitLive(
           tester,
           () async => (await backend.db.doc('locations/u_demo').get()).exists,
-          timeout: const Duration(seconds: 30),
+          timeout: const Duration(seconds: 60),
         ),
       );
       await checkpoint(tester, '03_map_after_permissions');
@@ -215,7 +219,7 @@ void main() {
         () =>
             SchedulerBinding.instance.lifecycleState !=
             AppLifecycleState.resumed,
-        timeout: const Duration(seconds: 20),
+        timeout: const Duration(seconds: 40),
       );
       check('uygulama arka plana alındı', wentBackground);
       tracker.debugRequestRestart();
@@ -225,7 +229,8 @@ void main() {
       DateTime? uploadAfterHeartbeat;
       await waitLive(tester, () {
         final u = s().lastUploadAt;
-        final inBackground = SchedulerBinding.instance.lifecycleState !=
+        final inBackground =
+            SchedulerBinding.instance.lifecycleState !=
             AppLifecycleState.resumed;
         if (uploadInBackground == null &&
             u != null &&
@@ -290,6 +295,6 @@ void main() {
       debugPrint('E2E_SUMMARY: ${_failures.length} hata');
       expect(_failures, isEmpty, reason: _failures.join('\n'));
     },
-    timeout: const Timeout(Duration(minutes: 8)),
+    timeout: const Timeout(Duration(minutes: 14)),
   );
 }

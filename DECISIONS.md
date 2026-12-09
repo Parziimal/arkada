@@ -298,3 +298,9 @@ nereye çizilmesi gerektiğini hesaplayıp bildiriyor (`E2E_PIN`); `scripts/ci/p
 noktanın üstünde iğnenin pembe damlasını sayıyor (kendi avatarımın pembe halkası ve diğer
 iğneler sayılmıyor). Run 20'nin donmuş karesinde 0 pembe piksel buluyor (hata), düzgün karede
 ~600 (geçti). "Arka plandan dönünce harita çiziliyor mu" kontrolleri de sürüyor.
+Run 21 (bu modla ilk çalıştırma): yeni iğne pencere kapanır kapanmaz ekranda (897 pembe
+piksel), harita canlı, arka plandan dönüş ve release APK testleri geçti. GPU'suz CI
+emülatöründe bu mod ~1,5-2 kat yavaş (Flutter arayüzünü Android de çizdiği için; yazılımsal
+çizimde bir kare 1-3 sn): izin akışı testinin 45 sn'lik beklemesi yetmedi, bekleme süreleri
+genişletildi (gerçek telefonun GPU'sunda bu ek iş milisaniyeler sürer). Harita bu modda
+kendi GPU iş parçacığından doğrudan ekrana çizildiği için kaydırma da daha akıcı olmalı.

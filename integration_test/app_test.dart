@@ -144,8 +144,15 @@ Future<bool> waitUntil(
   }
 }
 
-Future<void> checkpoint(WidgetTester t, String name) async {
+/// Ekran görüntüsü anı. [before], ekran oturduktan sonra (sayfa geçişleri
+/// bitmiş), görüntü alınmadan hemen önce çalışır.
+Future<void> checkpoint(
+  WidgetTester t,
+  String name, {
+  Future<void> Function()? before,
+}) async {
   await pumpFor(t, const Duration(milliseconds: 1200));
+  if (before != null) await before();
   debugPrint('E2E_CHECKPOINT:$name');
   // CI betiği bu sırada `adb screencap` alır.
   await pumpFor(t, const Duration(milliseconds: 3500));
@@ -225,6 +232,16 @@ Future<void> announcePin(
   String title,
 ) async {
   if (!Platform.isAndroid) return;
+  // Sayfa geçişi sürerken harita ekranda kaymış olur (örn. geri dönüşte
+  // %25 soldan kayarak gelir): haritanın sol üst köşesi yerine oturana kadar
+  // bekle, yoksa iğnenin yeri yanlış hesaplanır.
+  final map = find.byType(MapLibreMap).first;
+  for (var i = 0; i < 30 && t.getTopLeft(map).distance > 0.5; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  if (t.getTopLeft(map).distance > 0.5) {
+    debugPrint('E2E_INFO: $shot: harita yerinde değil: ${t.getTopLeft(map)}');
+  }
   Offset? pin;
   final avoid = <Rect>[];
   for (final f in await rendered(t, c, [MapLayers.meetupLayer])) {
@@ -1127,8 +1144,12 @@ void main() {
             }, timeout: const Duration(seconds: 20)),
             'pins=$pins [${titles.join(', ')}]',
           );
-          await announcePin(tester, c, '11_meetup_pins', 'Test buluşması');
-          await checkpoint(tester, '11_meetup_pins');
+          await checkpoint(
+            tester,
+            '11_meetup_pins',
+            before: () =>
+                announcePin(tester, c, '11_meetup_pins', 'Test buluşması'),
+          );
         }
       });
 
@@ -1246,8 +1267,11 @@ void main() {
           'harita ekranı Türkçe',
           find.text('Yürüyüş').evaluate().isNotEmpty,
         );
-        await announcePin(tester, c, '16_map_tr', 'Test buluşması');
-        await checkpoint(tester, '16_map_tr');
+        await checkpoint(
+          tester,
+          '16_map_tr',
+          before: () => announcePin(tester, c, '16_map_tr', 'Test buluşması'),
+        );
       });
 
       await section(tester, checks, 'arka plandan dönüş', () async {
