@@ -32,6 +32,18 @@ flutter test --reporter expanded integration_test/app_test.dart -d "$UDID" 2>&1 
     *E2E_CHECKPOINT:*)
       n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
       xcrun simctl io "$UDID" screenshot "$OUT/shots/ios_$n.png" >/dev/null 2>&1 ;;
+    *E2E_PNG:*)
+      # Cihazda üretilen avatar PNG'si, parça parça: ad:i:n:base64
+      IFS=: read -r n i total chunk <<< "${line##*E2E_PNG:}"
+      n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
+      mkdir -p "$OUT/avatars"
+      [ "$i" = 1 ] && : > "$OUT/avatars/ios_$n.b64"
+      printf '%s' "$chunk" | tr -cd 'A-Za-z0-9+/=' >> "$OUT/avatars/ios_$n.b64"
+      if [ "$i" = "$total" ]; then
+        python3 -c 'import base64,sys; open(sys.argv[2],"wb").write(base64.b64decode(open(sys.argv[1]).read()))' \
+          "$OUT/avatars/ios_$n.b64" "$OUT/avatars/ios_$n.png" 2>/dev/null || true
+        rm -f "$OUT/avatars/ios_$n.b64"
+      fi ;;
   esac
 done
 RC=${PIPESTATUS[0]}

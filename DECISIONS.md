@@ -168,3 +168,22 @@ testi + ekran görüntüsünün piksel analizi, (3) `integration_test/app_test.d
 rota çizgisinin ve buluşma iğnesinin çizildiğini doğrular; tüm akışları gezer.
 Ekran görüntüleri ve rapor hem artifact olarak hem de (küçültülmüş, base64) iş loguna yazılır;
 bu oturumdan artifact indirilemediği için sonuçlar `scripts/ci/extract_from_log.py` ile logdan okunur.
+
+### D29 — Android'de harita avatarları yerel CPU Canvas'ıyla çiziliyor
+Emülatördeki ilk ekran görüntülerinde arkadaş avatarları ya hiç görünmüyordu ya da beyaz bir
+daire + siyah halka olarak çıkıyordu. Sebep: avatar PNG'leri Flutter'ın GPU'daki ekran dışı
+çizimiyle (`Picture.toImage`, Impeller/OpenGL ES) üretiliyordu; bazı GPU'larda yarı saydam
+boyalar opak, pastel zemin ve emoji eksik çıkıyor. Telefonların bir kısmında da aynı sürücü
+hataları olabileceği için Android'de avatar ve buluşma iğnesi artık `AvatarPainter.kt`
+(Android `Bitmap` + `Canvas`, tamamen CPU) ile çiziliyor ve `arkada/avatar` kanalıyla PNG
+olarak Dart'a veriliyor. iOS'ta ve testlerde Dart çizimi kalıyor (aynı görünüm). Entegrasyon
+testi avatarı cihazda üretip PNG'yi saf Dart ile çözüyor (GPU'ya dokunmadan) ve köşe
+saydamlığını, kenarlığı, pastel zemini, emoji/baş harfi ve siyah leke olmadığını denetliyor.
+
+### D30 — Emülatör testleri iki paralel işte; imza önbelleği zamanlanmış işle canlı tutuluyor
+GitHub'ın ücretsiz Linux makinesi (2 çekirdek, 7 GB) Gradle'ın 8 GB'lık daemon'ı + emülatör +
+Firebase emulator'ünü birlikte kaldıramadı ("runner received a shutdown signal"). Gradle
+belleği CI'da 2 GB'a indirildi (daemon kapalı), 6 GB takas alanı eklendi ve Firebase emulator
+akışı ayrı bir matris işine (`suite: [main, firebase]`) taşındı. İmza anahtarı önbelleği
+7 gün kullanılmazsa silindiği için `keystore-keepalive.yml` iki günde bir önbelleği okuyor;
+böylece uzun süre push olmasa da sonraki demo APK'lar telefondakinin üstüne kurulabiliyor.
