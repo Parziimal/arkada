@@ -22,7 +22,7 @@
   },
   "errorInvalidCredentials": "Email or password is wrong.",
   "errorEmailInUse": "This email is already registered.",
-  "errorWeakPassword": "Password must be at least 6 characters.",
+  "errorWeakPassword": "Password must be at least 8 characters and contain a letter and a digit.",
   "errorInvalidCode": "The code is wrong.",
   "errorInvalidPhone": "Invalid phone number. Use +90 5xx xxx xx xx",
   "errorUnknown": "Something went wrong: {message}",
@@ -238,5 +238,13 @@
   "emailVerifiedNow": "Email verified. Friends can now find you.",
   "stillNotVerified": "Not verified yet. Tap the link in the email first.",
   "searchPrivacyNote": "Only people who know your exact email or phone number can find you.",
-  "noConnection": "no internet connection"
+  "noConnection": "no internet connection",
+  "forgotPassword": "Forgot password?",
+  "resetSent": "If an account exists for {email}, a password reset link has been sent.",
+  "@resetSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "enterEmailFirst": "Enter your email address first."
 }

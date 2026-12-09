@@ -14,6 +14,9 @@ class AppUser {
     this.colorValue,
   });
 
+  /// firestore.rules ile aynı sınır (displayName ≤ 60).
+  static const maxNameLength = 60;
+
   final String uid;
   final String displayName;
 

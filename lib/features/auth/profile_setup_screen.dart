@@ -74,6 +74,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
+            maxLength: AppUser.maxNameLength,
             decoration: InputDecoration(labelText: l.displayName),
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _save(),

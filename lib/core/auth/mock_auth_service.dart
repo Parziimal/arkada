@@ -64,7 +64,7 @@ class MockAuthService implements AuthService {
     final key = email.trim().toLowerCase();
     if (!key.contains('@')) throw AuthFailure('invalid-credentials');
     if (_accounts.containsKey(key)) throw AuthFailure('email-in-use');
-    if (password.length < 6) throw AuthFailure('weak-password');
+    if (!isStrongEnoughPassword(password)) throw AuthFailure('weak-password');
     final uid = 'local-${_nextId++}';
     addAccount(uid: uid, email: key, password: password);
     final u = _user(_accounts[key]!);
@@ -98,6 +98,12 @@ class MockAuthService implements AuthService {
 
   @override
   Future<void> signOut() async => _set(null);
+
+  /// Demo: e-posta gönderilmez; biçim yanlışsa hata.
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    if (!email.contains('@')) throw AuthFailure('invalid-credentials');
+  }
 
   @override
   Future<void> sendEmailVerification() async {}

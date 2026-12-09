@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../data/models/app_user.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
@@ -33,7 +34,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l.displayName),
-        content: TextField(controller: c, autofocus: true),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          maxLength: AppUser.maxNameLength,
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
           FilledButton(

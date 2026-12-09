@@ -302,7 +302,7 @@ Mock modda *Demo* hesabıyla gir:
     açılamıyor.
   - **Hesabımı sil**: bütün veri ve hesap silinir. Çıkışta son konum silinir.
   - Android'de HTTP kapalı, yedekleme kapalı.
-- `flutter analyze` temiz, 50 Dart testi, 35 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 52 Dart testi, 35 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında

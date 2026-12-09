@@ -66,6 +66,7 @@ Denetimde bakılanlar:
 | 6 | Uygulama verisi (oturum jetonu) Google yedeğine ve başka cihaza gidiyordu | 🟠 Orta | Yedekleme ve cihaz aktarımı kapalı | ✅ D39 |
 | 7 | İstek/buluşma alanları doğrulanmıyordu: başkası adına "kabul etti" yazılabiliyor, geçmiş/gelecek tarih ve sınırsız başlık girilebiliyordu | 🟡 Düşük | Alan listeleri, uzunluklar, sunucu zamanı, 7 gün sınırı | ✅ D40 |
 | 8 | CI jetonunun yetkisi gereğinden genişti | 🟡 Düşük | `permissions: contents: read` | ✅ D40 |
+| 9 | Şifre sıfırlama yoktu; kayıtta 6 karakterlik şifre yetiyordu; isim/başlık sınırı yalnız kuralda vardı | 🟡 Düşük | "Şifremi unuttum", 8 karakter + harf + rakam, alan sınırları ekranda | ✅ D41 |
 | — | Git geçmişinde anahtar/şifre var mı? | — | Yok: `.env`, keystore, `google-services` hiç commit edilmemiş; `.gitignore` doğru | ✅ kontrol |
 | — | Günlüklere konum/kişisel veri yazılıyor mu? | — | Hayır: yalnız harita hata kodları | ✅ kontrol |
 
@@ -115,10 +116,10 @@ Bu, anahtar çalınsa bile başka uygulamadan ya da başka API'ye kullanılması
 | İş | Öncelik | Not |
 |---|---|---|
 | E-posta doğrulaması | ✅ | Doğrulanmadan e-postayla bulunamaz (D37) |
-| Şifre politikası | P0 · S · 🧑 | Konsol → Authentication → Settings → Password policy: en az 8 karakter, harf + rakam. Uygulamadaki 6 karakter kontrolü de 8'e çıkarılır. |
+| Şifre politikası | ✅ / P0 · 🧑 | Uygulama kayıtta en az 8 karakter + harf + rakam istiyor (D41). Kalan: konsol → Authentication → Settings → Password policy'yi aynı ayarla (sunucu tarafı). |
 | E-posta numaralandırma koruması | P0 · 🧑 | Açık kalsın (yeni projelerde varsayılan): "bu e-posta kayıtlı mı" sorusu dışarıdan yanıtlanamaz. |
 | **SMS pompalama (toll fraud) koruması** | P0 · S · 🧑 ☁️ | Telefon girişi açılırsa: Authentication → Settings → **SMS region policy** → yalnız Türkiye (+90) ve gerçekten gereken ülkeler. Saldırganlar pahalı ülkelere SMS gönderterek fatura şişirir. Blaze'de **bütçe uyarısı** şart. |
-| Şifre sıfırlama ekranı | P1 · S | Giriş ekranında "Şifremi unuttum" → `sendPasswordResetEmail`. Şu an yok. |
+| Şifre sıfırlama ekranı | ✅ | Giriş ekranında "Şifremi unuttum" (D41). Hesap olsun olmasın aynı mesaj. |
 | Hassas işlemde yeniden giriş | ✅ / P1 | Hesap silmede var (D38). E-posta/şifre değişikliğine de eklenecek. |
 | Oturum iptali | P2 · S ☁️ | Şifre değişince diğer cihazlardaki oturumları kapat (`revokeRefreshTokens`, Admin SDK). |
 | Google / Apple ile giriş | P2 · M | Google girişi eklenirse App Store kuralı gereği **Apple ile giriş** de eklenmeli. |
@@ -695,7 +696,7 @@ Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
 ## 9. Test ve kalite
 
 **Bugün:**
-- 50 Dart birim/ekran testi, 35 kural testi.
+- 52 Dart birim/ekran testi, 35 kural testi.
 - Android emülatöründe iki modda uçtan uca test (piksel kontrollü).
 - İzin akışı testi, release APK duman testi.
 - İsteğe bağlı iOS simülatör işi.
@@ -816,9 +817,8 @@ Firestore (tek bölge, yaklaşık):
 
 ### 12.1 Bilinen küçük borçlar: P2 · S
 - `buildTheme()` sabit renkler kullanıyor → tema belirteçlerine (§4.2).
-- Profil kurulumunda isim sınırı (60) arayüzde de uygulanmalı (`maxLength`). Buluşma başlığı da
-  80 ile (kurallarla aynı, D40).
-- Kayıtta şifre kuralı 6 → 8 (§2.3).
+- ~~Profil kurulumunda isim sınırı (60) ve buluşma başlığı sınırı (80) arayüzde~~ ✅ D41.
+- ~~Kayıtta şifre kuralı 6 → 8~~ ✅ D41.
 - `AppUser.initials` emoji/birleşik karakterlerde `characters` paketiyle daha doğru olur.
 
 ### 12.2 Demo kodunu üretimden ayırma: P1 · S

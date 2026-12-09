@@ -18,6 +18,17 @@ class AuthUser {
   final bool emailVerified;
 }
 
+/// Kayıtta istenen en kısa şifre. Firebase konsolundaki şifre politikası da
+/// aynı ayarlanmalı (BLOCKERS §7); istemci kontrolü tek başına yetmez.
+const minPasswordLength = 8;
+
+/// Kayıt için şifre yeterince güçlü mü: en az [minPasswordLength] karakter,
+/// en az bir harf ve bir rakam.
+bool isStrongEnoughPassword(String p) =>
+    p.length >= minPasswordLength &&
+    RegExp(r'[0-9]').hasMatch(p) &&
+    RegExp(r'\p{L}', unicode: true).hasMatch(p);
+
 class AuthFailure implements Exception {
   AuthFailure(this.code, [this.message]);
 
@@ -61,6 +72,10 @@ abstract class AuthService {
   });
 
   Future<void> signOut();
+
+  /// Şifre sıfırlama bağlantısı gönderir. Hesap yoksa da hata vermez:
+  /// "bu e-posta kayıtlı mı" sorusu dışarıdan yanıtlanamasın.
+  Future<void> sendPasswordReset(String email);
 
   /// Doğrulama e-postası gönderir (sadece e-postayla girişte anlamlı).
   Future<void> sendEmailVerification();

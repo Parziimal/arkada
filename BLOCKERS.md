@@ -55,8 +55,11 @@ geçici çözüm (varsa) yazıyor.
   HTTP yalnız emulator adreslerine; yedekleme kapalı.
 - Gerçek Firebase projesinde (konsolda, bir kez):
   - Authentication → Settings → **E-posta numaralandırma koruması** açık kalsın (varsayılan).
-  - Authentication → Templates → doğrulama e-postasının dilini Türkçe yap (D37: arkadaşların
-    seni e-postayla bulabilmesi için e-posta doğrulanmalı).
+  - Authentication → Templates → doğrulama ve **şifre sıfırlama** e-postalarının dilini Türkçe
+    yap (D37: arkadaşların seni e-postayla bulabilmesi için e-posta doğrulanmalı; D41).
+  - Authentication → Settings → **Password policy**: en az 8 karakter, küçük harf ve rakam
+    zorunlu, "Require enforcement". Uygulama kayıtta zaten aynı kuralı uyguluyor (D41); sunucu
+    tarafı da ayarlanınca sahte istemci zayıf şifreyle hesap açamaz.
   - Kuralları yeniden yükle: `npx firebase deploy --only firestore:rules` (D37–D40 kuralları).
   - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
     çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.

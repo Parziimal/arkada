@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
+import '../../data/models/meetup.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
@@ -79,6 +80,7 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
             TextField(
               key: const Key('meetup-title'),
               controller: _title,
+              maxLength: Meetup.maxTitleLength,
               decoration: InputDecoration(
                 labelText: l.meetupTitle,
                 hintText: l.meetupTitleHint,

@@ -43,6 +43,7 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<AuthUser> registerWithEmail(String email, String password) async {
+    if (!isStrongEnoughPassword(password)) throw AuthFailure('weak-password');
     try {
       final c = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
@@ -100,6 +101,17 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<void> signOut() => _auth.signOut();
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      // Hesap yok bilgisini sızdırma (e-posta numaralandırma koruması).
+      if (e.code == 'user-not-found') return;
+      throw _convert(e);
+    }
+  }
 
   @override
   Future<void> sendEmailVerification() async {

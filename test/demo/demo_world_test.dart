@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:arkada_takip/core/auth/auth_service.dart';
 import 'package:arkada_takip/core/auth/mock_auth_service.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/data/models/friendship.dart';
@@ -83,10 +84,22 @@ void main() {
     final u = await auth.signInWithEmail('ayse@arkada.app', seed.password);
     expect(u.uid, 'u_ayse');
     await expectLater(auth.signInWithEmail('ayse@arkada.app', 'yanlis'), throwsA(anything));
-    final n = await auth.registerWithEmail('yeni@x.com', '123456');
+    await expectLater(
+      auth.registerWithEmail('yeni@x.com', '123456'),
+      throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'weak-password')),
+    );
+    final n = await auth.registerWithEmail('yeni@x.com', 'gizli123');
     expect(n.uid, startsWith('local-'));
     final v = await auth.startPhoneSignIn('+905550000002');
     await expectLater(v.confirm('000000'), throwsA(anything));
     expect((await v.confirm(MockAuthService.demoSmsCode)).uid, 'u_mehmet');
+  });
+
+  test('şifre kuralı: en az 8 karakter, harf ve rakam', () {
+    expect(isStrongEnoughPassword('demo1234'), isTrue);
+    expect(isStrongEnoughPassword('şifre2026'), isTrue);
+    expect(isStrongEnoughPassword('abc123'), isFalse);
+    expect(isStrongEnoughPassword('12345678'), isFalse);
+    expect(isStrongEnoughPassword('abcdefgh'), isFalse);
   });
 }

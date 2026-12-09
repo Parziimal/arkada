@@ -17,7 +17,7 @@
   "demoPassword": "Demo şifresi: {password}",
   "errorInvalidCredentials": "E-posta veya şifre hatalı.",
   "errorEmailInUse": "Bu e-posta zaten kayıtlı.",
-  "errorWeakPassword": "Şifre en az 6 karakter olmalı.",
+  "errorWeakPassword": "Şifre en az 8 karakter olmalı, içinde harf ve rakam bulunmalı.",
   "errorInvalidCode": "Kod hatalı.",
   "errorInvalidPhone": "Geçersiz telefon numarası. +90 5xx xxx xx xx biçimini kullan",
   "errorUnknown": "Bir şeyler ters gitti: {message}",
@@ -148,5 +148,8 @@
   "emailVerifiedNow": "E-posta doğrulandı. Arkadaşların artık seni bulabilir.",
   "stillNotVerified": "Henüz doğrulanmamış. Önce e-postadaki bağlantıya dokun.",
   "searchPrivacyNote": "Seni yalnızca e-postanı ya da telefon numaranı tam olarak bilenler bulabilir.",
-  "noConnection": "internet bağlantısı yok"
+  "noConnection": "internet bağlantısı yok",
+  "forgotPassword": "Şifremi unuttum",
+  "resetSent": "{email} için bir hesap varsa şifre sıfırlama bağlantısı gönderildi.",
+  "enterEmailFirst": "Önce e-posta adresini yaz."
 }

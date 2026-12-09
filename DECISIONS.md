@@ -397,3 +397,19 @@ onay → silme → çıkış.
   - Konum zamanının sunucu zamanı olması. Çevrimdışı kuyruktaki konumların zamanı bozulurdu.
   - GitHub Action'larını commit SHA'sına sabitleme.
 
+
+### D41 — Şifremi unuttum; alan sınırları ekranda da var
+- Giriş ekranında e-posta sekmesinde "Şifremi unuttum" var. Firebase `sendPasswordResetEmail`
+  kullanılıyor. Hesap yoksa (`user-not-found`) de aynı "bir hesap varsa bağlantı gönderildi"
+  mesajı gösteriliyor, böylece ekran "bu e-posta kayıtlı mı" sorusunu yanıtlamıyor (D37 ile
+  aynı ilke). Firebase konsolunda e-posta numaralandırma koruması açıkken sunucu da zaten
+  ayrım yapmıyor (BLOCKERS §7). Demo/mock modunda e-posta gönderilmiyor.
+- İsim alanlarına (profil kurulumu, ayarlarda ismi düzenleme) 60, buluşma başlığına 80 karakter
+  sınırı kondu. Sınırlar `AppUser.maxNameLength` ve `Meetup.maxTitleLength` sabitlerinde
+  duruyor ve firestore.rules ile aynı. Kullanıcı artık kuralın reddedeceği bir şeyi yazamıyor.
+- Kayıtta şifre en az 8 karakter olmalı ve harf + rakam içermeli (`isStrongEnoughPassword`;
+  önce Firebase'in varsayılanı olan 6 karakterdi). Var olan hesapların girişi etkilenmiyor (demo
+  şifresi `demo1234` zaten uyuyor). Sunucu tarafı için konsolda şifre politikası ayarlanmalı
+  (BLOCKERS §7).
+- Giriş hataları formun altına değil, ana düğmenin hemen üstüne taşındı. Küçük ekranda klavye
+  açıkken de görünüyorlar.

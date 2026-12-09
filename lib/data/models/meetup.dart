@@ -44,6 +44,9 @@ class MeetupProgress {
 
 /// `meetups/{id}` — buluşma noktası.
 class Meetup {
+  /// firestore.rules ile aynı sınır (title 1–80).
+  static const maxTitleLength = 80;
+
   const Meetup({
     required this.id,
     required this.ownerId,

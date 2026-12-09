@@ -74,6 +74,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         }
       });
 
+  Future<void> _resetPassword() async {
+    final l = context.l10n;
+    final email = _email.text.trim();
+    if (!email.contains('@')) {
+      setState(() => _error = l.enterEmailFirst);
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    await _run(() async {
+      await ref.read(authServiceProvider).sendPasswordReset(email);
+      messenger.showSnackBar(SnackBar(content: Text(l.resetSent(email))));
+    });
+  }
+
   Future<void> _sendCode() => _run(() async {
         final v = await ref
             .read(authServiceProvider)
@@ -126,14 +140,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               builder: (context, _) =>
                   _tabs.index == 0 ? _emailForm(l) : _phoneForm(l),
             ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
             if (seed != null) ...[
               const SizedBox(height: 28),
               Text(l.demoAccounts, style: Theme.of(context).textTheme.titleSmall),
@@ -167,6 +173,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
+  /// Hata, klavye açıkken de görünsün diye ana düğmenin hemen üstünde.
+  Widget _errorLine() => _error == null
+      ? const SizedBox.shrink()
+      : Padding(
+          key: const Key('login-error'),
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            _error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        );
+
   Widget _emailForm(AppLocalizations l) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -190,6 +208,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             onSubmitted: (_) => _submitEmail(),
           ),
           const SizedBox(height: 16),
+          _errorLine(),
           FilledButton(
             onPressed: _busy ? null : _submitEmail,
             child: Text(_register ? l.signUp : l.signIn),
@@ -198,6 +217,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             onPressed: () => setState(() => _register = !_register),
             child: Text(_register ? l.haveAccount : l.noAccount),
           ),
+          if (!_register)
+            TextButton(
+              key: const Key('forgot-password'),
+              onPressed: _busy ? null : _resetPassword,
+              child: Text(l.forgotPassword),
+            ),
         ],
       );
 
@@ -225,15 +250,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
             const SizedBox(height: 16),
+            _errorLine(),
             FilledButton(
               onPressed: _busy ? null : _verify,
               child: Text(l.verify),
             ),
-          ] else
+          ] else ...[
+            _errorLine(),
             FilledButton(
               onPressed: _busy ? null : _sendCode,
               child: Text(l.sendCode),
             ),
+          ],
         ],
       );
 }

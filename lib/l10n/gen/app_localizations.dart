@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorWeakPassword.
   ///
   /// In en, this message translates to:
-  /// **'Password must be at least 6 characters.'**
+  /// **'Password must be at least 8 characters and contain a letter and a digit.'**
   String get errorWeakPassword;
 
   /// No description provided for @errorInvalidCode.
@@ -991,6 +991,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'no internet connection'**
   String get noConnection;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for {email}, a password reset link has been sent.'**
+  String resetSent(Object email);
+
+  /// No description provided for @enterEmailFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address first.'**
+  String get enterEmailFirst;
 }
 
 class _AppLocalizationsDelegate

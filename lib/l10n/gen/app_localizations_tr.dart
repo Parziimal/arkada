@@ -62,7 +62,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorEmailInUse => 'Bu e-posta zaten kayıtlı.';
 
   @override
-  String get errorWeakPassword => 'Şifre en az 6 karakter olmalı.';
+  String get errorWeakPassword =>
+      'Şifre en az 8 karakter olmalı, içinde harf ve rakam bulunmalı.';
 
   @override
   String get errorInvalidCode => 'Kod hatalı.';
@@ -511,4 +512,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noConnection => 'internet bağlantısı yok';
+
+  @override
+  String get forgotPassword => 'Şifremi unuttum';
+
+  @override
+  String resetSent(Object email) {
+    return '$email için bir hesap varsa şifre sıfırlama bağlantısı gönderildi.';
+  }
+
+  @override
+  String get enterEmailFirst => 'Önce e-posta adresini yaz.';
 }

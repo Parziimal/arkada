@@ -64,6 +64,23 @@ void main() {
     expect(find.text('Email or password is wrong.'), findsOneWidget);
   });
 
+  testWidgets('giriş ekranı: şifremi unuttum', (tester) async {
+    final env = await TestEnv.create();
+    await tester.pumpWidget(env.wrap(const LoginScreen()));
+    await tester.pumpAndSettle();
+    final forgot = find.byKey(const Key('forgot-password'));
+    await tester.ensureVisible(forgot);
+    await tester.tap(forgot);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email address first.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'demo@arkada.app');
+    await tester.ensureVisible(forgot);
+    await tester.tap(forgot);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('password reset link'), findsOneWidget);
+  });
+
   testWidgets('dil TR ↔ EN değişir', (tester) async {
     final env = await TestEnv.create();
     await tester.pumpWidget(env.wrap(const LoginScreen()));

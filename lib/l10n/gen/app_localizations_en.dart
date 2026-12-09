@@ -62,7 +62,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorEmailInUse => 'This email is already registered.';
 
   @override
-  String get errorWeakPassword => 'Password must be at least 6 characters.';
+  String get errorWeakPassword =>
+      'Password must be at least 8 characters and contain a letter and a digit.';
 
   @override
   String get errorInvalidCode => 'The code is wrong.';
@@ -511,4 +512,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noConnection => 'no internet connection';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String resetSent(Object email) {
+    return 'If an account exists for $email, a password reset link has been sent.';
+  }
+
+  @override
+  String get enterEmailFirst => 'Enter your email address first.';
 }
