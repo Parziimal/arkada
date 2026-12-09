@@ -44,8 +44,8 @@ Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır
 > `com.arkadatakip.app.demo`) olarak, her seferinde **aynı** anahtarla ve artan sürüm
 > numarasıyla derleniyor: eskisinin yanına kurulur, sonrakiler de üstüne güncelleme olarak kurulur.
 > Telefonda kalan eski **Arkada** uygulamasını silebilirsin (gerekli değil).
-> Yine de hata alırsan **Arkada Demo**'yu kaldırıp tekrar kur (imza önbelleği 7 gün
-> kullanılmazsa yenilenir; kalıcı anahtar için bkz. [Kalıcı imza anahtarı](#kalıcı-imza-anahtarı-isteğe-bağlı)).
+> Yine de hata alırsan **Arkada Demo**'yu kaldırıp tekrar kur (bkz.
+> [Kalıcı imza anahtarı](#kalıcı-imza-anahtarı-isteğe-bağlı)).
 
 Her CI çalıştırması aynı APK'yı bir **Android emülatöründe** kurup açar ve haritanın gerçekten
 çizildiğini ekran görüntüleriyle kontrol eder (bkz. [Testler](#7-testler)).
@@ -67,8 +67,10 @@ ARKADA_DEMO_APP=true flutter build apk --release   # CI'daki gibi "Arkada Demo"
   Firebase gerekir.
 
 ### Kalıcı imza anahtarı (isteğe bağlı)
-CI, imza anahtarını kendi önbelleğinde tutar (repoya asla girmez). Önbellek 7 gün hiç
-kullanılmazsa GitHub siler; o zaman bir sonraki APK eskisinin üstüne kurulamaz. Kalıcı çözüm:
+CI, imza anahtarını kendi önbelleğinde tutar (repoya asla girmez). GitHub 7 gün okunmayan
+önbelleği siler; bunu önlemek için [keystore-keepalive](.github/workflows/keystore-keepalive.yml)
+iş akışı anahtarı 2 günde bir okur. Yine de önbellek silinirse (ör. iş akışları kapatılırsa) bir
+sonraki APK eskisinin üstüne kurulamaz. Tamamen kalıcı çözüm:
 
 ```bash
 keytool -genkeypair -keystore arkada.jks -alias arkada -keyalg RSA -keysize 2048 -validity 10000
@@ -196,12 +198,15 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 42 test: geo, rota, pil politikası, hayalet mod,
+flutter test                        # 44 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # navigasyon, repolar, demo dünyası, ekranlar, release güvenliği
 cd firebase && npm install && npm run test:rules
                                     # 20 Firestore güvenlik kuralı testi (emulator'ü kendisi açar)
 flutter test integration_test/app_test.dart -d <cihaz>
                                     # uçtan uca: gerçek cihaz/emülatörde tüm akışlar
+flutter test integration_test/permissions_test.dart -d <cihaz>
+                                    # gerçek ilk açılış izin akışı (sistem diyaloglarına
+                                    # elle ya da scripts/ci/system_dialogs.py ile dokunulur)
 ```
 
 Kural testleri şunları doğrular: kabul edilmeden konum okunamıyor, istek gönderen kişi kendini
@@ -209,21 +214,33 @@ karşı tarafın arkadaşı yapamıyor, paylaşım tek kişiye kapatılınca o k
 davetlisi sadece kendi durumunu/ETA'sını yazabiliyor, vb.
 
 ### Android emülatöründe uçtan uca test (CI'da otomatik)
-GitHub Actions'taki **e2e** işi her push'ta Android 14 emülatörü açar
-([scripts/ci/e2e.sh](scripts/ci/e2e.sh)):
+GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülatörü açar
+([scripts/ci/e2e.sh](scripts/ci/e2e.sh)). İki iş paralel çalışır:
 
-1. **Kurulum testi:** indirilecek release APK'yı kurar, üstüne güncelleme olarak tekrar kurar;
-   eski "Arkada" yüklüyken de kurulabildiğini dener.
-2. **Release APK duman testi:** gerçek konum izinleri ve GPS konumuyla açar, demo hesabıyla
-   girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder, çökme olmadığını
-   ve arka plan konum servisinin (bildirimiyle) çalıştığını doğrular.
-3. **Entegrasyon testi** ([integration_test/app_test.dart](integration_test/app_test.dart)):
+**main**
+1. **Kurulum ve güncelleme:** telefondaki eski APK (CI #3) yüklüyken CI #5'in neden
+   "Uygulama yüklenmedi" dediğini birebir yeniden üretir; yeni demo APK'nın eski uygulamanın
+   yanına ve bir önceki demo APK'nın **üstüne** (güncelleme olarak) kurulduğunu doğrular.
+2. **Gerçek ilk açılış** ([integration_test/permissions_test.dart](integration_test/permissions_test.dart)):
+   sahte konum yok. Açıklama diyalogları (📍, 🌙), Android'in kendi izin pencereleri
+   ("Uygulama kullanılırken", "Her zaman izin ver" ayar sayfası — tam bir kez, bildirim izni),
+   gerçek GPS'ten konum, ön plan servisi + kalıcı bildirim, uygulama arka plandayken yüklemenin
+   sürmesi, hayalet modda servisin kapanması.
+3. **Bütün akışlar** ([integration_test/app_test.dart](integration_test/app_test.dart)):
    MapLibre'ye "ekranda hangi katmandan kaç öğe çizili" diye sorarak vektör karoları, yazıları,
    avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
    *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma,
    hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener.
+4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, demo hesabıyla
+   girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
+   servisini, bildirimi, arka planda paylaşımı ve çökme olmadığını doğrular.
 
-Sonuçlar: çalıştırma sayfasında özet + **e2e-results** artifact'ında ekran görüntüleri.
+**firebase:** 3. adımdaki bütün akışlar Firebase Emulator Suite'e karşı (gerçek Firebase
+SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
+
+Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main / e2e-results-firebase**
+artifact'larında ekran görüntüleri. Aynı rapor ve ekran görüntüleri iş loguna da yazılır
+(`scripts/ci/extract_from_log.py` ile geri çıkarılabilir).
 
 ## 8. Demo senaryosu
 

@@ -25,6 +25,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          restore-keys: gradle-release-
       - run: flutter analyze
       - run: flutter test
 
@@ -182,6 +190,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-debug-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          restore-keys: gradle-debug-
       # Proje şablonundaki -Xmx8G emülatörle birlikte belleği tüketiyordu.
       # Kalıcı Gradle/Kotlin daemon'ları da derleme bittikten sonra RAM tutuyordu.
       - name: Gradle memory limits

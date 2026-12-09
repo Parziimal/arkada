@@ -65,8 +65,7 @@ class FakeLocationSource implements LocationSource {
     required int distanceFilterM,
     required String notificationTitle,
     required String notificationText,
-  }) =>
-      _samples.stream;
+  }) => _samples.stream;
 
   void moveTo(GeoPoint p) {
     position = p;
@@ -141,15 +140,21 @@ Future<List<Map<dynamic, dynamic>>> rendered(
 ) async {
   try {
     final f = await c.queryRenderedFeaturesInRect(screenRect(t), layers, null);
-    return [for (final x in f) if (x is Map) x];
+    return [
+      for (final x in f)
+        if (x is Map) x,
+    ];
   } catch (e) {
     debugPrint('E2E_WARN: query $layers failed: $e');
     return const [];
   }
 }
 
-Future<int> count(WidgetTester t, MapLibreMapController c, List<String> layers) async =>
-    (await rendered(t, c, layers)).length;
+Future<int> count(
+  WidgetTester t,
+  MapLibreMapController c,
+  List<String> layers,
+) async => (await rendered(t, c, layers)).length;
 
 /// Haritadaki kişi avatarlarının konumları (uid → [lng, lat]).
 Future<Map<String, List<double>>> peoplePositions(
@@ -170,22 +175,28 @@ Future<Map<String, List<double>>> peoplePositions(
 }
 
 List<String> styleLayerIds() => [
-      for (final l in const MapStyleBuilder().build()['layers'] as List)
-        (l as Map)['id'] as String,
-    ];
+  for (final l in const MapStyleBuilder().build()['layers'] as List)
+    (l as Map)['id'] as String,
+];
 
-Future<Map<String, int>> layerCounts(WidgetTester t, MapLibreMapController c) async {
+Future<Map<String, int>> layerCounts(
+  WidgetTester t,
+  MapLibreMapController c,
+) async {
   final out = <String, int>{};
   for (final id in styleLayerIds()) {
     if (id == 'background') continue;
     out[id] = await count(t, c, [id]);
   }
-  debugPrint('E2E_LAYERS: ${out.entries.map((e) => '${e.key}=${e.value}').join(' ')}');
+  debugPrint(
+    'E2E_LAYERS: ${out.entries.map((e) => '${e.key}=${e.value}').join(' ')}',
+  );
   return out;
 }
 
-int sumWhere(Map<String, int> m, bool Function(String) test) =>
-    m.entries.where((e) => test(e.key)).fold(0, (a, e) => a + math.max(0, e.value));
+int sumWhere(Map<String, int> m, bool Function(String) test) => m.entries
+    .where((e) => test(e.key))
+    .fold(0, (a, e) => a + math.max(0, e.value));
 
 Future<bool> tapIfPresent(WidgetTester t, Finder f) async {
   if (f.evaluate().isEmpty) return false;
@@ -202,8 +213,33 @@ void reportCoord(WidgetTester t, String name, Finder f) {
   final c = t.getCenter(f.first);
   final dpr = t.view.devicePixelRatio;
   final s = t.view.physicalSize;
-  debugPrint('E2E_COORD:$name:${(c.dx * dpr).round()}:${(c.dy * dpr).round()}'
-      ':${s.width.round()}:${s.height.round()}');
+  debugPrint(
+    'E2E_COORD:$name:${(c.dx * dpr).round()}:${(c.dy * dpr).round()}'
+    ':${s.width.round()}:${s.height.round()}',
+  );
+}
+
+/// Bir test bölümünü çalıştırır. Beklenmeyen bir hata (ör. düğme bulunamadı)
+/// kaydedilir ve sonraki bölümler yine denenir: tek bir sorun raporun geri
+/// kalanını kaybettirmesin. Her bölümden sonra ana harita ekranına dönülür.
+Future<void> section(
+  WidgetTester t,
+  Checks checks,
+  String name,
+  Future<void> Function() body,
+) async {
+  try {
+    await body();
+  } catch (e, st) {
+    checks.check('$name: beklenmeyen hata', false, '$e'.split('\n').first);
+    debugPrint('E2E_ERROR: $name: $e\n$st');
+  }
+  try {
+    t
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .popUntil((r) => r.isFirst);
+    await pumpFor(t, const Duration(milliseconds: 900));
+  } catch (_) {}
 }
 
 Future<void> back(WidgetTester t) async {
@@ -232,8 +268,11 @@ void main() {
       final demoChip = find.byKey(const Key('demo-u_demo'));
       checks.check(
         'giriş ekranı açıldı',
-        await waitUntil(tester, () => demoChip.evaluate().isNotEmpty,
-            timeout: const Duration(seconds: 60)),
+        await waitUntil(
+          tester,
+          () => demoChip.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 60),
+        ),
       );
       checks.check(
         'başlatma hatası yok',
@@ -241,8 +280,11 @@ void main() {
       );
       await checkpoint(tester, '01_login');
       reportCoord(tester, 'demo', demoChip);
-      await tester.scrollUntilVisible(demoChip, 200,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        demoChip,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(demoChip);
       await pumpFor(tester, const Duration(seconds: 1));
 
@@ -258,8 +300,11 @@ void main() {
       // ------------------------------------------------------ harita çizildi mi
       checks.check(
         'harita stili yüklendi (MapLibre)',
-        await waitUntil(tester, () => home.debugLayers?.ready == true,
-            timeout: const Duration(seconds: 90)),
+        await waitUntil(
+          tester,
+          () => home.debugLayers?.ready == true,
+          timeout: const Duration(seconds: 90),
+        ),
       );
       final c = home.debugController!;
       var counts = <String, int>{};
@@ -288,8 +333,15 @@ void main() {
             k == 'park' ||
             k == 'water',
       );
-      checks.check('alan katmanları (su/park/yerleşim) çizildi', areas > 0, 'areas=$areas');
-      final labels = sumWhere(counts, (k) => k.endsWith('label') || k == 'poi' || k == 'water-name');
+      checks.check(
+        'alan katmanları (su/park/yerleşim) çizildi',
+        areas > 0,
+        'areas=$areas',
+      );
+      final labels = sumWhere(
+        counts,
+        (k) => k.endsWith('label') || k == 'poi' || k == 'water-name',
+      );
       checks.check('yazılar (glyph) çizildi', labels > 0, 'labels=$labels');
 
       var people = 0;
@@ -311,275 +363,354 @@ void main() {
       );
       await checkpoint(tester, '02_map_normal');
 
-      // ------------------------------------------------- canlı hareket (botlar)
-      final before = await peoplePositions(tester, c);
-      await pumpFor(tester, const Duration(seconds: 8));
-      final after = await peoplePositions(tester, c);
-      final moved = [
-        for (final e in after.entries)
-          if (before[e.key] != null &&
-              (before[e.key]![0] != e.value[0] || before[e.key]![1] != e.value[1]))
-            e.key,
-      ];
-      checks.check('arkadaşlar canlı hareket ediyor', moved.isNotEmpty, 'moved=$moved');
-
-      // ------------------------------------------------------- yürüyüş = 3B
-      reportCoord(tester, 'walking', find.text('Walking'));
-      reportCoord(tester, 'normal', find.text('Normal'));
-      await tester.tap(find.text('Walking'));
-      await pumpFor(tester, const Duration(seconds: 3));
-      checks.check(
-        'yürüyüş modunda 3B bina katmanı görünür',
-        await c.getLayerVisibility(MapStyleBuilder.building3dLayer) == true,
-      );
-      var b3d = 0;
-      checks.check(
-        '3B binalar (fill-extrusion) çizildi',
-        await waitUntil(tester, () async {
-          b3d = await count(tester, c, [MapStyleBuilder.building3dLayer]);
-          return b3d > 0;
-        }, timeout: const Duration(seconds: 45), step: const Duration(seconds: 2)),
-        'buildings3d=$b3d',
-      );
-      checks.check('yürüyüş modunda kamera eğik', (c.cameraPosition?.tilt ?? 0) > 30,
-          'tilt=${c.cameraPosition?.tilt}');
-      await checkpoint(tester, '03_walking_3d');
-
-      // ------------------------------------------------------ araç = 2B
-      await tester.tap(find.text('Driving'));
-      await pumpFor(tester, const Duration(seconds: 3));
-      checks.check(
-        'araç modunda 2B (3B kapalı, düz kamera)',
-        await c.getLayerVisibility(MapStyleBuilder.building3dLayer) == false &&
-            (c.cameraPosition?.tilt ?? 99) < 1,
-        'tilt=${c.cameraPosition?.tilt}',
-      );
-      await checkpoint(tester, '04_driving_2d');
-      await tester.tap(find.text('Normal'));
-      await pumpFor(tester, const Duration(seconds: 3));
-
-      // ----------------------------------- haritada avatara dokun → kişi kartı
-      final positions = await peoplePositions(tester, c);
-      final ayse = positions['u_ayse'];
-      var sheetOpened = false;
-      if (ayse != null) {
-        final p = await c.toScreenLocation(LatLng(ayse[1], ayse[0]));
-        final k = mapUnitsPerLogicalPixel(tester);
-        // Avatar noktanın üstünde (anchor: bottom) çizilir.
-        await tester.tapAt(Offset(p.x / k, p.y / k - 18));
-        sheetOpened = await waitUntil(
-          tester,
-          () => find.byType(FriendSheet).evaluate().isNotEmpty,
-          timeout: const Duration(seconds: 5),
-        );
-      }
-      checks.check('haritada avatara dokununca kişi kartı açılıyor', sheetOpened,
-          'ayse=${ayse != null}');
-      if (!sheetOpened) {
-        // Yedek yol: arkadaş listesinden aç.
-        await tester.tap(find.text('Friends'));
-        await pumpFor(tester, const Duration(seconds: 1));
-        await tester.tap(find.text('Ayşe Yılmaz'));
-        await pumpFor(tester, const Duration(seconds: 1));
-      }
-      await checkpoint(tester, '05_friend_sheet');
-
-      // ------------------------------------------------- yanına git (navigasyon)
-      await tester.tap(find.byKey(const Key('go-to-friend')));
-      await pumpFor(tester, const Duration(seconds: 1));
-      final navFinder = find.byType(NavigationScreen);
-      checks.check('“Yanına git” navigasyon ekranını açtı',
-          await waitUntil(tester, () => navFinder.evaluate().isNotEmpty));
-      if (navFinder.evaluate().isNotEmpty) {
-        final nav = tester.state<NavigationScreenState>(navFinder);
+      await section(tester, checks, 'canlı hareket', () async {
+        // ------------------------------------------------- canlı hareket (botlar)
+        final before = await peoplePositions(tester, c);
+        await pumpFor(tester, const Duration(seconds: 8));
+        final after = await peoplePositions(tester, c);
+        final moved = [
+          for (final e in after.entries)
+            if (before[e.key] != null &&
+                (before[e.key]![0] != e.value[0] ||
+                    before[e.key]![1] != e.value[1]))
+              e.key,
+        ];
         checks.check(
-          'navigasyon: rota + kalan mesafe hesaplandı',
+          'arkadaşlar canlı hareket ediyor',
+          moved.isNotEmpty,
+          'moved=$moved',
+        );
+      });
+
+      await section(tester, checks, '2B/3B modları', () async {
+        // ------------------------------------------------------- yürüyüş = 3B
+        reportCoord(tester, 'walking', find.text('Walking'));
+        reportCoord(tester, 'normal', find.text('Normal'));
+        await tester.tap(find.text('Walking'));
+        await pumpFor(tester, const Duration(seconds: 3));
+        checks.check(
+          'yürüyüş modunda 3B bina katmanı görünür',
+          await c.getLayerVisibility(MapStyleBuilder.building3dLayer) == true,
+        );
+        var b3d = 0;
+        checks.check(
+          '3B binalar (fill-extrusion) çizildi',
           await waitUntil(
             tester,
-            () => nav.debugLayers?.ready == true && nav.debugSnapshot.remainingM != null,
-            timeout: const Duration(seconds: 60),
+            () async {
+              b3d = await count(tester, c, [MapStyleBuilder.building3dLayer]);
+              return b3d > 0;
+            },
+            timeout: const Duration(seconds: 45),
+            step: const Duration(seconds: 2),
           ),
-          'remaining=${nav.debugSnapshot.remainingM?.round()} m',
+          'buildings3d=$b3d',
         );
-        final nc = nav.debugController;
-        var route = 0;
-        if (nc != null) {
-          await waitUntil(tester, () async {
-            route = await count(tester, nc, [MapLayers.routeLayer]);
-            return route > 0;
-          }, timeout: const Duration(seconds: 30));
-        }
-        checks.check('navigasyon: rota çizgisi haritada', route > 0, 'route=$route');
         checks.check(
-          'navigasyon: kalan mesafe ve varış saati gösteriliyor',
-          find.text('Remaining').evaluate().isNotEmpty && find.text('ETA').evaluate().isNotEmpty,
+          'yürüyüş modunda kamera eğik',
+          (c.cameraPosition?.tilt ?? 0) > 30,
+          'tilt=${c.cameraPosition?.tilt}',
         );
-        await checkpoint(tester, '06_navigation');
+        await checkpoint(tester, '03_walking_3d');
 
-        final d0 = nav.debugSnapshot.remainingM ?? 0;
-        final target = nav.debugSnapshot.target;
-        if (target != null) {
-          // Hedefe doğru yürü: kalan mesafe azalmalı.
-          gps.moveTo(GeoPoint(
-            _start.lat + (target.lat - _start.lat) * 0.6,
-            _start.lng + (target.lng - _start.lng) * 0.6,
-          ));
+        // ------------------------------------------------------ araç = 2B
+        await tester.tap(find.text('Driving'));
+        await pumpFor(tester, const Duration(seconds: 3));
+        checks.check(
+          'araç modunda 2B (3B kapalı, düz kamera)',
+          await c.getLayerVisibility(MapStyleBuilder.building3dLayer) ==
+                  false &&
+              (c.cameraPosition?.tilt ?? 99) < 1,
+          'tilt=${c.cameraPosition?.tilt}',
+        );
+        await checkpoint(tester, '04_driving_2d');
+        await tester.tap(find.text('Normal'));
+        await pumpFor(tester, const Duration(seconds: 3));
+      });
+
+      await section(tester, checks, 'avatar + yanına git', () async {
+        // ----------------------------------- haritada avatara dokun → kişi kartı
+        final positions = await peoplePositions(tester, c);
+        final ayse = positions['u_ayse'];
+        var sheetOpened = false;
+        if (ayse != null) {
+          final p = await c.toScreenLocation(LatLng(ayse[1], ayse[0]));
+          final k = mapUnitsPerLogicalPixel(tester);
+          // Avatar noktanın üstünde (anchor: bottom) çizilir.
+          await tester.tapAt(Offset(p.x / k, p.y / k - 18));
+          sheetOpened = await waitUntil(
+            tester,
+            () => find.byType(FriendSheet).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
         }
         checks.check(
-          'navigasyon: yürüdükçe kalan mesafe azalıyor',
+          'haritada avatara dokununca kişi kartı açılıyor',
+          sheetOpened,
+          'ayse=${ayse != null}',
+        );
+        if (!sheetOpened) {
+          // Yedek yol: arkadaş listesinden aç.
+          await tester.tap(find.text('Friends'));
+          await pumpFor(tester, const Duration(seconds: 1));
+          await tester.tap(find.text('Ayşe Yılmaz'));
+          await pumpFor(tester, const Duration(seconds: 1));
+        }
+        await checkpoint(tester, '05_friend_sheet');
+
+        // ------------------------------------------------- yanına git (navigasyon)
+        await tester.tap(find.byKey(const Key('go-to-friend')));
+        await pumpFor(tester, const Duration(seconds: 1));
+        final navFinder = find.byType(NavigationScreen);
+        checks.check(
+          '“Yanına git” navigasyon ekranını açtı',
+          await waitUntil(tester, () => navFinder.evaluate().isNotEmpty),
+        );
+        if (navFinder.evaluate().isNotEmpty) {
+          final nav = tester.state<NavigationScreenState>(navFinder);
+          checks.check(
+            'navigasyon: rota + kalan mesafe hesaplandı',
+            await waitUntil(
+              tester,
+              () =>
+                  nav.debugLayers?.ready == true &&
+                  nav.debugSnapshot.remainingM != null,
+              timeout: const Duration(seconds: 60),
+            ),
+            'remaining=${nav.debugSnapshot.remainingM?.round()} m',
+          );
+          final nc = nav.debugController;
+          var route = 0;
+          if (nc != null) {
+            await waitUntil(tester, () async {
+              route = await count(tester, nc, [MapLayers.routeLayer]);
+              return route > 0;
+            }, timeout: const Duration(seconds: 30));
+          }
+          checks.check(
+            'navigasyon: rota çizgisi haritada',
+            route > 0,
+            'route=$route',
+          );
+          checks.check(
+            'navigasyon: kalan mesafe ve varış saati gösteriliyor',
+            find.text('Remaining').evaluate().isNotEmpty &&
+                find.text('ETA').evaluate().isNotEmpty,
+          );
+          await checkpoint(tester, '06_navigation');
+
+          final d0 = nav.debugSnapshot.remainingM ?? 0;
+          final target = nav.debugSnapshot.target;
+          if (target != null) {
+            // Hedefe doğru yürü: kalan mesafe azalmalı.
+            gps.moveTo(
+              GeoPoint(
+                _start.lat + (target.lat - _start.lat) * 0.6,
+                _start.lng + (target.lng - _start.lng) * 0.6,
+              ),
+            );
+          }
+          checks.check(
+            'navigasyon: yürüdükçe kalan mesafe azalıyor',
+            await waitUntil(
+              tester,
+              () => (nav.debugSnapshot.remainingM ?? d0) < d0 * 0.75,
+              timeout: const Duration(seconds: 30),
+            ),
+            'önce=${d0.round()} m, sonra=${nav.debugSnapshot.remainingM?.round()} m',
+          );
+          await checkpoint(tester, '07_navigation_progress');
+          await back(tester);
+          gps.moveTo(_start);
+          await pumpFor(tester, const Duration(seconds: 2));
+        }
+      });
+
+      await section(tester, checks, 'buluşma daveti', () async {
+        // ---------------------------------------------------- buluşma daveti
+        await tester.tap(find.text('Meetups'));
+        await pumpFor(tester, const Duration(seconds: 1));
+        checks.check(
+          'buluşma daveti listede',
+          find.text('Kahve ☕').evaluate().isNotEmpty,
+        );
+        await checkpoint(tester, '08_meetups');
+        if (await tapIfPresent(tester, find.text('Kahve ☕'))) {
           await waitUntil(
             tester,
-            () => (nav.debugSnapshot.remainingM ?? d0) < d0 * 0.75,
-            timeout: const Duration(seconds: 30),
-          ),
-          'önce=${d0.round()} m, sonra=${nav.debugSnapshot.remainingM?.round()} m',
-        );
-        await checkpoint(tester, '07_navigation_progress');
+            () => find.byType(MeetupDetailScreen).evaluate().isNotEmpty,
+          );
+          await tapIfPresent(tester, find.byKey(const Key('accept-meetup')));
+          checks.check(
+            'buluşma kabul edildi → yol tarifi düğmesi',
+            await waitUntil(
+              tester,
+              () => find
+                  .byKey(const Key('meetup-directions'))
+                  .evaluate()
+                  .isNotEmpty,
+            ),
+          );
+          await checkpoint(tester, '09_meetup_detail');
+          await back(tester);
+        }
         await back(tester);
-        gps.moveTo(_start);
-        await pumpFor(tester, const Duration(seconds: 2));
-      }
-
-      // ---------------------------------------------------- buluşma daveti
-      await tester.tap(find.text('Meetups'));
-      await pumpFor(tester, const Duration(seconds: 1));
-      checks.check('buluşma daveti listede', find.text('Kahve ☕').evaluate().isNotEmpty);
-      await checkpoint(tester, '08_meetups');
-      if (await tapIfPresent(tester, find.text('Kahve ☕'))) {
-        await waitUntil(tester, () => find.byType(MeetupDetailScreen).evaluate().isNotEmpty);
-        await tapIfPresent(tester, find.byKey(const Key('accept-meetup')));
+        var pins = 0;
         checks.check(
-          'buluşma kabul edildi → yol tarifi düğmesi',
-          await waitUntil(
-            tester,
-            () => find.byKey(const Key('meetup-directions')).evaluate().isNotEmpty,
-          ),
-        );
-        await checkpoint(tester, '09_meetup_detail');
-        await back(tester);
-      }
-      await back(tester);
-      var pins = 0;
-      checks.check(
-        'kabul edilen buluşma haritada iğne olarak görünüyor',
-        await waitUntil(tester, () async {
-          pins = await count(tester, c, [MapLayers.meetupLayer]);
-          return pins >= 1;
-        }, timeout: const Duration(seconds: 20)),
-        'pins=$pins',
-      );
-
-      // ----------------------------- uzun bas → yeni buluşma noktası oluştur
-      final mapCenter = tester.getCenter(find.byType(MapLibreMap).first);
-      await tester.longPressAt(mapCenter + const Offset(0, 90));
-      final titleField = find.byKey(const Key('meetup-title'));
-      final sheetOk = await waitUntil(
-        tester,
-        () => titleField.evaluate().isNotEmpty,
-        timeout: const Duration(seconds: 6),
-      );
-      checks.check('haritaya uzun basınca buluşma oluşturma açılıyor', sheetOk);
-      if (sheetOk) {
-        await tester.enterText(titleField, 'Test buluşması');
-        await pumpFor(tester, const Duration(milliseconds: 500));
-        final invite = find.byKey(const Key('invite-u_ayse'));
-        await tester.ensureVisible(invite);
-        await tester.tap(invite);
-        await pumpFor(tester, const Duration(milliseconds: 500));
-        await checkpoint(tester, '10_create_meetup');
-        final create = find.byKey(const Key('create-meetup'));
-        await tester.ensureVisible(create);
-        await tester.tap(create);
-        await pumpFor(tester, const Duration(seconds: 2));
-        checks.check(
-          'yeni buluşma haritada',
+          'kabul edilen buluşma haritada iğne olarak görünüyor',
           await waitUntil(tester, () async {
             pins = await count(tester, c, [MapLayers.meetupLayer]);
-            return pins >= 2;
+            return pins >= 1;
           }, timeout: const Duration(seconds: 20)),
           'pins=$pins',
         );
-        await checkpoint(tester, '11_meetup_pins');
-      }
+      });
 
-      // ------------------------------------------------------- hayalet mod
-      await tester.tap(find.byKey(const Key('ghost-toggle')));
-      await pumpFor(tester, const Duration(seconds: 1));
-      checks.check(
-        'hayalet mod: uyarı görünüyor',
-        find.textContaining('Ghost mode is on').evaluate().isNotEmpty,
-      );
-      checks.check(
-        'hayalet mod: konumum sunucudan silindi',
-        await waitUntil(
+      await section(tester, checks, 'buluşma oluşturma', () async {
+        // ----------------------------- uzun bas → yeni buluşma noktası oluştur
+        var pins = 0;
+        final mapCenter = tester.getCenter(find.byType(MapLibreMap).first);
+        await tester.longPressAt(mapCenter + const Offset(0, 90));
+        final titleField = find.byKey(const Key('meetup-title'));
+        final sheetOk = await waitUntil(
           tester,
-          () async => !(await backend.db.doc('locations/u_demo').get()).exists,
-          timeout: const Duration(seconds: 10),
-        ),
-      );
-      await checkpoint(tester, '12_ghost_mode');
-      await tester.tap(find.byKey(const Key('ghost-toggle')));
-      await pumpFor(tester, const Duration(seconds: 1));
-      checks.check(
-        'hayalet mod kapanınca konum tekrar paylaşılıyor',
-        await waitUntil(
-          tester,
-          () async => (await backend.db.doc('locations/u_demo').get()).exists,
-          timeout: const Duration(seconds: 15),
-        ),
-      );
-
-      // ------------------------------------------- arkadaşlık isteği kabul
-      await tester.tap(find.text('Friends'));
-      await pumpFor(tester, const Duration(seconds: 1));
-      checks.check('arkadaş listesi açıldı', find.byType(FriendsScreen).evaluate().isNotEmpty);
-      await checkpoint(tester, '13_friends');
-      if (await tapIfPresent(tester, find.byKey(const Key('accept-u_deniz')))) {
+          () => titleField.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 6),
+        );
         checks.check(
-          'arkadaşlık isteği kabul edildi',
+          'haritaya uzun basınca buluşma oluşturma açılıyor',
+          sheetOk,
+        );
+        if (sheetOk) {
+          await tester.enterText(titleField, 'Test buluşması');
+          await pumpFor(tester, const Duration(milliseconds: 500));
+          final invite = find.byKey(const Key('invite-u_ayse'));
+          await tester.ensureVisible(invite);
+          await tester.tap(invite);
+          await pumpFor(tester, const Duration(milliseconds: 500));
+          await checkpoint(tester, '10_create_meetup');
+          final create = find.byKey(const Key('create-meetup'));
+          await tester.ensureVisible(create);
+          await tester.tap(create);
+          await pumpFor(tester, const Duration(seconds: 2));
+          checks.check(
+            'yeni buluşma haritada',
+            await waitUntil(tester, () async {
+              pins = await count(tester, c, [MapLayers.meetupLayer]);
+              return pins >= 2;
+            }, timeout: const Duration(seconds: 20)),
+            'pins=$pins',
+          );
+          await checkpoint(tester, '11_meetup_pins');
+        }
+      });
+
+      await section(tester, checks, 'hayalet mod', () async {
+        // ------------------------------------------------------- hayalet mod
+        await tester.tap(find.byKey(const Key('ghost-toggle')));
+        await pumpFor(tester, const Duration(seconds: 1));
+        checks.check(
+          'hayalet mod: uyarı görünüyor',
+          find.textContaining('Ghost mode is on').evaluate().isNotEmpty,
+        );
+        checks.check(
+          'hayalet mod: konumum sunucudan silindi',
           await waitUntil(
             tester,
-            () async => (await backend.db.doc('users/u_demo/friends/u_deniz').get()).exists,
+            () async =>
+                !(await backend.db.doc('locations/u_demo').get()).exists,
+            timeout: const Duration(seconds: 10),
           ),
         );
-      } else {
-        checks.check('gelen arkadaşlık isteği görünüyor', false);
-      }
-      await back(tester);
-
-      // --------------------------------- ayarlar: kim görüyor + dil değişimi
-      await tester.tap(find.text('Settings'));
-      await pumpFor(tester, const Duration(seconds: 1));
-      checks.check('ayarlar açıldı', find.byType(SettingsScreen).evaluate().isNotEmpty);
-      await tapIfPresent(tester, find.byKey(const Key('who-sees-me')));
-      if (find.byType(VisibilityScreen).evaluate().isNotEmpty) {
-        await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
+        await checkpoint(tester, '12_ghost_mode');
+        await tester.tap(find.byKey(const Key('ghost-toggle')));
+        await pumpFor(tester, const Duration(seconds: 1));
         checks.check(
-          'kişi bazında konum paylaşımı kapatılabiliyor',
-          await waitUntil(tester, () async {
-            final d = await backend.db.doc('users/u_demo/friends/u_ayse').get();
-            return d.data()?['shareLocation'] == false;
-          }),
+          'hayalet mod kapanınca konum tekrar paylaşılıyor',
+          await waitUntil(
+            tester,
+            () async => (await backend.db.doc('locations/u_demo').get()).exists,
+            timeout: const Duration(seconds: 15),
+          ),
         );
-        await checkpoint(tester, '14_who_sees_me');
-        await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
+      });
+
+      await section(tester, checks, 'arkadaşlık isteği', () async {
+        // ------------------------------------------- arkadaşlık isteği kabul
+        await tester.tap(find.text('Friends'));
+        await pumpFor(tester, const Duration(seconds: 1));
+        checks.check(
+          'arkadaş listesi açıldı',
+          find.byType(FriendsScreen).evaluate().isNotEmpty,
+        );
+        await checkpoint(tester, '13_friends');
+        if (await tapIfPresent(
+          tester,
+          find.byKey(const Key('accept-u_deniz')),
+        )) {
+          checks.check(
+            'arkadaşlık isteği kabul edildi',
+            await waitUntil(
+              tester,
+              () async =>
+                  (await backend.db.doc('users/u_demo/friends/u_deniz').get())
+                      .exists,
+            ),
+          );
+        } else {
+          checks.check('gelen arkadaşlık isteği görünüyor', false);
+        }
         await back(tester);
-      } else {
-        checks.check('“Konumumu kimler görüyor” ekranı açıldı', false);
-      }
-      final tr = find.text('TR');
-      await tester.ensureVisible(tr);
-      await tester.tap(tr);
-      await pumpFor(tester, const Duration(seconds: 1));
-      checks.check('dil Türkçe’ye geçti', find.text('Ayarlar').evaluate().isNotEmpty);
-      await checkpoint(tester, '15_settings_tr');
-      await back(tester);
-      checks.check('harita ekranı Türkçe', find.text('Yürüyüş').evaluate().isNotEmpty);
-      await checkpoint(tester, '16_map_tr');
+      });
+
+      await section(tester, checks, 'ayarlar + dil', () async {
+        // --------------------------------- ayarlar: kim görüyor + dil değişimi
+        await tester.tap(find.text('Settings'));
+        await pumpFor(tester, const Duration(seconds: 1));
+        checks.check(
+          'ayarlar açıldı',
+          find.byType(SettingsScreen).evaluate().isNotEmpty,
+        );
+        await tapIfPresent(tester, find.byKey(const Key('who-sees-me')));
+        if (find.byType(VisibilityScreen).evaluate().isNotEmpty) {
+          await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
+          checks.check(
+            'kişi bazında konum paylaşımı kapatılabiliyor',
+            await waitUntil(tester, () async {
+              final d = await backend.db
+                  .doc('users/u_demo/friends/u_ayse')
+                  .get();
+              return d.data()?['shareLocation'] == false;
+            }),
+          );
+          await checkpoint(tester, '14_who_sees_me');
+          await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
+          await back(tester);
+        } else {
+          checks.check('“Konumumu kimler görüyor” ekranı açıldı', false);
+        }
+        final tr = find.text('TR');
+        await tester.ensureVisible(tr);
+        await tester.tap(tr);
+        await pumpFor(tester, const Duration(seconds: 1));
+        checks.check(
+          'dil Türkçe’ye geçti',
+          find.text('Ayarlar').evaluate().isNotEmpty,
+        );
+        await checkpoint(tester, '15_settings_tr');
+        await back(tester);
+        checks.check(
+          'harita ekranı Türkçe',
+          find.text('Yürüyüş').evaluate().isNotEmpty,
+        );
+        await checkpoint(tester, '16_map_tr');
+      });
 
       // ------------------------------------------------------------- rapor
-      debugPrint('E2E_SUMMARY: ${checks.passed.length} passed, '
-          '${checks.failures.length} failed');
+      debugPrint(
+        'E2E_SUMMARY: ${checks.passed.length} passed, '
+        '${checks.failures.length} failed',
+      );
       for (final f in checks.failures) {
         debugPrint('E2E_SUMMARY_FAIL: $f');
       }
