@@ -203,8 +203,9 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 44 test: geo, rota, pil politikası, hayalet mod, izin akışı,
-                                    # navigasyon, repolar, demo dünyası, ekranlar, release güvenliği
+flutter test                        # 45 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+                                    # arka planda kesintisiz paylaşım, navigasyon, repolar,
+                                    # demo dünyası, ekranlar, release güvenliği
 cd firebase && npm install && npm run test:rules
                                     # 20 Firestore güvenlik kuralı testi (emulator'ü kendisi açar)
 flutter test integration_test/app_test.dart -d <cihaz>
@@ -230,7 +231,8 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    sahte konum yok. Açıklama diyalogları (📍, 🌙), Android'in kendi izin pencereleri
    ("Uygulama kullanılırken", "Her zaman izin ver" ayar sayfası — tam bir kez, bildirim izni),
    gerçek GPS'ten konum, ön plan servisi + kalıcı bildirim, uygulama arka plandayken yüklemenin
-   sürmesi, hayalet modda servisin kapanması.
+   sürmesi (1,5 dakika; takipçinin dakikalık "kalp atışı" arka planda geçtikten sonra da — bkz.
+   DECISIONS D35), hayalet modda servisin kapanması.
 3. **Bütün akışlar** ([integration_test/app_test.dart](integration_test/app_test.dart)):
    MapLibre'ye "ekranda hangi katmandan kaç öğe çizili" diye sorarak vektör karoları, yazıları,
    avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
@@ -240,8 +242,8 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    arka plana alıp geri getirir ve haritanın yeniden çizildiğini doğrular.
 4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, demo hesabıyla
    girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
-   servisini, bildirimi, arka planda paylaşımı, arka plandan dönünce haritanın yeniden
-   çizildiğini ve çökme olmadığını doğrular.
+   servisini, bildirimi, arka planda paylaşımı (1 dakikadan uzun), arka plandan dönünce
+   haritanın yeniden çizildiğini ve çökme olmadığını doğrular.
 
 **firebase:** 3. adımdaki bütün akışlar Firebase Emulator Suite'e karşı (gerçek Firebase
 SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
@@ -287,7 +289,7 @@ Mock modda *Demo* hesabıyla gir:
 - Pastel MapLibre stili (OpenFreeMap), 2D ve 3D (fill-extrusion, OSM yükseklik/kat verisi, verisi yoksa 6 m)
 - TR / EN arayüz, uygulama içinden değiştirilebilir
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
-- `flutter analyze` temiz, 44 Dart testi, 20 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 45 Dart testi, 20 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında

@@ -134,7 +134,11 @@ class GeolocatorLocationSource implements LocationSource {
         accuracy: LocationAccuracy.high,
         distanceFilter: distanceFilterM,
         activityType: ActivityType.other,
-        pauseLocationUpdatesAutomatically: true,
+        // iOS hareketsizlikte güncellemeleri kendiliğinden durdurursa, arka
+        // plandaki uygulama onları yeniden başlatamaz; kullanıcı uygulamayı
+        // açana kadar paylaşım donar. Arka planda paylaşırken durdurma yok
+        // (DECISIONS D35).
+        pauseLocationUpdatesAutomatically: !background,
         allowBackgroundLocationUpdates: background,
         showBackgroundLocationIndicator: background,
       );

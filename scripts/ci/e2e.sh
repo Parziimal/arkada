@@ -70,7 +70,9 @@ probe() {  # $1: ad, $2: paket
 background_trip() {
   sleep 1
   adb shell input keyevent KEYCODE_HOME
-  sleep 30
+  # 85 sn: takipçinin dakikada bir yaptığı "kalp atışı" en az bir kez arka
+  # planda geçsin (eski kod o anda akışı yeniden kurup paylaşımı durduruyordu, D35).
+  sleep 85
   probe bg "$2"
   adb shell cmd statusbar expand-notifications 2>/dev/null
   sleep 3
@@ -335,7 +337,8 @@ fgs_on "$OUT/probe_release_services.txt" && pass "Release APK: konum ön plan se
 grep -q "sharing your location" "$OUT/probe_release_notifications.txt" \
   && pass "Release APK: paylaşım bildirimi görünüyor" || fail "Release APK: paylaşım bildirimi yok"
 adb shell input keyevent KEYCODE_HOME
-sleep 20
+# En az bir "kalp atışı" (dakikada bir) arka planda geçsin (D35).
+sleep 75
 probe release_bg "$PKG"
 fgs_on "$OUT/probe_release_bg_services.txt" && pass "Release APK arka plandayken konum paylaşımı sürüyor" \
   || fail "Release APK arka plana geçince konum servisi durdu"

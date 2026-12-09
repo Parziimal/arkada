@@ -117,6 +117,23 @@ def bounds_center(n):
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
+def rule_checked(xml, name):
+    """[name] kuralının düğmesi (radyo düğmesi ya da yazısı) seçili mi?"""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return False
+    for rname, texts, ids, _ in RULES:
+        if rname != name:
+            continue
+        for n in root.iter('node'):
+            text = (n.get('text') or '').strip().lower()
+            rid = n.get('resource-id') or ''
+            if (text in texts or any(rid.endswith(i) for i in ids)) and n.get('checked') == 'true':
+                return True
+    return False
+
+
 def find(xml):
     try:
         root = ET.fromstring(xml)
@@ -188,7 +205,23 @@ while True:
         log(f'SYSTEM_TAP {name} ({pkg}) @ {x},{y}')
         adb('shell', 'input', 'tap', str(x), str(y))
         if back:
-            time.sleep(1.5)
+            # Seçim gerçekten yapıldı mı? Yavaş emülatörde sayfa daha
+            # yüklenirken yapılan dokunuş kaybolabiliyor (run 18: radyo düğmesi
+            # değişmeden GERİ'ye basılmıştı). Seçili görünene kadar yeniden dokun.
+            selected = False
+            for attempt in range(6):
+                time.sleep(1.5)
+                again = dump()
+                if again and rule_checked(again, name):
+                    selected = True
+                    break
+                h = find(again) if again else None
+                if window not in focused():
+                    break
+                if h and h[0] == name:
+                    log(f'{name}: seçim görünmüyor → tekrar dokun ({attempt + 2}. kez)')
+                    adb('shell', 'input', 'tap', str(h[1]), str(h[2]))
+            log(f'{name}: seçili={selected}')
             with open(os.path.join(SHOTS, f'perm_sys_{n:02d}_{name}_selected.png'), 'wb') as f:
                 f.write(adb('exec-out', 'screencap', '-p', timeout=30).stdout)
             if window in focused():

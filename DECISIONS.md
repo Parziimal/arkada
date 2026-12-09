@@ -249,3 +249,24 @@ yanında iğne böylece kayboluyordu; kamera/konum biraz farklı olunca sorun da
 çizilir, çakışırsa sadece başlığı saklanır; başlık iğneye dokununca açılan kartta zaten var.
 Test artık yeni buluşmanın başlığını haritadaki iğneler arasında arıyor ve görünen iğnelerin
 adlarını rapora yazıyor.
+
+### D35 — Arka planda paylaşım kesilmez: konum akışı arka plandayken yeniden kurulmaz
+Sorun (CI run 18, release APK): uygulama arka plandayken ~1 dk sonra konum paylaşımı
+duruyordu. `LocationTracker` dakikada bir "hareketsiz mi" diye bakıp mesafe filtresini
+değiştirmek için konum akışını kapatıp yeniden açıyordu. Akış kapanınca geolocator ön plan
+servisini durduruyor, yeniden açarken `startForeground` çağırıyor; Android 12+ bunu arka
+plandaki uygulama için reddediyor (`ForegroundServiceStartNotAllowedException`). Sonuç: servis
+ve bildirim gidiyor, konum güncellemesi gelmiyor, arkadaşlar eski konumu görüyor.
+Çözüm:
+- Akış yalnız uygulama **ön plandayken** yeniden kurulur (`appInForeground()`). Arka planda
+  mevcut akış (10 m ya da 30 m filtreyle) olduğu gibi sürer; filtre değişikliği ön plana
+  dönünce ilk dakikada yapılır. Akış hata verirse de ön plana dönünce yeniden kurulur.
+- iOS: arka planda paylaşırken `pauseLocationUpdatesAutomatically: false`. iOS hareketsizlikte
+  güncellemeleri kendisi durdurursa arka plandaki uygulama onları yeniden başlatamıyor
+  (kullanıcı uygulamayı açana kadar paylaşım donardı). Bedeli: iOS'ta arka planda biraz daha
+  fazla pil; güvenilirlik öncelikli.
+Test: `test/state/location_tracker_test.dart` (arka planda akış sayısı değişmiyor, ön plana
+dönünce yeni filtreyle kuruluyor; eski kodla başarısız oluyor). CI'daki release APK duman testi
+de "arka plana geçince konum servisi sürüyor mu" diye bakıyor.
+CI'daki izin betiği de sağlamlaştırıldı: "Allow all the time" dokunuşu yavaş emülatörde
+kaybolabiliyordu; artık seçimin gerçekten yapıldığı doğrulanıyor, gerekirse yeniden dokunuluyor.

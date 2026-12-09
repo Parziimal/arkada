@@ -22,6 +22,8 @@ geçici çözüm (varsa) yazıyor.
 - **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
   Capabilities) gerekiyor. iOS'ta test sürücüsünün dokunuşları yerel haritaya (UIKit) ulaşmadığı
   için haritaya dokunma/uzun basma iOS'ta elle denenmeli (akışın geri kalanı testte).
+  Arka planda paylaşırken iOS'un konum güncellemelerini kendiliğinden durdurması kapatıldı
+  (DECISIONS D35): paylaşım donmaz ama pil tüketimi gerçek iPhone'da ölçülmedi.
 
 ## 3. Telefonla giriş (SMS) gerçek Firebase'de ek kurulum istiyor
 - **mock modu:** Kod her zaman `123456`.

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, WidgetsBinding, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/geo/geo.dart';
@@ -55,6 +57,7 @@ class LocationTracker extends Notifier<TrackerState> {
   String notificationTitle = 'Arkada';
   String notificationText = '';
   bool? _streamStationary;
+  bool _streamFailed = false;
 
   LocationSource get _source => ref.read(locationSourceProvider);
 
@@ -128,6 +131,7 @@ class LocationTracker extends Notifier<TrackerState> {
     final background = _wantsBackground;
     final stationary = _engine.isStationary;
     _streamStationary = stationary;
+    _streamFailed = false;
     _sub = _source
         .samples(
           background: background,
@@ -136,12 +140,19 @@ class LocationTracker extends Notifier<TrackerState> {
           notificationTitle: notificationTitle,
           notificationText: notificationText,
         )
-        .listen(_onSample, onError: (_) {});
+        .listen(_onSample, onError: (Object e) {
+          // Örn. Android'in ön plan servisini reddetmesi: akış ölü. Uygulama
+          // ön plana gelince bir sonraki kalp atışında yeniden kurulur.
+          _streamFailed = true;
+        });
     _heartbeat?.cancel();
     _heartbeat = Timer.periodic(const Duration(minutes: 1), (_) async {
       await _engine.heartbeat();
-      // Hareketsizlik durumu değiştiyse mesafe filtresini güncelle.
-      if (_engine.isStationary != _streamStationary) _restart();
+      // Akışı yeniden kurmak (hareketsizlik değişince mesafe filtresi için
+      // ya da akış hata verdiyse) YALNIZ uygulama ön plandayken: bkz.
+      // [appInForeground]. Arka plandayken mevcut akış olduğu gibi sürer.
+      final wantsNewFilter = _engine.isStationary != _streamStationary;
+      if ((wantsNewFilter || _streamFailed) && appInForeground()) _restart();
     });
     state = state.copyWith(tracking: true, background: background);
   }
@@ -159,6 +170,12 @@ class LocationTracker extends Notifier<TrackerState> {
   /// Testler ve demo için: konumu elle ayarla.
   Future<void> injectSample(LocationSample s) => _onSample(s);
 
+  /// Test için: bir sonraki kalp atışında akış yeniden kurulmak istensin
+  /// (hareketsizlik durumu değişmiş gibi). Uygulama arka plandaysa bu istek
+  /// ön plana dönülene kadar bekletilir (D35).
+  @visibleForTesting
+  void debugRequestRestart() => _streamStationary = null;
+
   void _stop() {
     _sub?.cancel();
     _heartbeat?.cancel();
@@ -172,3 +189,15 @@ class LocationTracker extends Notifier<TrackerState> {
 
 final locationTrackerProvider =
     NotifierProvider<LocationTracker, TrackerState>(LocationTracker.new);
+
+/// Uygulama şu an ön planda mı? (Durum henüz bilinmiyorsa evet.)
+///
+/// Konum akışı arka plandayken yeniden kurulmamalı: Android 12+ arka plandaki
+/// uygulamanın konum ön plan servisini yeniden başlatmasını reddediyor
+/// (`ForegroundServiceStartNotAllowedException`) ve eski akış kapandığı için
+/// arka planda paylaşım tamamen duruyordu (CI run 18, DECISIONS D35). iOS'ta da
+/// "kullanırken" izniyle konum güncellemeleri arka planda yeniden başlatılamaz.
+bool appInForeground() {
+  final s = WidgetsBinding.instance.lifecycleState;
+  return s == null || s == AppLifecycleState.resumed;
+}

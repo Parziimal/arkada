@@ -201,7 +201,12 @@ void main() {
       await waitLive(tester, () => false, timeout: const Duration(seconds: 6));
 
       // 4) Uygulama arka planda: paylaşım sürüyor mu? (betik HOME'a basar,
-      // ~30 sn bekler, servis/bildirimi kaydeder, uygulamayı geri getirir.)
+      // ~85 sn bekler, servis/bildirimi kaydeder, uygulamayı geri getirir.)
+      // Takipçi dakikada bir "kalp atışı" yapar; o anda akışı yeniden kurmak
+      // isterse (hareketsizlik değişince) eski kod bunu arka planda yapıyor,
+      // Android 12+ ön plan servisini reddediyor ve paylaşım duruyordu (D35).
+      // Uygulama arka plana geçince bu isteği oluştur: sıradaki kalp atışı
+      // (en geç 60 sn sonra) arka planda olacak.
       final before = s().lastUploadAt ?? DateTime.fromMillisecondsSinceEpoch(0);
       final sentHomeAt = DateTime.now();
       debugPrint('E2E_ACTION:home');
@@ -213,25 +218,43 @@ void main() {
         timeout: const Duration(seconds: 20),
       );
       check('uygulama arka plana alındı', wentBackground);
+      tracker.debugRequestRestart();
+      final requestedAt = DateTime.now();
+      final afterHeartbeat = requestedAt.add(const Duration(seconds: 62));
       DateTime? uploadInBackground;
+      DateTime? uploadAfterHeartbeat;
       await waitLive(tester, () {
         final u = s().lastUploadAt;
+        final inBackground = SchedulerBinding.instance.lifecycleState !=
+            AppLifecycleState.resumed;
         if (uploadInBackground == null &&
             u != null &&
             u.isAfter(before) &&
             u.isAfter(sentHomeAt) &&
-            SchedulerBinding.instance.lifecycleState !=
-                AppLifecycleState.resumed) {
+            inBackground) {
           uploadInBackground = u;
+        }
+        if (uploadAfterHeartbeat == null &&
+            u != null &&
+            u.isAfter(afterHeartbeat) &&
+            inBackground) {
+          uploadAfterHeartbeat = u;
         }
         return SchedulerBinding.instance.lifecycleState ==
                 AppLifecycleState.resumed &&
             DateTime.now().difference(sentHomeAt) > const Duration(seconds: 10);
-      }, timeout: const Duration(seconds: 120));
+      }, timeout: const Duration(seconds: 160));
       check(
         'uygulama arka plandayken konum yüklemeye devam etti',
         uploadInBackground != null,
         'son yükleme: ${s().lastUploadAt}',
+      );
+      check(
+        'arka planda 1 dakikadan sonra da (kalp atışından sonra) yükleme sürdü',
+        uploadAfterHeartbeat != null,
+        uploadAfterHeartbeat == null
+            ? 'istek ${requestedAt.toIso8601String()}, son yükleme ${s().lastUploadAt}'
+            : 'istekten ${uploadAfterHeartbeat!.difference(requestedAt).inSeconds} sn sonra',
       );
       check(
         'uygulama ön plana geri geldi',
