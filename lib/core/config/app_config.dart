@@ -37,6 +37,7 @@ class AppConfig {
     required this.firebaseIosAppId,
     required this.firebaseIosBundleId,
     required this.firebaseAuthDomain,
+    this.privacyContact = '',
   });
 
   factory AppConfig.fromEnvironment() => AppConfig(
@@ -63,6 +64,7 @@ class AppConfig {
           defaultValue: 'com.arkadatakip.app',
         ),
         firebaseAuthDomain: const String.fromEnvironment('FIREBASE_AUTH_DOMAIN'),
+        privacyContact: const String.fromEnvironment('PRIVACY_CONTACT'),
       );
 
   final BackendMode backend;
@@ -90,6 +92,10 @@ class AppConfig {
   final String firebaseIosAppId;
   final String firebaseIosBundleId;
   final String firebaseAuthDomain;
+
+  /// Gizlilik politikasındaki iletişim adresi (KVKK başvuruları için), ör. bir
+  /// e-posta. Boşsa politika mağaza sayfasındaki geliştirici adresini gösterir.
+  final String privacyContact;
 
   bool get hasOrsKey => orsApiKey.trim().isNotEmpty;
 

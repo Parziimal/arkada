@@ -14,6 +14,7 @@ import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
 import '../data/repositories/account_repository.dart';
+import '../data/repositories/consent_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../data/repositories/meetup_repository.dart';
@@ -56,6 +57,15 @@ final meetupRepoProvider =
     Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
 final accountRepoProvider =
     Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
+final consentRepoProvider =
+    Provider((ref) => ConsentRepository(ref.watch(backendProvider).db));
+
+/// Oturumdaki kişinin onayladığı rıza sürümü (yoksa null). DECISIONS D42.
+final consentVersionProvider = StreamProvider<int?>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(null);
+  return ref.watch(consentRepoProvider).watchAcceptedVersion(uid);
+});
 
 /// Profil oluştuktan sonra arkadaş bulma kayıtlarını (`lookup/`) bir kez
 /// yazar: (uid, e-posta, telefon, e-posta doğrulandı mı). DECISIONS D37.

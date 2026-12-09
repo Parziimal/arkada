@@ -24,6 +24,7 @@ import 'package:arkada_takip/core/map_style/map_style.dart';
 import 'package:arkada_takip/data/models/app_user.dart';
 import 'package:arkada_takip/features/friends/friend_sheet.dart';
 import 'package:arkada_takip/features/friends/friends_screen.dart';
+import 'package:arkada_takip/features/legal/consent_screen.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
 import 'package:arkada_takip/features/map/map_layers.dart';
 import 'package:arkada_takip/features/meetups/meetups_screen.dart';
@@ -576,6 +577,29 @@ void main() {
       await pumpFor(tester, const Duration(seconds: 1));
 
       final homeFinder = find.byType(HomeMapScreen);
+      // ------------------------------------------------- açık rıza (D42)
+      final consentFinder = find.byType(ConsentScreen);
+      await waitUntil(
+        tester,
+        () => homeFinder.evaluate().isNotEmpty || consentFinder.evaluate().isNotEmpty,
+      );
+      if (consentFinder.evaluate().isNotEmpty) {
+        final go = find.byKey(const Key('consent-continue'));
+        checks.check(
+          'rıza ekranı: kutular işaretlenmeden devam edilemez',
+          tester.widget<FilledButton>(go).onPressed == null,
+        );
+        // Release duman testi aynı yerlere adb ile dokunur.
+        reportCoord(tester, 'consent_age', find.byKey(const Key('consent-age')));
+        reportCoord(tester, 'consent_accept', find.byKey(const Key('consent-accept')));
+        reportCoord(tester, 'consent_continue', go);
+        await checkpoint(tester, '01b_consent');
+        await tester.tap(find.byKey(const Key('consent-age')));
+        await tester.tap(find.byKey(const Key('consent-accept')));
+        await pumpFor(tester, const Duration(milliseconds: 500));
+        await tester.tap(go);
+        await pumpFor(tester, const Duration(seconds: 1));
+      }
       checks.check(
         'demo hesabıyla giriş → harita ekranı',
         await waitUntil(tester, () => homeFinder.evaluate().isNotEmpty),

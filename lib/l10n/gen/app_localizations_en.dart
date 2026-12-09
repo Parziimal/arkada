@@ -523,4 +523,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterEmailFirst => 'Enter your email address first.';
+
+  @override
+  String get consentTitle => 'Before you start';
+
+  @override
+  String get consentIntro =>
+      'Arkada shares your location only with friends you choose. In short:';
+
+  @override
+  String get consentLocation =>
+      'While sharing is on, your friends see your latest location. No location history is kept.';
+
+  @override
+  String get consentWho =>
+      'Only friends you accept can see it. Hide any time with ghost mode.';
+
+  @override
+  String get consentAbroad =>
+      'Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService.';
+
+  @override
+  String get consentDelete =>
+      'Settings → Delete my account erases all your data.';
+
+  @override
+  String get consentAge => 'I am 13 or older.';
+
+  @override
+  String get consentAccept =>
+      'I explicitly consent to my location and profile being processed as described above and transferred to servers abroad.';
+
+  @override
+  String get consentContinue => 'I agree';
+
+  @override
+  String get consentDecline => 'I don\'t agree, sign out';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get readPrivacyPolicy => 'Read the full privacy policy';
+
+  @override
+  String get privacyContactFallback =>
+      'the developer contact address on the app\'s store page';
 }

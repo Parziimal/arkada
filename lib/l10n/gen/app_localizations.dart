@@ -1009,6 +1009,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your email address first.'**
   String get enterEmailFirst;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get consentTitle;
+
+  /// No description provided for @consentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Arkada shares your location only with friends you choose. In short:'**
+  String get consentIntro;
+
+  /// No description provided for @consentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'While sharing is on, your friends see your latest location. No location history is kept.'**
+  String get consentLocation;
+
+  /// No description provided for @consentWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Only friends you accept can see it. Hide any time with ghost mode.'**
+  String get consentWho;
+
+  /// No description provided for @consentAbroad.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService.'**
+  String get consentAbroad;
+
+  /// No description provided for @consentDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Delete my account erases all your data.'**
+  String get consentDelete;
+
+  /// No description provided for @consentAge.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 13 or older.'**
+  String get consentAge;
+
+  /// No description provided for @consentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I explicitly consent to my location and profile being processed as described above and transferred to servers abroad.'**
+  String get consentAccept;
+
+  /// No description provided for @consentContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get consentContinue;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t agree, sign out'**
+  String get consentDecline;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @readPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the full privacy policy'**
+  String get readPrivacyPolicy;
+
+  /// No description provided for @privacyContactFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'the developer contact address on the app\'s store page'**
+  String get privacyContactFallback;
 }
 
 class _AppLocalizationsDelegate

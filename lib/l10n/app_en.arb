@@ -246,5 +246,18 @@
       "email": {}
     }
   },
-  "enterEmailFirst": "Enter your email address first."
+  "enterEmailFirst": "Enter your email address first.",
+  "consentTitle": "Before you start",
+  "consentIntro": "Arkada shares your location only with friends you choose. In short:",
+  "consentLocation": "While sharing is on, your friends see your latest location. No location history is kept.",
+  "consentWho": "Only friends you accept can see it. Hide any time with ghost mode.",
+  "consentAbroad": "Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService.",
+  "consentDelete": "Settings → Delete my account erases all your data.",
+  "consentAge": "I am 13 or older.",
+  "consentAccept": "I explicitly consent to my location and profile being processed as described above and transferred to servers abroad.",
+  "consentContinue": "I agree",
+  "consentDecline": "I don't agree, sign out",
+  "privacyPolicy": "Privacy policy",
+  "readPrivacyPolicy": "Read the full privacy policy",
+  "privacyContactFallback": "the developer contact address on the app's store page"
 }

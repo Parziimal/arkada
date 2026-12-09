@@ -7,6 +7,7 @@ import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/time_format.dart';
+import '../legal/privacy_policy_screen.dart';
 import '../sharing/permission_flow.dart';
 import 'account_actions.dart';
 import 'language_toggle.dart';
@@ -181,6 +182,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('privacy-policy'),
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l.privacyPolicy),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => PrivacyPolicyScreen.open(context),
             ),
           ),
           const SizedBox(height: 12),

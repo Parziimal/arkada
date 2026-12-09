@@ -1,0 +1,74 @@
+import 'package:arkada_takip/app.dart';
+import 'package:arkada_takip/features/auth/login_screen.dart';
+import 'package:arkada_takip/features/auth/profile_setup_screen.dart';
+import 'package:arkada_takip/features/legal/consent_screen.dart';
+import 'package:arkada_takip/features/legal/privacy_policy_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers.dart';
+
+FilledButton _continueButton(WidgetTester tester) =>
+    tester.widget<FilledButton>(find.byKey(const Key('consent-continue')));
+
+void main() {
+  testWidgets('açık rıza: iki kutu da işaretlenmeden devam edilemez; onay kaydedilir', (tester) async {
+    final env = await TestEnv.create();
+    await env.auth.registerWithEmail('yeni@x.com', 'gizli123');
+    final uid = env.auth.currentUser!.uid;
+    await tester.pumpWidget(env.wrap(const AuthGate()));
+    await tester.pumpAndSettle();
+
+    // Profil kurulumundan önce rıza ekranı gelir.
+    expect(find.byType(ConsentScreen), findsOneWidget);
+    expect(find.byType(ProfileSetupScreen), findsNothing);
+    expect(_continueButton(tester).onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('consent-age')));
+    await tester.pumpAndSettle();
+    expect(_continueButton(tester).onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('consent-accept')));
+    await tester.pumpAndSettle();
+    expect(_continueButton(tester).onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('consent-continue')));
+    await tester.pumpAndSettle();
+
+    final d = (await env.db.doc('users/$uid/private/consent').get()).data()!;
+    expect(d['version'], 1);
+    expect(d['ageConfirmed'], isTrue);
+    expect(d['locale'], 'en');
+    expect(find.byType(ConsentScreen), findsNothing);
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
+  });
+
+  testWidgets('açık rıza: kabul etmiyorum → çıkış yapılır, kayıt yazılmaz', (tester) async {
+    final env = await TestEnv.create();
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    await tester.pumpWidget(env.wrap(const AuthGate()));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConsentScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('consent-decline')));
+    await tester.pumpAndSettle();
+
+    expect(env.auth.currentUser, isNull);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect((await env.db.doc('users/u_demo/private/consent').get()).exists, isFalse);
+  });
+
+  testWidgets('gizlilik politikası uygulamada açılır; iletişim yer tutucusu dolar', (tester) async {
+    final env = await TestEnv.create(locale: 'tr');
+    await tester.pumpWidget(env.wrap(const PrivacyPolicyScreen(), locale: 'tr'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gizlilik Politikası ve Aydınlatma Metni'), findsOneWidget);
+    expect(find.textContaining('{{contact}}', findRichText: true), findsNothing);
+    expect(
+      find.textContaining('mağaza sayfasındaki geliştirici', findRichText: true),
+      findsWidgets,
+    );
+  });
+}

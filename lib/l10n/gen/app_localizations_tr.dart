@@ -523,4 +523,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get enterEmailFirst => 'Önce e-posta adresini yaz.';
+
+  @override
+  String get consentTitle => 'Başlamadan önce';
+
+  @override
+  String get consentIntro =>
+      'Arkada konumunu yalnızca seçtiğin arkadaşlarınla paylaşır. Kısaca:';
+
+  @override
+  String get consentLocation =>
+      'Paylaşım açıkken arkadaşların son konumunu görür. Konum geçmişi tutulmaz.';
+
+  @override
+  String get consentWho =>
+      'Yalnızca kabul ettiğin arkadaşlar görür. Hayalet modla istediğin an gizlenirsin.';
+
+  @override
+  String get consentAbroad =>
+      'Verilerin Google Firebase\'in yurt dışındaki sunucularında saklanır. Yol tarifi için başlangıç ve varış noktası OpenRouteService\'e gönderilir.';
+
+  @override
+  String get consentDelete =>
+      'Ayarlar → Hesabımı sil ile bütün verilerin silinir.';
+
+  @override
+  String get consentAge => '13 yaşında ya da daha büyüğüm.';
+
+  @override
+  String get consentAccept =>
+      'Konumumun ve profil bilgilerimin yukarıda anlatıldığı gibi işlenmesine ve yurt dışındaki sunuculara aktarılmasına açık rıza veriyorum.';
+
+  @override
+  String get consentContinue => 'Kabul ediyorum';
+
+  @override
+  String get consentDecline => 'Kabul etmiyorum, çıkış yap';
+
+  @override
+  String get privacyPolicy => 'Gizlilik politikası';
+
+  @override
+  String get readPrivacyPolicy => 'Gizlilik politikasının tamamını oku';
+
+  @override
+  String get privacyContactFallback =>
+      'uygulamanın mağaza sayfasındaki geliştirici iletişim adresi';
 }

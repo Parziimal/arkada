@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/auth/auth_service.dart';
+import 'consent_repository.dart';
 import 'user_repository.dart';
 
 /// "Hesabımı sil": kişinin Firestore'daki bütün izini siler (DECISIONS D38).
@@ -14,7 +15,7 @@ import 'user_repository.dart';
 /// 2. arkadaşlıklar, iki taraf da (`users/{uid}/friends/*` ve `users/*/friends/{uid}`)
 /// 3. gelen ve giden arkadaşlık istekleri
 /// 4. sahibi olduğum buluşmalar silinir; davetli olduklarımdan ayrılırım
-/// 5. `lookup/` arama kayıtlarım
+/// 5. `lookup/` arama kayıtlarım ve `users/{uid}/private/consent` rıza kaydım
 /// 6. `users/{uid}` profilim
 class AccountRepository {
   AccountRepository(this._db);
@@ -76,9 +77,10 @@ class AccountRepository {
     // yeniden oluşturmuş olabilir: bir kez daha sil.
     await location.delete();
 
-    // 5) Arama kayıtları, 6) profil.
+    // 5) Arama kayıtları ve rıza kaydı, 6) profil.
     final users = UserRepository(_db);
     await users.removeLookups(user);
+    await ConsentRepository(_db).delete(uid);
     await users.deleteProfile(uid);
   }
 

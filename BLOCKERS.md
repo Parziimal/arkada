@@ -60,7 +60,11 @@ geçici çözüm (varsa) yazıyor.
   - Authentication → Settings → **Password policy**: en az 8 karakter, küçük harf ve rakam
     zorunlu, "Require enforcement". Uygulama kayıtta zaten aynı kuralı uyguluyor (D41); sunucu
     tarafı da ayarlanınca sahte istemci zayıf şifreyle hesap açamaz.
-  - Kuralları yeniden yükle: `npx firebase deploy --only firestore:rules` (D37–D40 kuralları).
+  - Kuralları yeniden yükle: `npx firebase deploy --only firestore:rules` (D37–D42 kuralları).
+  - Gizlilik politikası ve hesap silme sayfasını yayınla: `.env`'e `PRIVACY_CONTACT` yaz,
+    `npx firebase deploy --only hosting` (README §5, D42). Play Console'da bu iki adresi gir.
+- Gizlilik politikası ve rıza metni (D42) **taslak**: yayından önce bir avukata gösterilmeli.
+  İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
   - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
     çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.
     Plan: GELISTIRME_PLANI.md §1.

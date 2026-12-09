@@ -154,6 +154,8 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run test:rules
+      # Gizlilik / hesap silme sayfaları (Firebase Hosting) üretilebiliyor mu?
+      - run: npm run build:site
 
   # İki paralel emülatör işi (ayrı makineler → RAM yetiyor, biri çökerse diğeri sürer):
   #  main:     kurulum/güncelleme, gerçek izin akışı, bütün akışlar (mock), release APK

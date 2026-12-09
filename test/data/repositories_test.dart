@@ -6,6 +6,7 @@ import 'package:arkada_takip/data/models/friendship.dart';
 import 'package:arkada_takip/data/models/meetup.dart';
 import 'package:arkada_takip/data/models/user_location.dart';
 import 'package:arkada_takip/data/repositories/account_repository.dart';
+import 'package:arkada_takip/data/repositories/consent_repository.dart';
 import 'package:arkada_takip/data/repositories/friend_repository.dart';
 import 'package:arkada_takip/data/repositories/location_repository.dart';
 import 'package:arkada_takip/data/repositories/meetup_repository.dart';
@@ -99,6 +100,9 @@ void main() {
     await meetups.publishProgress(invited, 'a', MeetupProgress(
         distanceM: 10, etaS: 5, updatedAt: DateTime.now(), arrived: false));
 
+    await ConsentRepository(db).accept('a', locale: 'tr');
+    await ConsentRepository(db).accept('b', locale: 'tr');
+
     const me = AuthUser(
         uid: 'a', email: 'ali@x.com', phone: '+905551112233', emailVerified: true);
     await AccountRepository(db).deleteAllData(me);
@@ -108,6 +112,7 @@ void main() {
       'friendRequests/a_c', 'meetups/$own',
       'lookup/${emailLookupKey('ali@x.com')}',
       'lookup/${phoneLookupKey('+905551112233')}',
+      'users/a/private/consent',
     ]) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }
@@ -117,9 +122,23 @@ void main() {
     expect((m['progress'] as Map).containsKey('a'), isFalse);
     // Başkalarına ait olanlar yerinde.
     expect((await db.doc('users/b').get()).exists, isTrue);
+    expect((await db.doc('users/b/private/consent').get()).exists, isTrue);
     expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);
     expect((await users.search('banu@x.com')).single.uid, 'b');
     expect(await users.search('ali@x.com'), isEmpty);
+  });
+
+  test('açık rıza kaydı: sürüm, dil, 13+ (D42)', () async {
+    final consent = ConsentRepository(db);
+    expect(await consent.watchAcceptedVersion('a').first, isNull);
+    await consent.accept('a', locale: 'en');
+    expect(await consent.watchAcceptedVersion('a').first, ConsentRepository.currentVersion);
+    final d = (await db.doc('users/a/private/consent').get()).data()!;
+    expect(d.keys.toSet(), {'version', 'acceptedAt', 'locale', 'ageConfirmed'});
+    expect(d['locale'], 'en');
+    expect(d['ageConfirmed'], isTrue);
+    await consent.delete('a');
+    expect(await consent.watchAcceptedVersion('a').first, isNull);
   });
 
   test('istek → kabul: iki tarafta da arkadaşlık oluşur, istek silinir', () async {

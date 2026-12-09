@@ -60,3 +60,6 @@ firestore-debug.log*
 ui-debug.log*
 firebase/emulator-data/
 android/build/
+
+# Firebase Hosting çıktısı (firebase/scripts/build-site.mjs üretir)
+/firebase/public/

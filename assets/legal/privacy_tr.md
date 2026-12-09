@@ -1,0 +1,73 @@
+# Gizlilik Politikası ve Aydınlatma Metni
+
+Sürüm 1 · Aralık 2026
+
+Bu metin, Arkada uygulamasının hangi kişisel verileri neden ve nasıl işlediğini 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR) kapsamında açıklar.
+
+## 1. Veri sorumlusu
+
+Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
+
+## 2. Hangi verileri işliyoruz?
+
+- **Hesap bilgileri:** e-posta adresin ya da telefon numaran ve şifren. Bunlar yalnızca giriş için Google Firebase Authentication'da tutulur. Şifreni biz göremeyiz.
+- **Profil:** görünen adın, isteğe bağlı profil fotoğrafın, emojin ve renk seçimin. Kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler) bunları görebilir.
+- **Arkadaş bulma kaydı:** doğrulanmış e-postanın ve telefonunun geri çevrilemez özeti (SHA-256). Yalnızca adresini ya da numaranı tam olarak bilen biri seni bulabilir. Kullanıcı listesi kimseye açık değildir.
+- **Konum:** paylaşım açıkken **yalnızca son konumun**: enlem, boylam, doğruluk, yön, hız ve zaman. Konum geçmişi sunucuda tutulmaz; her yeni konum bir öncekinin üzerine yazılır.
+- **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
+- **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları ve buluşmaya kalan mesafe ile tahmini varış süresi.
+- **Rıza kaydı:** bu metni hangi sürümde, ne zaman ve hangi dilde onayladığın ve en az 13 yaşında olduğunu beyan ettiğin.
+- **Cihazdaki ayarlar:** dil, harita görünümü ve arka planda paylaşım tercihi yalnızca telefonunda saklanır. Hayalet modun açık olup olmadığı profilinde de tutulur, böylece arkadaşların seni göremeyeceklerini bilir.
+
+Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve reklam amacıyla paylaşmıyoruz.
+
+## 3. Amaçlar ve hukuki sebepler
+
+- Hesabını oluşturmak ve seni tanımak: sözleşmenin kurulması ve ifası (KVKK md. 5/2-c, GDPR md. 6/1-b).
+- Konumunu yalnızca seçtiğin arkadaşlarınla paylaşmak, buluşma ve yol tarifi sunmak: **açık rızan** (KVKK md. 5/1, GDPR md. 6/1-a).
+- Verilerinin yurt dışındaki sunucularda işlenmesi: **açık rızan** (KVKK md. 9).
+- Güvenliği sağlamak ve kötüye kullanımı önlemek: meşru menfaat (KVKK md. 5/2-f, GDPR md. 6/1-f).
+
+## 4. Kimler görür?
+
+- **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin.
+- **Profilini:** kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler).
+- **Hiç kimse** e-posta adresini ya da telefon numaranı uygulamada göremez.
+
+## 5. Hizmet sağlayıcılar ve yurt dışına aktarım
+
+- **Google Firebase** (Google Ireland Ltd. / Google LLC): giriş ve veritabanı. Veriler Google'ın Türkiye dışındaki sunucularında saklanır ve işlenir.
+- **OpenFreeMap:** harita görüntüleri. Telefonun harita parçalarını indirirken bu hizmet IP adresini görür. Konumun gönderilmez; yalnızca bakılan harita bölgesi bellidir.
+- **OpenRouteService** (HeiGIT gGmbH, Almanya): yol tarifi istediğinde başlangıç ve varış noktası bu hizmete gönderilir.
+
+Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezsen uygulamayı kullanamazsın, çünkü konum paylaşımı bu hizmetler olmadan çalışmaz.
+
+## 6. Saklama süreleri
+
+- **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir.
+- **Profil, arkadaşlıklar, buluşmalar, istekler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir. Süresi dolan buluşmalar uygulamada gösterilmez.
+- **Cihazdaki ayarlar:** uygulamayı silince silinir.
+- Uygulama verileri telefonun bulut yedeğine alınmaz.
+
+## 7. Hakların
+
+KVKK md. 11 ve GDPR kapsamında şu haklara sahipsin: verilerinin işlenip işlenmediğini öğrenmek, bilgi istemek, düzeltilmesini ya da silinmesini istemek, aktarıldığı üçüncü kişileri öğrenmek, itiraz etmek, zararın giderilmesini istemek ve rızanı geri almak.
+
+- **Düzeltme:** Ayarlar ekranında adını, fotoğrafını ve emojini değiştirebilirsin.
+- **Silme:** Ayarlar → **Hesabımı sil** ile bütün verilerin ve hesabın kalıcı olarak silinir.
+- **Rızayı geri alma:** hayalet modu açarak ya da arkadaş bazında paylaşımı kapatarak konum paylaşımını hemen durdurabilirsin. Rızanı tamamen geri almak için hesabını silebilirsin.
+- Diğer talepler için: {{contact}}. Başvurunu en geç 30 gün içinde yanıtlarız. Kişisel Verileri Koruma Kurulu'na şikâyet hakkın saklıdır.
+
+## 8. Güvenlik
+
+- Bütün bağlantılar şifrelidir (HTTPS/TLS).
+- Veritabanı erişim kuralları her kaydı yalnızca görmesi gereken kişilere açar ve sunucuda denetlenir.
+- E-posta ve telefon profilinde tutulmaz.
+
+## 9. Yaş sınırı
+
+Arkada 13 yaşından küçükler için değildir. 13 yaşından küçük olduğunu öğrendiğimiz hesapları sileriz.
+
+## 10. Değişiklikler
+
+Bu metin esaslı biçimde değişirse uygulama yeni sürümü sana gösterir ve yeniden onayını ister.

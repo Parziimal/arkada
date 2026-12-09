@@ -253,6 +253,39 @@ describe('profiller', () => {
   });
 });
 
+describe('açık rıza kaydı', () => {
+  const consent = (extra = {}) => ({
+    version: 1, acceptedAt: serverTimestamp(), locale: 'tr', ageConfirmed: true, ...extra,
+  });
+
+  test('yalnız sahibi yazar ve okur', async () => {
+    await assertSucceeds(setDoc(doc(db('ali'), 'users/ali/private/consent'), consent()));
+    await assertSucceeds(getDoc(doc(db('ali'), 'users/ali/private/consent')));
+    await assertFails(getDoc(doc(db('cem'), 'users/ali/private/consent')));
+    await assertFails(setDoc(doc(db('cem'), 'users/ali/private/consent'), consent()));
+    await assertFails(getDocs(collection(db('cem'), 'users/ali/private')));
+  });
+
+  test('alanlar denetlenir: sunucu zamanı, 13+ onayı, sürüm, başka belge yok', async () => {
+    const ref = doc(db('ali'), 'users/ali/private/consent');
+    await assertFails(setDoc(ref, consent({ ageConfirmed: false })));
+    await assertFails(setDoc(ref, consent({ acceptedAt: Timestamp.fromMillis(0) })));
+    await assertFails(setDoc(ref, consent({ version: 0 })));
+    await assertFails(setDoc(ref, consent({ version: '1' })));
+    await assertFails(setDoc(ref, consent({ locale: 'x'.repeat(9) })));
+    await assertFails(setDoc(ref, consent({ extra: 1 })));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/private/other'), consent()));
+    await assertSucceeds(setDoc(ref, consent()));
+    await assertSucceeds(setDoc(ref, consent({ version: 2, locale: 'en' })));
+  });
+
+  test('sahibi silebilir, başkası silemez', async () => {
+    await seed((f) => setDoc(doc(f, 'users/ali/private/consent'), { version: 1 }));
+    await assertFails(deleteDoc(doc(db('cem'), 'users/ali/private/consent')));
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'users/ali/private/consent')));
+  });
+});
+
 describe('arkadaş bulma (lookup)', () => {
   const aliMail = { email: 'ali@x.com', email_verified: true };
 
@@ -403,6 +436,7 @@ describe('hesabı silme', () => {
       await setDoc(doc(f, 'meetups/own'), meetup('banu', ['banu', 'ali']));
       await setDoc(doc(f, 'meetups/inv'), meetup('cem', ['cem', 'banu']));
       await setDoc(doc(f, `lookup/${phoneKey('+905551112233')}`), { uid: 'banu' });
+      await setDoc(doc(f, 'users/banu/private/consent'), { version: 1, locale: 'tr', ageConfirmed: true });
     });
     const f = db('banu', banu);
     // 1) konum
@@ -429,14 +463,16 @@ describe('hesabı silme', () => {
         invitees: arrayRemove('banu'), 'participants.banu': deleteField(), 'progress.banu': deleteField(),
       }));
     }
-    // 5) arama kaydı ve profil
+    // 5) arama kaydı, rıza kaydı ve profil
     await assertSucceeds(deleteDoc(doc(f, `lookup/${phoneKey('+905551112233')}`)));
+    await assertSucceeds(deleteDoc(doc(f, 'users/banu/private/consent')));
     await assertSucceeds(deleteDoc(doc(f, 'users/banu')));
 
     await env.withSecurityRulesDisabled(async (ctx) => {
       const a = ctx.firestore();
       for (const p of ['users/banu', 'locations/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
-        'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`]) {
+        'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`,
+        'users/banu/private/consent']) {
         assert.equal((await getDoc(doc(a, p))).exists(), false, p);
       }
       const inv = (await getDoc(doc(a, 'meetups/inv'))).data();

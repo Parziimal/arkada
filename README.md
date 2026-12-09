@@ -172,6 +172,11 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    - E-postayla kayıt olanlara doğrulama e-postası gider. Doğrulanana kadar arkadaşları onu
      e-postayla bulamaz.
    - Authentication → Templates bölümünden e-posta dilini Türkçe yapabilirsin.
+   - **Gizlilik politikası ve hesap silme sayfası** (Play Store bu iki adresi ister, ücretsiz
+     Firebase Hosting'de yayınlanır, DECISIONS D42): `.env`'e `PRIVACY_CONTACT=destek@...` yaz,
+     sonra `npx firebase deploy --only hosting --config ../firebase.json`. Adresler:
+     `https://<proje-id>.web.app/gizlilik`, `/privacy`, `/hesap-silme`. Sayfalar uygulamadaki
+     metinden (`assets/legal/`) kendiliğinden üretilir.
 5. **Proje ayarları → Uygulamalarınız → Android uygulaması ekle**
    - Paket adı: `com.arkadatakip.app`
    - `google-services.json` indirmen **gerekmez**. Ekrandaki değerleri `.env`'e yazacaksın.
@@ -263,7 +268,9 @@ CI, test edilen APK'yı **Releases → Arkada Demo — son doğrulanmış sürü
 
 ## 8. Demo senaryosu
 
-Mock modda *Demo* hesabıyla gir:
+Mock modda *Demo* hesabıyla gir. İlk ekran açık rıza ekranıdır: iki kutuyu işaretleyip
+**Kabul ediyorum**'a dokun (mock modda veriler her açılışta sıfırlandığı için bu ekran her
+girişte gelir; gerçek Firebase'de bir kez gelir).
 
 | Deneyeceğin şey | Nasıl |
 |---|---|
@@ -302,7 +309,10 @@ Mock modda *Demo* hesabıyla gir:
     açılamıyor.
   - **Hesabımı sil**: bütün veri ve hesap silinir. Çıkışta son konum silinir.
   - Android'de HTTP kapalı, yedekleme kapalı.
-- `flutter analyze` temiz, 52 Dart testi, 35 kural testi, Android APK derleniyor
+  - Şifremi unuttum; kayıtta en az 8 karakter + harf + rakam (D41).
+  - **Açık rıza ekranı** (KVKK): girişten sonra, profil ve konumdan önce; 13+ beyanı; kayıt
+    sunucuda. Uygulama içinde ve web'de **gizlilik politikası** (TR/EN) ve hesap silme sayfası (D42).
+- `flutter analyze` temiz, 56 Dart testi, 38 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında

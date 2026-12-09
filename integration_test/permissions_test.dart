@@ -19,6 +19,7 @@ import 'dart:async';
 
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/core/location/notification_permission.dart';
+import 'package:arkada_takip/features/legal/consent_screen.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
 import 'package:arkada_takip/main.dart' as app;
 import 'package:arkada_takip/state/location_tracker.dart';
@@ -101,6 +102,20 @@ void main() {
       await tester.tap(demoChip);
 
       final homeFinder = find.byType(HomeMapScreen);
+      // Açık rıza ekranı (D42): ilk girişte gelir.
+      final consentFinder = find.byType(ConsentScreen);
+      await waitLive(
+        tester,
+        () => homeFinder.evaluate().isNotEmpty || consentFinder.evaluate().isNotEmpty,
+      );
+      if (consentFinder.evaluate().isNotEmpty) {
+        check('açık rıza ekranı konum izninden önce geldi',
+            await Geolocator.checkPermission() == LocationPermission.denied);
+        await tester.tap(find.byKey(const Key('consent-age')));
+        await tester.tap(find.byKey(const Key('consent-accept')));
+        await waitLive(tester, () => false, timeout: const Duration(milliseconds: 500));
+        await tester.tap(find.byKey(const Key('consent-continue')));
+      }
       check(
         'demo hesabıyla giriş → harita',
         await waitLive(tester, () => homeFinder.evaluate().isNotEmpty),

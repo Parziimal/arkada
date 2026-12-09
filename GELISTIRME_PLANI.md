@@ -67,11 +67,12 @@ Denetimde bakılanlar:
 | 7 | İstek/buluşma alanları doğrulanmıyordu: başkası adına "kabul etti" yazılabiliyor, geçmiş/gelecek tarih ve sınırsız başlık girilebiliyordu | 🟡 Düşük | Alan listeleri, uzunluklar, sunucu zamanı, 7 gün sınırı | ✅ D40 |
 | 8 | CI jetonunun yetkisi gereğinden genişti | 🟡 Düşük | `permissions: contents: read` | ✅ D40 |
 | 9 | Şifre sıfırlama yoktu; kayıtta 6 karakterlik şifre yetiyordu; isim/başlık sınırı yalnız kuralda vardı | 🟡 Düşük | "Şifremi unuttum", 8 karakter + harf + rakam, alan sınırları ekranda | ✅ D41 |
+| 10 | KVKK açık rızası, yaş beyanı ve gizlilik politikası yoktu (mağazalar reddeder) | 🔴 Kritik (yasal) | Rıza ekranı + 13+ beyanı (sunucuda kayıt), uygulama içi politika, web'de politika ve hesap silme sayfası | ✅ D42 |
 | — | Git geçmişinde anahtar/şifre var mı? | — | Yok: `.env`, keystore, `google-services` hiç commit edilmemiş; `.gitignore` doğru | ✅ kontrol |
 | — | Günlüklere konum/kişisel veri yazılıyor mu? | — | Hayır: yalnız harita hata kodları | ✅ kontrol |
 
 Doğrulama:
-- 35 Firestore kural testi (öncesi 20)
+- 38 Firestore kural testi (öncesi 20)
 - 50 Dart testi (öncesi 45): hesap silme ekran testi dahil
 - Gerçek Auth emulator jetonlarıyla ayrı bir istemci betiği
 - Yerel release APK derlemesi
@@ -244,7 +245,11 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
 
 > Hukuki danışmanlık değildir. Yayından önce bir avukata göstermeni öneririm.
 
-### 3.1 Gizlilik politikası ve aydınlatma metni: P0 · M · 🧑
+### 3.1 Gizlilik politikası ve aydınlatma metni: ✅ taslak (D42) · 🧑 avukat okuması
+
+> **Durum:** Aşağıdakilerin hepsini içeren TR/EN taslak `assets/legal/` altında. Uygulamada
+> Ayarlar → Gizlilik politikası; web'de Firebase Hosting (`/gizlilik`, `/privacy`).
+
 İçermesi gerekenler:
 1. Veri sorumlusu: sen (iletişim e-postası).
 2. İşlenen veriler:
@@ -265,7 +270,11 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
 Barındırma: GitHub Pages (ücretsiz) → `https://<kullanıcı>.github.io/arkada/gizlilik`. Uygulamada
 Ayarlar → Hakkında → "Gizlilik politikası" bağlantısı ve kayıt ekranında onay kutusu.
 
-### 3.2 Açık rıza akışı: P0 · S
+### 3.2 Açık rıza akışı: ✅ D42
+
+> **Durum:** Rıza ekranı girişten sonra, profil ve konum izninden önce geliyor; kayıt
+> `users/{uid}/private/consent` içinde (plandaki `{version, acceptedAt, locale}` + `ageConfirmed`).
+
 - İlk açılışta (konum izninden önce) kısa ve anlaşılır bir ekran:
   - Ne paylaşılıyor, kimle, ne zaman.
   - Yurt dışına aktarım cümlesi.
@@ -297,7 +306,7 @@ dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve
 | Şart | Durum / yapılacak |
 |---|---|
 | **Uygulama içinden hesap silme** | ✅ D38 |
-| **Web'den hesap silme isteği bağlantısı** (Data safety formunda zorunlu URL) | P0 · S: GitHub Pages'te bir sayfa: "uygulamadan sil ya da şu e-postaya yaz" + adımlar |
+| **Web'den hesap silme isteği bağlantısı** (Data safety formunda zorunlu URL) | ✅ D42: `https://<proje-id>.web.app/hesap-silme` (Firebase Hosting; `npx firebase deploy --only hosting`) |
 | **Arka planda konum** beyan formu + video | Play Console → App content → Location permissions. Arka planda paylaşımın neden gerekli olduğu ve uygulama içi açıklama ekranını gösteren 30 sn'lik bir video. Gerekçe: "Arkadaşlarınla canlı konum paylaşımı, uygulama kapalıyken de" (çekirdek özellik). |
 | **Ön plan servisi türü (Android 14)**: `location` | Manifestte var. Play Console'da FGS beyanı ve video. |
 | **Data safety** formu | Toplanan: kesin konum, isim, e-posta, telefon, fotoğraf, kullanıcı kimliği. Üçüncü tarafla paylaşım: yok. Aktarımda şifreli: evet. Silme isteği: evet. |
@@ -312,7 +321,8 @@ dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve
 - Hesap silme ✅. Gizlilik etiketleri (nutrition labels) formu.
 - İnceleme notu: demo hesabı (`demo@arkada.app`) ve arka plan konumunun nasıl test edileceği.
 
-### 3.7 Yaş sınırı: P0 · S
+### 3.7 Yaş sınırı: ✅ D42 (13+ beyanı rıza ekranında)
+
 - Kayıtta doğum yılı ya da "13 yaşından büyüğüm" onayı.
 - 13–18 arası için KVKK'da veli onayı tartışmalı. En güvenli yol: politika ve mağaza
   sınıflandırmasında **13+** (Zenly de 13+ idi), açık rıza metninde vurgu.
@@ -696,7 +706,7 @@ Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
 ## 9. Test ve kalite
 
 **Bugün:**
-- 52 Dart birim/ekran testi, 35 kural testi.
+- 56 Dart birim/ekran testi, 38 kural testi.
 - Android emülatöründe iki modda uçtan uca test (piksel kontrollü).
 - İzin akışı testi, release APK duman testi.
 - İsteğe bağlı iOS simülatör işi.
@@ -860,11 +870,12 @@ Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
    - Kuralları yükle (`npx firebase deploy --only firestore:rules`).
    - Şifre politikası, SMS bölge politikası (§2.3).
    - App Check kaydı, API anahtarı kısıtlaması (§2.1–2.2).
-2. **Gizlilik politikası metni** için son okuma; istersen bir avukata gösterme (taslağı ben
-   hazırlarım).
+2. **Gizlilik politikası metni** için son okuma ve bir avukata gösterme. Taslak hazır
+   (`assets/legal/privacy_tr.md`, D42). `.env`'e `PRIVACY_CONTACT` yaz ve
+   `npx firebase deploy --only hosting` ile yayınla (README §5).
 3. **Google Play Console** hesabı (25 $) ve **12 kişilik test grubu**. Arkadaşlarını şimdiden
    topla (14 gün sürüyor).
 4. (İsteğe bağlı) **Alan adı** (ör. `arkada.app`): davet bağlantıları ve gizlilik sayfası için. Yoksa
-   GitHub Pages yeter.
+   ücretsiz `<proje-id>.web.app` adresi yeter (Firebase Hosting, D42).
 5. (İleride) Blaze planı + **bütçe uyarısı**: bildirimler ve büyüme için.
 6. (İleride) Apple Developer hesabı (99 $/yıl): iPhone yayını.

@@ -8,6 +8,7 @@
     "seed": "node scripts/seed.mjs",
     "simulate": "node scripts/simulate.mjs",
     "demo": "node scripts/seed.mjs && node scripts/simulate.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-arkada --config ../firebase.json \"node --test test/*.test.mjs\""
   },
   "devDependencies": {

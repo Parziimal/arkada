@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/repositories/consent_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/profile_setup_screen.dart';
+import 'features/legal/consent_screen.dart';
 import 'features/map/home_map_screen.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'state/providers.dart';
@@ -86,7 +88,7 @@ class ArkadaApp extends ConsumerWidget {
   }
 }
 
-/// Oturum durumuna göre giriş / profil oluşturma / harita.
+/// Oturum durumuna göre giriş / açık rıza / profil oluşturma / harita.
 class AuthGate extends ConsumerWidget {
   const AuthGate({super.key});
 
@@ -98,6 +100,12 @@ class AuthGate extends ConsumerWidget {
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (user) {
         if (user == null) return const LoginScreen();
+        // Açık rıza (KVKK) profil ve konumdan önce gelir (D42).
+        final consent = ref.watch(consentVersionProvider);
+        if (consent.isLoading && !consent.hasValue) return const _Splash();
+        if ((consent.value ?? 0) < ConsentRepository.currentVersion) {
+          return const ConsentScreen();
+        }
         final profile = ref.watch(myProfileProvider);
         return profile.when(
           loading: () => const _Splash(),

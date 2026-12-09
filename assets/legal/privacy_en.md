@@ -1,0 +1,73 @@
+# Privacy Policy
+
+Version 1 · December 2026
+
+This policy explains which personal data the Arkada app processes, why and how, under the Turkish Personal Data Protection Law No. 6698 (KVKK) and the EU General Data Protection Regulation (GDPR).
+
+## 1. Controller
+
+The developer of Arkada is the data controller. Contact: {{contact}}.
+
+## 2. What we process
+
+- **Account:** your email address or phone number and your password. These are kept only in Google Firebase Authentication for sign-in. We can't see your password.
+- **Profile:** your display name, optional profile photo, emoji and color. People who know your user ID (your friends, people who send you a request, people in the same meetup) can see them.
+- **Friend lookup record:** a one-way hash (SHA-256) of your verified email and phone. Only someone who knows your exact address or number can find you. The user list is not open to anyone.
+- **Location:** while sharing is on, **only your latest location**: latitude, longitude, accuracy, heading, speed and time. No location history is kept on the server; each new location overwrites the previous one.
+- **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
+- **Meetups:** title, meeting point, end time, invitees, their answers, and the remaining distance and estimated arrival time.
+- **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
+- **Settings on your device:** language, map view and background sharing preference stay on your phone. Whether ghost mode is on is also stored in your profile, so your friends know they can't see you.
+
+We use no advertising, analytics or tracking tools. We don't sell your data or share it for advertising.
+
+## 3. Purposes and legal bases
+
+- Creating your account and identifying you: performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b)).
+- Sharing your location only with friends you choose, meetups and directions: **your explicit consent** (KVKK art. 5/1, GDPR art. 6(1)(a)).
+- Processing on servers outside Turkey: **your explicit consent** (KVKK art. 9).
+- Security and abuse prevention: legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f)).
+
+## 4. Who can see what
+
+- **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen.
+- **Your profile:** users who know your user ID (friends, people who sent you a request, people in the same meetup).
+- **Nobody** can see your email address or phone number in the app.
+
+## 5. Service providers and international transfers
+
+- **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in and database. Data is stored and processed on Google servers outside Turkey.
+- **OpenFreeMap:** map images. When your phone downloads map tiles, this service sees your IP address. Your location is not sent; only the map area being viewed is known.
+- **OpenRouteService** (HeiGIT gGmbH, Germany): when you ask for directions, the start and end points are sent to this service.
+
+These transfers rely on your explicit consent under KVKK art. 9. Without it you can't use the app, because location sharing doesn't work without these services.
+
+## 6. Retention
+
+- **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account.
+- **Profile, friends, meetups, requests and consent record:** kept while your account exists and deleted when you delete it. Expired meetups are hidden in the app.
+- **Settings on your device:** removed when you uninstall the app.
+- App data is not included in your phone's cloud backup.
+
+## 7. Your rights
+
+Under KVKK art. 11 and the GDPR you can: learn whether your data is processed, request information, ask for correction or deletion, learn which third parties receive it, object, claim compensation for damage, and withdraw consent.
+
+- **Correction:** change your name, photo and emoji in Settings.
+- **Deletion:** Settings → **Delete my account** permanently deletes all your data and your account.
+- **Withdrawing consent:** turn on ghost mode or stop sharing per friend to stop location sharing at once. To withdraw consent entirely, delete your account.
+- Other requests: {{contact}}. We answer within 30 days. You may also complain to the Turkish Personal Data Protection Authority or your local data protection authority.
+
+## 8. Security
+
+- All connections are encrypted (HTTPS/TLS).
+- Database access rules open each record only to the people who need it and are enforced on the server.
+- Your email and phone are not stored in your profile.
+
+## 9. Age limit
+
+Arkada is not for children under 13. We delete accounts we learn belong to someone under 13.
+
+## 10. Changes
+
+If this policy changes materially, the app shows you the new version and asks for your consent again.

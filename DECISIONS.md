@@ -413,3 +413,30 @@ onay → silme → çıkış.
   (BLOCKERS §7).
 - Giriş hataları formun altına değil, ana düğmenin hemen üstüne taşındı. Küçük ekranda klavye
   açıkken de görünüyorlar.
+
+### D42 — Açık rıza ekranı, 13+ beyanı, uygulama içi ve web'de gizlilik politikası
+- **Neden:** Konum özel nitelikli olmasa da hassas bir veri ve Firebase sunucuları yurt dışında.
+  KVKK md. 5 (açık rıza) ve md. 9 (yurt dışına aktarım) için kişinin özgür iradesiyle, bilerek
+  onay vermesi gerekiyor. Play ve App Store da gizlilik politikası adresi ve hesap silme sayfası
+  istiyor.
+- **Akış:** giriş → **rıza ekranı** → profil kurulumu → harita (konum izni). Rıza ekranı kısa
+  ve sade: ne paylaşılıyor, kim görüyor, verinin yurt dışında saklandığı, nasıl silineceği.
+  İki ayrı kutu var: "13 yaşında ya da daha büyüğüm" ve açık rıza cümlesi. Kutular önceden
+  işaretli gelmiyor (KVKK, örtülü rızayı kabul etmiyor). "Kabul etmiyorum" çıkış yaptırıyor.
+- **Kayıt:** `users/{uid}/private/consent` = `{version, acceptedAt (sunucu zamanı), locale,
+  ageConfirmed: true}`. Yalnız sahibi okur ve yazar. Kural sunucu zamanını ve 13+ onayını
+  şart koşuyor. Hesap silinince bu kayıt da siliniyor (D38).
+- **Sürüm:** `ConsentRepository.currentVersion`. Politika esaslı değişince artırılır; herkes
+  yeni metni bir kez daha görüp onaylar. Bu sırada konum gönderimi durur.
+- **Bilinçli olarak yapılmayan:** konum yazma kuralında "rıza kaydı var mı" kontrolü. Her konum
+  yazımına bir okuma ekler (Spark kotasını ikiye katlar). Rıza, istemci akışında zorunlu;
+  sunucu kaydı ispat için.
+- **Gizlilik politikası:** `assets/legal/privacy_{tr,en}.md`. Uygulamada Ayarlar → Gizlilik
+  politikası ve rıza ekranından açılıyor; internet gerekmiyor. Aynı dosyalardan
+  `firebase/scripts/build-site.mjs` web sayfaları üretiyor (Firebase Hosting, Spark'ta ücretsiz;
+  özel GitHub deposunda Pages ücretli). Hesap silme sayfası `firebase/site/hesap-silme.md`.
+  Deploy sırasında kendiliğinden üretiliyor; çıktısı (`firebase/public/`) repoda değil.
+- **İletişim adresi:** `PRIVACY_CONTACT` (`.env`). Kişisel bilgi olduğu için repoya yazılmadı.
+  Boşsa metin "mağaza sayfasındaki geliştirici iletişim adresi" diyor.
+- **Hukuki not:** Metin taslaktır. Yayından önce bir avukata gösterilmeli (BLOCKERS §7).
+
