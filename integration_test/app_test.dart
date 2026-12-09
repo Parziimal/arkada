@@ -11,6 +11,7 @@
 
 import 'dart:async';
 import 'dart:convert' show base64Encode;
+import 'dart:developer' show Timeline;
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -25,6 +26,7 @@ import 'package:arkada_takip/features/friends/friend_sheet.dart';
 import 'package:arkada_takip/features/friends/friends_screen.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
 import 'package:arkada_takip/features/map/map_layers.dart';
+import 'package:arkada_takip/features/meetups/meetups_screen.dart';
 import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada_takip/features/navigation/navigation_screen.dart';
 import 'package:arkada_takip/features/settings/settings_screen.dart';
@@ -33,6 +35,7 @@ import 'package:arkada_takip/main.dart' as app;
 import 'package:arkada_takip/state/providers.dart';
 import 'package:arkada_takip/widgets/avatar_renderer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -313,6 +316,10 @@ Future<void> section(
   } catch (e, st) {
     checks.check('$name: beklenmeyen hata', false, '$e'.split('\n').first);
     debugPrint('E2E_ERROR: $name: $e\n$st');
+    debugPrint('E2E_INFO: ekran durumu: ${screenState(t)}');
+    final slug = name.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
+    debugPrint('E2E_CHECKPOINT:err_$slug');
+    await pumpFor(t, const Duration(milliseconds: 1500));
   }
   try {
     t
@@ -322,9 +329,98 @@ Future<void> section(
   } catch (_) {}
 }
 
+/// Bir ekran geri gider; ana ekranı (ilk rota) asla kapatmaz. Önceden açılmamış
+/// bir ekran için çağrılınca haritayı kapatıp sonraki tüm adımları bozuyordu.
 Future<void> back(WidgetTester t) async {
   final nav = t.state<NavigatorState>(find.byType(Navigator).first);
-  nav.pop();
+  if (nav.canPop()) {
+    nav.pop();
+  } else {
+    debugPrint('E2E_WARN: back() ana ekranda çağrıldı, yok sayıldı');
+  }
+  await pumpFor(t, const Duration(milliseconds: 900));
+}
+
+/// Hata ayıklama için: şu an hangi ana ekranlar ağaçta.
+String screenState(WidgetTester t) {
+  final types = <String, Finder>{
+    'Home': find.byType(HomeMapScreen, skipOffstage: false),
+    'HomeOnstage': find.byType(HomeMapScreen),
+    'FriendSheet': find.byType(FriendSheet),
+    'Friends': find.byType(FriendsScreen),
+    'Meetups': find.byType(MeetupsScreen),
+    'MeetupDetail': find.byType(MeetupDetailScreen),
+    'Navigation': find.byType(NavigationScreen),
+    'Settings': find.byType(SettingsScreen),
+    'BottomSheet': find.byType(BottomSheet),
+  };
+  return types.entries
+      .where((e) => e.value.evaluate().isNotEmpty)
+      .map((e) => e.key)
+      .join(',');
+}
+
+/// Yerel harita görünümüne (Android'de MapLibre'nin kendi View'ı) dokunuş için
+/// gerçekçi zaman damgası. flutter_test'in sentetik dokunuşları zaman damgası 0
+/// ile gelir; Android'in GestureDetector'ı uzun basma zamanlayıcısını dokunuşun
+/// downTime'ına göre kurduğu için 0 zamanlı her dokunuş anında "uzun basma"
+/// sayılıyordu (avatara dokununca buluşma oluşturma açılıyordu). Gerçek
+/// parmakla dokunuşlarda zaman damgası doğru olduğundan uygulamayı etkilemez.
+Duration nativeStamp() {
+  final frame = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+  final timeline = Duration(microseconds: Timeline.now);
+  return frame > timeline ? frame : timeline;
+}
+
+Future<void> nativeTap(WidgetTester t, Offset at) async {
+  final ts = nativeStamp();
+  debugPrint(
+    'E2E_INFO: nativeTap at $at ts=${ts.inMilliseconds}ms '
+    '(frame=${SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds} '
+    'timeline=${Timeline.now ~/ 1000})',
+  );
+  final g = await t.createGesture();
+  await g.down(at, timeStamp: ts);
+  await g.up(timeStamp: ts + const Duration(milliseconds: 60));
+}
+
+Future<void> nativeLongPress(WidgetTester t, Offset at) async {
+  final ts = nativeStamp();
+  final g = await t.createGesture();
+  await g.down(at, timeStamp: ts);
+  await pumpFor(t, const Duration(milliseconds: 1500));
+  await g.up(timeStamp: ts + const Duration(milliseconds: 1500));
+}
+
+/// Android'de CI betiğine gerçek bir dokunuş yaptırır (`adb shell input`):
+/// parmakla aynı giriş yolu (sistem → FlutterView → harita). [kind]: `tap`
+/// veya `longpress`. [done] doğru olana kadar bekler; iOS'ta false döner.
+Future<bool> adbGesture(
+  WidgetTester t,
+  String kind,
+  Offset at,
+  bool Function() done, {
+  Duration timeout = const Duration(seconds: 8),
+}) async {
+  if (!Platform.isAndroid) return false;
+  final binding = IntegrationTestWidgetsFlutterBinding.instance;
+  binding.shouldPropagateDevicePointerEvents = true;
+  try {
+    final dpr = t.view.devicePixelRatio;
+    debugPrint(
+      'E2E_ACTION:$kind:${(at.dx * dpr).round()}:${(at.dy * dpr).round()}',
+    );
+    return await waitUntil(t, done, timeout: timeout);
+  } finally {
+    binding.shouldPropagateDevicePointerEvents = false;
+  }
+}
+
+/// Açık alt sayfaları/ekranları kapatıp haritaya döner.
+Future<void> toHome(WidgetTester t) async {
+  t
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .popUntil((r) => r.isFirst);
   await pumpFor(t, const Duration(milliseconds: 900));
 }
 
@@ -592,28 +688,60 @@ void main() {
         final positions = await peoplePositions(tester, c);
         final ayse = positions['u_ayse'];
         var sheetOpened = false;
+        var how = 'yok';
         if (ayse != null) {
           final p = await c.toScreenLocation(LatLng(ayse[1], ayse[0]));
           final k = mapUnitsPerLogicalPixel(tester);
           // Avatar noktanın üstünde (anchor: bottom) çizilir.
-          await tester.tapAt(Offset(p.x / k, p.y / k - 18));
-          sheetOpened = await waitUntil(
-            tester,
-            () => find.byType(FriendSheet).evaluate().isNotEmpty,
-            timeout: const Duration(seconds: 5),
-          );
+          final at = Offset(p.x / k, p.y / k - 18);
+          bool friendSheet() => find.byType(FriendSheet).evaluate().isNotEmpty;
+          // 1) Parmakla aynı yol: CI betiği `adb shell input tap` gönderir.
+          sheetOpened = await adbGesture(tester, 'tap', at, friendSheet);
+          if (sheetOpened) how = 'gerçek dokunuş (adb)';
+          if (!sheetOpened) {
+            debugPrint(
+              'E2E_INFO: gerçek dokunuş sonrası: ${screenState(tester)}',
+            );
+            await toHome(tester);
+            // 2) Test sürücüsünün dokunuşu (zaman damgası düzeltilmiş).
+            await nativeTap(tester, at);
+            sheetOpened = await waitUntil(
+              tester,
+              () => find.byType(FriendSheet).evaluate().isNotEmpty,
+              timeout: const Duration(seconds: 6),
+            );
+            if (sheetOpened) how = 'test dokunuşu';
+          }
         }
         checks.check(
           'haritada avatara dokununca kişi kartı açılıyor',
           sheetOpened,
-          'ayse=${ayse != null}',
+          'ayse=${ayse != null}, $how',
         );
+        if (Platform.isAndroid) {
+          checks.check(
+            'avatara GERÇEK dokunuş (adb shell input tap) kişi kartını açtı',
+            how == 'gerçek dokunuş (adb)',
+          );
+        }
         if (!sheetOpened) {
+          debugPrint(
+            'E2E_INFO: avatar dokunuşu sonrası: ${screenState(tester)}',
+          );
           // Yedek yol: arkadaş listesinden aç.
+          await toHome(tester);
           await tester.tap(find.text('Friends'));
-          await pumpFor(tester, const Duration(seconds: 1));
-          await tester.tap(find.text('Ayşe Yılmaz'));
-          await pumpFor(tester, const Duration(seconds: 1));
+          await waitUntil(
+            tester,
+            () => find.byType(FriendsScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
+          await tester.tap(find.text('Ayşe Yılmaz').last);
+          await waitUntil(
+            tester,
+            () => find.byType(FriendSheet).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
         }
         await checkpoint(tester, '05_friend_sheet');
 
@@ -688,7 +816,19 @@ void main() {
       await section(tester, checks, 'buluşma daveti', () async {
         // ---------------------------------------------------- buluşma daveti
         await tester.tap(find.text('Meetups'));
-        await pumpFor(tester, const Duration(seconds: 1));
+        checks.check(
+          '“Buluşmalar” yazısına dokununca ekran açılıyor',
+          await waitUntil(
+            tester,
+            () => find.byType(MeetupsScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
+        );
+        await waitUntil(
+          tester,
+          () => find.text('Kahve ☕').evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 10),
+        );
         checks.check(
           'buluşma daveti listede',
           find.text('Kahve ☕').evaluate().isNotEmpty,
@@ -729,17 +869,35 @@ void main() {
         // ----------------------------- uzun bas → yeni buluşma noktası oluştur
         var pins = 0;
         final mapCenter = tester.getCenter(find.byType(MapLibreMap).first);
-        await tester.longPressAt(mapCenter + const Offset(0, 90));
         final titleField = find.byKey(const Key('meetup-title'));
-        final sheetOk = await waitUntil(
-          tester,
-          () => titleField.evaluate().isNotEmpty,
-          timeout: const Duration(seconds: 6),
-        );
+        bool titleShown() => titleField.evaluate().isNotEmpty;
+        final at = mapCenter + const Offset(0, 90);
+        var sheetOk = await adbGesture(tester, 'longpress', at, titleShown);
+        var how = 'gerçek uzun basma (adb)';
+        if (!sheetOk) {
+          debugPrint(
+            'E2E_INFO: gerçek uzun basma sonrası: ${screenState(tester)}',
+          );
+          await toHome(tester);
+          await nativeLongPress(tester, at);
+          sheetOk = await waitUntil(
+            tester,
+            titleShown,
+            timeout: const Duration(seconds: 6),
+          );
+          how = 'test dokunuşu';
+        }
         checks.check(
           'haritaya uzun basınca buluşma oluşturma açılıyor',
           sheetOk,
+          sheetOk ? how : '',
         );
+        if (Platform.isAndroid) {
+          checks.check(
+            'haritaya GERÇEK uzun basma (adb) buluşma oluşturmayı açtı',
+            sheetOk && how == 'gerçek uzun basma (adb)',
+          );
+        }
         if (sheetOk) {
           await tester.enterText(titleField, 'Test buluşması');
           await pumpFor(tester, const Duration(milliseconds: 500));
@@ -797,10 +955,18 @@ void main() {
       await section(tester, checks, 'arkadaşlık isteği', () async {
         // ------------------------------------------- arkadaşlık isteği kabul
         await tester.tap(find.text('Friends'));
-        await pumpFor(tester, const Duration(seconds: 1));
         checks.check(
-          'arkadaş listesi açıldı',
-          find.byType(FriendsScreen).evaluate().isNotEmpty,
+          'arkadaş listesi açıldı (“Arkadaşlar” yazısına dokunarak)',
+          await waitUntil(
+            tester,
+            () => find.byType(FriendsScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
+        );
+        await waitUntil(
+          tester,
+          () => find.byKey(const Key('accept-u_deniz')).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 10),
         );
         await checkpoint(tester, '13_friends');
         if (await tapIfPresent(
@@ -825,12 +991,20 @@ void main() {
       await section(tester, checks, 'ayarlar + dil', () async {
         // --------------------------------- ayarlar: kim görüyor + dil değişimi
         await tester.tap(find.text('Settings'));
-        await pumpFor(tester, const Duration(seconds: 1));
         checks.check(
           'ayarlar açıldı',
-          find.byType(SettingsScreen).evaluate().isNotEmpty,
+          await waitUntil(
+            tester,
+            () => find.byType(SettingsScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
         );
         await tapIfPresent(tester, find.byKey(const Key('who-sees-me')));
+        await waitUntil(
+          tester,
+          () => find.byType(VisibilityScreen).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
         if (find.byType(VisibilityScreen).evaluate().isNotEmpty) {
           await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
           checks.check(

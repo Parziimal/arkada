@@ -389,32 +389,43 @@ class _RoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Badge(
-          isLabelVisible: badge > 0,
-          label: Text('$badge'),
-          child: Material(
-            color: Colors.white,
-            shape: const CircleBorder(),
-            elevation: 2,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Icon(icon, color: AppColors.ink),
+    // Etiket de düğmenin parçası: insanlar yazıya da dokunuyor (önceden sadece
+    // yuvarlak simge çalışıyordu, "Arkadaşlar" yazısına dokunmak bir şey yapmıyordu).
+    return Semantics(
+      button: true,
+      label: badge > 0 ? '$label ($badge)' : label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Badge(
+              isLabelVisible: badge > 0,
+              label: Text('$badge'),
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(),
+                elevation: 2,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Icon(icon, color: AppColors.ink),
+                  ),
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 4),
+            _Pill(
+              color: Colors.white.withValues(alpha: 0.85),
+              child: Text(label, style: const TextStyle(fontSize: 11)),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        _Pill(
-          color: Colors.white.withValues(alpha: 0.85),
-          child: Text(label, style: const TextStyle(fontSize: 11)),
-        ),
-      ],
+      ),
     );
   }
 }

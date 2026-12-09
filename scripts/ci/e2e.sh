@@ -61,8 +61,8 @@ fgs_on() {
   tr -d '\r' < "$1" | awk '/GeolocatorLocationService/{f=1} f && /isForeground=/{print; exit}' | grep -q "isForeground=true"
 }
 probe() {  # $1: ad, $2: paket
-  adb shell dumpsys activity services "$2" > "$OUT/probe_$1_services.txt" 2>&1 || true
-  adb shell dumpsys notification --noredact > "$OUT/probe_$1_notifications.txt" 2>&1 || true
+  adb shell dumpsys activity services "$2" < /dev/null > "$OUT/probe_$1_services.txt" 2>&1 || true
+  adb shell dumpsys notification --noredact < /dev/null > "$OUT/probe_$1_notifications.txt" 2>&1 || true
 }
 
 # Uygulamayı arka plana at, servis/bildirim durumunu kaydet, geri getir.
@@ -82,7 +82,8 @@ background_trip() {
 
 # `flutter test` (entegrasyon testi) çalıştırır ve çıktısındaki işaretleri izler:
 #  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
-#  E2E_ACTION:home → background_trip.
+#  E2E_ACTION:home → background_trip, E2E_ACTION:tap|longpress:x:y → gerçek
+#  dokunuş (adb shell input), E2E_PNG → cihazda üretilen görsel.
 # Test içindeki print'ler logcat'e değil flutter test çıktısına gider; GitHub'da
 # varsayılan "github" raporlayıcısı çıktıyı test bitene kadar tuttuğu için
 # --reporter expanded şart (yoksa ekran görüntüleri yanlış anda alınır).
@@ -96,10 +97,20 @@ run_flutter_test() {
     case "$line" in
       *E2E_CHECKPOINT:*)
         n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
-        adb exec-out screencap -p > "$OUT/shots/$prefix$n.png" 2>/dev/null ;;
+        adb exec-out screencap -p < /dev/null > "$OUT/shots/$prefix$n.png" 2>/dev/null ;;
       *E2E_PROBE:*)
         n="${line##*E2E_PROBE:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
         probe "$n" "$pkg" ;;
+      *E2E_ACTION:tap:*)
+        # Gerçek Android dokunuşu (parmakla aynı giriş yolu), fiziksel piksel.
+        xy="${line##*E2E_ACTION:tap:}"
+        x="$(printf '%s' "${xy%%:*}" | tr -cd '0-9')"; y="$(printf '%s' "${xy#*:}" | tr -cd '0-9')"
+        [ -n "$x" ] && [ -n "$y" ] && adb shell input tap "$x" "$y" < /dev/null ;;
+      *E2E_ACTION:longpress:*)
+        # Gerçek uzun basma: aynı noktada 1,5 sn süren "kaydırma".
+        xy="${line##*E2E_ACTION:longpress:}"
+        x="$(printf '%s' "${xy%%:*}" | tr -cd '0-9')"; y="$(printf '%s' "${xy#*:}" | tr -cd '0-9')"
+        [ -n "$x" ] && [ -n "$y" ] && adb shell input swipe "$x" "$y" "$x" "$y" 1500 < /dev/null ;;
       *E2E_ACTION:home*)
         background_trip "$prefix" "$pkg" & ;;
       *E2E_PNG:*)
