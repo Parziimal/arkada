@@ -148,12 +148,16 @@ silinmese bile yanına kurulur. Normal derlemeler (`flutter run/build`, gerçek 
 Ayrıca sürüm kodu = CI çalıştırma numarası (her APK bir öncekinin üstüne güncelleme olarak kurulur).
 
 ### D27 — Sabit imza anahtarı: CI önbelleği (+ isteğe bağlı gizli değişkenler)
-Anahtar repoya konmaz (kural: gizli bilgi commit edilmez). İlk çalıştırmada üretilen debug
-anahtarı GitHub Actions önbelleğinde (`arkada-debug-keystore-v1`) saklanıp her derlemede geri
-yükleniyor → tüm APK'lar aynı imzayı taşır. Önbellek 7 gün hiç kullanılmazsa silinebilir;
-kalıcı çözüm `ARKADA_KEYSTORE_BASE64`, `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`,
-`ARKADA_KEY_PASSWORD` gizli değişkenleri (README'de adımlar). Bu oturumdan gizli değişken
-yazma API'sine erişilemediği için önbellek yolu seçildi.
+Anahtar repoya konmaz (kural: gizli bilgi commit edilmez). İlk çalıştırmada rastgele şifreli
+bir anahtar (`keytool`, şifre `openssl rand`) üretilip GitHub Actions önbelleğinde
+(`arkada-ci-keystore-v2`) saklanıyor; Gradle'a açıkça `ARKADA_KEYSTORE_*` ortam
+değişkenleriyle veriliyor. İlk denemede AGP'nin varsayılan debug anahtarını önbelleğe almıştım;
+APK imzaları yine de çalıştırmadan çalıştırmaya değişti (AGP o dosyayı kullanmadı). Bu yüzden
+CI artık APK'nın imzasını seçilen anahtarın parmak iziyle karşılaştırıyor (eşleşmezse iş
+kırılır) ve e2e işi bir önceki çalıştırmanın APK'sının üstüne yenisini kurmayı deniyor.
+Önbellek 7 gün hiç kullanılmazsa silinebilir; kalıcı çözüm `ARKADA_KEYSTORE_BASE64`,
+`ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`, `ARKADA_KEY_PASSWORD` gizli değişkenleri
+(README'de adımlar). Bu oturumdan gizli değişken yazma API'sine erişilemediği için önbellek yolu seçildi.
 
 ### D28 — Gerçek Android emülatöründe uçtan uca test (CI) ve sonuçların loga yazılması
 Haritanın gerçekten çizildiği birim testleriyle kanıtlanamaz. CI'a `e2e` işi eklendi:

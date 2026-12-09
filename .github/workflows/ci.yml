@@ -30,39 +30,57 @@ jobs:
 
       # İmza anahtarı her çalıştırmada AYNI olmalı; yoksa yeni APK eskisinin
       # üstüne kurulamaz ("Uygulama yüklenmedi"). Anahtar repoya girmez:
-      # - ARKADA_KEYSTORE_BASE64 (+ şifre) gizli değişkenleri varsa o kullanılır,
-      # - yoksa CI önbelleğinde saklanan sabit bir debug anahtarı kullanılır.
-      - name: Restore signing key (cache)
+      # - ARKADA_KEYSTORE_BASE64 (+ şifreler) gizli değişkenleri varsa o kullanılır,
+      # - yoksa ilk çalıştırmada rastgele şifreli bir anahtar üretilip CI
+      #   önbelleğinde saklanır ve sonraki her derlemede aynısı kullanılır.
+      #   (AGP'nin varsayılan debug anahtarına güvenmiyoruz: konumu değişebiliyor.)
+      - name: Restore CI signing key (cache)
         id: ks
         uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: arkada-debug-keystore-v1
-      - name: Create signing key if missing
+          path: ~/arkada-ci-keystore
+          key: arkada-ci-keystore-v2
+      - name: Create CI signing key if missing
         if: steps.ks.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android \
-              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
-              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-      - name: Save signing key (cache)
+          mkdir -p ~/arkada-ci-keystore
+          openssl rand -hex 24 > ~/arkada-ci-keystore/pass
+          keytool -genkeypair -keystore ~/arkada-ci-keystore/ci.jks -storetype PKCS12 \
+            -storepass "$(cat ~/arkada-ci-keystore/pass)" -keypass "$(cat ~/arkada-ci-keystore/pass)" \
+            -alias arkada-ci -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Arkada Demo CI,O=Arkada,C=TR"
+      - name: Save CI signing key (cache)
         if: steps.ks.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ~/.android/debug.keystore
-          key: arkada-debug-keystore-v1
-      - name: Release keystore from secrets (optional)
+          path: ~/arkada-ci-keystore
+          key: arkada-ci-keystore-v2
+      - name: Choose signing key
         env:
           KS_B64: ${{ secrets.ARKADA_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ARKADA_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ARKADA_KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.ARKADA_KEY_PASSWORD }}
         run: |
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "ARKADA_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "Kalıcı release anahtarı kullanılacak."
+            {
+              echo "ARKADA_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+              echo "ARKADA_KEYSTORE_PASSWORD=$KS_PASS"
+              echo "ARKADA_KEY_ALIAS=$KS_ALIAS"
+              echo "ARKADA_KEY_PASSWORD=$KS_KEYPASS"
+            } >> "$GITHUB_ENV"
+            echo "Kalıcı release anahtarı (gizli değişkenler) kullanılacak."
           else
-            echo "Gizli anahtar yok: önbellekteki sabit debug anahtarı kullanılacak."
+            P="$(cat ~/arkada-ci-keystore/pass)"
+            echo "::add-mask::$P"
+            {
+              echo "ARKADA_KEYSTORE_PATH=$HOME/arkada-ci-keystore/ci.jks"
+              echo "ARKADA_KEYSTORE_PASSWORD=$P"
+              echo "ARKADA_KEY_ALIAS=arkada-ci"
+              echo "ARKADA_KEY_PASSWORD=$P"
+            } >> "$GITHUB_ENV"
+            echo "CI önbelleğindeki sabit anahtar kullanılacak."
           fi
 
       # Mock modda (varsayılan) demo APK: kurulum gerektirmeden denenebilir.
@@ -71,9 +89,6 @@ jobs:
       - name: Build demo APK
         env:
           ARKADA_DEMO_APP: 'true'
-          ARKADA_KEYSTORE_PASSWORD: ${{ secrets.ARKADA_KEYSTORE_PASSWORD }}
-          ARKADA_KEY_ALIAS: ${{ secrets.ARKADA_KEY_ALIAS }}
-          ARKADA_KEY_PASSWORD: ${{ secrets.ARKADA_KEY_PASSWORD }}
         run: >
           flutter build apk --release
           --build-number=${{ github.run_number }}
@@ -85,13 +100,26 @@ jobs:
           NAME="Arkada-Demo-0.1.${{ github.run_number }}.apk"
           mkdir -p dist && cp build/app/outputs/flutter-apk/app-release.apk "dist/$NAME"
           "$BT/aapt" dump badging "dist/$NAME" | head -2
-          "$BT/apksigner" verify --print-certs "dist/$NAME" | grep -E "DN|SHA-256"
+          APK_CERT=$("$BT/apksigner" verify --print-certs "dist/$NAME" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          KS_CERT=$(keytool -list -v -keystore "$ARKADA_KEYSTORE_PATH" -storepass "$ARKADA_KEYSTORE_PASSWORD" \
+            -alias "$ARKADA_KEY_ALIAS" | grep -m1 "SHA256:" | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          echo "APK imzası:        $APK_CERT"
+          echo "Seçilen anahtar:   $KS_CERT"
+          if [ "$APK_CERT" != "$KS_CERT" ]; then
+            echo "::error::APK beklenen sabit anahtarla imzalanmamış"; exit 1
+          fi
+          echo "$APK_CERT" > dist/signing-cert-sha256.txt
           ls -la dist
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: Arkada-Demo-APK
           path: dist/*.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signing-cert
+          path: dist/signing-cert-sha256.txt
           retention-days: 30
 
   rules:
@@ -161,6 +189,20 @@ jobs:
         with:
           name: Arkada-Demo-APK
           path: apk/new
+      # Güncelleme testi: bir önceki CI çalıştırmasının demo APK'sı yüklüyken
+      # yenisi üstüne kurulabiliyor mu (imza sabit mi)?
+      - name: Previous demo APK (update test)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREV=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=Arkada-Demo-APK&per_page=30" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.id != ${{ github.run_id }})][0].workflow_run.id')
+          echo "Önceki demo APK'sının çalıştırması: $PREV"
+          if [ -n "$PREV" ] && [ "$PREV" != "null" ]; then
+            gh run download "$PREV" -R "${{ github.repository }}" -n Arkada-Demo-APK -D apk/prev
+          fi
+          ls -la apk/prev || true
       # Kurulum hatasını birebir yeniden üretmek için: kullanıcının telefonunda
       # yüklü olan eski APK (CI #3) ve kurulamayan APK (CI #5).
       - name: Old APK (CI run 3, installed on the phone)

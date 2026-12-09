@@ -67,6 +67,23 @@ else
   say "Eski APK'lar indirilemedi (süresi dolmuş olabilir); senaryo atlandı."
 fi
 
+PREV_APK=$(ls apk/prev/*.apk 2>/dev/null | head -1)
+if [ -n "$PREV_APK" ]; then
+  pc=$("$BT/apksigner" verify --print-certs "$PREV_APK" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+  nc=$("$BT/apksigner" verify --print-certs "$NEW_APK" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+  r=$(adb install "$PREV_APK" 2>&1 | tail -1); say "Önceki CI demo APK'sı ($(basename "$PREV_APK")) kuruldu → $r"
+  r=$(adb install -r "$NEW_APK" 2>&1 | tail -1)
+  if echo "$r" | grep -q Success; then
+    pass "Yeni demo APK, bir öncekinin ÜSTÜNE güncelleme olarak kuruldu (imza aynı)"
+  elif [ "$pc" != "$nc" ]; then
+    say "⚠️ Önceki demo APK farklı anahtarla imzalı (anahtar geçişi): $r"
+  else
+    fail "Aynı imzaya rağmen güncelleme kurulamadı: $r"
+  fi
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+fi
+
 # --------------------------------------------------------------------------- B
 section "B) Release APK duman testi (kullanıcının indireceği dosya)"
 r=$(adb install -r "$NEW_APK" 2>&1 | tail -1)
