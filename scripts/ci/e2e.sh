@@ -27,7 +27,7 @@ ACT="com.arkadatakip.app.MainActivity"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
 REPORT="$OUT/report.md"
 FAIL=0
-WATCH=""; GEO=""; DLG=""
+GEO=""; DLG=""
 
 mkdir -p "$OUT/shots"
 : > "$REPORT"
@@ -42,7 +42,7 @@ install_apk() { adb install "$@" 2>&1 | tr -d '\r' | grep -v '^[[:space:]]*$' | 
 cert_of() { "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}'; }
 # Şimdiye kadarki sonuçları iş loguna yaz (makine yarıda kapanırsa kaybolmasın).
 dump_now() { bash scripts/ci/dump_results.sh "$OUT" partial || true; }
-cleanup() { stop_watcher; for p in $GEO $DLG; do kill "$p" 2>/dev/null || true; done; }
+cleanup() { for p in $GEO $DLG; do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT
 
 # Gerçek GPS gibi: emülatöre sürekli konum ver, $1 derece adımla kuzeye yürü.
@@ -65,39 +65,46 @@ probe() {  # $1: ad, $2: paket
   adb shell dumpsys notification --noredact > "$OUT/probe_$1_notifications.txt" 2>&1 || true
 }
 
-# Entegrasyon testinin işaretlerini izle: $1 ekran görüntüsü öneki, $2 paket.
-#  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
-#  E2E_ACTION:home → uygulamayı arka plana at, bekle, kaydet, geri getir.
-start_watcher() {
-  adb logcat -c
-  ( adb logcat -v raw -s flutter:I | while IFS= read -r line; do
-      case "$line" in
-        *E2E_CHECKPOINT:*)
-          n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
-          adb exec-out screencap -p > "$OUT/shots/$1$n.png" 2>/dev/null ;;
-        *E2E_PROBE:*)
-          n="${line##*E2E_PROBE:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
-          probe "$n" "$2" ;;
-        *E2E_ACTION:home*)
-          sleep 1
-          adb shell input keyevent KEYCODE_HOME
-          sleep 30
-          probe bg "$2"
-          adb shell cmd statusbar expand-notifications 2>/dev/null
-          sleep 3
-          adb exec-out screencap -p > "$OUT/shots/${1}05_background_notification.png" 2>/dev/null
-          adb shell cmd statusbar collapse 2>/dev/null
-          sleep 1
-          adb shell am start -n "$2/$ACT" >/dev/null 2>&1 ;;
-      esac
-    done ) &
-  WATCH=$!
+# Uygulamayı arka plana at, servis/bildirim durumunu kaydet, geri getir.
+# $1 ekran görüntüsü öneki, $2 paket
+background_trip() {
+  sleep 1
+  adb shell input keyevent KEYCODE_HOME
+  sleep 30
+  probe bg "$2"
+  adb shell cmd statusbar expand-notifications 2>/dev/null
+  sleep 3
+  adb exec-out screencap -p > "$OUT/shots/${1}05_background_notification.png" 2>/dev/null
+  adb shell cmd statusbar collapse 2>/dev/null
+  sleep 1
+  adb shell am start -n "$2/$ACT" >/dev/null 2>&1
 }
-stop_watcher() {
-  # Boru hattındaki `adb logcat` da ölmeli, yoksa eski döngü sonraki testin
-  # işaretlerini de yakalamaya devam eder.
-  pkill -f "adb logcat -v raw -s flutter:I" 2>/dev/null || true
-  [ -n "$WATCH" ] && kill "$WATCH" 2>/dev/null; WATCH=""
+
+# `flutter test` (entegrasyon testi) çalıştırır ve çıktısındaki işaretleri izler:
+#  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
+#  E2E_ACTION:home → background_trip.
+# Test içindeki print'ler logcat'e değil flutter test çıktısına gider; GitHub'da
+# varsayılan "github" raporlayıcısı çıktıyı test bitene kadar tuttuğu için
+# --reporter expanded şart (yoksa ekran görüntüleri yanlış anda alınır).
+# Kullanım: run_flutter_test <önek> <paket> <log> <flutter test argümanları...>
+run_flutter_test() {
+  local prefix="$1" pkg="$2" log="$3"; shift 3
+  : > "$log"
+  flutter test --reporter expanded "$@" 2>&1 | while IFS= read -r line; do
+    printf '%s\n' "$line"
+    printf '%s\n' "$line" >> "$log"
+    case "$line" in
+      *E2E_CHECKPOINT:*)
+        n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
+        adb exec-out screencap -p > "$OUT/shots/$prefix$n.png" 2>/dev/null ;;
+      *E2E_PROBE:*)
+        n="${line##*E2E_PROBE:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
+        probe "$n" "$pkg" ;;
+      *E2E_ACTION:home*)
+        background_trip "$prefix" "$pkg" & ;;
+    esac
+  done
+  return "${PIPESTATUS[0]}"
 }
 
 # Entegrasyon testi sonuç satırlarını rapora ekle. $1: log, $2: etiket
@@ -174,10 +181,9 @@ section "B) Gerçek ilk açılış: izin diyalogları, ön plan servisi, arka pl
 start_geo 0.0001
 python3 scripts/ci/system_dialogs.py "$OUT" > "$OUT/system_dialogs_stdout.txt" 2>&1 &
 DLG=$!
-start_watcher "perm_" "$APP_PKG"
-flutter test integration_test/permissions_test.dart -d "$DEVICE" --no-pub 2>&1 | tee "$OUT/permissions.log"
-PT=${PIPESTATUS[0]}
-stop_watcher
+run_flutter_test "perm_" "$APP_PKG" "$OUT/permissions.log" \
+  integration_test/permissions_test.dart -d "$DEVICE" --no-pub
+PT=$?
 kill "$DLG" 2>/dev/null; DLG=""
 stop_geo
 report_it "$OUT/permissions.log" ""
@@ -209,10 +215,9 @@ dump_now
 # --------------------------------------------------------------------------- C
 section "C) Bütün akışlar — mock mod (harita, 3B, avatar, yol tarifi, buluşma, hayalet, dil)"
 adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
-start_watcher "it_" "$APP_PKG"
-flutter test integration_test/app_test.dart -d "$DEVICE" --no-pub 2>&1 | tee "$OUT/integration.log"
-IT=${PIPESTATUS[0]}
-stop_watcher
+run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
+  integration_test/app_test.dart -d "$DEVICE" --no-pub
+IT=$?
 report_it "$OUT/integration.log" ""
 if [ "$IT" -eq 0 ]; then pass "Akış testi (mock) geçti"; else fail "Akış testi (mock) başarısız (çıkış $IT)"; fi
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true
@@ -322,12 +327,10 @@ if [ -d firebase/node_modules ]; then
     ( cd firebase && exec node scripts/simulate.mjs ) > "$OUT/simulate.txt" 2>&1 &
     SIM=$!
     adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
-    start_watcher "fb_" "$APP_PKG"
-    flutter test integration_test/app_test.dart -d "$DEVICE" --no-pub \
-      --dart-define=BACKEND=emulator --dart-define=EMULATOR_HOST=10.0.2.2 2>&1 \
-      | tee "$OUT/integration_emulator.log"
-    IT2=${PIPESTATUS[0]}
-    stop_watcher
+    run_flutter_test "fb_" "$APP_PKG" "$OUT/integration_emulator.log" \
+      integration_test/app_test.dart -d "$DEVICE" --no-pub \
+      --dart-define=BACKEND=emulator --dart-define=EMULATOR_HOST=10.0.2.2
+    IT2=$?
     kill "$SIM" 2>/dev/null || true
     report_it "$OUT/integration_emulator.log" "[Firebase emulator] "
     if [ "$IT2" -eq 0 ]; then

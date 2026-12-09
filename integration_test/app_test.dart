@@ -388,13 +388,10 @@ void main() {
         reportCoord(tester, 'normal', find.text('Normal'));
         await tester.tap(find.text('Walking'));
         await pumpFor(tester, const Duration(seconds: 3));
-        checks.check(
-          'yürüyüş modunda 3B bina katmanı görünür',
-          await c.getLayerVisibility(MapStyleBuilder.building3dLayer) == true,
-        );
+        // (getLayerVisibility Android'de yok: ekranda ne çizildiğine bakıyoruz.)
         var b3d = 0;
         checks.check(
-          '3B binalar (fill-extrusion) çizildi',
+          'yürüyüş modunda 3B binalar (fill-extrusion) çizildi',
           await waitUntil(
             tester,
             () async {
@@ -416,12 +413,25 @@ void main() {
         // ------------------------------------------------------ araç = 2B
         await tester.tap(find.text('Driving'));
         await pumpFor(tester, const Duration(seconds: 3));
+        var b3dDriving = -1;
+        var b2d = 0;
         checks.check(
-          'araç modunda 2B (3B kapalı, düz kamera)',
-          await c.getLayerVisibility(MapStyleBuilder.building3dLayer) ==
-                  false &&
-              (c.cameraPosition?.tilt ?? 99) < 1,
-          'tilt=${c.cameraPosition?.tilt}',
+          'araç modunda 2B (3B bina yok, düz kamera, düz binalar çizili)',
+          await waitUntil(
+            tester,
+            () async {
+              b3dDriving = await count(tester, c, [
+                MapStyleBuilder.building3dLayer,
+              ]);
+              b2d = await count(tester, c, [MapStyleBuilder.building2dLayer]);
+              return b3dDriving == 0 &&
+                  b2d > 0 &&
+                  (c.cameraPosition?.tilt ?? 99) < 1;
+            },
+            timeout: const Duration(seconds: 20),
+            step: const Duration(seconds: 1),
+          ),
+          'buildings3d=$b3dDriving buildings2d=$b2d tilt=${c.cameraPosition?.tilt}',
         );
         await checkpoint(tester, '04_driving_2d');
         await tester.tap(find.text('Normal'));

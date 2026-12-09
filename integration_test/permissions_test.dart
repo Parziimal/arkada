@@ -78,28 +78,42 @@ void main() {
       final demoChip = find.byKey(const Key('demo-u_demo'));
       check(
         'giriş ekranı açıldı',
-        await waitLive(tester, () => demoChip.evaluate().isNotEmpty,
-            timeout: const Duration(seconds: 60)),
+        await waitLive(
+          tester,
+          () => demoChip.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 60),
+        ),
       );
       check(
         'başlangıçta konum izni yok (temiz kurulum)',
         await Geolocator.checkPermission() == LocationPermission.denied,
         '${await Geolocator.checkPermission()}',
       );
-      await tester.scrollUntilVisible(demoChip, 200,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        demoChip,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(demoChip);
 
       final homeFinder = find.byType(HomeMapScreen);
-      check('demo hesabıyla giriş → harita',
-          await waitLive(tester, () => homeFinder.evaluate().isNotEmpty));
+      check(
+        'demo hesabıyla giriş → harita',
+        await waitLive(tester, () => homeFinder.evaluate().isNotEmpty),
+      );
       final container = ProviderScope.containerOf(tester.element(homeFinder));
 
       // 1) Uygulamanın açıklaması → sistemin "konum" diyaloğu.
       final explain = find.text('📍');
-      final explained = await waitLive(tester, () => explain.evaluate().isNotEmpty,
-          timeout: const Duration(seconds: 20));
-      check('konum izni istenmeden önce NEDEN açıklandı (📍 diyaloğu)', explained);
+      final explained = await waitLive(
+        tester,
+        () => explain.evaluate().isNotEmpty,
+        timeout: const Duration(seconds: 20),
+      );
+      check(
+        'konum izni istenmeden önce NEDEN açıklandı (📍 diyaloğu)',
+        explained,
+      );
       if (explained) {
         await checkpoint(tester, '01_explain_location');
         await tester.tap(find.widgetWithText(FilledButton, 'Allow'));
@@ -113,7 +127,10 @@ void main() {
         () => explainBg.evaluate().isNotEmpty,
         timeout: const Duration(seconds: 45),
       );
-      check('arka plan izni istenmeden önce açıklandı (🌙 diyaloğu)', bgExplained);
+      check(
+        'arka plan izni istenmeden önce açıklandı (🌙 diyaloğu)',
+        bgExplained,
+      );
       if (bgExplained) {
         await checkpoint(tester, '02_explain_background');
         await tester.tap(find.widgetWithText(FilledButton, 'Allow'));
@@ -128,7 +145,11 @@ void main() {
       );
       check('izin akışı tamamlandı', onboarded);
       final perm = await Geolocator.checkPermission();
-      check('konum izni: HER ZAMAN (arka plan dahil)', perm == LocationPermission.always, '$perm');
+      check(
+        'konum izni: HER ZAMAN (arka plan dahil)',
+        perm == LocationPermission.always,
+        '$perm',
+      );
       check(
         'bildirim izni verildi (Android 13+)',
         await requestNotificationPermission(),
@@ -139,19 +160,28 @@ void main() {
       TrackerState s() => container.read(locationTrackerProvider);
       check(
         'konum takibi başladı (arka plan modunda)',
-        await waitLive(tester, () => s().tracking && s().background,
-            timeout: const Duration(seconds: 30)),
+        await waitLive(
+          tester,
+          () => s().tracking && s().background,
+          timeout: const Duration(seconds: 30),
+        ),
         'tracking=${s().tracking} background=${s().background} access=${s().access}',
       );
       check(
         'gerçek GPS konumu alındı',
-        await waitLive(tester, () => s().me != null, timeout: const Duration(seconds: 45)),
+        await waitLive(
+          tester,
+          () => s().me != null,
+          timeout: const Duration(seconds: 45),
+        ),
       );
       final me = s().me?.point;
       check(
         'GPS konumu emülatörün konumu (Kadıköy)',
         me != null && haversineMeters(me, _gpsStart) < 3000,
-        me == null ? 'yok' : '${me.lat.toStringAsFixed(5)},${me.lng.toStringAsFixed(5)}',
+        me == null
+            ? 'yok'
+            : '${me.lat.toStringAsFixed(5)},${me.lng.toStringAsFixed(5)}',
       );
       final backend = container.read(backendProvider);
       check(
@@ -173,27 +203,27 @@ void main() {
       debugPrint('E2E_ACTION:home');
       final wentBackground = await waitLive(
         tester,
-        () => SchedulerBinding.instance.lifecycleState != AppLifecycleState.resumed,
+        () =>
+            SchedulerBinding.instance.lifecycleState !=
+            AppLifecycleState.resumed,
         timeout: const Duration(seconds: 20),
       );
       check('uygulama arka plana alındı', wentBackground);
       DateTime? uploadInBackground;
-      await waitLive(
-        tester,
-        () {
-          final u = s().lastUploadAt;
-          if (uploadInBackground == null &&
-              u != null &&
-              u.isAfter(before) &&
-              u.isAfter(sentHomeAt) &&
-              SchedulerBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-            uploadInBackground = u;
-          }
-          return SchedulerBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-              DateTime.now().difference(sentHomeAt) > const Duration(seconds: 10);
-        },
-        timeout: const Duration(seconds: 120),
-      );
+      await waitLive(tester, () {
+        final u = s().lastUploadAt;
+        if (uploadInBackground == null &&
+            u != null &&
+            u.isAfter(before) &&
+            u.isAfter(sentHomeAt) &&
+            SchedulerBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed) {
+          uploadInBackground = u;
+        }
+        return SchedulerBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed &&
+            DateTime.now().difference(sentHomeAt) > const Duration(seconds: 10);
+      }, timeout: const Duration(seconds: 120));
       check(
         'uygulama arka plandayken konum yüklemeye devam etti',
         uploadInBackground != null,
@@ -209,15 +239,26 @@ void main() {
       container.read(settingsProvider.notifier).setGhostMode(true);
       check(
         'hayalet modda arka plan takibi kapandı',
-        await waitLive(tester, () => !s().background, timeout: const Duration(seconds: 15)),
+        await waitLive(
+          tester,
+          () => !s().background,
+          timeout: const Duration(seconds: 15),
+        ),
       );
       await waitLive(tester, () => false, timeout: const Duration(seconds: 3));
       debugPrint('E2E_PROBE:ghost');
       await waitLive(tester, () => false, timeout: const Duration(seconds: 6));
       container.read(settingsProvider.notifier).setGhostMode(false);
-      await waitLive(tester, () => s().background, timeout: const Duration(seconds: 15));
+      await waitLive(
+        tester,
+        () => s().background,
+        timeout: const Duration(seconds: 15),
+      );
       await tracker.refreshAccess();
-      check('hayalet mod kapanınca paylaşım geri geldi', s().background && s().tracking);
+      check(
+        'hayalet mod kapanınca paylaşım geri geldi',
+        s().background && s().tracking,
+      );
 
       debugPrint('E2E_SUMMARY: ${_failures.length} hata');
       expect(_failures, isEmpty, reason: _failures.join('\n'));
