@@ -44,6 +44,14 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    // Kök ekranda (harita / giriş) GERİ: Flutter normalde aktiviteyi kapatır
+    // (finish). Android 12+'nın kendi davranışı gibi uygulamayı yalnızca arka
+    // plana al: harita, oturum ve canlı akışlar korunur; geri dönüş anında olur.
+    override fun popSystemNavigator(): Boolean {
+        moveTaskToBack(true)
+        return true
+    }
+
     // Android 13+: arka planda konum paylaşılırken çıkan kalıcı bildirim
     // görünsün diye bildirim izni (kullanıcı neyin çalıştığını hep görsün).
     private fun requestNotifications(result: MethodChannel.Result) {

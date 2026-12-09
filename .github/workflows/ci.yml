@@ -159,7 +159,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [main, firebase]
+        # Emülatörün yazılımsal GPU modları farklı yerlerde aksıyor (gerçek
+        # telefonda ikisi de sorun değil), bu yüzden işler farklı modda koşar:
+        #  swangle (SwiftShader + ANGLE): MapLibre'nin yazı/simge katmanları
+        #    (avatarlar, sokak adları) ekranda çizilir; ama arka plandan dönüşte
+        #    emülatörün EGL'i EGL_BAD_MATCH verip haritayı boş bırakıyor.
+        #  swiftshader_indirect: arka plandan dönüş doğru çizilir; yazı/simge
+        #    katmanları ise ekrana hiç çizilmiyor (sorgu sonuçları doğru).
+        include:
+          - suite: main
+            gpu: swangle
+          - suite: firebase
+            gpu: swiftshader_indirect
     permissions:
       contents: read
       actions: read
@@ -294,12 +305,12 @@ jobs:
           ram-size: 2560M
           heap-size: 512M
           disk-size: 4096M
-          # swangle: SwiftShader + ANGLE (GLES → Vulkan). Eski swiftshader_indirect
-          # (emülatör 36.4.9'dan beri kullanımdan kalktı) MapLibre'nin yazı ve simge
-          # katmanlarını (avatarlar, sokak adları) hiç çizmiyordu.
-          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back none
+          # GPU modu için yukarıdaki matris notuna bakın.
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash scripts/ci/e2e.sh ${{ matrix.suite }}
+        env:
+          E2E_GPU: ${{ matrix.gpu }}
       - name: Results to log + summary
         if: always()
         env:

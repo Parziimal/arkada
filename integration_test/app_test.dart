@@ -106,6 +106,25 @@ Future<void> pumpFor(WidgetTester t, Duration d) async {
   }
 }
 
+/// Uygulama arka plandayken kare çizilmez (`pump` orada takılır): ön
+/// plandayken kare çizerek, arka plandayken yalnızca bekleyerek yoklar.
+Future<bool> waitLifecycle(
+  WidgetTester t,
+  bool Function() cond, {
+  Duration timeout = const Duration(seconds: 40),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(end)) {
+    if (cond()) return true;
+    if (SchedulerBinding.instance.framesEnabled) {
+      await t.pump(const Duration(milliseconds: 250));
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+  }
+  return cond();
+}
+
 /// [cond] doğru olana kadar kare çizerek bekler. Zaman aşımında false döner.
 Future<bool> waitUntil(
   WidgetTester t,
@@ -610,16 +629,27 @@ void main() {
 
       await section(tester, checks, 'canlı hareket', () async {
         // ------------------------------------------------- canlı hareket (botlar)
+        // Botlar birkaç saniyede bir konum yazar; yavaş emülatörde (Firebase
+        // emulator modunda) güncellemenin haritaya ulaşması gecikebilir, bu
+        // yüzden 25 sn'ye kadar herhangi bir hareketi bekle.
         final before = await peoplePositions(tester, c);
-        await pumpFor(tester, const Duration(seconds: 8));
-        final after = await peoplePositions(tester, c);
-        final moved = [
-          for (final e in after.entries)
-            if (before[e.key] != null &&
-                (before[e.key]![0] != e.value[0] ||
-                    before[e.key]![1] != e.value[1]))
-              e.key,
-        ];
+        var moved = <String>[];
+        await waitUntil(
+          tester,
+          () async {
+            final after = await peoplePositions(tester, c);
+            moved = [
+              for (final e in after.entries)
+                if (before[e.key] != null &&
+                    (before[e.key]![0] != e.value[0] ||
+                        before[e.key]![1] != e.value[1]))
+                  e.key,
+            ];
+            return moved.isNotEmpty;
+          },
+          timeout: const Duration(seconds: 25),
+          step: const Duration(seconds: 1),
+        );
         checks.check(
           'arkadaşlar canlı hareket ediyor',
           moved.isNotEmpty,
@@ -871,7 +901,27 @@ void main() {
         final mapCenter = tester.getCenter(find.byType(MapLibreMap).first);
         final titleField = find.byKey(const Key('meetup-title'));
         bool titleShown() => titleField.evaluate().isNotEmpty;
-        final at = mapCenter + const Offset(0, 90);
+        // Uzun basılacak yer boş olsun: avatarın/iğnenin üstüne uzun basmak
+        // artık onu açıyor (buluşma oluşturmuyor). Botlar dolaştığı için
+        // birkaç aday noktadan haritada boş olanı seç.
+        final dpr = tester.view.devicePixelRatio;
+        var at = mapCenter + const Offset(0, 90);
+        for (final o in const [
+          Offset(0, 90),
+          Offset(0, 160),
+          Offset(-100, 130),
+          Offset(100, 130),
+          Offset(0, 230),
+        ]) {
+          final p = mapCenter + o;
+          final hit = await home.debugLayers?.hitTest(
+            math.Point(p.dx * dpr, p.dy * dpr),
+          );
+          if (hit != null && hit.uid == null && hit.meetupId == null) {
+            at = p;
+            break;
+          }
+        }
         var sheetOk = await adbGesture(tester, 'longpress', at, titleShown);
         var how = 'gerçek uzun basma (adb)';
         if (!sheetOk) {
@@ -1037,6 +1087,40 @@ void main() {
           find.text('Yürüyüş').evaluate().isNotEmpty,
         );
         await checkpoint(tester, '16_map_tr');
+      });
+
+      await section(tester, checks, 'arka plandan dönüş', () async {
+        // ----------------------------- arka plana git, geri gel (yalnız Android)
+        // Uygulama ön plana dönünce Flutter yerel harita görünümünü yeni bir
+        // sanal ekrana taşır: harita bundan sonra da canlı mı? (Ekranda çizili
+        // olup olmadığını CI betiği 17_after_resume görüntüsünden ölçer.)
+        if (!Platform.isAndroid) return;
+        await toHome(tester);
+        AppLifecycleState? state() => SchedulerBinding.instance.lifecycleState;
+        debugPrint('E2E_ACTION:resume');
+        final wentBg = await waitLifecycle(
+          tester,
+          () => state() != AppLifecycleState.resumed,
+          timeout: const Duration(seconds: 15),
+        );
+        final cameBack = await waitLifecycle(
+          tester,
+          () => state() == AppLifecycleState.resumed,
+          timeout: const Duration(seconds: 40),
+        );
+        checks.check(
+          'uygulama arka plana gidip geri geldi',
+          wentBg && cameBack,
+          'arka plan=$wentBg, geri=$cameBack',
+        );
+        await pumpFor(tester, const Duration(seconds: 4));
+        final people = await count(tester, c, [MapLayers.peopleLayer]);
+        checks.check(
+          'arka plandan dönünce avatarlar haritada',
+          people > 0,
+          'people=$people',
+        );
+        await checkpoint(tester, '17_after_resume');
       });
 
       // ------------------------------------------------------------- rapor

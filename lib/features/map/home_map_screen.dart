@@ -49,6 +49,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @override
   void dispose() {
     _syncDebounce?.cancel();
+    _layers?.dispose();
     super.dispose();
   }
 
@@ -68,11 +69,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   Future<void> _onStyleLoaded() async {
     final c = _controller;
-    if (c == null) return;
-    final layers = MapLayers(c);
+    if (c == null || !mounted) return;
+    _layers?.dispose();
+    final layers = _layers = MapLayers(c);
     await layers.init();
-    _layers = layers;
+    if (!mounted) return;
     await _applyMode(ref.read(settingsProvider).mapMode, animate: false);
+    if (!mounted) return;
     await _sync();
   }
 
@@ -99,19 +102,21 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       if (me != null && myProfile != null)
         PersonMarker(user: myProfile, point: me, isMe: true),
     ];
-    await layers.setPeople(markers);
-    await layers.setMeetups([
+    final meetups = [
       for (final m in ref.read(acceptedMeetupsProvider))
         MeetupMarker(id: m.id, title: m.title, point: m.point),
-    ]);
+    ];
+    await layers.setPeople(markers);
+    await layers.setMeetups(meetups);
   }
 
   Future<void> _applyMode(MapMode mode, {bool animate = true}) async {
     final c = _controller;
-    if (c == null) return;
-    await _layers?.setBuildings3d(mode == MapMode.walking);
-    final pos = c.cameraPosition;
+    if (c == null || !mounted) return;
     final me = ref.read(locationTrackerProvider).point;
+    await _layers?.setBuildings3d(mode == MapMode.walking);
+    if (!mounted) return;
+    final pos = c.cameraPosition;
     final target = me != null ? toLatLng(me) : pos?.target;
     if (target == null) return;
     final update = CameraUpdate.newCameraPosition(CameraPosition(
@@ -124,11 +129,12 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       tilt: mode == MapMode.walking ? 60 : 0,
       bearing: mode == MapMode.walking ? (pos?.bearing ?? 0) : 0,
     ));
-    if (animate) {
-      await c.animateCamera(update, duration: const Duration(milliseconds: 900));
-    } else {
-      await c.moveCamera(update);
-    }
+    await safeCamera(
+      c,
+      (c) => animate
+          ? c.animateCamera(update, duration: const Duration(milliseconds: 900))
+          : c.moveCamera(update),
+    );
   }
 
   Future<void> _recenter() async {
@@ -137,7 +143,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       await _startSharing();
       return;
     }
-    await _controller?.animateCamera(CameraUpdate.newLatLng(toLatLng(me)));
+    await safeCamera(
+      _controller,
+      (c) => c.animateCamera(CameraUpdate.newLatLng(toLatLng(me))),
+    );
   }
 
   void _onFeatureTapped(
@@ -156,7 +165,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   Future<void> _onMapClick(math.Point<double> point, LatLng latLng) async {
     final hit = await _layers?.hitTest(point);
-    if (hit == null) return;
+    if (hit == null || !mounted) return;
     if (hit.uid != null) _openPerson(hit.uid!);
     if (hit.meetupId != null) _openMeetup(hit.meetupId!);
   }
@@ -186,12 +195,29 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ));
   }
 
-  void _onLongPress(math.Point<double> point, LatLng latLng) {
-    showModalBottomSheet<void>(
+  Future<void> _onLongPress(math.Point<double> point, LatLng latLng) async {
+    // Bir arkadaşın avatarına ya da buluşma iğnesine uzun basmak onu açar
+    // (yavaş bir telefonda kısa dokunuş da uzun basmaya dönebilir); boş bir
+    // yere uzun basmak orada buluşma noktası oluşturur.
+    final hit = await _layers?.hitTest(point);
+    if (!mounted) return;
+    final uid = hit?.uid;
+    if (uid != null && uid != ref.read(currentUidProvider)) {
+      _openPerson(uid);
+      return;
+    }
+    final meetupId = hit?.meetupId;
+    if (meetupId != null) {
+      _openMeetup(meetupId);
+      return;
+    }
+    if (_sheetOpen) return;
+    _sheetOpen = true;
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => CreateMeetupSheet(point: toGeo(latLng)),
-    );
+    ).whenComplete(() => _sheetOpen = false);
   }
 
   @override
@@ -219,6 +245,11 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
         const GeoPoint(41.0082, 28.9784);
 
     return Scaffold(
+      // Klavye açılınca (ör. buluşma adı yazılırken) harita küçülmesin: yerel
+      // harita görünümünü her klavye açılıp kapanışında yeniden boyutlamak hem
+      // pahalı hem de bazı GPU sürücülerinde haritanın bir kısmını boş
+      // bırakıyor. Alttaki formlar klavye boşluğunu kendileri bırakır.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           MapLibreMap(

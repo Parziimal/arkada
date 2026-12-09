@@ -80,9 +80,37 @@ background_trip() {
   adb shell am start -n "$2/$ACT" >/dev/null 2>&1
 }
 
+# Kısa arka plan turu: HOME, 8 sn bekle, uygulamayı geri getir. Android'de
+# uygulama ön plana dönünce Flutter yerel harita görünümünün sanal ekranını
+# yeniden kurar: harita bundan sonra da çiziliyor mu? $1: paket
+resume_trip() {
+  sleep 1
+  adb shell input keyevent KEYCODE_HOME
+  sleep 8
+  adb shell am start -n "$1/$ACT" >/dev/null 2>&1
+}
+
+# Arka plandan dönüşte çekilen ekran görüntüsünde harita çizili mi? $1 png, $2 etiket
+# -gpu swangle (ANGLE) emülatöründe sanal ekran yeniden kurulunca emülatörün
+# EGL katmanı EGL_BAD_MATCH veriyor ve harita boş kalıyor (aynı kod
+# swiftshader_indirect modunda çiziyor). Bu yüzden swangle işinde yalnızca
+# bilgi olarak raporlanır; asıl kontrol swiftshader_indirect işindedir.
+check_resume_map() {
+  local json ok=0
+  json=$(python3 scripts/ci/map_check.py "$1" 2>/dev/null) && ok=1
+  if [ "$ok" = 1 ]; then
+    pass "$2: arka plandan dönünce harita yeniden çizildi — $json"
+  elif [ "${E2E_GPU:-}" = swangle ]; then
+    say "⚠️ $2: arka plandan dönünce harita boş — bilinen emülatör kısıtı (-gpu swangle, EGL_BAD_MATCH); asıl kontrol swiftshader işinde — ${json:-görüntü yok}"
+  else
+    fail "$2: arka plandan dönünce harita çizilmedi — ${json:-görüntü yok}"
+  fi
+}
+
 # `flutter test` (entegrasyon testi) çalıştırır ve çıktısındaki işaretleri izler:
 #  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
-#  E2E_ACTION:home → background_trip, E2E_ACTION:tap|longpress:x:y → gerçek
+#  E2E_ACTION:home → background_trip, E2E_ACTION:resume → resume_trip,
+#  E2E_ACTION:tap|longpress:x:y → gerçek
 #  dokunuş (adb shell input), E2E_PNG → cihazda üretilen görsel.
 # Test içindeki print'ler logcat'e değil flutter test çıktısına gider; GitHub'da
 # varsayılan "github" raporlayıcısı çıktıyı test bitene kadar tuttuğu için
@@ -111,6 +139,8 @@ run_flutter_test() {
         xy="${line##*E2E_ACTION:longpress:}"
         x="$(printf '%s' "${xy%%:*}" | tr -cd '0-9')"; y="$(printf '%s' "${xy#*:}" | tr -cd '0-9')"
         [ -n "$x" ] && [ -n "$y" ] && adb shell input swipe "$x" "$y" "$x" "$y" 1500 < /dev/null ;;
+      *E2E_ACTION:resume*)
+        resume_trip "$pkg" & ;;
       *E2E_ACTION:home*)
         background_trip "$prefix" "$pkg" & ;;
       *E2E_PNG:*)
@@ -248,6 +278,7 @@ run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
   integration_test/app_test.dart -d "$DEVICE" --no-pub
 IT=$?
 report_it "$OUT/integration.log" ""
+[ -f "$OUT/shots/it_17_after_resume.png" ] && check_resume_map "$OUT/shots/it_17_after_resume.png" "Mock mod"
 if [ "$IT" -eq 0 ]; then pass "Akış testi (mock) geçti"; else fail "Akış testi (mock) başarısız (çıkış $IT)"; fi
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true
 adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
@@ -319,6 +350,7 @@ adb shell cmd statusbar collapse 2>/dev/null || true
 adb shell am start -W -n "$PKG/$ACT" >/dev/null 2>&1
 sleep 8
 shot smoke_05_resume
+check_resume_map "$OUT/shots/smoke_05_resume.png" "Release APK"
 stop_geo
 
 adb logcat -d > "$OUT/logcat_release.txt" 2>/dev/null || true
@@ -362,6 +394,7 @@ if [ -d firebase/node_modules ]; then
     IT2=$?
     kill "$SIM" 2>/dev/null || true
     report_it "$OUT/integration_emulator.log" "[Firebase emulator] "
+    [ -f "$OUT/shots/fb_17_after_resume.png" ] && check_resume_map "$OUT/shots/fb_17_after_resume.png" "[Firebase emulator]"
     if [ "$IT2" -eq 0 ]; then
       pass "Akış testi (Firebase emulator modu) geçti"
     else

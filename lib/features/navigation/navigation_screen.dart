@@ -85,6 +85,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   void dispose() {
     _sub?.cancel();
     _progressTimer?.cancel();
+    _layers?.dispose();
     _session.dispose();
     super.dispose();
   }
@@ -125,18 +126,22 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
 
   Future<void> _onStyleLoaded() async {
     final c = _controller;
-    if (c == null) return;
-    final layers = MapLayers(c);
+    if (c == null || !mounted) return;
+    _layers?.dispose();
+    final layers = _layers = MapLayers(c);
     await layers.init();
     await layers.setBuildings3d(_session.mode == TravelMode.walking);
-    _layers = layers;
+    if (!mounted) return;
     await _syncMap();
+    if (!mounted) return;
     await _fitAll();
   }
 
+  /// Haritayı oturumun son durumuyla eşitler. Ekran her an kapanabilir;
+  /// bu yüzden `ref` ile okunacak her şey ilk `await`ten önce okunur.
   Future<void> _syncMap() async {
     final layers = _layers;
-    if (layers == null || !layers.ready) return;
+    if (layers == null || !layers.ready || !mounted) return;
     final myProfile = ref.read(myProfileProvider).value;
     final me = _snap.me;
     final target = _snap.target;
@@ -148,46 +153,56 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       final u = ref.read(friendViewProvider(widget.friendUid!))?.user;
       if (u != null) people.add(PersonMarker(user: u, point: target));
     }
-    await layers.setPeople(people);
     final m = widget.meetupId != null ? _meetup() : null;
+    final route = _snap.route;
+    final follow = _followMe;
+    await layers.setPeople(people);
     await layers.setMeetups([
       if (m != null) MeetupMarker(id: m.id, title: m.title, point: m.point),
     ]);
-    final route = _snap.route;
     await layers.setRoute(
       route == null ? null : [...route.points, ?target],
       dashed: route?.approximate ?? false,
     );
-    if (_followMe && me != null) {
-      await _controller?.animateCamera(CameraUpdate.newLatLng(toLatLng(me)));
+    if (follow && me != null && mounted) {
+      await safeCamera(
+        _controller,
+        (c) => c.animateCamera(CameraUpdate.newLatLng(toLatLng(me))),
+      );
     }
   }
 
   Future<void> _fitAll() async {
     final me = _snap.me;
     final t = _snap.target;
-    if (me == null || t == null) return;
+    if (me == null || t == null || !mounted) return;
     _followMe = false;
     final sw = LatLng(math.min(me.lat, t.lat), math.min(me.lng, t.lng));
     final ne = LatLng(math.max(me.lat, t.lat), math.max(me.lng, t.lng));
-    await _controller?.animateCamera(
-      CameraUpdate.newLatLngBounds(
-        LatLngBounds(southwest: sw, northeast: ne),
-        left: 60,
-        right: 60,
-        top: 160,
-        bottom: 260,
+    await safeCamera(
+      _controller,
+      (c) => c.animateCamera(
+        CameraUpdate.newLatLngBounds(
+          LatLngBounds(southwest: sw, northeast: ne),
+          left: 60,
+          right: 60,
+          top: 160,
+          bottom: 260,
+        ),
       ),
     );
   }
 
   Future<void> _setMode(TravelMode m) async {
     await _session.setMode(m);
+    if (!mounted) return;
     await _layers?.setBuildings3d(m == TravelMode.walking);
-    await _controller?.animateCamera(CameraUpdate.tiltTo(
-      m == TravelMode.walking ? 55 : 0,
-    ));
-    setState(() {});
+    if (!mounted) return;
+    await safeCamera(
+      _controller,
+      (c) => c.animateCamera(CameraUpdate.tiltTo(m == TravelMode.walking ? 55 : 0)),
+    );
+    if (mounted) setState(() {});
   }
 
   @override
@@ -222,6 +237,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
         const GeoPoint(41.0082, 28.9784);
 
     return Scaffold(
+      // Harita klavye yüzünden yeniden boyutlanmasın (bkz. HomeMapScreen).
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           MapLibreMap(

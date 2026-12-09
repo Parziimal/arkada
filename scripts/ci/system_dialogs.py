@@ -12,6 +12,14 @@ uiautomator ile ekrana bakar ve yalnızca izin denetleyicisinin
   - bildirim diyaloğu     → "Allow"
   - "... isn't responding" (yavaş emülatörde sistem ANR penceresi) → "Wait"
 Her dokunuştan önce ekran görüntüsü alır, ne yaptığını system_dialogs.txt'ye yazar.
+
+Yavaş emülatörde iki tuzak var, ikisi de önlenir:
+  - `uiautomator dump` başarısız olunca eski /sdcard dosyası okunur ve çoktan
+    kapanmış bir pencereye tekrar dokunulur → her dökümden önce dosya silinir,
+    başarısız döküm kullanılmaz.
+  - Pencere döküm ile dokunuş arasında kapanmış olabilir; o zaman GERİ tuşu
+    uygulamaya gider ve uygulamayı kapatır → dokunmadan / GERİ'ye basmadan hemen
+    önce o pencerenin hâlâ odakta olduğu `dumpsys window` ile doğrulanır.
 """
 import os
 import re
@@ -49,9 +57,52 @@ def adb(*args, timeout=60):
     return subprocess.run(['adb', *args], capture_output=True, timeout=timeout)
 
 
+_last_dump_error = ['']
+
+
 def dump():
-    adb('shell', 'uiautomator', 'dump', '/sdcard/sys_ui.xml')
+    """Ekranın arayüz ağacı; döküm başarısızsa None (eski dosya ASLA okunmaz)."""
+    adb('shell', 'rm', '-f', '/sdcard/sys_ui.xml')
+    r = adb('shell', 'uiautomator', 'dump', '/sdcard/sys_ui.xml')
+    msg = (r.stdout + r.stderr).decode('utf-8', 'replace').strip()
+    if 'dumped to' not in msg:
+        if msg != _last_dump_error[0]:
+            log(f'döküm başarısız: {msg[:200]}')
+            _last_dump_error[0] = msg
+        return None
+    _last_dump_error[0] = ''
     return adb('exec-out', 'cat', '/sdcard/sys_ui.xml').stdout.decode('utf-8', 'replace')
+
+
+FOCUS = re.compile(r'mCurrentFocus=Window\{(\S+ \S+ [^}\s]+)\}')
+
+
+def focused():
+    """Odaktaki pencere(ler): 'hash u0 paket/Aktivite'. Hızlıdır (dumpsys)."""
+    out = adb('shell', 'dumpsys', 'window', 'displays', timeout=30).stdout.decode('utf-8', 'replace')
+    found = FOCUS.findall(out)
+    if not found:
+        out = adb('shell', 'dumpsys', 'window', timeout=30).stdout.decode('utf-8', 'replace')
+        found = FOCUS.findall(out)
+    return found
+
+
+def focus_of(pkg):
+    """[pkg] paketinin odaktaki penceresi (yoksa None)."""
+    for w in focused():
+        if pkg and pkg in w:
+            return w
+    return None
+
+
+def wait_focus_leaves(window, timeout=10.0):
+    """Dokunulan pencere odaktan çıkana (kapanana) kadar bekler."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if window not in focused():
+            return True
+        time.sleep(0.5)
+    return False
 
 
 def bounds_center(n):
@@ -97,39 +148,54 @@ def find(xml):
 
 
 counts = {}
-last_back = 0.0
+last_focus = None
 while True:
     try:
-        hit = find(dump())
+        now_focus = focused()
+        if now_focus != last_focus:
+            log(f'odak: {" | ".join(now_focus) or "-"}')
+            last_focus = now_focus
+        xml = dump()
+        hit = find(xml) if xml else None
     except Exception as e:  # noqa: BLE001
-        log(f'dump hatası: {e}')
+        log(f'döküm hatası: {e}')
         time.sleep(2)
         continue
     if not hit:
         time.sleep(1)
         continue
     name, x, y, back, checked, pkg = hit
-    if back and checked:
-        # Seçim zaten yapılmış: sayfa hâlâ açıksa (GERİ işlenmediyse) bir kez daha
-        # geri dön. Sayfa kapanırken yakalanmış olabilir → uygulamada GERİ'ye
-        # basmamak için son GERİ'den sonra biraz bekle.
-        if time.time() - last_back > 6:
-            log(f'{name} zaten seçili, sayfa açık → GERİ')
+    try:
+        window = None
+        if name != 'anr_wait':
+            window = focus_of(pkg)
+            if window is None:
+                log(f'{name}: pencere artık odakta değil (kapanmış) → dokunulmadı')
+                continue
+        if back and checked:
+            # Seçim zaten yapılmış ve sayfa hâlâ odakta (önceki GERİ işlenmedi).
+            log(f'{name} zaten seçili, sayfa hâlâ açık → GERİ')
             adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-            last_back = time.time()
-        time.sleep(2)
-        continue
-    counts[name] = counts.get(name, 0) + 1
-    n = sum(counts.values())
-    with open(os.path.join(SHOTS, f'perm_sys_{n:02d}_{name}.png'), 'wb') as f:
-        f.write(adb('exec-out', 'screencap', '-p', timeout=30).stdout)
-    log(f'SYSTEM_TAP {name} ({pkg}) @ {x},{y}')
-    adb('shell', 'input', 'tap', str(x), str(y))
-    if back:
-        time.sleep(1.5)
-        with open(os.path.join(SHOTS, f'perm_sys_{n:02d}_{name}_selected.png'), 'wb') as f:
+            wait_focus_leaves(window)
+            continue
+        counts[name] = counts.get(name, 0) + 1
+        n = sum(counts.values())
+        with open(os.path.join(SHOTS, f'perm_sys_{n:02d}_{name}.png'), 'wb') as f:
             f.write(adb('exec-out', 'screencap', '-p', timeout=30).stdout)
-        log('GERİ (uygulamaya dön)')
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-        last_back = time.time()
-    time.sleep(3)
+        log(f'SYSTEM_TAP {name} ({pkg}) @ {x},{y}')
+        adb('shell', 'input', 'tap', str(x), str(y))
+        if back:
+            time.sleep(1.5)
+            with open(os.path.join(SHOTS, f'perm_sys_{n:02d}_{name}_selected.png'), 'wb') as f:
+                f.write(adb('exec-out', 'screencap', '-p', timeout=30).stdout)
+            if window in focused():
+                log('GERİ (uygulamaya dön)')
+                adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+            else:
+                log('ayar sayfası kendiliğinden kapandı (GERİ gerekmedi)')
+        if window is not None and not wait_focus_leaves(window):
+            log(f'{name}: pencere 10 sn sonra hâlâ açık')
+        time.sleep(1)
+    except Exception as e:  # noqa: BLE001
+        log(f'dokunuş hatası: {e}')
+        time.sleep(2)

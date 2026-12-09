@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../core/geo/geo.dart';
@@ -46,6 +48,20 @@ class MeetupMarker {
 LatLng toLatLng(GeoPoint p) => LatLng(p.lat, p.lng);
 GeoPoint toGeo(LatLng p) => GeoPoint(p.latitude, p.longitude);
 
+/// Kamera hareketi. Ekran kapanırken yerel harita gitmiş olabilir
+/// (eklenti MAP_NOT_READY fırlatır); o zaman hareket sessizce atlanır.
+Future<void> safeCamera(
+  MapLibreMapController? c,
+  Future<void> Function(MapLibreMapController c) move,
+) async {
+  if (c == null) return;
+  try {
+    await move(c);
+  } on PlatformException catch (e) {
+    debugPrint('harita kamerası: ${e.code} ${e.message}');
+  }
+}
+
 /// Avatar / buluşma / rota katmanlarını yönetir. GeoJSON kaynakları sadece
 /// veri değiştiğinde güncellenir.
 class MapLayers {
@@ -63,14 +79,47 @@ class MapLayers {
   static const meetupPinImage = 'meetup-pin';
 
   bool _ready = false;
+  bool _disposed = false;
+  Future<void> _tail = Future<void>.value();
   final _imageSignatures = <String, String>{};
   String? _lastPeople;
   String? _lastMeetups;
   String? _lastRoute;
 
-  bool get ready => _ready;
+  bool get ready => _ready && !_disposed;
 
-  Future<void> init() async {
+  /// Harita ekranı kapanırken çağrılır: sırada bekleyen ve yarım kalan
+  /// güncellemeler sessizce durur.
+  void dispose() {
+    _disposed = true;
+    _ready = false;
+  }
+
+  /// Harita işlemlerini sırayla çalıştırır (aynı anda gelen iki güncelleme
+  /// birbirinin arasına girmez) ve yerel haritanın hatalarını yakalar.
+  /// Ekran kapanırken ya da Android aktiviteyi yeniden kurarken yerel harita
+  /// gitmiş olabilir; o zaman eklenti MAP_NOT_READY fırlatır. Bu bir çökme
+  /// sebebi değildir: işlem atlanır, ekran açıksa bir sonraki eşitleme
+  /// her şeyi baştan gönderir.
+  Future<void> _run(String what, Future<void> Function() op) {
+    final next = _tail.then((_) async {
+      if (_disposed) return;
+      try {
+        await op();
+      } on PlatformException catch (e) {
+        if (_disposed) return;
+        debugPrint('MapLayers.$what: ${e.code} ${e.message}');
+        _imageSignatures.clear();
+        _lastPeople = _lastMeetups = _lastRoute = null;
+      }
+    });
+    _tail = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> init() => _run('init', _init);
+
+  Future<void> _init() async {
     _ready = false;
     _imageSignatures.clear();
     _lastPeople = _lastMeetups = _lastRoute = null;
@@ -107,7 +156,7 @@ class MapLayers {
       meetupLayer,
       const SymbolLayerProperties(
         iconImage: meetupPinImage,
-        iconSize: 0.55,
+        iconSize: 0.7,
         iconAnchor: 'bottom',
         iconAllowOverlap: true,
         textField: ['get', 'title'],
@@ -127,8 +176,10 @@ class MapLayers {
       peopleSource,
       peopleLayer,
       const SymbolLayerProperties(
+        // 128 px'lik avatar ≈ 37 dp (Zenly'deki gibi belirgin, parmakla
+        // rahat dokunulur).
         iconImage: ['get', 'icon'],
-        iconSize: 0.5,
+        iconSize: 0.75,
         iconAnchor: 'bottom',
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
@@ -147,7 +198,10 @@ class MapLayers {
     _ready = true;
   }
 
-  Future<void> setPeople(List<PersonMarker> people) async {
+  Future<void> setPeople(List<PersonMarker> people) =>
+      _run('setPeople', () => _setPeople(people));
+
+  Future<void> _setPeople(List<PersonMarker> people) async {
     if (!_ready) return;
     for (final p in people) {
       if (_imageSignatures[p.imageId] != p.imageSignature) {
@@ -184,7 +238,10 @@ class MapLayers {
     await controller.setGeoJsonSource(peopleSource, fc);
   }
 
-  Future<void> setMeetups(List<MeetupMarker> meetups) async {
+  Future<void> setMeetups(List<MeetupMarker> meetups) =>
+      _run('setMeetups', () => _setMeetups(meetups));
+
+  Future<void> _setMeetups(List<MeetupMarker> meetups) async {
     if (!_ready) return;
     final fc = {
       'type': 'FeatureCollection',
@@ -207,7 +264,10 @@ class MapLayers {
     await controller.setGeoJsonSource(meetupSource, fc);
   }
 
-  Future<void> setRoute(List<GeoPoint>? points, {bool dashed = false}) async {
+  Future<void> setRoute(List<GeoPoint>? points, {bool dashed = false}) =>
+      _run('setRoute', () => _setRoute(points, dashed: dashed));
+
+  Future<void> _setRoute(List<GeoPoint>? points, {bool dashed = false}) async {
     if (!_ready) return;
     final fc = {
       'type': 'FeatureCollection',
@@ -240,15 +300,16 @@ class MapLayers {
   }
 
   /// 2D ↔ 3D bina görünümü.
-  Future<void> setBuildings3d(bool on) async {
-    await controller.setLayerVisibility(MapStyleBuilder.building3dLayer, on);
-    await controller.setLayerVisibility(MapStyleBuilder.building2dLayer, !on);
-  }
+  Future<void> setBuildings3d(bool on) => _run('setBuildings3d', () async {
+        await controller.setLayerVisibility(MapStyleBuilder.building3dLayer, on);
+        await controller.setLayerVisibility(MapStyleBuilder.building2dLayer, !on);
+      });
 
   /// Tıklanan noktadaki kişi/buluşmayı bulur.
   Future<({String? uid, String? meetupId})> hitTest(
     math.Point<double> point,
   ) async {
+    if (_disposed) return (uid: null, meetupId: null);
     try {
       final features = await controller.queryRenderedFeatures(
         point,
