@@ -136,3 +136,31 @@ değerine test amaçlı mixin taşıyan bir sınıf atıyor ve Flutter buna rele
 altına lisansıyla kopyalandı; o sınıf resmî `FieldValueFactoryPlatform`'dan türetildi
 (ARKADA_PATCH.md). Regresyon testi: `test/demo/release_safety_test.dart`.
 Uzun vadede mock modu Firestore'dan bağımsız bir bellek-içi repo katmanıyla değiştirmek de bir seçenek.
+
+### D26 — CI demo APK'sı ayrı uygulama kimliğiyle: `com.arkadatakip.app.demo` ("Arkada Demo")
+İkinci APK telefonda "Uygulama yüklenmedi" dedi. Sebep: CI her çalıştırmada yeni bir makinede,
+o makinenin rastgele ürettiği debug anahtarıyla imzalıyordu; Android aynı paket adına farklı
+imzalı bir güncellemeyi reddeder (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Telefondaki eski
+"Arkada"nın anahtarı artık yeniden üretilemez. Bu yüzden CI'ın demo APK'sı
+`ARKADA_DEMO_APP=true` ile ayrı bir kimlik ve "Arkada Demo" adıyla derleniyor: eski uygulama
+silinmese bile yanına kurulur. Normal derlemeler (`flutter run/build`, gerçek Firebase) yine
+`com.arkadatakip.app` kullanır; Firebase'e kayıtlı paket adı değişmez.
+Ayrıca sürüm kodu = CI çalıştırma numarası (her APK bir öncekinin üstüne güncelleme olarak kurulur).
+
+### D27 — Sabit imza anahtarı: CI önbelleği (+ isteğe bağlı gizli değişkenler)
+Anahtar repoya konmaz (kural: gizli bilgi commit edilmez). İlk çalıştırmada üretilen debug
+anahtarı GitHub Actions önbelleğinde (`arkada-debug-keystore-v1`) saklanıp her derlemede geri
+yükleniyor → tüm APK'lar aynı imzayı taşır. Önbellek 7 gün hiç kullanılmazsa silinebilir;
+kalıcı çözüm `ARKADA_KEYSTORE_BASE64`, `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`,
+`ARKADA_KEY_PASSWORD` gizli değişkenleri (README'de adımlar). Bu oturumdan gizli değişken
+yazma API'sine erişilemediği için önbellek yolu seçildi.
+
+### D28 — Gerçek Android emülatöründe uçtan uca test (CI) ve sonuçların loga yazılması
+Haritanın gerçekten çizildiği birim testleriyle kanıtlanamaz. CI'a `e2e` işi eklendi:
+KVM'li Android 14 emülatöründe (1) kurulum hatasının birebir tekrarı (eski CI #3 APK'sı
+yüklüyken CI #5 ve yeni demo APK), (2) indirilecek RELEASE APK'nın gerçek GPS/izinlerle duman
+testi + ekran görüntüsünün piksel analizi, (3) `integration_test/app_test.dart`: MapLibre'ye
+"ekranda hangi katmandan kaç öğe çizili" diye sorarak karoların, avatarların, 3B binaların,
+rota çizgisinin ve buluşma iğnesinin çizildiğini doğrular; tüm akışları gezer.
+Ekran görüntüleri ve rapor hem artifact olarak hem de (küçültülmüş, base64) iş loguna yazılır;
+bu oturumdan artifact indirilemediği için sonuçlar `scripts/ci/extract_from_log.py` ile logdan okunur.

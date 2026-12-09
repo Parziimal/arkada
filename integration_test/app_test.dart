@@ -1,0 +1,565 @@
+// Uçtan uca test: uygulamayı GERÇEK bir Android cihaz/emülatörde (mock arka uç)
+// açar; haritanın gerçekten çizildiğini (OpenFreeMap vektör karoları, avatarlar,
+// 3B binalar, rota çizgisi, buluşma iğnesi) MapLibre'ye "ekranda ne çizili?"
+// diye sorarak doğrular ve ana akışların hepsini dener.
+//
+// Çalıştırma:  flutter test integration_test/app_test.dart -d <cihaz-id>
+// CI:          .github/workflows/e2e.yml (Android emülatörü + ekran görüntüleri)
+//
+// `E2E_CHECKPOINT:<ad>` satırları CI betiğine "şimdi ekran görüntüsü al" der.
+// Hata olursa test durmaz; hepsini toplar, sonda tek seferde raporlar.
+
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:arkada_takip/core/backend/backend.dart';
+import 'package:arkada_takip/core/geo/geo.dart';
+import 'package:arkada_takip/core/location/location_source.dart';
+import 'package:arkada_takip/core/location/upload_policy.dart';
+import 'package:arkada_takip/core/map_style/map_style.dart';
+import 'package:arkada_takip/features/friends/friend_sheet.dart';
+import 'package:arkada_takip/features/friends/friends_screen.dart';
+import 'package:arkada_takip/features/map/home_map_screen.dart';
+import 'package:arkada_takip/features/map/map_layers.dart';
+import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
+import 'package:arkada_takip/features/navigation/navigation_screen.dart';
+import 'package:arkada_takip/features/settings/settings_screen.dart';
+import 'package:arkada_takip/features/settings/visibility_screen.dart';
+import 'package:arkada_takip/main.dart' as app;
+import 'package:arkada_takip/state/providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
+
+/// Kadıköy (seed merkezi). Sahte GPS buradan başlar.
+const _start = GeoPoint(40.9876, 29.0287);
+
+class FakeLocationSource implements LocationSource {
+  FakeLocationSource(this.position);
+
+  GeoPoint position;
+  final _samples = StreamController<LocationSample>.broadcast();
+
+  LocationSample _sample() =>
+      LocationSample(point: position, time: DateTime.now(), accuracyM: 5);
+
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.always;
+
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.always;
+
+  @override
+  Future<void> openSettings() async {}
+
+  @override
+  Future<LocationSample?> current() async => _sample();
+
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      _samples.stream;
+
+  void moveTo(GeoPoint p) {
+    position = p;
+    _samples.add(_sample());
+  }
+}
+
+/// Hataları toplar; test sonunda hepsi birden raporlanır.
+class Checks {
+  final failures = <String>[];
+  final passed = <String>[];
+
+  void check(String name, bool ok, [String detail = '']) {
+    final line = detail.isEmpty ? name : '$name ($detail)';
+    if (ok) {
+      passed.add(line);
+      debugPrint('E2E_PASS: $line');
+    } else {
+      failures.add(line);
+      debugPrint('E2E_FAIL: $line');
+    }
+  }
+}
+
+Future<void> pumpFor(WidgetTester t, Duration d) async {
+  final end = DateTime.now().add(d);
+  while (DateTime.now().isBefore(end)) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// [cond] doğru olana kadar kare çizerek bekler. Zaman aşımında false döner.
+Future<bool> waitUntil(
+  WidgetTester t,
+  FutureOr<bool> Function() cond, {
+  Duration timeout = const Duration(seconds: 30),
+  Duration step = const Duration(milliseconds: 250),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (true) {
+    try {
+      if (await cond()) return true;
+    } catch (e) {
+      debugPrint('E2E_WARN: condition threw: $e');
+    }
+    if (DateTime.now().isAfter(end)) return false;
+    await t.pump(step);
+  }
+}
+
+Future<void> checkpoint(WidgetTester t, String name) async {
+  await pumpFor(t, const Duration(milliseconds: 1200));
+  debugPrint('E2E_CHECKPOINT:$name');
+  // CI betiği bu sırada `adb screencap` alır.
+  await pumpFor(t, const Duration(milliseconds: 3500));
+}
+
+Rect screenRect(WidgetTester t) {
+  final s = t.view.physicalSize;
+  return Rect.fromLTWH(0, 0, s.width, s.height);
+}
+
+Future<List<Map<dynamic, dynamic>>> rendered(
+  WidgetTester t,
+  MapLibreMapController c,
+  List<String> layers,
+) async {
+  try {
+    final f = await c.queryRenderedFeaturesInRect(screenRect(t), layers, null);
+    return [for (final x in f) if (x is Map) x];
+  } catch (e) {
+    debugPrint('E2E_WARN: query $layers failed: $e');
+    return const [];
+  }
+}
+
+Future<int> count(WidgetTester t, MapLibreMapController c, List<String> layers) async =>
+    (await rendered(t, c, layers)).length;
+
+/// Haritadaki kişi avatarlarının konumları (uid → [lng, lat]).
+Future<Map<String, List<double>>> peoplePositions(
+  WidgetTester t,
+  MapLibreMapController c,
+) async {
+  final out = <String, List<double>>{};
+  for (final f in await rendered(t, c, [MapLayers.peopleLayer])) {
+    final props = f['properties'] as Map?;
+    final geom = f['geometry'] as Map?;
+    final uid = props?['uid'];
+    final coords = geom?['coordinates'];
+    if (uid is String && coords is List && coords.length >= 2) {
+      out[uid] = [(coords[0] as num).toDouble(), (coords[1] as num).toDouble()];
+    }
+  }
+  return out;
+}
+
+List<String> styleLayerIds() => [
+      for (final l in const MapStyleBuilder().build()['layers'] as List)
+        (l as Map)['id'] as String,
+    ];
+
+Future<Map<String, int>> layerCounts(WidgetTester t, MapLibreMapController c) async {
+  final out = <String, int>{};
+  for (final id in styleLayerIds()) {
+    if (id == 'background') continue;
+    out[id] = await count(t, c, [id]);
+  }
+  debugPrint('E2E_LAYERS: ${out.entries.map((e) => '${e.key}=${e.value}').join(' ')}');
+  return out;
+}
+
+int sumWhere(Map<String, int> m, bool Function(String) test) =>
+    m.entries.where((e) => test(e.key)).fold(0, (a, e) => a + math.max(0, e.value));
+
+Future<bool> tapIfPresent(WidgetTester t, Finder f) async {
+  if (f.evaluate().isEmpty) return false;
+  await t.tap(f.first, warnIfMissed: false);
+  await pumpFor(t, const Duration(milliseconds: 600));
+  return true;
+}
+
+Future<void> back(WidgetTester t) async {
+  final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+  nav.pop();
+  await pumpFor(t, const Duration(milliseconds: 900));
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'Arkada uçtan uca: giriş → harita → 3B → yol tarifi → buluşma → hayalet → dil',
+    (tester) async {
+      final checks = Checks();
+      final gps = FakeLocationSource(_start);
+      await app.runArkada(
+        overrides: [locationSourceProvider.overrideWithValue(gps)],
+      );
+
+      // ---------------------------------------------------------------- giriş
+      final demoChip = find.byKey(const Key('demo-u_demo'));
+      checks.check(
+        'giriş ekranı açıldı',
+        await waitUntil(tester, () => demoChip.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 60)),
+      );
+      checks.check(
+        'başlatma hatası yok',
+        find.textContaining('Startup failed').evaluate().isEmpty,
+      );
+      await checkpoint(tester, '01_login');
+      await tester.scrollUntilVisible(demoChip, 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(demoChip);
+      await pumpFor(tester, const Duration(seconds: 1));
+
+      final homeFinder = find.byType(HomeMapScreen);
+      checks.check(
+        'demo hesabıyla giriş → harita ekranı',
+        await waitUntil(tester, () => homeFinder.evaluate().isNotEmpty),
+      );
+      final home = tester.state<HomeMapScreenState>(homeFinder);
+      final container = ProviderScope.containerOf(tester.element(homeFinder));
+      final Backend backend = container.read(backendProvider);
+
+      // ------------------------------------------------------ harita çizildi mi
+      checks.check(
+        'harita stili yüklendi (MapLibre)',
+        await waitUntil(tester, () => home.debugLayers?.ready == true,
+            timeout: const Duration(seconds: 90)),
+      );
+      final c = home.debugController!;
+      var counts = <String, int>{};
+      final tilesOk = await waitUntil(
+        tester,
+        () async {
+          counts = await layerCounts(tester, c);
+          final roads = sumWhere(counts, (k) => k.startsWith('road'));
+          final buildings = counts[MapStyleBuilder.building2dLayer] ?? 0;
+          return roads > 0 && buildings > 0;
+        },
+        timeout: const Duration(seconds: 90),
+        step: const Duration(seconds: 2),
+      );
+      checks.check(
+        'OpenFreeMap vektör karoları çizildi (yol + bina)',
+        tilesOk,
+        'roads=${sumWhere(counts, (k) => k.startsWith('road'))} '
+            'buildings=${counts[MapStyleBuilder.building2dLayer]}',
+      );
+      final areas = sumWhere(
+        counts,
+        (k) =>
+            k.startsWith('landuse') ||
+            k.startsWith('landcover') ||
+            k == 'park' ||
+            k == 'water',
+      );
+      checks.check('alan katmanları (su/park/yerleşim) çizildi', areas > 0, 'areas=$areas');
+      final labels = sumWhere(counts, (k) => k.endsWith('label') || k == 'poi' || k == 'water-name');
+      checks.check('yazılar (glyph) çizildi', labels > 0, 'labels=$labels');
+
+      var people = 0;
+      checks.check(
+        'arkadaş avatarları haritada',
+        await waitUntil(tester, () async {
+          people = await count(tester, c, [MapLayers.peopleLayer]);
+          return people >= 3;
+        }, timeout: const Duration(seconds: 30)),
+        'people=$people',
+      );
+      checks.check(
+        'benim konumum yayınlandı (Firestore)',
+        await waitUntil(
+          tester,
+          () async => (await backend.db.doc('locations/u_demo').get()).exists,
+          timeout: const Duration(seconds: 15),
+        ),
+      );
+      await checkpoint(tester, '02_map_normal');
+
+      // ------------------------------------------------- canlı hareket (botlar)
+      final before = await peoplePositions(tester, c);
+      await pumpFor(tester, const Duration(seconds: 8));
+      final after = await peoplePositions(tester, c);
+      final moved = [
+        for (final e in after.entries)
+          if (before[e.key] != null &&
+              (before[e.key]![0] != e.value[0] || before[e.key]![1] != e.value[1]))
+            e.key,
+      ];
+      checks.check('arkadaşlar canlı hareket ediyor', moved.isNotEmpty, 'moved=$moved');
+
+      // ------------------------------------------------------- yürüyüş = 3B
+      await tester.tap(find.text('Walking'));
+      await pumpFor(tester, const Duration(seconds: 3));
+      checks.check(
+        'yürüyüş modunda 3B bina katmanı görünür',
+        await c.getLayerVisibility(MapStyleBuilder.building3dLayer) == true,
+      );
+      var b3d = 0;
+      checks.check(
+        '3B binalar (fill-extrusion) çizildi',
+        await waitUntil(tester, () async {
+          b3d = await count(tester, c, [MapStyleBuilder.building3dLayer]);
+          return b3d > 0;
+        }, timeout: const Duration(seconds: 45), step: const Duration(seconds: 2)),
+        'buildings3d=$b3d',
+      );
+      checks.check('yürüyüş modunda kamera eğik', (c.cameraPosition?.tilt ?? 0) > 30,
+          'tilt=${c.cameraPosition?.tilt}');
+      await checkpoint(tester, '03_walking_3d');
+
+      // ------------------------------------------------------ araç = 2B
+      await tester.tap(find.text('Driving'));
+      await pumpFor(tester, const Duration(seconds: 3));
+      checks.check(
+        'araç modunda 2B (3B kapalı, düz kamera)',
+        await c.getLayerVisibility(MapStyleBuilder.building3dLayer) == false &&
+            (c.cameraPosition?.tilt ?? 99) < 1,
+        'tilt=${c.cameraPosition?.tilt}',
+      );
+      await checkpoint(tester, '04_driving_2d');
+      await tester.tap(find.text('Normal'));
+      await pumpFor(tester, const Duration(seconds: 3));
+
+      // ----------------------------------- haritada avatara dokun → kişi kartı
+      final positions = await peoplePositions(tester, c);
+      final ayse = positions['u_ayse'];
+      var sheetOpened = false;
+      if (ayse != null) {
+        final p = await c.toScreenLocation(LatLng(ayse[1], ayse[0]));
+        final dpr = tester.view.devicePixelRatio;
+        // Avatar noktanın üstünde (anchor: bottom) çizilir.
+        await tester.tapAt(Offset(p.x / dpr, p.y / dpr - 18));
+        sheetOpened = await waitUntil(
+          tester,
+          () => find.byType(FriendSheet).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+      }
+      checks.check('haritada avatara dokununca kişi kartı açılıyor', sheetOpened,
+          'ayse=${ayse != null}');
+      if (!sheetOpened) {
+        // Yedek yol: arkadaş listesinden aç.
+        await tester.tap(find.text('Friends'));
+        await pumpFor(tester, const Duration(seconds: 1));
+        await tester.tap(find.text('Ayşe Yılmaz'));
+        await pumpFor(tester, const Duration(seconds: 1));
+      }
+      await checkpoint(tester, '05_friend_sheet');
+
+      // ------------------------------------------------- yanına git (navigasyon)
+      await tester.tap(find.byKey(const Key('go-to-friend')));
+      await pumpFor(tester, const Duration(seconds: 1));
+      final navFinder = find.byType(NavigationScreen);
+      checks.check('“Yanına git” navigasyon ekranını açtı',
+          await waitUntil(tester, () => navFinder.evaluate().isNotEmpty));
+      if (navFinder.evaluate().isNotEmpty) {
+        final nav = tester.state<NavigationScreenState>(navFinder);
+        checks.check(
+          'navigasyon: rota + kalan mesafe hesaplandı',
+          await waitUntil(
+            tester,
+            () => nav.debugLayers?.ready == true && nav.debugSnapshot.remainingM != null,
+            timeout: const Duration(seconds: 60),
+          ),
+          'remaining=${nav.debugSnapshot.remainingM?.round()} m',
+        );
+        final nc = nav.debugController;
+        var route = 0;
+        if (nc != null) {
+          await waitUntil(tester, () async {
+            route = await count(tester, nc, [MapLayers.routeLayer]);
+            return route > 0;
+          }, timeout: const Duration(seconds: 30));
+        }
+        checks.check('navigasyon: rota çizgisi haritada', route > 0, 'route=$route');
+        checks.check(
+          'navigasyon: kalan mesafe ve varış saati gösteriliyor',
+          find.text('Remaining').evaluate().isNotEmpty && find.text('ETA').evaluate().isNotEmpty,
+        );
+        await checkpoint(tester, '06_navigation');
+
+        final d0 = nav.debugSnapshot.remainingM ?? 0;
+        final target = nav.debugSnapshot.target;
+        if (target != null) {
+          // Hedefe doğru yürü: kalan mesafe azalmalı.
+          gps.moveTo(GeoPoint(
+            _start.lat + (target.lat - _start.lat) * 0.6,
+            _start.lng + (target.lng - _start.lng) * 0.6,
+          ));
+        }
+        checks.check(
+          'navigasyon: yürüdükçe kalan mesafe azalıyor',
+          await waitUntil(
+            tester,
+            () => (nav.debugSnapshot.remainingM ?? d0) < d0 * 0.75,
+            timeout: const Duration(seconds: 30),
+          ),
+          'önce=${d0.round()} m, sonra=${nav.debugSnapshot.remainingM?.round()} m',
+        );
+        await checkpoint(tester, '07_navigation_progress');
+        await back(tester);
+        gps.moveTo(_start);
+        await pumpFor(tester, const Duration(seconds: 2));
+      }
+
+      // ---------------------------------------------------- buluşma daveti
+      await tester.tap(find.text('Meetups'));
+      await pumpFor(tester, const Duration(seconds: 1));
+      checks.check('buluşma daveti listede', find.text('Kahve ☕').evaluate().isNotEmpty);
+      await checkpoint(tester, '08_meetups');
+      if (await tapIfPresent(tester, find.text('Kahve ☕'))) {
+        await waitUntil(tester, () => find.byType(MeetupDetailScreen).evaluate().isNotEmpty);
+        await tapIfPresent(tester, find.byKey(const Key('accept-meetup')));
+        checks.check(
+          'buluşma kabul edildi → yol tarifi düğmesi',
+          await waitUntil(
+            tester,
+            () => find.byKey(const Key('meetup-directions')).evaluate().isNotEmpty,
+          ),
+        );
+        await checkpoint(tester, '09_meetup_detail');
+        await back(tester);
+      }
+      await back(tester);
+      var pins = 0;
+      checks.check(
+        'kabul edilen buluşma haritada iğne olarak görünüyor',
+        await waitUntil(tester, () async {
+          pins = await count(tester, c, [MapLayers.meetupLayer]);
+          return pins >= 1;
+        }, timeout: const Duration(seconds: 20)),
+        'pins=$pins',
+      );
+
+      // ----------------------------- uzun bas → yeni buluşma noktası oluştur
+      final mapCenter = tester.getCenter(find.byType(MapLibreMap).first);
+      await tester.longPressAt(mapCenter + const Offset(0, 90));
+      final titleField = find.byKey(const Key('meetup-title'));
+      final sheetOk = await waitUntil(
+        tester,
+        () => titleField.evaluate().isNotEmpty,
+        timeout: const Duration(seconds: 6),
+      );
+      checks.check('haritaya uzun basınca buluşma oluşturma açılıyor', sheetOk);
+      if (sheetOk) {
+        await tester.enterText(titleField, 'Test buluşması');
+        await pumpFor(tester, const Duration(milliseconds: 500));
+        final invite = find.byKey(const Key('invite-u_ayse'));
+        await tester.ensureVisible(invite);
+        await tester.tap(invite);
+        await pumpFor(tester, const Duration(milliseconds: 500));
+        await checkpoint(tester, '10_create_meetup');
+        final create = find.byKey(const Key('create-meetup'));
+        await tester.ensureVisible(create);
+        await tester.tap(create);
+        await pumpFor(tester, const Duration(seconds: 2));
+        checks.check(
+          'yeni buluşma haritada',
+          await waitUntil(tester, () async {
+            pins = await count(tester, c, [MapLayers.meetupLayer]);
+            return pins >= 2;
+          }, timeout: const Duration(seconds: 20)),
+          'pins=$pins',
+        );
+        await checkpoint(tester, '11_meetup_pins');
+      }
+
+      // ------------------------------------------------------- hayalet mod
+      await tester.tap(find.byKey(const Key('ghost-toggle')));
+      await pumpFor(tester, const Duration(seconds: 1));
+      checks.check(
+        'hayalet mod: uyarı görünüyor',
+        find.textContaining('Ghost mode is on').evaluate().isNotEmpty,
+      );
+      checks.check(
+        'hayalet mod: konumum sunucudan silindi',
+        await waitUntil(
+          tester,
+          () async => !(await backend.db.doc('locations/u_demo').get()).exists,
+          timeout: const Duration(seconds: 10),
+        ),
+      );
+      await checkpoint(tester, '12_ghost_mode');
+      await tester.tap(find.byKey(const Key('ghost-toggle')));
+      await pumpFor(tester, const Duration(seconds: 1));
+      checks.check(
+        'hayalet mod kapanınca konum tekrar paylaşılıyor',
+        await waitUntil(
+          tester,
+          () async => (await backend.db.doc('locations/u_demo').get()).exists,
+          timeout: const Duration(seconds: 15),
+        ),
+      );
+
+      // ------------------------------------------- arkadaşlık isteği kabul
+      await tester.tap(find.text('Friends'));
+      await pumpFor(tester, const Duration(seconds: 1));
+      checks.check('arkadaş listesi açıldı', find.byType(FriendsScreen).evaluate().isNotEmpty);
+      await checkpoint(tester, '13_friends');
+      if (await tapIfPresent(tester, find.byKey(const Key('accept-u_deniz')))) {
+        checks.check(
+          'arkadaşlık isteği kabul edildi',
+          await waitUntil(
+            tester,
+            () async => (await backend.db.doc('users/u_demo/friends/u_deniz').get()).exists,
+          ),
+        );
+      } else {
+        checks.check('gelen arkadaşlık isteği görünüyor', false);
+      }
+      await back(tester);
+
+      // --------------------------------- ayarlar: kim görüyor + dil değişimi
+      await tester.tap(find.text('Settings'));
+      await pumpFor(tester, const Duration(seconds: 1));
+      checks.check('ayarlar açıldı', find.byType(SettingsScreen).evaluate().isNotEmpty);
+      await tapIfPresent(tester, find.byKey(const Key('who-sees-me')));
+      if (find.byType(VisibilityScreen).evaluate().isNotEmpty) {
+        await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
+        checks.check(
+          'kişi bazında konum paylaşımı kapatılabiliyor',
+          await waitUntil(tester, () async {
+            final d = await backend.db.doc('users/u_demo/friends/u_ayse').get();
+            return d.data()?['shareLocation'] == false;
+          }),
+        );
+        await checkpoint(tester, '14_who_sees_me');
+        await tapIfPresent(tester, find.byKey(const Key('share-u_ayse')));
+        await back(tester);
+      } else {
+        checks.check('“Konumumu kimler görüyor” ekranı açıldı', false);
+      }
+      final tr = find.text('TR');
+      await tester.ensureVisible(tr);
+      await tester.tap(tr);
+      await pumpFor(tester, const Duration(seconds: 1));
+      checks.check('dil Türkçe’ye geçti', find.text('Ayarlar').evaluate().isNotEmpty);
+      await checkpoint(tester, '15_settings_tr');
+      await back(tester);
+      checks.check('harita ekranı Türkçe', find.text('Yürüyüş').evaluate().isNotEmpty);
+      await checkpoint(tester, '16_map_tr');
+
+      // ------------------------------------------------------------- rapor
+      debugPrint('E2E_SUMMARY: ${checks.passed.length} passed, '
+          '${checks.failures.length} failed');
+      for (final f in checks.failures) {
+        debugPrint('E2E_SUMMARY_FAIL: $f');
+      }
+      expect(checks.failures, isEmpty, reason: checks.failures.join('\n'));
+    },
+    timeout: const Timeout(Duration(minutes: 12)),
+  );
+}

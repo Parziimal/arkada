@@ -24,14 +24,21 @@ class HomeMapScreen extends ConsumerStatefulWidget {
   const HomeMapScreen({super.key});
 
   @override
-  ConsumerState<HomeMapScreen> createState() => _HomeMapScreenState();
+  ConsumerState<HomeMapScreen> createState() => HomeMapScreenState();
 }
 
-class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
+class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   MapLibreMapController? _controller;
   MapLayers? _layers;
   bool _centeredOnMe = false;
   Timer? _syncDebounce;
+
+  /// Entegrasyon testleri haritanın gerçekten çizildiğini buradan doğrular.
+  @visibleForTesting
+  MapLibreMapController? get debugController => _controller;
+
+  @visibleForTesting
+  MapLayers? get debugLayers => _layers;
 
   @override
   void initState() {

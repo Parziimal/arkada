@@ -5,6 +5,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// CI'ın indirilebilir demo APK'sı (ARKADA_DEMO_APP=true) ayrı bir uygulama kimliğiyle
+// ("Arkada Demo") kurulur: telefondaki eski/başka imzalı "Arkada" ile çakışıp
+// "Uygulama yüklenmedi" hatası vermez. Bkz. DECISIONS.md D26.
+val demoBuild = (System.getenv("ARKADA_DEMO_APP") ?: "").lowercase() == "true"
+
+// Kalıcı imza anahtarı (isteğe bağlı): ortam değişkenleriyle verilir, repoya
+// asla girmez. Yoksa debug anahtarıyla imzalanır (CI bunu önbellekte sabit tutar).
+val keystorePath: String? = System.getenv("ARKADA_KEYSTORE_PATH")
+
 android {
     namespace = "com.arkadatakip.app"
     compileSdk = flutter.compileSdkVersion
@@ -18,7 +27,8 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.arkadatakip.app"
+        applicationId = if (demoBuild) "com.arkadatakip.app.demo" else "com.arkadatakip.app"
+        manifestPlaceholders["appLabel"] = if (demoBuild) "Arkada Demo" else "Arkada"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -27,11 +37,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("ARKADA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ARKADA_KEY_ALIAS")
+                keyPassword = System.getenv("ARKADA_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }

@@ -2,13 +2,17 @@ name: CI
 
 on:
   push:
+    paths-ignore:
+      - '**.md'
   pull_request:
   workflow_dispatch:
 
 jobs:
   flutter:
-    name: Analyze, test, build APK
+    name: Analyze, test, build demo APK
     runs-on: ubuntu-latest
+    outputs:
+      apk_name: ${{ steps.apk.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,13 +27,72 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # Mock modda (varsayılan) APK: kurulum gerektirmeden denenebilir.
-      - run: flutter build apk --release
+
+      # İmza anahtarı her çalıştırmada AYNI olmalı; yoksa yeni APK eskisinin
+      # üstüne kurulamaz ("Uygulama yüklenmedi"). Anahtar repoya girmez:
+      # - ARKADA_KEYSTORE_BASE64 (+ şifre) gizli değişkenleri varsa o kullanılır,
+      # - yoksa CI önbelleğinde saklanan sabit bir debug anahtarı kullanılır.
+      - name: Restore signing key (cache)
+        id: ks
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: arkada-debug-keystore-v1
+      - name: Create signing key if missing
+        if: steps.ks.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android \
+              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Save signing key (cache)
+        if: steps.ks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: arkada-debug-keystore-v1
+      - name: Release keystore from secrets (optional)
+        env:
+          KS_B64: ${{ secrets.ARKADA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ARKADA_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Kalıcı release anahtarı kullanılacak."
+          else
+            echo "Gizli anahtar yok: önbellekteki sabit debug anahtarı kullanılacak."
+          fi
+
+      # Mock modda (varsayılan) demo APK: kurulum gerektirmeden denenebilir.
+      # Ayrı uygulama kimliği (com.arkadatakip.app.demo, "Arkada Demo") ve her
+      # çalıştırmada artan sürüm kodu → her zaman kurulabilir/güncellenebilir.
+      - name: Build demo APK
+        env:
+          ARKADA_DEMO_APP: 'true'
+          ARKADA_KEYSTORE_PASSWORD: ${{ secrets.ARKADA_KEYSTORE_PASSWORD }}
+          ARKADA_KEY_ALIAS: ${{ secrets.ARKADA_KEY_ALIAS }}
+          ARKADA_KEY_PASSWORD: ${{ secrets.ARKADA_KEY_PASSWORD }}
+        run: >
+          flutter build apk --release
+          --build-number=${{ github.run_number }}
+          --build-name=0.1.${{ github.run_number }}
+      - name: APK identity (package, version, signature)
+        id: apk
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          NAME="Arkada-Demo-0.1.${{ github.run_number }}.apk"
+          mkdir -p dist && cp build/app/outputs/flutter-apk/app-release.apk "dist/$NAME"
+          "$BT/aapt" dump badging "dist/$NAME" | head -2
+          "$BT/apksigner" verify --print-certs "dist/$NAME" | grep -E "DN|SHA-256"
+          ls -la dist
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: arkada-mock-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 14
+          name: Arkada-Demo-APK
+          path: dist/*.apk
+          retention-days: 30
 
   rules:
     name: Firestore rules tests
@@ -48,3 +111,77 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run test:rules
+
+  e2e:
+    name: Android emulator (map, flows, install)
+    needs: flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Tools (ImageMagick)
+        run: command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: Arkada-Demo-APK
+          path: apk/new
+      # Kurulum hatasını birebir yeniden üretmek için: kullanıcının telefonunda
+      # yüklü olan eski APK (CI #3) ve kurulamayan APK (CI #5).
+      - name: Old APK (CI run 3, installed on the phone)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: arkada-mock-apk
+          path: apk/run3
+          run-id: 48037258669
+          github-token: ${{ github.token }}
+      - name: Old APK (CI run 5, failed to install)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: arkada-mock-apk
+          path: apk/run5
+          run-id: 48170102460
+          github-token: ${{ github.token }}
+      # Gradle/Dart derlemesini emülatör açılmadan önce ısıt.
+      - name: Warm up debug build
+        run: flutter build apk --debug --target=integration_test/app_test.dart
+      - name: Run everything on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/ci/e2e.sh
+      - name: Results to log + summary
+        if: always()
+        run: bash scripts/ci/dump_results.sh e2e-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: e2e-out
+          retention-days: 14

@@ -32,15 +32,24 @@ class NavigationScreen extends ConsumerStatefulWidget {
   final String? meetupId;
 
   @override
-  ConsumerState<NavigationScreen> createState() => _NavigationScreenState();
+  ConsumerState<NavigationScreen> createState() => NavigationScreenState();
 }
 
-class _NavigationScreenState extends ConsumerState<NavigationScreen> {
+class NavigationScreenState extends ConsumerState<NavigationScreen> {
   late final NavigationSession _session;
   StreamSubscription<NavigationSnapshot>? _sub;
   NavigationSnapshot _snap = const NavigationSnapshot();
   MapLibreMapController? _controller;
   MapLayers? _layers;
+
+  @visibleForTesting
+  MapLibreMapController? get debugController => _controller;
+
+  @visibleForTesting
+  MapLayers? get debugLayers => _layers;
+
+  @visibleForTesting
+  NavigationSnapshot get debugSnapshot => _snap;
   bool _followMe = true;
   Timer? _progressTimer;
 
