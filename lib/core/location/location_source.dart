@@ -64,11 +64,11 @@ class GeolocatorLocationSource implements LocationSource {
       return LocationAccess.deniedForever;
     }
     if (current == LocationPermission.whileInUse && background) {
-      // Android 10+: ikinci istek arka plan iznini ister; 11+ ayarlara gönderir.
-      final p = await Geolocator.requestPermission();
-      if (p == LocationPermission.whileInUse && !kIsWeb && Platform.isAndroid) {
-        await Geolocator.openAppSettings();
-      }
+      // İkinci istek "her zaman" iznini ister. Android 10: diyalogda "Her zaman
+      // izin ver" seçeneği çıkar; Android 11+: sistem doğrudan bu uygulamanın
+      // konum izni sayfasını açar (ayrıca ayarlar açmaya gerek yok, açarsak
+      // kullanıcı üst üste iki ayar ekranı görür); iOS: "Her zaman" diyaloğu.
+      await Geolocator.requestPermission();
       return _map(await Geolocator.checkPermission());
     }
     if (current == LocationPermission.denied) {

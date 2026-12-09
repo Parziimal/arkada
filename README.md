@@ -30,24 +30,56 @@ MapLibre + OpenFreeMap (OSM), OpenRouteService (isteğe bağlı) ve Firebase Spa
 Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır. Hazır kullanıcılar ve
 **hareket eden sahte arkadaşlar** vardır, hiçbir sunucu ya da anahtar gerekmez.
 
+### Hazır APK'yı GitHub'dan indir (önerilen)
+1. GitHub'da repo → **Actions** → **CI** → listenin en üstündeki yeşil ✅ çalıştırmaya tıkla.
+2. Sayfanın en altındaki **Artifacts** bölümünden **Arkada-Demo-APK**'yı indir (zip gelir).
+3. Zip'i aç → içindeki `Arkada-Demo-0.1.<numara>.apk` dosyasına dokun → **Yükle**
+   ("bilinmeyen kaynaklardan yükleme" izni istenirse ver).
+4. Uygulamanın adı **Arkada Demo**. Giriş ekranındaki **Demo hesaplar** çiplerinden birine dokun
+   (ör. *Demo*). Şifre her hesap için `demo1234`.
+
+> **"Uygulama yüklenmedi" hatası alırsan:** Eski sürümlerde her CI çalıştırması APK'yı farklı
+> bir anahtarla imzalıyordu; Android, telefondaki uygulamayı başka imzalı bir dosyayla
+> güncellemeyi reddeder. Artık demo APK ayrı bir uygulama (**Arkada Demo**,
+> `com.arkadatakip.app.demo`) olarak, her seferinde **aynı** anahtarla ve artan sürüm
+> numarasıyla derleniyor: eskisinin yanına kurulur, sonrakiler de üstüne güncelleme olarak kurulur.
+> Telefonda kalan eski **Arkada** uygulamasını silebilirsin (gerekli değil).
+> Yine de hata alırsan **Arkada Demo**'yu kaldırıp tekrar kur (imza önbelleği 7 gün
+> kullanılmazsa yenilenir; kalıcı anahtar için bkz. [Kalıcı imza anahtarı](#kalıcı-imza-anahtarı-isteğe-bağlı)).
+
+Her CI çalıştırması aynı APK'yı bir **Android emülatöründe** kurup açar ve haritanın gerçekten
+çizildiğini ekran görüntüleriyle kontrol eder (bkz. [Testler](#7-testler)).
+
+### Kendin derlemek istersen
+
 ```bash
-flutter build apk --release        # çıktı: build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release        # çıktı: build/app/outputs/flutter-apk/app-release.apk (Arkada)
+ARKADA_DEMO_APP=true flutter build apk --release   # CI'daki gibi "Arkada Demo"
 ```
 
 > Daha küçük APK için: `flutter build apk --release --split-per-abi`. Çoğu telefon
 > `app-arm64-v8a-release.apk` kullanır.
->
-> GitHub'da her push'ta **Actions → CI → arkada-mock-apk** çıktısı olarak hazır APK da üretilir
-> (Actions dakikası gerektirir).
-
-APK'yı telefona at, kur ("bilinmeyen kaynaklar" izni gerekebilir), aç. Giriş ekranındaki
-**Demo hesaplar** çiplerinden birine dokun (ör. *Demo*). Şifre her hesap için `demo1234`.
 
 - Sahte arkadaşlar Kadıköy çevresinde dolaşır. Telefonun 20 km'den uzaktaysa ilk konum alındığında
   senin yanına taşınırlar.
 - Mock modda veriler bellekte tutulur; uygulama kapanınca sıfırlanır. Her telefon kendi
   "dünyasını" görür, yani iki gerçek telefon birbirini göremez. Bunun için emulator veya gerçek
   Firebase gerekir.
+
+### Kalıcı imza anahtarı (isteğe bağlı)
+CI, imza anahtarını kendi önbelleğinde tutar (repoya asla girmez). Önbellek 7 gün hiç
+kullanılmazsa GitHub siler; o zaman bir sonraki APK eskisinin üstüne kurulamaz. Kalıcı çözüm:
+
+```bash
+keytool -genkeypair -keystore arkada.jks -alias arkada -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 arkada.jks        # çıktıyı kopyala (macOS: base64 -i arkada.jks)
+```
+
+GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
+`ARKADA_KEYSTORE_BASE64` (yukarıdaki çıktı), `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`
+(`arkada`), `ARKADA_KEY_PASSWORD`. Bundan sonra CI bu anahtarla imzalar. (Anahtar değişeceği
+için ilk seferde telefondaki Arkada Demo'yu bir kez kaldırıp kurman gerekir.) `arkada.jks`
+dosyasını güvenli bir yerde sakla, repoya koyma.
 
 ## 2. Geliştirme ortamı
 
@@ -164,15 +196,34 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 41 test: geo, rota, pil politikası, hayalet mod,
-                                    # navigasyon, repolar, demo dünyası, ekranlar
+flutter test                        # 42 test: geo, rota, pil politikası, hayalet mod,
+                                    # navigasyon, repolar, demo dünyası, ekranlar, release güvenliği
 cd firebase && npm install && npm run test:rules
                                     # 20 Firestore güvenlik kuralı testi (emulator'ü kendisi açar)
+flutter test integration_test/app_test.dart -d <cihaz>
+                                    # uçtan uca: gerçek cihaz/emülatörde tüm akışlar
 ```
 
 Kural testleri şunları doğrular: kabul edilmeden konum okunamıyor, istek gönderen kişi kendini
 karşı tarafın arkadaşı yapamıyor, paylaşım tek kişiye kapatılınca o kişi okuyamıyor, buluşma
 davetlisi sadece kendi durumunu/ETA'sını yazabiliyor, vb.
+
+### Android emülatöründe uçtan uca test (CI'da otomatik)
+GitHub Actions'taki **e2e** işi her push'ta Android 14 emülatörü açar
+([scripts/ci/e2e.sh](scripts/ci/e2e.sh)):
+
+1. **Kurulum testi:** indirilecek release APK'yı kurar, üstüne güncelleme olarak tekrar kurar;
+   eski "Arkada" yüklüyken de kurulabildiğini dener.
+2. **Release APK duman testi:** gerçek konum izinleri ve GPS konumuyla açar, demo hesabıyla
+   girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder, çökme olmadığını
+   ve arka plan konum servisinin (bildirimiyle) çalıştığını doğrular.
+3. **Entegrasyon testi** ([integration_test/app_test.dart](integration_test/app_test.dart)):
+   MapLibre'ye "ekranda hangi katmandan kaç öğe çizili" diye sorarak vektör karoları, yazıları,
+   avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
+   *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma,
+   hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener.
+
+Sonuçlar: çalıştırma sayfasında özet + **e2e-results** artifact'ında ekran görüntüleri.
 
 ## 8. Demo senaryosu
 

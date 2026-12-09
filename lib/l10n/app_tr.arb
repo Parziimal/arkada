@@ -79,7 +79,7 @@
   "permTitle": "Konumunu arkadaşlarınla paylaş",
   "permBody": "Arkada konumunu haritada sadece kabul ettiğin arkadaşlarına gösterir. İstediğin zaman hayalet modla herkesten, ayarlardan da tek bir kişiden gizlenebilirsin.",
   "permBackgroundTitle": "Uygulama kapalıyken de paylaşılsın mı?",
-  "permBackgroundBody": "Uygulamaya bakmadığın zamanlarda da arkadaşların seni bulabilsin diye konuma \"Her zaman\" izni ver. Pil tasarrufu için hareket etmediğinde güncellemeler seyrekleşir. İstediğin zaman kapatabilirsin.",
+  "permBackgroundBody": "Uygulamaya bakmadığın zamanlarda da arkadaşların seni bulabilsin diye konuma \"Her zaman\" izni ver. Pil tasarrufu için hareket etmediğinde güncellemeler seyrekleşir. İstediğin zaman kapatabilirsin. Paylaşım sürerken bildirim çubuğunda küçük bir bildirim görünür; bunun için bildirim izni de istenecek.",
   "allow": "İzin ver",
   "notNow": "Şimdi değil",
   "permNeeded": "Kendini haritada görmek için konum izni gerekiyor.",

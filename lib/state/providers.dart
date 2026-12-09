@@ -5,6 +5,7 @@ import '../core/auth/auth_service.dart';
 import '../core/backend/backend.dart';
 import '../core/config/app_config.dart';
 import '../core/location/location_source.dart';
+import '../core/location/notification_permission.dart';
 import '../core/map_style/map_style.dart';
 import '../core/routing/fallback_route_service.dart';
 import '../core/routing/route_service.dart';
@@ -30,6 +31,10 @@ final authServiceProvider = Provider<AuthService>((ref) => ref.watch(backendProv
 
 final locationSourceProvider =
     Provider<LocationSource>((ref) => const GeolocatorLocationSource());
+
+/// Bildirim izni isteği (testlerde sahtesiyle değiştirilir).
+final notificationPermissionProvider =
+    Provider<Future<bool> Function()>((ref) => requestNotificationPermission);
 
 final authStateProvider = StreamProvider<AuthUser?>(
   (ref) => ref.watch(authServiceProvider).authStateChanges(),

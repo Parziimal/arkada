@@ -270,7 +270,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permBackgroundBody =>
-      'So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime.';
+      'So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime. While sharing, a small notification stays in the status bar, so notification permission is requested too.';
 
   @override
   String get allow => 'Allow';

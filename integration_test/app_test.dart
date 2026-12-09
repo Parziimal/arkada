@@ -10,6 +10,7 @@
 // Hata olursa test durmaz; hepsini toplar, sonda tek seferde raporlar.
 
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:arkada_takip/core/backend/backend.dart';
@@ -123,9 +124,14 @@ Future<void> checkpoint(WidgetTester t, String name) async {
   await pumpFor(t, const Duration(milliseconds: 3500));
 }
 
+/// MapLibre ekran koordinatları Android'de fiziksel piksel, iOS'ta nokta (point).
+double mapUnitsPerLogicalPixel(WidgetTester t) =>
+    Platform.isAndroid ? t.view.devicePixelRatio : 1.0;
+
 Rect screenRect(WidgetTester t) {
-  final s = t.view.physicalSize;
-  return Rect.fromLTWH(0, 0, s.width, s.height);
+  final s = t.view.physicalSize / t.view.devicePixelRatio;
+  final k = mapUnitsPerLogicalPixel(t);
+  return Rect.fromLTWH(0, 0, s.width * k, s.height * k);
 }
 
 Future<List<Map<dynamic, dynamic>>> rendered(
@@ -203,7 +209,11 @@ void main() {
       final checks = Checks();
       final gps = FakeLocationSource(_start);
       await app.runArkada(
-        overrides: [locationSourceProvider.overrideWithValue(gps)],
+        overrides: [
+          locationSourceProvider.overrideWithValue(gps),
+          // Sistem bildirim izni diyaloğu testi kapatmasın.
+          notificationPermissionProvider.overrideWithValue(() async => true),
+        ],
       );
 
       // ---------------------------------------------------------------- giriş
@@ -339,9 +349,9 @@ void main() {
       var sheetOpened = false;
       if (ayse != null) {
         final p = await c.toScreenLocation(LatLng(ayse[1], ayse[0]));
-        final dpr = tester.view.devicePixelRatio;
+        final k = mapUnitsPerLogicalPixel(tester);
         // Avatar noktanın üstünde (anchor: bottom) çizilir.
-        await tester.tapAt(Offset(p.x / dpr, p.y / dpr - 18));
+        await tester.tapAt(Offset(p.x / k, p.y / k - 18));
         sheetOpened = await waitUntil(
           tester,
           () => find.byType(FriendSheet).evaluate().isNotEmpty,

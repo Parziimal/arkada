@@ -119,7 +119,7 @@
   "permTitle": "Share your location with friends",
   "permBody": "Arkada shows your location on the map only to friends you have accepted. You can hide from everyone with ghost mode or from a single friend in settings at any time.",
   "permBackgroundTitle": "Share while the app is closed?",
-  "permBackgroundBody": "So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime.",
+  "permBackgroundBody": "So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime. While sharing, a small notification stays in the status bar, so notification permission is requested too.",
   "allow": "Allow",
   "notNow": "Not now",
   "permNeeded": "Location permission is needed to see yourself on the map.",

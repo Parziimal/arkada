@@ -46,6 +46,15 @@ Future<void> runPermissionFlow(BuildContext context, WidgetRef ref) async {
       ref.read(settingsProvider.notifier).setBackgroundSharing(false);
     }
   }
+  // Android 13+: arka planda paylaşırken çıkan kalıcı bildirim görünsün diye
+  // (açıklaması yukarıdaki "Her zaman" diyaloğunda). Sadece ilk kurulumda.
+  final now = ref.read(settingsProvider);
+  if (!now.onboardingDone &&
+      now.backgroundSharing &&
+      !now.ghostMode &&
+      (access == LocationAccess.whileInUse || access == LocationAccess.always)) {
+    await ref.read(notificationPermissionProvider)();
+  }
   ref.read(settingsProvider.notifier).setOnboardingDone();
   await ref.read(locationTrackerProvider.notifier).refreshAccess();
 

@@ -271,7 +271,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get permBackgroundBody =>
-      'Uygulamaya bakmadığın zamanlarda da arkadaşların seni bulabilsin diye konuma \"Her zaman\" izni ver. Pil tasarrufu için hareket etmediğinde güncellemeler seyrekleşir. İstediğin zaman kapatabilirsin.';
+      'Uygulamaya bakmadığın zamanlarda da arkadaşların seni bulabilsin diye konuma \"Her zaman\" izni ver. Pil tasarrufu için hareket etmediğinde güncellemeler seyrekleşir. İstediğin zaman kapatabilirsin. Paylaşım sürerken bildirim çubuğunda küçük bir bildirim görünür; bunun için bildirim izni de istenecek.';
 
   @override
   String get allow => 'İzin ver';

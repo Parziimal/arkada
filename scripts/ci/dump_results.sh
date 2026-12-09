@@ -6,8 +6,9 @@ set -uo pipefail
 OUT="${1:-e2e-out}"
 [ -d "$OUT" ] || { echo "sonuç klasörü yok: $OUT"; exit 0; }
 
+TITLE="${E2E_TITLE:-Android emülatör testleri}"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$OUT/report.md" ]; then
-  { echo "# Android emülatör testleri"; cat "$OUT/report.md"; } >> "$GITHUB_STEP_SUMMARY"
+  { echo "# $TITLE"; cat "$OUT/report.md"; } >> "$GITHUB_STEP_SUMMARY"
 fi
 echo "=====E2E_REPORT_BEGIN"
 cat "$OUT/report.md" 2>/dev/null
@@ -32,9 +33,15 @@ TMP="$(mktemp -d)"
 for f in "$OUT"/shots/*.png; do
   [ -f "$f" ] || continue
   n="$(basename "$f" .png)"
-  convert "$f" -resize 540x -quality 80 "$TMP/$n.jpg" 2>/dev/null || continue
+  if command -v convert >/dev/null 2>&1; then
+    convert "$f" -resize 540x -quality 80 "$TMP/$n.jpg" 2>/dev/null || continue
+  elif command -v sips >/dev/null 2>&1; then   # macOS
+    sips -s format jpeg -s formatOptions 80 --resampleWidth 540 "$f" --out "$TMP/$n.jpg" >/dev/null 2>&1 || continue
+  else
+    cp "$f" "$TMP/$n.png"; mv "$TMP/$n.png" "$TMP/$n.jpg"
+  fi
   echo "=====E2E_FILE_BEGIN $n.jpg"
-  base64 -w 120 "$TMP/$n.jpg"
+  python3 -c "import base64,sys,textwrap; print('\\n'.join(textwrap.wrap(base64.b64encode(open(sys.argv[1],'rb').read()).decode(),120)))" "$TMP/$n.jpg"
   echo "=====E2E_FILE_END"
 done
 rm -rf "$TMP"

@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @permBackgroundBody.
   ///
   /// In en, this message translates to:
-  /// **'So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime.'**
+  /// **'So friends can find you when you are not looking at the app, allow location \"All the time\". Updates slow down when you are not moving to save battery. You can turn this off anytime. While sharing, a small notification stays in the status bar, so notification permission is requested too.'**
   String get permBackgroundBody;
 
   /// No description provided for @allow.
