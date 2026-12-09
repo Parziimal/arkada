@@ -12,6 +12,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TestEnv {
@@ -50,10 +51,16 @@ class TestEnv {
     return TestEnv(backend, prefs, auth, db);
   }
 
-  Widget wrap(Widget child, {String locale = 'en'}) => ProviderScope(
+  Widget wrap(
+    Widget child, {
+    String locale = 'en',
+    List<Override> overrides = const [],
+  }) =>
+      ProviderScope(
         overrides: [
           backendProvider.overrideWithValue(backend),
           sharedPrefsProvider.overrideWithValue(prefs),
+          ...overrides,
         ],
         child: Consumer(
           builder: (context, ref, _) => MaterialApp(
