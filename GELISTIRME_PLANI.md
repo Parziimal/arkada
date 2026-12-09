@@ -337,10 +337,15 @@ dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve
   yaklaşık 27 renk belirteci. 2B/3B bina modu var.
 - Avatarlar: fotoğraf ya da emoji, renkli halka. Buluşma iğnesi pembe damla.
 
+**Kavram görselleri** (`docs/temalar/`, `node docs/temalar/render.cjs` ile yeniden üretilir; renk
+kaynağı `docs/temalar/temalar.json`):
+
+![Görünüm ayarları: açık ve koyu](docs/temalar/gorunum-ayarlari.png)
+
 ### 4.2 Tema altyapısı (önce bu): P1 · M
 Bütün tema işlerinin temeli. Tek seferde yapılır, sonra her tema yalnız bir renk tablosu ekler.
 
-1. **Renk belirteçleri:**
+1. **Renk belirteçleri** (önerilen değerlerin tamamı `docs/temalar/temalar.json` içinde):
    - `MapPalette` sınıfı `PastelPalette`'in bütün alanlarını içerir (değerleri sabit değil, örnek
      alanı).
    - `MapTheme { id, ad (TR/EN), palet, koyu mu, 3B bina opaklığı, yazı tipi yığını, iğne rengi,
@@ -388,6 +393,8 @@ Ayarlarda 6 renk noktası:
   avatarları kendi seçtikleri rengi korur.
 
 ### 4.5 Harita temaları: P1 (ilk 3) / P2 (gerisi)
+![On harita teması aynı mahallede](docs/temalar/harita-temalari.png)
+
 **Kontrast ölçütleri:**
 - Bütün temalar WCAG kontrastına göre seçildi.
 - Etiket/zemin hedefi ≥ 4,5:1 (küçük metin). Gece temasında yazı açık, zemin koyu.
