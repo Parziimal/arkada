@@ -121,6 +121,18 @@ jobs:
       contents: read
       actions: read
     steps:
+      # Emülatör imajı + AVD + Gradle derlemesi varsayılan diske sığmıyor
+      # ("No space left on device"): kullanılmayan önyüklü araçları sil.
+      - name: Free disk space
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/powershell /usr/share/swift \
+            /usr/local/lib/node_modules /opt/microsoft /opt/google/chrome /opt/az \
+            /usr/local/julia* /usr/local/share/chromium /opt/pipx || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          sudo apt-get clean || true
+          df -h / | tail -1
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
@@ -132,6 +144,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Firebase tools (emulator-mode E2E)
+        working-directory: firebase
+        run: npm ci
       - name: Tools (ImageMagick)
         run: command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
       - name: Enable KVM
@@ -172,7 +190,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
-          disk-size: 6000M
+          disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash scripts/ci/e2e.sh

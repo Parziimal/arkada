@@ -142,30 +142,85 @@ grep -E "flutter|MapLibre|maplibre|E/|Exception" "$OUT/logcat_release.txt" | gre
 adb shell am force-stop "$PKG" || true
 
 # --------------------------------------------------------------------------- C
-section "C) Entegrasyon testi (bütün akışlar, debug derleme)"
-adb logcat -c
-( adb logcat -v raw -s flutter:I | while IFS= read -r line; do
-    case "$line" in
-      *E2E_CHECKPOINT:*)
-        n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
-        adb exec-out screencap -p > "$OUT/shots/it_$n.png" 2>/dev/null ;;
+# Entegrasyon testi `E2E_CHECKPOINT:<ad>` yazınca ekran görüntüsü al.
+start_watcher() {
+  adb logcat -c
+  ( adb logcat -v raw -s flutter:I | while IFS= read -r line; do
+      case "$line" in
+        *E2E_CHECKPOINT:*)
+          n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
+          adb exec-out screencap -p > "$OUT/shots/$1$n.png" 2>/dev/null ;;
+      esac
+    done ) &
+  WATCH=$!
+}
+
+# Entegrasyon testi sonuç satırlarını rapora ekle. $1: log, $2: etiket
+report_it() {
+  while IFS= read -r l; do
+    case "$l" in
+      E2E_PASS:*) echo "- ✅ $2${l#E2E_PASS: }" >> "$REPORT" ;;
+      E2E_FAIL:*) echo "- ❌ $2${l#E2E_FAIL: }" >> "$REPORT" ;;
+      E2E_LAYERS:*) echo "- 🗺️ $2Ekranda çizili öğe sayıları: ${l#E2E_LAYERS: }" >> "$REPORT" ;;
     esac
-  done ) &
-WATCH=$!
+  done < <(grep -E "E2E_(PASS|FAIL):" "$1" | sed 's/^.*\(E2E_\)/\1/' | awk '!seen[$0]++'; grep -E "E2E_LAYERS:" "$1" | sed 's/^.*\(E2E_\)/\1/' | tail -1)
+}
+
+APP_PKG="com.arkadatakip.app"
 DEVICE=$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')
+
+section "C) Entegrasyon testi — mock mod (bütün akışlar, debug derleme)"
+adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
+start_watcher "it_"
 flutter test integration_test/app_test.dart -d "$DEVICE" --no-pub 2>&1 | tee "$OUT/integration.log"
 IT=${PIPESTATUS[0]}
 kill $WATCH 2>/dev/null || true
-grep -E "E2E_(PASS|FAIL|LAYERS|SUMMARY|WARN)" "$OUT/integration.log" | sed 's/^.*\(E2E_\)/\1/' | sort -u > "$OUT/integration_checks.txt" || true
-while IFS= read -r l; do
-  case "$l" in
-    E2E_PASS:*) echo "- ✅ ${l#E2E_PASS: }" >> "$REPORT" ;;
-    E2E_FAIL:*) echo "- ❌ ${l#E2E_FAIL: }" >> "$REPORT" ;;
-    E2E_LAYERS:*) echo "- 🗺️ Ekranda çizili öğe sayıları: ${l#E2E_LAYERS: }" >> "$REPORT" ;;
-  esac
-done < <(grep -E "E2E_(PASS|FAIL):" "$OUT/integration.log" | sed 's/^.*\(E2E_\)/\1/'; grep -E "E2E_LAYERS:" "$OUT/integration.log" | sed 's/^.*\(E2E_\)/\1/' | tail -1)
-if [ "$IT" -eq 0 ]; then pass "Entegrasyon testi geçti"; else fail "Entegrasyon testi başarısız (çıkış $IT)"; fi
+report_it "$OUT/integration.log" ""
+if [ "$IT" -eq 0 ]; then pass "Entegrasyon testi (mock) geçti"; else fail "Entegrasyon testi (mock) başarısız (çıkış $IT)"; fi
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true
+
+# --------------------------------------------------------------------------- D
+section "D) Firebase Emulator Suite modu (gerçek Firebase SDK'ları + güvenlik kuralları)"
+if [ -d firebase/node_modules ]; then
+  ( cd firebase && exec npx firebase emulators:start --only auth,firestore \
+      --project demo-arkada --config ../firebase.json ) > "$OUT/firebase_emulators.txt" 2>&1 &
+  FBE=$!
+  up=0
+  for i in $(seq 1 120); do
+    if curl -s -o /dev/null http://127.0.0.1:8080 && curl -s -o /dev/null http://127.0.0.1:9099; then up=1; break; fi
+    sleep 2
+  done
+  if [ "$up" -eq 1 ]; then
+    pass "Firebase Auth + Firestore emulator'ü çalışıyor"
+    if (cd firebase && node scripts/seed.mjs) > "$OUT/seed.txt" 2>&1; then
+      pass "Emulator'e seed verisi yüklendi"
+    else
+      fail "Seed yüklenemedi (seed.txt)"
+    fi
+    ( cd firebase && exec node scripts/simulate.mjs ) > "$OUT/simulate.txt" 2>&1 &
+    SIM=$!
+    adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
+    start_watcher "fb_"
+    flutter test integration_test/app_test.dart -d "$DEVICE" --no-pub \
+      --dart-define=BACKEND=emulator --dart-define=EMULATOR_HOST=10.0.2.2 2>&1 \
+      | tee "$OUT/integration_emulator.log"
+    IT2=${PIPESTATUS[0]}
+    kill $WATCH $SIM 2>/dev/null || true
+    report_it "$OUT/integration_emulator.log" "[Firebase emulator] "
+    if [ "$IT2" -eq 0 ]; then
+      pass "Entegrasyon testi (Firebase emulator modu) geçti"
+    else
+      fail "Entegrasyon testi (Firebase emulator modu) başarısız (çıkış $IT2)"
+    fi
+    adb logcat -d > "$OUT/logcat_emulator_mode.txt" 2>/dev/null || true
+  else
+    fail "Firebase emulator'ü açılamadı (firebase_emulators.txt)"
+  fi
+  kill $FBE 2>/dev/null || true
+  pkill -f "cloud-firestore-emulator" 2>/dev/null || true
+else
+  say "firebase/node_modules yok; emulator modu atlandı"
+fi
 
 section "Sonuç"
 if [ "$FAIL" -eq 0 ]; then say "HEPSİ GEÇTİ"; else say "HATALAR VAR"; fi
