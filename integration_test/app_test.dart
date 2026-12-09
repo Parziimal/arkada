@@ -1000,13 +1000,18 @@ void main() {
           await tester.ensureVisible(create);
           await tester.tap(create);
           await pumpFor(tester, const Duration(seconds: 2));
+          var titles = <String>[];
           checks.check(
-            'yeni buluşma haritada',
+            'yeni buluşma haritada (eskisiyle birlikte)',
             await waitUntil(tester, () async {
-              pins = await count(tester, c, [MapLayers.meetupLayer]);
-              return pins >= 2;
+              final f = await rendered(tester, c, [MapLayers.meetupLayer]);
+              pins = f.length;
+              titles = [
+                for (final x in f) '${(x['properties'] as Map?)?['title']}',
+              ];
+              return pins >= 2 && titles.contains('Test buluşması');
             }, timeout: const Duration(seconds: 20)),
-            'pins=$pins',
+            'pins=$pins [${titles.join(', ')}]',
           );
           await checkpoint(tester, '11_meetup_pins');
         }

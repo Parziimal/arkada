@@ -238,3 +238,14 @@ birleştiriyor, görünüm hiç taşınmıyor, MapLibre'nin çizicisi korunuyor.
 fazla GPU işi; harita ekranları için kabul edilebilir. iOS'ta etkisi yok. Doğrulama: CI'da
 hem mock akış testinde hem release APK'da "arka plana git → geri gel → ekran görüntüsünün
 piksel analizi" ve yerel haritadan yol/avatar sorgusu.
+
+### D34 — Buluşma iğnesi başlığı sığmasa da görünür (`textOptional: true`)
+Sorun (CI run 18, Firebase işi): yeni buluşma oluşturulunca haritada iki iğneden yalnız biri
+kalıyordu. MapLibre'de ikon + yazı taşıyan bir sembolün yazısı başka bir sembolle çakışırsa,
+`text-optional` kapalıyken (varsayılan) ikon da gizlenir (`placement.cpp`: "placeText =
+placeIcon = placeText && placeIcon"). Yan yana iki buluşmada ya da bir arkadaşın adının
+yanında iğne böylece kayboluyordu; kamera/konum biraz farklı olunca sorun da gelip gidiyordu.
+Çözüm: buluşma katmanında `textOptional: true` (kişi katmanında zaten açıktı). İğne her zaman
+çizilir, çakışırsa sadece başlığı saklanır; başlık iğneye dokununca açılan kartta zaten var.
+Test artık yeni buluşmanın başlığını haritadaki iğneler arasında arıyor ve görünen iğnelerin
+adlarını rapora yazıyor.

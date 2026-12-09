@@ -168,6 +168,11 @@ class MapLayers {
         textHaloColor: '#FFFFFF',
         textHaloWidth: 1.5,
         textAllowOverlap: false,
+        // Başlık başka bir yazıyla/iğneyle çakışırsa sadece başlık gizlensin;
+        // iğne her zaman görünsün. (Varsayılanda MapLibre başlığı sığmayan
+        // sembolün ikonunu da gizler: yan yana iki buluşmadan biri, ya da
+        // bir arkadaşın adının yanındaki iğne haritadan kayboluyordu.)
+        textOptional: true,
       ),
     );
 
