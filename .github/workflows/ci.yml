@@ -94,6 +94,8 @@ jobs:
       # Mock modda (varsayılan) demo APK: kurulum gerektirmeden denenebilir.
       # Ayrı uygulama kimliği (com.arkadatakip.app.demo, "Arkada Demo") ve her
       # çalıştırmada artan sürüm kodu → her zaman kurulabilir/güncellenebilir.
+      - name: Android NDK (bozuk indirmede yeniden dene)
+        run: bash scripts/ci/ensure_ndk.sh
       - name: Build demo APK
         env:
           ARKADA_DEMO_APP: 'true'
@@ -282,6 +284,8 @@ jobs:
       # `flutter test` cihazda yalnızca cihazın mimarisi için derler (x86_64);
       # ısınma derlemesi de aynısını yapsın ki emülatör açıkken Gradle neredeyse hiç
       # çalışmasın (2 çekirdekli makinede emülatör yoksa "isn't responding" oluyordu).
+      - name: Android NDK (bozuk indirmede yeniden dene)
+        run: bash scripts/ci/ensure_ndk.sh
       - name: Warm up debug build
         run: flutter build apk --debug --target-platform android-x64 --target=integration_test/app_test.dart
       # actions/cache yalnızca başarılı işin sonunda kaydeder; emülatör testi

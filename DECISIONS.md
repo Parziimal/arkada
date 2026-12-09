@@ -304,3 +304,9 @@ emülatöründe bu mod ~1,5-2 kat yavaş (Flutter arayüzünü Android de çizdi
 çizimde bir kare 1-3 sn): izin akışı testinin 45 sn'lik beklemesi yetmedi, bekleme süreleri
 genişletildi (gerçek telefonun GPU'sunda bu ek iş milisaniyeler sürer). Harita bu modda
 kendi GPU iş parçacığından doğrudan ekrana çizildiği için kaydırma da daha akıcı olmalı.
+Run 22: izin akışının bütün kontrolleri geçti; test yalnızca bitişte, CI'ın sistem
+pencerelerine dokunan uiautomator betiğinin açtığı erişilebilirlik bağlantısı yüzünden Flutter
+test çerçevesince düşürüldü ("SemanticsHandle açık kaldı"). Artık test sonunda betik
+durduruluyor ve bağlantının kapanması bekleniyor. Aynı çalıştırmada GitHub makinesine NDK
+arşivi bozuk indi; CI artık NDK'yı derlemeden önce kuruyor, bozulursa yeniden deniyor
+(`scripts/ci/ensure_ndk.sh`).

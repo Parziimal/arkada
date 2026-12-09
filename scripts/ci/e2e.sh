@@ -142,6 +142,7 @@ check_pins() {
 # `flutter test` (entegrasyon testi) çalıştırır ve çıktısındaki işaretleri izler:
 #  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
 #  E2E_ACTION:home → background_trip, E2E_ACTION:resume → resume_trip,
+#  E2E_ACTION:stop_dialogs → sistem pencereleri betiğini durdur,
 #  E2E_ACTION:tap|longpress:x:y → gerçek
 #  dokunuş (adb shell input), E2E_PNG → cihazda üretilen görsel.
 # Test içindeki print'ler logcat'e değil flutter test çıktısına gider; GitHub'da
@@ -171,6 +172,10 @@ run_flutter_test() {
         xy="${line##*E2E_ACTION:longpress:}"
         x="$(printf '%s' "${xy%%:*}" | tr -cd '0-9')"; y="$(printf '%s' "${xy#*:}" | tr -cd '0-9')"
         [ -n "$x" ] && [ -n "$y" ] && adb shell input swipe "$x" "$y" "$x" "$y" 1500 < /dev/null ;;
+      *E2E_ACTION:stop_dialogs*)
+        # Sistem pencereleri betiği (uiautomator) dursun: açtığı erişilebilirlik
+        # bağlantısı test bitimine denk gelirse Flutter test çerçevesi testi düşürüyor.
+        [ -n "${DLG:-}" ] && kill "$DLG" 2>/dev/null ;;
       *E2E_ACTION:resume*)
         resume_trip "$pkg" & ;;
       *E2E_ACTION:home*)

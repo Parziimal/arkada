@@ -292,6 +292,20 @@ void main() {
         s().background && s().tracking,
       );
 
+      // CI: sistem pencerelerine dokunan betik (uiautomator) dursun ve onun
+      // açtığı erişilebilirlik bağlantısı kapansın. Test bu bağlantı açıkken
+      // biterse Flutter'ın test çerçevesi "SemanticsHandle açık kaldı" diye
+      // testi düşürüyor (uygulamayla ilgisi yok; run 22'de görüldü).
+      debugPrint('E2E_ACTION:stop_dialogs');
+      final a11yOff = await waitLive(
+        tester,
+        () => !tester.binding.platformDispatcher.semanticsEnabled,
+        timeout: const Duration(seconds: 45),
+      );
+      if (!a11yOff) {
+        debugPrint('E2E_INFO: erişilebilirlik hâlâ açık (uiautomator?)');
+      }
+
       debugPrint('E2E_SUMMARY: ${_failures.length} hata');
       expect(_failures, isEmpty, reason: _failures.join('\n'));
     },
