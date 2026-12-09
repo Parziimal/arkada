@@ -91,17 +91,13 @@ resume_trip() {
 }
 
 # Arka plandan dönüşte çekilen ekran görüntüsünde harita çizili mi? $1 png, $2 etiket
-# -gpu swangle (ANGLE) emülatöründe sanal ekran yeniden kurulunca emülatörün
-# EGL katmanı EGL_BAD_MATCH veriyor ve harita boş kalıyor (aynı kod
-# swiftshader_indirect modunda çiziyor). Bu yüzden swangle işinde yalnızca
-# bilgi olarak raporlanır; asıl kontrol swiftshader_indirect işindedir.
+# (Eski SurfaceView/sanal ekran modunda MapLibre dönüşte çizicisini sıfırlayıp
+# haritayı boş bırakıyordu; TextureView moduna geçildi, bkz. DECISIONS D33.)
 check_resume_map() {
   local json ok=0
   json=$(python3 scripts/ci/map_check.py "$1" 2>/dev/null) && ok=1
   if [ "$ok" = 1 ]; then
     pass "$2: arka plandan dönünce harita yeniden çizildi — $json"
-  elif [ "${E2E_GPU:-}" = swangle ]; then
-    say "⚠️ $2: arka plandan dönünce harita boş — bilinen emülatör kısıtı (-gpu swangle, EGL_BAD_MATCH); asıl kontrol swiftshader işinde — ${json:-görüntü yok}"
   else
     fail "$2: arka plandan dönünce harita çizilmedi — ${json:-görüntü yok}"
   fi

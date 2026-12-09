@@ -205,16 +205,36 @@ Ayrıca:
 - Avatarlar ~24 dp yerine ~37 dp (Zenly'deki gibi belirgin, parmakla rahat dokunulur).
 
 ### D32 — Emülatör testinde iki GPU modu ve gerçek dokunuşlar
-GitHub makinesinde GPU yok; emülatör yazılımsal GPU kullanıyor ve iki modun da farklı bir
-kusuru var (gerçek telefonda ikisi de görülmez):
-- `-gpu swangle` (SwiftShader + ANGLE): avatarlar ve sokak/mahalle adları ekranda çiziliyor;
-  ama uygulama arka plandan dönünce emülatörün EGL katmanı `EGL_BAD_MATCH` verip haritayı boş
-  bırakıyor.
-- `-gpu swiftshader_indirect`: arka plandan dönüş doğru çiziliyor; ama MapLibre'nin yazı/simge
-  katmanları ekrana hiç çizilmiyor (sorgu sonuçları doğru).
+GitHub makinesinde GPU yok; emülatör yazılımsal GPU kullanıyor:
+- `-gpu swangle` (SwiftShader + ANGLE): avatarlar ve sokak/mahalle adları dahil her şey
+  ekranda çiziliyor.
+- `-gpu swiftshader_indirect`: MapLibre'nin yazı/simge katmanları ekrana çizilmiyor (sorgu
+  sonuçları doğru; gerçek telefonda bu kusur yok).
 Bu yüzden ana iş (kurulum, izin akışı, mock akışlar, release APK) `swangle` ile, Firebase
-emulator işi `swiftshader_indirect` ile koşuyor ve "arka plandan dönünce harita yeniden
-çiziliyor mu" kontrolü ekran görüntüsünün piksel analiziyle ikinci işte zorunlu, ilkinde bilgi
-amaçlı. Haritaya dokunma ve uzun basma testleri `adb shell input` ile gerçek Android
-dokunuşlarıyla yapılıyor (sahte test dokunuşlarının zaman damgası 0 olduğu için yerel harita
-onları uzun basma sanıyordu); gerçek dokunuş olmazsa zaman damgalı sahte dokunuşa düşülüyor.
+emulator işi `swiftshader_indirect` ile koşuyor; iki farklı GPU yolu da sınanmış oluyor.
+"Arka plandan dönünce harita yeniden çiziliyor mu" kontrolü her iki işte de ekran
+görüntüsünün piksel analiziyle zorunlu. (Önceki sürümde dönüşteki boş haritayı swangle'ın
+EGL kusuruna bağlamıştım; asıl sebep D33'teki MapLibre/sanal ekran etkileşimiymiş.)
+Haritaya dokunma ve uzun basma testleri `adb shell input` ile gerçek Android dokunuşlarıyla
+yapılıyor (sahte test dokunuşlarının zaman damgası 0 olduğu için yerel harita onları uzun
+basma sanıyordu); gerçek dokunuş olmazsa zaman damgalı sahte dokunuşa düşülüyor.
+
+### D33 — Android'de harita TextureView'a çiziliyor (`MapLibreMap.useHybridComposition = true`)
+Sorun: uygulama arka plandan dönünce harita bazen boş kalıyordu; CI'da release APK'da da
+görüldü (run 15). Sebep iki kütüphanenin birleşimi:
+1. maplibre_gl'in varsayılanı SurfaceView. Flutter SurfaceView'ı doku olarak alamadığı için
+   haritayı bir "sanal ekran"da (Virtual Display) tutuyor ve Android 14 ve öncesinde
+   uygulama HER öne geldiğinde (izin diyaloğundan dönüş dahil) görünümü yeni bir sanal ekrana
+   taşıyor (`PlatformViewsController.onResume` → `VirtualDisplayController.resetSurface`).
+   Android 11 ve öncesinde klavye açılıp harita boyu değişince de aynı taşıma oluyor.
+2. MapLibre (13.5) görünüm pencereden ayrılınca yerel çizicisini sıfırlıyor ve bu sırada
+   "yeniden çiz" bildirim bağlantısını (renderer observer) da siliyor; yeni pencerede kurulan
+   çizici bu bağlantı olmadan çalışıyor. Sonuç: dönüşte harita bir kez (çoğunlukla yalnız zemin
+   rengiyle) çiziliyor, karolar yüklense de kendiliğinden yenilenmiyor; ancak kamera ya da
+   veri değişince düzeliyor.
+Çözüm: `main.dart`'ta `MapLibreMap.useHybridComposition = true`. Adına rağmen bu, haritayı
+TextureView'a çizdiriyor; Flutter onu sanal ekran olmadan doku katmanı (TLHC) olarak
+birleştiriyor, görünüm hiç taşınmıyor, MapLibre'nin çizicisi korunuyor. Bedeli biraz daha
+fazla GPU işi; harita ekranları için kabul edilebilir. iOS'ta etkisi yok. Doğrulama: CI'da
+hem mock akış testinde hem release APK'da "arka plana git → geri gel → ekran görüntüsünün
+piksel analizi" ve yerel haritadan yol/avatar sorgusu.

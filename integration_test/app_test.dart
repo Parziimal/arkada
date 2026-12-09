@@ -1091,47 +1091,64 @@ void main() {
 
       await section(tester, checks, 'arka plandan dönüş', () async {
         // ----------------------------- arka plana git, geri gel (yalnız Android)
-        // Uygulama ön plana dönünce Flutter yerel harita görünümünü yeni bir
-        // sanal ekrana taşır: harita bundan sonra da canlı mı? (Ekranda çizili
-        // olup olmadığını CI betiği 17_after_resume görüntüsünden ölçer.)
+        // Uygulama öne dönünce harita kendiliğinden tam olarak yeniden çiziliyor
+        // mu? (Eski SurfaceView/sanal ekran modunda MapLibre'nin çizicisi bu
+        // dönüşte sıfırlanıp harita boş kalıyordu, bkz. DECISIONS D33.)
+        // Ekranda gerçekten çizili olup olmadığını CI betiği 17_after_resume
+        // görüntüsünün piksellerinden ölçer.
         if (!Platform.isAndroid) return;
         await toHome(tester);
-        AppLifecycleState? state() => SchedulerBinding.instance.lifecycleState;
-        debugPrint('E2E_ACTION:resume');
-        final wentBg = await waitLifecycle(
-          tester,
-          () => state() != AppLifecycleState.resumed,
-          timeout: const Duration(seconds: 15),
-        );
-        final cameBack = await waitLifecycle(
-          tester,
-          () => state() == AppLifecycleState.resumed,
-          timeout: const Duration(seconds: 40),
-        );
-        checks.check(
-          'uygulama arka plana gidip geri geldi',
-          wentBg && cameBack,
-          'arka plan=$wentBg, geri=$cameBack',
-        );
-        await pumpFor(tester, const Duration(seconds: 4));
-        final people = await count(tester, c, [MapLayers.peopleLayer]);
-        // -gpu swangle emülatöründe arka plandan dönünce yerel harita yeniden
-        // çizilemiyor (emülatörün EGL kusuru, bkz. DECISIONS D32); orada yalnızca
-        // bilgi olarak yazılır, asıl kontrol swiftshader işinde.
-        const gpu = String.fromEnvironment('E2E_GPU');
-        if (people > 0 || gpu != 'swangle') {
+        // Test bağlayıcısı normalde yalnızca pump ile kare çizer; burada gerçek
+        // uygulama gibi istenen her kareyi çizsin ki ekran görüntüsü haritanın
+        // o anki halini göstersin.
+        final binding = tester.binding as LiveTestWidgetsFlutterBinding;
+        final policy = binding.framePolicy;
+        binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+        try {
+          AppLifecycleState? state() => SchedulerBinding.instance.lifecycleState;
+          debugPrint('E2E_ACTION:resume');
+          final wentBg = await waitLifecycle(
+            tester,
+            () => state() != AppLifecycleState.resumed,
+            timeout: const Duration(seconds: 15),
+          );
+          final cameBack = await waitLifecycle(
+            tester,
+            () => state() == AppLifecycleState.resumed,
+            timeout: const Duration(seconds: 40),
+          );
           checks.check(
-            'arka plandan dönünce avatarlar haritada',
-            people > 0,
-            'people=$people',
+            'uygulama arka plana gidip geri geldi',
+            wentBg && cameBack,
+            'arka plan=$wentBg, geri=$cameBack',
           );
-        } else {
-          debugPrint(
-            'E2E_INFO: arka plandan dönüş: swangle emülatöründe harita yeniden '
-            'çizilemedi (bilinen emülatör kısıtı), people=$people',
+          final roadLayers = [
+            for (final id in styleLayerIds())
+              if (id.startsWith('road')) id,
+          ];
+          final t0 = DateTime.now();
+          var roads = 0;
+          var people = 0;
+          final redrawn = await waitUntil(
+            tester,
+            () async {
+              roads = await count(tester, c, roadLayers);
+              people = await count(tester, c, [MapLayers.peopleLayer]);
+              return roads > 0 && people > 0;
+            },
+            timeout: const Duration(seconds: 30),
+            step: const Duration(seconds: 1),
           );
+          final took = DateTime.now().difference(t0).inMilliseconds / 1000;
+          checks.check(
+            'arka plandan dönünce harita yeniden çizildi (yol + avatar)',
+            redrawn,
+            'roads=$roads people=$people, ${took.toStringAsFixed(1)} sn',
+          );
+          await checkpoint(tester, '17_after_resume');
+        } finally {
+          binding.framePolicy = policy;
         }
-        await checkpoint(tester, '17_after_resume');
       });
 
       // ------------------------------------------------------------- rapor

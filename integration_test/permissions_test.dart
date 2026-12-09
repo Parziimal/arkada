@@ -193,6 +193,10 @@ void main() {
         ),
       );
       await checkpoint(tester, '03_map_after_permissions');
+      // Android 12+ konum türündeki ön plan servisinin bildirimini 10 sn'ye
+      // kadar geciktirir (kısa süren servisler bildirim göstermesin diye).
+      // Servis yeni başladıysa bildirim listesi henüz boştur: bekle, sonra bak.
+      await waitLive(tester, () => false, timeout: const Duration(seconds: 12));
       debugPrint('E2E_PROBE:fg');
       await waitLive(tester, () => false, timeout: const Duration(seconds: 6));
 
