@@ -520,22 +520,39 @@ void main() {
         'roads=${sumWhere(counts, (k) => k.startsWith('road'))} '
             'buildings=${counts[MapStyleBuilder.building2dLayer]}',
       );
-      final areas = sumWhere(
-        counts,
+      int areasIn(Map<String, int> m) => sumWhere(
+        m,
         (k) =>
             k.startsWith('landuse') ||
             k.startsWith('landcover') ||
             k == 'park' ||
             k == 'water',
       );
+      int labelsIn(Map<String, int> m) => sumWhere(
+        m,
+        (k) => k.endsWith('label') || k == 'poi' || k == 'water-name',
+      );
+      var areas = areasIn(counts);
+      var labels = labelsIn(counts);
+      if (areas == 0 || labels == 0) {
+        // Yollar sorgulanabilir olduğunda alanlar/yazılar bazen bir an sonra
+        // gelir (ekranda çizili oldukları halde ilk sorgu 0 dönebiliyor).
+        await waitUntil(
+          tester,
+          () async {
+            counts = await layerCounts(tester, c);
+            areas = areasIn(counts);
+            labels = labelsIn(counts);
+            return areas > 0 && labels > 0;
+          },
+          timeout: const Duration(seconds: 30),
+          step: const Duration(seconds: 2),
+        );
+      }
       checks.check(
         'alan katmanları (su/park/yerleşim) çizildi',
         areas > 0,
         'areas=$areas',
-      );
-      final labels = sumWhere(
-        counts,
-        (k) => k.endsWith('label') || k == 'poi' || k == 'water-name',
       );
       checks.check('yazılar (glyph) çizildi', labels > 0, 'labels=$labels');
 
