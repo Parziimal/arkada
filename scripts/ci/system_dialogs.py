@@ -57,7 +57,7 @@ def adb(*args, timeout=60):
     return subprocess.run(['adb', *args], capture_output=True, timeout=timeout)
 
 
-_last_dump_error = ['']
+_dump_errors = {'last': '', 'at': 0.0, 'count': 0}
 
 
 def dump():
@@ -66,11 +66,13 @@ def dump():
     r = adb('shell', 'uiautomator', 'dump', '/sdcard/sys_ui.xml')
     msg = (r.stdout + r.stderr).decode('utf-8', 'replace').strip()
     if 'dumped to' not in msg:
-        if msg != _last_dump_error[0]:
-            log(f'döküm başarısız: {msg[:200]}')
-            _last_dump_error[0] = msg
+        e = _dump_errors
+        e['count'] += 1
+        # Aynı hatayı en fazla 30 sn'de bir yaz (log taşmasın).
+        if msg != e['last'] or time.time() - e['at'] > 30:
+            log(f'döküm başarısız ({e["count"]}. kez): {msg[:200]}')
+            e['last'], e['at'] = msg, time.time()
         return None
-    _last_dump_error[0] = ''
     return adb('exec-out', 'cat', '/sdcard/sys_ui.xml').stdout.decode('utf-8', 'replace')
 
 
@@ -171,6 +173,7 @@ while True:
             window = focus_of(pkg)
             if window is None:
                 log(f'{name}: pencere artık odakta değil (kapanmış) → dokunulmadı')
+                time.sleep(1)
                 continue
         if back and checked:
             # Seçim zaten yapılmış ve sayfa hâlâ odakta (önceki GERİ işlenmedi).

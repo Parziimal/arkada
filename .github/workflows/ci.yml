@@ -323,6 +323,45 @@ jobs:
           path: e2e-out
           retention-days: 14
 
+  # Emülatör testlerinin HEPSİ geçtiyse aynı demo APK'yı "demo" sürümü olarak
+  # yayınla: telefondan Releases sayfasından zip açmadan indirilebilir ve oradaki
+  # dosya her zaman testlerden geçmiş son sürümdür.
+  release:
+    name: Publish verified demo APK
+    needs: [flutter, e2e]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Arkada-Demo-APK
+          path: apk
+      - name: GitHub Release "demo"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          APK=$(ls apk/*.apk | head -1)
+          cp "$APK" Arkada-Demo.apk
+          cat > notes.md <<NOTES
+          **$(basename "$APK")** — Android emülatöründe kurulum, güncelleme, izinler, harita ve
+          bütün akışlar test edildi ([test çalıştırması]($RUN_URL)).
+
+          1. Aşağıdaki **Arkada-Demo.apk** dosyasına telefondan dokun, indir, aç → **Yükle**.
+             ("Bilinmeyen uygulamaları yükle" izni istenirse ver; Play Protect sorarsa
+             "Yine de yükle".)
+          2. Uygulamanın adı **Arkada Demo**. Giriş ekranında **Demo** çipine dokun
+             (şifre gerekirse **demo1234**).
+          3. Telefondaki eski **Arkada** uygulamasıyla çakışmaz; istersen eskisini silebilirsin.
+          NOTES
+          gh release delete demo -R "$REPO" -y --cleanup-tag || true
+          gh release create demo Arkada-Demo.apk -R "$REPO" --target "$SHA" \
+            --title "Arkada Demo — son doğrulanmış sürüm" --notes-file notes.md --latest
+
   # iOS: macOS dakikaları pahalı (10x) olduğu için sadece commit mesajında [ios]
   # varsa ya da elle başlatılınca çalışır.
   ios:

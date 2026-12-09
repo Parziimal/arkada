@@ -187,3 +187,34 @@ belleği CI'da 2 GB'a indirildi (daemon kapalı), 6 GB takas alanı eklendi ve F
 akışı ayrı bir matris işine (`suite: [main, firebase]`) taşındı. İmza anahtarı önbelleği
 7 gün kullanılmazsa silindiği için `keystore-keepalive.yml` iki günde bir önbelleği okuyor;
 böylece uzun süre push olmasa da sonraki demo APK'lar telefondakinin üstüne kurulabiliyor.
+
+### D31 — Harita güncellemeleri sıralı ve ekran kapanırken güvenli; uzun basma, klavye, geri tuşu
+Emülatör testi gerçek bir hata yakaladı: navigasyon ekranı kapanırken yarım kalan rota
+güncellemesi yerel haritaya ulaşıyor, eklenti `MAP_NOT_READY` fırlatıyor ve hata yakalanmıyordu.
+`MapLayers` artık işlemleri sırayla çalıştırıyor (aynı anda gelen iki güncelleme birbirine
+karışmıyor), ekran kapanınca (`dispose`) kalanları atlıyor ve yerel haritanın hatalarını
+çökmeye dönüştürmüyor; kamera hareketleri `safeCamera` ile aynı şekilde korunuyor.
+Ayrıca:
+- Arkadaşın avatarına ya da buluşma iğnesine **uzun basmak onu açar**; yalnızca boş yere uzun
+  basmak buluşma oluşturur (yavaş telefonda kısa dokunuş uzun basmaya dönebiliyordu).
+- Harita ekranları klavye açılınca **küçülmüyor** (`resizeToAvoidBottomInset: false`); formlar
+  klavye boşluğunu kendileri bırakıyor. Yerel haritayı her klavye açılışında yeniden boyutlamak
+  pahalıydı ve emülatörde haritanın alt kısmını boş bırakıyordu.
+- Kök ekranda **geri tuşu uygulamayı kapatmıyor, arka plana alıyor** (Android 12+'nın kendi
+  davranışı); harita ve canlı akışlar korunuyor, geri dönüş anında oluyor.
+- Avatarlar ~24 dp yerine ~37 dp (Zenly'deki gibi belirgin, parmakla rahat dokunulur).
+
+### D32 — Emülatör testinde iki GPU modu ve gerçek dokunuşlar
+GitHub makinesinde GPU yok; emülatör yazılımsal GPU kullanıyor ve iki modun da farklı bir
+kusuru var (gerçek telefonda ikisi de görülmez):
+- `-gpu swangle` (SwiftShader + ANGLE): avatarlar ve sokak/mahalle adları ekranda çiziliyor;
+  ama uygulama arka plandan dönünce emülatörün EGL katmanı `EGL_BAD_MATCH` verip haritayı boş
+  bırakıyor.
+- `-gpu swiftshader_indirect`: arka plandan dönüş doğru çiziliyor; ama MapLibre'nin yazı/simge
+  katmanları ekrana hiç çizilmiyor (sorgu sonuçları doğru).
+Bu yüzden ana iş (kurulum, izin akışı, mock akışlar, release APK) `swangle` ile, Firebase
+emulator işi `swiftshader_indirect` ile koşuyor ve "arka plandan dönünce harita yeniden
+çiziliyor mu" kontrolü ekran görüntüsünün piksel analiziyle ikinci işte zorunlu, ilkinde bilgi
+amaçlı. Haritaya dokunma ve uzun basma testleri `adb shell input` ile gerçek Android
+dokunuşlarıyla yapılıyor (sahte test dokunuşlarının zaman damgası 0 olduğu için yerel harita
+onları uzun basma sanıyordu); gerçek dokunuş olmazsa zaman damgalı sahte dokunuşa düşülüyor.

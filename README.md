@@ -31,12 +31,17 @@ Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır
 **hareket eden sahte arkadaşlar** vardır, hiçbir sunucu ya da anahtar gerekmez.
 
 ### Hazır APK'yı GitHub'dan indir (önerilen)
-1. GitHub'da repo → **Actions** → **CI** → listenin en üstündeki yeşil ✅ çalıştırmaya tıkla.
-2. Sayfanın en altındaki **Artifacts** bölümünden **Arkada-Demo-APK**'yı indir (zip gelir).
-3. Zip'i aç → içindeki `Arkada-Demo-0.1.<numara>.apk` dosyasına dokun → **Yükle**
-   ("bilinmeyen kaynaklardan yükleme" izni istenirse ver).
-4. Uygulamanın adı **Arkada Demo**. Giriş ekranındaki **Demo hesaplar** çiplerinden birine dokun
+1. Telefonda (GitHub'a giriş yapmış tarayıcıda) repo → **Releases** → **Arkada Demo — son
+   doğrulanmış sürüm**. Doğrudan adres:
+   `https://github.com/Parziimal/arkada-takip/releases/latest`
+2. **Arkada-Demo.apk**'ya dokun → indir → aç → **Yükle** ("bilinmeyen uygulamaları yükleme"
+   izni istenirse ver; Play Protect sorarsa **Yine de yükle**). Zip açmaya gerek yok.
+3. Uygulamanın adı **Arkada Demo**. Giriş ekranındaki **Demo hesaplar** çiplerinden birine dokun
    (ör. *Demo*). Şifre her hesap için `demo1234`.
+
+Releases'taki dosya yalnızca Android emülatöründeki testlerin **hepsi** geçince güncellenir; yani
+orada her zaman doğrulanmış son sürüm durur. İstersen her çalıştırmanın APK'sı da
+**Actions → CI → çalıştırma → Artifacts → Arkada-Demo-APK** altında (zip) bulunur.
 
 > **"Uygulama yüklenmedi" hatası alırsan:** Eski sürümlerde her CI çalıştırması APK'yı farklı
 > bir anahtarla imzalıyordu; Android, telefondaki uygulamayı başka imzalı bir dosyayla
