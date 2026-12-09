@@ -13,6 +13,7 @@ import '../data/models/app_user.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
+import '../data/repositories/account_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../data/repositories/meetup_repository.dart';
@@ -53,6 +54,18 @@ final locationRepoProvider =
     Provider((ref) => LocationRepository(ref.watch(backendProvider).db));
 final meetupRepoProvider =
     Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
+final accountRepoProvider =
+    Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
+
+/// Profil oluştuktan sonra arkadaş bulma kayıtlarını (`lookup/`) bir kez
+/// yazar: (uid, e-posta, telefon, e-posta doğrulandı mı). DECISIONS D37.
+final lookupSyncProvider =
+    FutureProvider.family<void, (String, String?, String?, bool)>((ref, k) {
+  final (uid, email, phone, verified) = k;
+  return ref.read(userRepoProvider).ensureLookups(
+        AuthUser(uid: uid, email: email, phone: phone, emailVerified: verified),
+      );
+});
 
 final routeServiceProvider = Provider<RouteService>((ref) {
   final lang = ref.watch(settingsProvider).localeCode;

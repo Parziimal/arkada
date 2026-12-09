@@ -1,5 +1,6 @@
 // Ortak yardımcılar: seed verisi (tek kaynak: assets/seed/seed_data.json),
 // hareket desenleri ve emulator bağlantısı.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { initializeApp } from 'firebase-admin/app';
@@ -82,3 +83,9 @@ export function hexToArgb(hex) {
   const h = hex.replace('#', '');
   return parseInt(h.length === 6 ? `FF${h}` : h, 16);
 }
+
+// Arkadaş bulma anahtarları: lib/data/models/contact_lookup.dart ve
+// firestore.rules ile aynı (sha256, küçük harf hex). Seed telefonları E.164.
+const sha256 = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
+export const emailLookupKey = (email) => `e_${sha256(email.trim().toLowerCase())}`;
+export const phoneLookupKey = (phone) => `p_${sha256(phone.replace(/[^0-9+]/g, ''))}`;

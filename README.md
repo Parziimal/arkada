@@ -167,6 +167,11 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    npx firebase use --add            # projeni seç
    npx firebase deploy --only firestore:rules,firestore:indexes --config ../firebase.json
    ```
+   Kurallar her güncellemede yeniden yüklenmeli. Arkadaş bulma artık `lookup/` özetleriyle
+   çalışıyor ve kullanıcı listesi kapalı (DECISIONS D37).
+   - E-postayla kayıt olanlara doğrulama e-postası gider. Doğrulanana kadar arkadaşları onu
+     e-postayla bulamaz.
+   - Authentication → Templates bölümünden e-posta dilini Türkçe yapabilirsin.
 5. **Proje ayarları → Uygulamalarınız → Android uygulaması ekle**
    - Paket adı: `com.arkadatakip.app`
    - `google-services.json` indirmen **gerekmez**. Ekrandaki değerleri `.env`'e yazacaksın.
@@ -291,7 +296,13 @@ Mock modda *Demo* hesabıyla gir:
 - Pastel MapLibre stili (OpenFreeMap), 2D ve 3D (fill-extrusion, OSM yükseklik/kat verisi, verisi yoksa 6 m)
 - TR / EN arayüz, uygulama içinden değiştirilebilir
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
-- `flutter analyze` temiz, 45 Dart testi, 20 kural testi, Android APK derleniyor
+- Gizlilik ve güvenlik (gece denetimi, D37–D40):
+  - E-posta ve telefon profilde tutulmuyor. Arkadaş bulma, listelenemeyen özetlerle çalışıyor;
+    yalnızca e-postanı ya da telefonunu tam bilen biri seni bulabiliyor. Başkası adına kayıt
+    açılamıyor.
+  - **Hesabımı sil**: bütün veri ve hesap silinir. Çıkışta son konum silinir.
+  - Android'de HTTP kapalı, yedekleme kapalı.
+- `flutter analyze` temiz, 50 Dart testi, 35 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında

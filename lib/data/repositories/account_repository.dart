@@ -1,0 +1,96 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../core/auth/auth_service.dart';
+import 'user_repository.dart';
+
+/// "Hesabımı sil": kişinin Firestore'daki bütün izini siler (DECISIONS D38).
+///
+/// Sıra önemli: güvenlik kuralları bazı adımlarda hâlâ profilin/arkadaşlığın
+/// var olmasını bekliyor; profil en sona kalır. Firebase Auth hesabı bu
+/// sınıfın İŞİ DEĞİL: çağıran, veriler silindikten sonra siler.
+///
+/// Silinenler:
+/// 1. `locations/{uid}`
+/// 2. arkadaşlıklar, iki taraf da (`users/{uid}/friends/*` ve `users/*/friends/{uid}`)
+/// 3. gelen ve giden arkadaşlık istekleri
+/// 4. sahibi olduğum buluşmalar silinir; davetli olduklarımdan ayrılırım
+/// 5. `lookup/` arama kayıtlarım
+/// 6. `users/{uid}` profilim
+class AccountRepository {
+  AccountRepository(this._db);
+
+  final FirebaseFirestore _db;
+
+  /// Firestore toplu yazım sınırı 500; güvenli pay bırak.
+  static const _batchLimit = 400;
+
+  Future<void> deleteAllData(AuthUser user) async {
+    final uid = user.uid;
+    // Önce sunucudan oku: çevrimdışıysa hemen hata verir, yarım silme olmaz
+    // (önbellekten okunan eksik bir listeyle silmeye başlamayalım).
+    const server = GetOptions(source: Source.server);
+    final friends = await _db
+        .collection('users')
+        .doc(uid)
+        .collection('friends')
+        .get(server);
+    final requests = _db.collection('friendRequests');
+    final sent = await requests.where('from', isEqualTo: uid).get(server);
+    final received = await requests.where('to', isEqualTo: uid).get(server);
+    final meetups = await _db
+        .collection('meetups')
+        .where('invitees', arrayContains: uid)
+        .get(server);
+
+    // 1) Konum: arkadaşlar beni hemen görmez olur.
+    final location = _db.collection('locations').doc(uid);
+    await location.delete();
+
+    // 2) Arkadaşlıklar (iki taraf).
+    await _deleteAll([
+      for (final f in friends.docs) ...[
+        f.reference,
+        _db.collection('users').doc(f.id).collection('friends').doc(uid),
+      ],
+    ]);
+
+    // 3) Arkadaşlık istekleri (gelen + giden).
+    await _deleteAll([
+      for (final d in [...sent.docs, ...received.docs]) d.reference,
+    ]);
+
+    // 4) Buluşmalar: sahibiysem sil, davetliysem ayrıl.
+    for (final m in meetups.docs) {
+      if (m.data()['ownerId'] == uid) {
+        await m.reference.delete();
+      } else {
+        await m.reference.update({
+          'invitees': FieldValue.arrayRemove([uid]),
+          'participants.$uid': FieldValue.delete(),
+          'progress.$uid': FieldValue.delete(),
+        });
+      }
+    }
+
+    // Takip durdurulmadan hemen önce yola çıkmış bir konum yazımı belgeyi
+    // yeniden oluşturmuş olabilir: bir kez daha sil.
+    await location.delete();
+
+    // 5) Arama kayıtları, 6) profil.
+    final users = UserRepository(_db);
+    await users.removeLookups(user);
+    await users.deleteProfile(uid);
+  }
+
+  Future<void> _deleteAll(
+    List<DocumentReference<Map<String, dynamic>>> refs,
+  ) async {
+    for (var i = 0; i < refs.length; i += _batchLimit) {
+      final batch = _db.batch();
+      for (final r in refs.skip(i).take(_batchLimit)) {
+        batch.delete(r);
+      }
+      await batch.commit();
+    }
+  }
+}

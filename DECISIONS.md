@@ -98,6 +98,7 @@ hatası veriyordu. `kotlinOptions.jvmTarget` yerine `compilerOptions` DSL'ine ge
 Firebase Emulator HTTP (şifresiz) konuştuğu için `android:usesCleartextTraffic="true"` açık.
 Harita, ORS ve gerçek Firebase zaten HTTPS. Mağazaya çıkmadan önce kaldırılmalı ya da
 `network_security_config` ile sadece emulator IP'sine daraltılmalı (BLOCKERS'ta).
+**Güncelleme: D39 ile daraltıldı.**
 
 ### D19 — Mock modda sahte arkadaşlar kullanıcının yanına taşınır
 Seed merkezi Kadıköy. Telefonun konumu merkezden 20 km'den uzaksa sahte arkadaşlar ve buluşma
@@ -310,3 +311,89 @@ test çerçevesince düşürüldü ("SemanticsHandle açık kaldı"). Artık tes
 durduruluyor ve bağlantının kapanması bekleniyor. Aynı çalıştırmada GitHub makinesine NDK
 arşivi bozuk indi; CI artık NDK'yı derlemeden önce kuruyor, bozulursa yeniden deniyor
 (`scripts/ci/ensure_ndk.sh`).
+
+### D37 — Arkadaş bulma gizli: e-posta/telefon profilde yok, kullanıcılar listelenemez
+Güvenlik denetiminde (gece çalışması) üç ciddi sorun bulundu:
+1. `users` koleksiyonunu giriş yapmış **herkes listeleyebiliyordu**; profilde e-posta ve telefon
+   vardı. Yani tek bir sorguyla bütün kullanıcıların e-posta ve telefonları çekilebiliyordu.
+2. Profildeki e-posta/telefonu istemci kendisi yazıyordu; kimse doğrulamıyordu. Biri profiline
+   başkasının e-postasını yazıp, onu arayan arkadaşlarının karşısına onun yerine çıkabiliyordu.
+3. Arama (`where email ==`) listelemeye dayandığı için kuralla kısıtlanamıyordu.
+
+Seçenekler: (a) aramayı Cloud Function'a taşımak (Blaze planı gerekir, Spark'ta yok);
+(b) ayrı, listelenemeyen bir arama dizini; (c) aramayı tamamen kaldırıp davet bağlantısı.
+Seçim: **(b)**. Davet bağlantısı/QR yol haritasında (GELISTIRME_PLANI.md).
+- `users/{uid}` artık yalnızca herkese açık profil: isim, fotoğraf, emoji, renk, hayalet.
+  E-posta ve telefon **Firestore'da hiç tutulmuyor**. Kendi iletişim bilgim oturumdan
+  (`AuthUser`) okunuyor. Profil uid ile tek tek okunabiliyor (`get`); `list` kapalı.
+- `lookup/{anahtar}` = `{uid}`. Anahtar `e_` + sha256(küçük harf e-posta) ya da
+  `p_` + sha256(E.164 telefon). Aynı hesap üç yerde aynı: `lib/data/models/contact_lookup.dart`,
+  `firestore.rules`, `firebase/scripts/common.mjs`; testler aynı sabit değerleri doğruluyor.
+- Kural, anahtarı **Firebase Auth jetonundaki** e-postadan/telefondan kendisi hesaplıyor
+  (`hashing.sha256`). Yani yalnızca o e-postanın/telefonun gerçek sahibi kendi uid'ini
+  yazabiliyor. E-posta için ayrıca `email_verified == true` şart: doğrulanmamış e-postayla kimse
+  seni bulamaz. Telefon girişi zaten SMS ile doğrulanmış.
+- Arama: tam e-posta/telefon → anahtar → `get` → uid → profil. Listeleme yok, tahminle tarama
+  zor. Not: özet yalnızca açık metin saklamamak içindir. Telefon numaraları az olduğundan
+  özetten geri bulunabilir. Asıl koruma listelemenin kapalı olması.
+- E-postayla kayıtta doğrulama e-postası otomatik gidiyor. Ayarlarda "E-postan doğrulanmadı"
+  satırı var: "Bağlantı gönder" ve "Doğruladım". İkincisi jetonu yeniler ve kaydı yazar.
+- Eski profillerdeki e-posta/telefon alanları her profil yazımında siliniyor (kural artık bu
+  alanları kabul etmiyor).
+- Kalan risk: Firebase'de doğrulanmamış bir hesap başkasının e-postasıyla açılabiliyor. Bu kişi
+  yine de aranamaz, ama asıl sahip o e-postayla kayıt olamaz. Çözümü Firebase konsolunda
+  "e-posta numaralandırma korumasını" açık tutmak ve gerektiğinde destekle hesabı kapatmak.
+  Bkz. GELISTIRME_PLANI.md.
+Doğrulama: 35 kural testi (listeleme reddi, taklit reddi, doğrulanmamış e-posta reddi) ve gerçek
+Auth emulator jetonlarıyla bir istemci betiği. Betik demo kullanıcısının kendi kaydını yazdığını,
+başkasınınkini yazamadığını, aramanın e-postasız profil döndüğünü ve listelemenin reddedildiğini
+gösterdi.
+
+### D38 — Hesabı silme ve çıkışta konumun silinmesi
+Uygulamada hesap silme yoktu; kural profil silmeyi tamamen kapatıyordu. Bu hem KVKK/GDPR'ın
+"unutulma hakkı" hem de Google Play / App Store'un "uygulama içinden hesap silme" şartı için
+zorunlu. Ayarlar → **Hesabımı sil**:
+1. Onay penceresi silinecekleri tek tek sayıyor.
+2. Firebase hesabı silmek için son birkaç dakikada giriş yapılmış olmasını istiyor. Bu, veriler
+   silinmeden **önce** kontrol ediliyor; yoksa "Önce yeniden giriş yap" penceresi çıkıyor. Böylece
+   veriler silinip Auth hesabının silinemediği yarım durum oluşmuyor.
+3. `AccountRepository.deleteAllData` önce bütün listeleri **sunucudan** okuyor (çevrimdışıysa hemen
+   hata verir, önbellekteki eksik listeyle yarım silme olmaz). Sonra sırayla siliyor: konum →
+   arkadaşlıklar (iki taraf) → gelen/giden istekler → sahibi olduğum buluşmalar (davetli
+   olduklarımdan ayrılıyorum) → arama kayıtları → profil. Sonunda Auth hesabı siliniyor.
+4. Kurallar buna izin verecek şekilde genişletildi: profil sahibince silinebiliyor; davetli
+   buluşmadan kendini (davetliler/katılımcılar/ETA) çıkarabiliyor, başkasını çıkaramıyor.
+Çıkış yapınca da son konum siliniyor: arkadaşlar kişiyi eski bir yerde "donmuş" görmüyor.
+Çevrimdışıysa çıkış 3 sn'den fazla beklemiyor; silme kuyrukta kalıyor.
+Bilinen sınır: başkasının tarafında kalmış tek yönlü bir arkadaşlık belgesi (normalde oluşmaz)
+silinemiyor. Tam temizlik için Cloud Function (Blaze) gerekiyor (GELISTIRME_PLANI.md).
+Testler: kural testinde baştan sona silme senaryosu, Dart testinde `deleteAllData`, ekran testinde
+onay → silme → çıkış.
+
+### D39 — Android: HTTP yalnız emulator adreslerine, yedekleme kapalı
+- `usesCleartextTraffic="true"` kaldırıldı. `res/xml/network_security_config.xml`: release'de
+  bütün trafik HTTPS. Şifresiz bağlantıya yalnız 10.0.2.2, localhost ve 127.0.0.1 için izin var
+  (bilgisayardaki Firebase Emulator). Debug derlemesi `src/debug/res/xml` altındaki dosyayla
+  her yere HTTP'ye izin veriyor. Böylece gerçek telefon yerel ağdaki emulator'e
+  (`EMULATOR_HOST=192.168.x.x`) bağlanabiliyor (README §4). Sertifika olarak yalnız sistem
+  sertifikalarına güveniliyor; kullanıcının eklediği sertifikalara güvenilmiyor.
+- `allowBackup="false"`, `fullBackupContent="false"`, `dataExtractionRules`: oturum jetonu ve
+  ayarlar Google yedeğine ve cihazdan cihaza aktarıma gitmiyor. Ele geçirilen bir yedekten
+  oturum çalınamıyor. Yeni telefonda yeniden giriş yapılıyor.
+
+### D40 — Kural doğrulamaları sıkılaştırıldı; CI en az yetkiyle
+- Arkadaşlık isteği: alan listesi, isim ≤ 60 karakter, `createdAt == request.time` (sunucu
+  zamanı), hedef hesap gerçekten var olmalı.
+- Buluşma oluşturma: alan listesi; başlık 1–80 karakter; konum aralığı;
+  `createdAt == request.time`; bitiş şimdiden sonra ve en çok 7 gün sonra. Her davetlinin bir
+  katılım girişi var; sahibi dışında herkes "davetli" başlıyor (kimse başkası adına "kabul etti"
+  yazamaz); ETA listesi boş başlıyor.
+- Profil alanlarının türleri (emoji, renk, hayalet, isim) ve konumdaki isteğe bağlı sayıların
+  türleri denetleniyor.
+- `ci.yml`'e en üstte `permissions: contents: read` eklendi. GitHub jetonu her işte varsayılan
+  olarak yalnız okuyabiliyor; release işi `contents: write`'ı kendisi istiyor.
+- Bilinçli olarak yapılmayanlar (GELISTIRME_PLANI.md):
+  - Davetlilerin arkadaş olması şartı. Kurallar listede döngü kuramıyor; Cloud Function gerekir.
+  - Konum zamanının sunucu zamanı olması. Çevrimdışı kuyruktaki konumların zamanı bozulurdu.
+  - GitHub Action'larını commit SHA'sına sabitleme.
+

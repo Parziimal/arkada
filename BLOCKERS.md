@@ -51,7 +51,18 @@ geçici çözüm (varsa) yazıyor.
   ve şerit bilgisi yok.
 
 ## 7. Üretim öncesi yapılması gerekenler
-- `android:usesCleartextTraffic="true"` kaldırılmalı/daraltılmalı (sadece emulator için gerekli).
+- ~~`android:usesCleartextTraffic="true"` kaldırılmalı/daraltılmalı~~ **Yapıldı (D39):** release'de
+  HTTP yalnız emulator adreslerine; yedekleme kapalı.
+- Gerçek Firebase projesinde (konsolda, bir kez):
+  - Authentication → Settings → **E-posta numaralandırma koruması** açık kalsın (varsayılan).
+  - Authentication → Templates → doğrulama e-postasının dilini Türkçe yap (D37: arkadaşların
+    seni e-postayla bulabilmesi için e-posta doğrulanmalı).
+  - Kuralları yeniden yükle: `npx firebase deploy --only firestore:rules` (D37–D40 kuralları).
+  - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
+    çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.
+    Plan: GELISTIRME_PLANI.md §1.
+- Hesap silmede başkasının tarafında kalmış tek yönlü arkadaşlık belgesi (normalde oluşmaz)
+  silinemiyor. Tam temizlik için Cloud Function gerekir (Blaze planı) (D38).
 - Demo APK, CI önbelleğinde tutulan sabit bir CI anahtarıyla imzalı (repoya girmez, 2 günde bir
   tazelenir). Mağaza (Play Store) için kendi keystore'un gerekir: README > "Kalıcı imza anahtarı".
 - ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.

@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../core/auth/auth_service.dart';
 import '../models/app_user.dart';
+import '../models/contact_lookup.dart';
 
 class UserRepository {
   UserRepository(this._db);
@@ -9,6 +11,9 @@ class UserRepository {
 
   CollectionReference<Map<String, dynamic>> get _users =>
       _db.collection('users');
+
+  CollectionReference<Map<String, dynamic>> get _lookup =>
+      _db.collection('lookup');
 
   Stream<AppUser?> watchUser(String uid) => _users
       .doc(uid)
@@ -20,22 +25,63 @@ class UserRepository {
     return s.exists ? AppUser.fromDoc(s) : null;
   }
 
-  Future<void> saveProfile(AppUser user) =>
-      _users.doc(user.uid).set(user.toMap(), SetOptions(merge: true));
+  /// Profil alanlarını birleştirerek yazar. Eski sürümlerin profile yazdığı
+  /// e-posta/telefon alanları her yazımda silinir (kurallar artık bu alanları
+  /// kabul etmiyor, DECISIONS D37).
+  Future<void> _merge(String uid, Map<String, dynamic> data) =>
+      _users.doc(uid).set({
+        ...data,
+        'email': FieldValue.delete(),
+        'phone': FieldValue.delete(),
+      }, SetOptions(merge: true));
+
+  Future<void> saveProfile(AppUser user) => _merge(user.uid, user.toMap());
 
   Future<void> setGhostMode(String uid, bool ghost) =>
-      _users.doc(uid).set({'ghost': ghost}, SetOptions(merge: true));
+      _merge(uid, {'ghost': ghost});
 
-  /// E-posta ya da telefonla kullanıcı arar (tam eşleşme).
-  Future<List<AppUser>> search(String query) async {
-    final q = query.trim();
-    if (q.isEmpty) return const [];
-    final QuerySnapshot<Map<String, dynamic>> snap;
-    if (q.contains('@')) {
-      snap = await _users.where('email', isEqualTo: q.toLowerCase()).limit(5).get();
-    } else {
-      snap = await _users.where('phone', isEqualTo: normalizePhone(q)).limit(5).get();
+  /// Hesabı silme: profil belgesi.
+  Future<void> deleteProfile(String uid) => _users.doc(uid).delete();
+
+  /// Bu oturumun arkadaş bulma anahtarları: doğrulanmış e-posta ve telefon.
+  static List<String> lookupKeysFor(AuthUser user) => [
+        if (user.email != null && user.emailVerified) emailLookupKey(user.email!),
+        if (user.phone != null && user.phone!.isNotEmpty) phoneLookupKey(user.phone!),
+      ];
+
+  /// Arkadaşlarım beni e-postam/telefonumla bulabilsin diye `lookup/`
+  /// kayıtlarını yazar. Zaten bana aitse yazmaz (gereksiz yazım yok).
+  /// Kural reddederse (ör. e-posta doğrulanmamış) sessizce geçer.
+  Future<void> ensureLookups(AuthUser user) async {
+    for (final key in lookupKeysFor(user)) {
+      try {
+        final s = await _lookup.doc(key).get();
+        if (s.data()?['uid'] == user.uid) continue;
+        await _lookup.doc(key).set({'uid': user.uid});
+      } catch (_) {
+        // Bir sonraki açılışta tekrar denenir.
+      }
     }
-    return snap.docs.map(AppUser.fromDoc).toList();
+  }
+
+  /// Kendime ait arama kayıtlarını siler (hesabı silme).
+  Future<void> removeLookups(AuthUser user) async {
+    for (final key in lookupKeysFor(user)) {
+      final ref = _lookup.doc(key);
+      final s = await ref.get();
+      if (s.exists && s.data()?['uid'] == user.uid) await ref.delete();
+    }
+  }
+
+  /// E-posta ya da telefonla kullanıcı arar (tam eşleşme, büyük/küçük harf ve
+  /// telefon biçimi fark etmez). Kullanıcı listesi hiçbir zaman çekilmez.
+  Future<List<AppUser>> search(String query) async {
+    final key = lookupKeyForQuery(query);
+    if (key == null) return const [];
+    final hit = await _lookup.doc(key).get();
+    final uid = hit.data()?['uid'] as String?;
+    if (uid == null) return const [];
+    final user = await getUser(uid);
+    return user == null ? const [] : [user];
   }
 }

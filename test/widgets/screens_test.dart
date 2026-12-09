@@ -1,11 +1,41 @@
+import 'package:arkada_takip/core/geo/geo.dart';
+import 'package:arkada_takip/core/location/location_source.dart';
+import 'package:arkada_takip/core/location/upload_policy.dart';
 import 'package:arkada_takip/features/auth/login_screen.dart';
 import 'package:arkada_takip/features/friends/friends_screen.dart';
 import 'package:arkada_takip/features/settings/language_toggle.dart';
+import 'package:arkada_takip/features/settings/settings_screen.dart';
 import 'package:arkada_takip/features/settings/visibility_screen.dart';
+import 'package:arkada_takip/state/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
+
+class _QuietLocationSource implements LocationSource {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.whileInUse;
+
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.whileInUse;
+
+  @override
+  Future<void> openSettings() async {}
+
+  @override
+  Future<LocationSample?> current() async =>
+      LocationSample(point: const GeoPoint(40.98, 29.03), time: DateTime.now());
+
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      const Stream.empty();
+}
 
 void main() {
   testWidgets('giriş ekranı: demo hesabına dokununca oturum açılır', (tester) async {
@@ -71,5 +101,46 @@ void main() {
     final doc = await env.db.doc('users/u_demo/friends/u_ayse').get();
     expect(doc.data()!['shareLocation'], isFalse);
     expect(find.text('Hidden from them'), findsOneWidget);
+  });
+
+  testWidgets('hesabımı sil: onaydan sonra bütün veriler ve hesap silinir', (tester) async {
+    final env = await TestEnv.create();
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    await tester.pumpWidget(env.wrap(
+      const SettingsScreen(),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocationSource())],
+    ));
+    await tester.pumpAndSettle();
+    // Demo hesabının e-postası doğrulanmış sayılır: uyarı yok.
+    expect(find.byKey(const Key('email-not-verified')), findsNothing);
+    expect(find.text('demo@arkada.app'), findsOneWidget);
+
+    final tile = find.byKey(const Key('delete-account'));
+    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+    // Vazgeç: hiçbir şey silinmez.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect((await env.db.doc('users/u_demo').get()).exists, isTrue);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-delete-account')));
+    await tester.pumpAndSettle();
+
+    expect(env.auth.currentUser, isNull);
+    expect(find.text('Your account has been deleted.'), findsOneWidget);
+    expect((await env.db.doc('users/u_demo').get()).exists, isFalse);
+    final friendSides = await env.db.collection('users/u_ayse/friends').get();
+    expect(friendSides.docs.map((d) => d.id), isNot(contains('u_demo')));
+    final requests = await env.db.collection('friendRequests').get();
+    expect(requests.docs.where((d) => d.id.contains('u_demo')), isEmpty);
+    // Aynı e-postayla tekrar giriş yapılamaz (hesap silindi).
+    expect(
+      () => env.auth.signInWithEmail('demo@arkada.app', 'demo1234'),
+      throwsA(anything),
+    );
   });
 }

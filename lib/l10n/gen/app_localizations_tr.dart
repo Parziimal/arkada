@@ -446,4 +446,69 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get mapAttribution =>
       'Harita: OpenFreeMap © OpenMapTiles, veri © OpenStreetMap katkıcıları';
+
+  @override
+  String get deleteAccount => 'Hesabımı sil';
+
+  @override
+  String get deleteAccountDesc =>
+      'Profilin, konumun, arkadaşlıkların ve buluşmaların kalıcı olarak silinir.';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Hesabın silinsin mi?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Profilin, son konumun, arkadaşlıkların (iki taraftan da), arkadaşlık isteklerin ve oluşturduğun buluşmalar kalıcı olarak silinir; davet edildiğin buluşmalardan ayrılırsın. Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteAccountConfirmBtn => 'Kalıcı olarak sil';
+
+  @override
+  String get deletingAccount => 'Hesabın siliniyor…';
+
+  @override
+  String get accountDeleted => 'Hesabın silindi.';
+
+  @override
+  String get deleteAccountReauthTitle => 'Önce yeniden giriş yap';
+
+  @override
+  String get deleteAccountReauthBody =>
+      'Güvenliğin için hesabını silmeden önce son birkaç dakika içinde giriş yapmış olman gerekiyor. Çıkış yap, tekrar giriş yap ve “Hesabımı sil”e yeniden dokun.';
+
+  @override
+  String deleteAccountFailed(Object message) {
+    return 'Hesabın silinemedi: $message';
+  }
+
+  @override
+  String get emailNotVerified =>
+      'E-postan doğrulanmadı: arkadaşların seni henüz e-postayla bulamaz.';
+
+  @override
+  String get sendVerification => 'Bağlantı gönder';
+
+  @override
+  String verificationSent(Object email) {
+    return 'Doğrulama e-postası $email adresine gönderildi.';
+  }
+
+  @override
+  String get iVerified => 'Doğruladım';
+
+  @override
+  String get emailVerifiedNow =>
+      'E-posta doğrulandı. Arkadaşların artık seni bulabilir.';
+
+  @override
+  String get stillNotVerified =>
+      'Henüz doğrulanmamış. Önce e-postadaki bağlantıya dokun.';
+
+  @override
+  String get searchPrivacyNote =>
+      'Seni yalnızca e-postanı ya da telefon numaranı tam olarak bilenler bulabilir.';
+
+  @override
+  String get noConnection => 'internet bağlantısı yok';
 }

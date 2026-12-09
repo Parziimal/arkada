@@ -74,7 +74,7 @@ class PastelPalette {
   static const rail = '#D6CCE0';
   static const label = '#6B5E70';
   static const labelHalo = '#FFFFFF';
-  static const waterLabel = '#5C8FA8';
+  static const waterLabel = '#355F75'; // su üstünde 5,1:1 kontrast (WCAG AA)
   static const boundary = '#D9C7E4';
 }
 

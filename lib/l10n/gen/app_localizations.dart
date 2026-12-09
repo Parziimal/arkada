@@ -883,6 +883,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors'**
   String get mapAttribution;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently deletes your profile, location, friendships and meetups.'**
+  String get deleteAccountDesc;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, last location, friendships (on both sides), friend requests and the meetups you created will be permanently deleted, and you will leave the meetups you were invited to. This cannot be undone.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountConfirmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deleteAccountConfirmBtn;
+
+  /// No description provided for @deletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account…'**
+  String get deletingAccount;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @deleteAccountReauthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again first'**
+  String get deleteAccountReauthTitle;
+
+  /// No description provided for @deleteAccountReauthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, you must have signed in within the last few minutes to delete your account. Sign out, sign back in and tap “Delete my account” again.'**
+  String get deleteAccountReauthBody;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be deleted: {message}'**
+  String deleteAccountFailed(Object message);
+
+  /// No description provided for @emailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not verified: friends can\'t find you by email yet.'**
+  String get emailNotVerified;
+
+  /// No description provided for @sendVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get sendVerification;
+
+  /// No description provided for @verificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent to {email}.'**
+  String verificationSent(Object email);
+
+  /// No description provided for @iVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I verified'**
+  String get iVerified;
+
+  /// No description provided for @emailVerifiedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified. Friends can now find you.'**
+  String get emailVerifiedNow;
+
+  /// No description provided for @stillNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Tap the link in the email first.'**
+  String get stillNotVerified;
+
+  /// No description provided for @searchPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people who know your exact email or phone number can find you.'**
+  String get searchPrivacyNote;
+
+  /// No description provided for @noConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'no internet connection'**
+  String get noConnection;
 }
 
 class _AppLocalizationsDelegate

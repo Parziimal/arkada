@@ -1,8 +1,11 @@
+import 'package:arkada_takip/core/auth/auth_service.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/data/models/app_user.dart';
+import 'package:arkada_takip/data/models/contact_lookup.dart';
 import 'package:arkada_takip/data/models/friendship.dart';
 import 'package:arkada_takip/data/models/meetup.dart';
 import 'package:arkada_takip/data/models/user_location.dart';
+import 'package:arkada_takip/data/repositories/account_repository.dart';
 import 'package:arkada_takip/data/repositories/friend_repository.dart';
 import 'package:arkada_takip/data/repositories/location_repository.dart';
 import 'package:arkada_takip/data/repositories/meetup_repository.dart';
@@ -19,9 +22,12 @@ void main() {
     db = FakeFirebaseFirestore();
     friends = FriendRepository(db);
     users = UserRepository(db);
-    await users.saveProfile(const AppUser(
-        uid: 'a', displayName: 'Ali', email: 'Ali@X.com', phone: '0555 111 22 33'));
-    await users.saveProfile(const AppUser(uid: 'b', displayName: 'Banu', email: 'banu@x.com'));
+    await users.saveProfile(const AppUser(uid: 'a', displayName: 'Ali'));
+    await users.saveProfile(const AppUser(uid: 'b', displayName: 'Banu'));
+    await users.ensureLookups(const AuthUser(
+        uid: 'a', email: 'Ali@X.com', phone: '+905551112233', emailVerified: true));
+    await users.ensureLookups(
+        const AuthUser(uid: 'b', email: 'banu@x.com', emailVerified: true));
   });
 
   test('telefon normalizasyonu', () {
@@ -33,8 +39,87 @@ void main() {
 
   test('e-posta (büyük/küçük harf duyarsız) ve telefonla arama', () async {
     expect((await users.search('ALI@x.com')).single.uid, 'a');
+    expect((await users.search(' ali@x.com ')).single.uid, 'a');
     expect((await users.search('+90 555 111 2233')).single.uid, 'a');
+    expect((await users.search('0555 111 22 33')).single.uid, 'a');
     expect(await users.search('yok@x.com'), isEmpty);
+    expect(await users.search('12'), isEmpty);
+  });
+
+  test('arama anahtarları kurallarla aynı: sha256, küçük harf hex (D37)', () {
+    // firebase/test ve firestore.rules aynı değerleri üretir.
+    expect(emailLookupKey(' Ali@X.com'),
+        'e_f045823ed1552b4e8895a6563db1e1f3759870de035d527aa700de3c7746a106');
+    expect(phoneLookupKey('0555 111 22 33'),
+        'p_4ffa56f176c1c6f35e8c9ffdcdb59257fd98dd60efd5fae92c427915c45a47af');
+  });
+
+  test('profilde e-posta/telefon tutulmaz; eski alanlar yazımda silinir', () async {
+    await db.doc('users/c').set({'displayName': 'Cem', 'email': 'c@x', 'phone': '+90'});
+    await users.setGhostMode('c', true);
+    final d = (await db.doc('users/c').get()).data()!;
+    expect(d.containsKey('email') || d.containsKey('phone'), isFalse);
+    expect(d['ghost'], isTrue);
+    final a = (await db.doc('users/a').get()).data()!;
+    expect(a.keys, isNot(contains('email')));
+    // Arama kayıtlarında da açık e-posta yok, sadece uid.
+    final lookups = await db.collection('lookup').get();
+    expect(lookups.docs.map((d) => d.data()),
+        everyElement(equals({'uid': anything})));
+    expect(lookups.docs.map((d) => d.id).join(), isNot(contains('@')));
+  });
+
+  test('doğrulanmamış e-postayla aranamaz', () async {
+    await users.saveProfile(const AppUser(uid: 'c', displayName: 'Cem'));
+    await users.ensureLookups(const AuthUser(uid: 'c', email: 'cem@x.com'));
+    expect(await users.search('cem@x.com'), isEmpty);
+    await users.ensureLookups(
+        const AuthUser(uid: 'c', email: 'cem@x.com', emailVerified: true));
+    expect((await users.search('cem@x.com')).single.uid, 'c');
+  });
+
+  test('hesabı silme: bütün iz silinir, başkalarının verisi kalır (D38)', () async {
+    final meetups = MeetupRepository(db);
+    final locations = LocationRepository(db);
+    await users.saveProfile(const AppUser(uid: 'c', displayName: 'Cem'));
+    await friends.sendRequest(from: 'a', to: 'b', fromName: 'Ali');
+    await friends.accept((await friends.watchIncoming('b').first).single);
+    await friends.sendRequest(from: 'a', to: 'c', fromName: 'Ali');
+    await friends.sendRequest(from: 'c', to: 'b', fromName: 'Cem');
+    await locations.publish(UserLocation(
+        uid: 'a', point: const GeoPoint(41, 29), updatedAt: DateTime.now()));
+    final own = await meetups.create(
+        ownerId: 'a', ownerName: 'Ali', title: 'Kahve',
+        point: const GeoPoint(41, 29), inviteeUids: ['b'],
+        duration: const Duration(hours: 1));
+    final invited = await meetups.create(
+        ownerId: 'b', ownerName: 'Banu', title: 'Yürüyüş',
+        point: const GeoPoint(41, 29), inviteeUids: ['a', 'c'],
+        duration: const Duration(hours: 1));
+    await meetups.publishProgress(invited, 'a', MeetupProgress(
+        distanceM: 10, etaS: 5, updatedAt: DateTime.now(), arrived: false));
+
+    const me = AuthUser(
+        uid: 'a', email: 'ali@x.com', phone: '+905551112233', emailVerified: true);
+    await AccountRepository(db).deleteAllData(me);
+
+    for (final path in [
+      'users/a', 'locations/a', 'users/a/friends/b', 'users/b/friends/a',
+      'friendRequests/a_c', 'meetups/$own',
+      'lookup/${emailLookupKey('ali@x.com')}',
+      'lookup/${phoneLookupKey('+905551112233')}',
+    ]) {
+      expect((await db.doc(path).get()).exists, isFalse, reason: path);
+    }
+    final m = (await db.doc('meetups/$invited').get()).data()!;
+    expect(m['invitees'], ['b', 'c']);
+    expect((m['participants'] as Map).containsKey('a'), isFalse);
+    expect((m['progress'] as Map).containsKey('a'), isFalse);
+    // Başkalarına ait olanlar yerinde.
+    expect((await db.doc('users/b').get()).exists, isTrue);
+    expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);
+    expect((await users.search('banu@x.com')).single.uid, 'b');
+    expect(await users.search('ali@x.com'), isEmpty);
   });
 
   test('istek → kabul: iki tarafta da arkadaşlık oluşur, istek silinir', () async {

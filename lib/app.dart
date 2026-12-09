@@ -102,9 +102,14 @@ class AuthGate extends ConsumerWidget {
         return profile.when(
           loading: () => const _Splash(),
           error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
-          data: (p) => p == null
-              ? ProfileSetupScreen(authUser: user)
-              : const HomeMapScreen(),
+          data: (p) {
+            if (p == null) return ProfileSetupScreen(authUser: user);
+            // Arkadaşlarım beni e-posta/telefonla bulabilsin (D37).
+            ref.watch(lookupSyncProvider(
+              (user.uid, user.email, user.phone, user.emailVerified),
+            ));
+            return const HomeMapScreen();
+          },
         );
       },
     );

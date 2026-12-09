@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 import '../core/auth/mock_auth_service.dart';
 import '../core/geo/geo.dart';
 import '../data/models/app_user.dart';
+import '../data/models/contact_lookup.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
@@ -56,13 +57,15 @@ class DemoWorld {
         AppUser(
           uid: u.uid,
           displayName: u.name,
-          email: u.email,
-          phone: u.phone,
           emoji: u.emoji,
           colorValue: u.color,
         ).toMap()
           ..['ghost'] = u.ghost,
       );
+      // Arkadaş bulma: e-posta/telefon profilde değil, özet anahtarlarda (D37).
+      for (final key in [emailLookupKey(u.email), phoneLookupKey(u.phone)]) {
+        batch.set(db.collection('lookup').doc(key), {'uid': u.uid});
+      }
     }
     for (final (a, b) in seed.friendships) {
       final now = Timestamp.now();

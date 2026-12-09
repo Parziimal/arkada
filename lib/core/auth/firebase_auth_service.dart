@@ -10,11 +10,20 @@ class FirebaseAuthService implements AuthService {
   final FirebaseAuth _auth;
   final bool isEmulator;
 
-  AuthUser? _map(User? u) =>
-      u == null ? null : AuthUser(uid: u.uid, email: u.email, phone: u.phoneNumber);
+  AuthUser? _map(User? u) => u == null
+      ? null
+      : AuthUser(
+          uid: u.uid,
+          email: u.email,
+          phone: u.phoneNumber,
+          emailVerified: u.emailVerified,
+        );
 
+  /// `userChanges`: giriş/çıkışa ek olarak jeton yenilenince de yayınlar.
+  /// Böylece "Doğruladım" sonrası (jeton zorla yenilenir) e-postanın
+  /// doğrulandığı uygulamanın her yerine yansır (D37).
   @override
-  Stream<AuthUser?> authStateChanges() => _auth.authStateChanges().map(_map);
+  Stream<AuthUser?> authStateChanges() => _auth.userChanges().map(_map);
 
   @override
   AuthUser? get currentUser => _map(_auth.currentUser);
@@ -39,6 +48,8 @@ class FirebaseAuthService implements AuthService {
         email: email.trim(),
         password: password,
       );
+      // Doğrulanana kadar arkadaşlar bu e-postayla bulamaz (D37).
+      unawaited(c.user?.sendEmailVerification().catchError((Object _) {}));
       return _map(c.user)!;
     } on FirebaseAuthException catch (e) {
       throw _convert(e);
@@ -90,6 +101,43 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  @override
+  Future<void> sendEmailVerification() async {
+    try {
+      await _auth.currentUser?.sendEmailVerification();
+    } on FirebaseAuthException catch (e) {
+      throw _convert(e);
+    }
+  }
+
+  @override
+  Future<AuthUser?> reload() async {
+    final u = _auth.currentUser;
+    if (u == null) return null;
+    await u.reload();
+    // Kurallar jetondaki email_verified'a bakar: jetonu zorla yenile.
+    await _auth.currentUser?.getIdToken(true);
+    return _map(_auth.currentUser);
+  }
+
+  /// Firebase "yakın zamanda giriş" için ~5 dk tanır; 4 dk güvenli sınır.
+  @override
+  bool get needsRecentLoginToDelete {
+    final last = _auth.currentUser?.metadata.lastSignInTime;
+    if (isEmulator) return false; // Emulator bu kontrolü yapmaz.
+    return last == null ||
+        DateTime.now().difference(last) > const Duration(minutes: 4);
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _auth.currentUser?.delete();
+    } on FirebaseAuthException catch (e) {
+      throw _convert(e);
+    }
+  }
+
   AuthFailure _convert(FirebaseAuthException e) => AuthFailure(
         switch (e.code) {
           'wrong-password' ||
@@ -101,6 +149,7 @@ class FirebaseAuthService implements AuthService {
           'weak-password' => 'weak-password',
           'invalid-verification-code' => 'invalid-code',
           'invalid-phone-number' => 'invalid-phone',
+          'requires-recent-login' => 'requires-recent-login',
           _ => 'unknown',
         },
         e.message,

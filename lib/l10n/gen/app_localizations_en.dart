@@ -447,4 +447,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapAttribution =>
       'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountDesc =>
+      'Permanently deletes your profile, location, friendships and meetups.';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Your profile, last location, friendships (on both sides), friend requests and the meetups you created will be permanently deleted, and you will leave the meetups you were invited to. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmBtn => 'Delete permanently';
+
+  @override
+  String get deletingAccount => 'Deleting your account…';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
+
+  @override
+  String get deleteAccountReauthTitle => 'Sign in again first';
+
+  @override
+  String get deleteAccountReauthBody =>
+      'For your security, you must have signed in within the last few minutes to delete your account. Sign out, sign back in and tap “Delete my account” again.';
+
+  @override
+  String deleteAccountFailed(Object message) {
+    return 'Your account could not be deleted: $message';
+  }
+
+  @override
+  String get emailNotVerified =>
+      'Email not verified: friends can\'t find you by email yet.';
+
+  @override
+  String get sendVerification => 'Send link';
+
+  @override
+  String verificationSent(Object email) {
+    return 'Verification email sent to $email.';
+  }
+
+  @override
+  String get iVerified => 'I verified';
+
+  @override
+  String get emailVerifiedNow => 'Email verified. Friends can now find you.';
+
+  @override
+  String get stillNotVerified =>
+      'Not verified yet. Tap the link in the email first.';
+
+  @override
+  String get searchPrivacyNote =>
+      'Only people who know your exact email or phone number can find you.';
+
+  @override
+  String get noConnection => 'no internet connection';
 }

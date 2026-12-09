@@ -47,11 +47,12 @@ düz çizgi + mesafe + tahmini süre), `FallbackRouteService` (önce birincil, h
 
 | Koleksiyon | Açıklama | Kim okur | Kim yazar |
 |---|---|---|---|
-| `users/{uid}` | Profil: displayName, email(lower), phone, photo(base64), createdAt | giriş yapmış herkes (arama için) | sadece sahibi |
+| `users/{uid}` | Herkese açık profil: displayName, photo(base64), emoji, color, ghost. **E-posta/telefon yok** (D37) | giriş yapmış herkes uid ile (`get`); listeleme kapalı | sadece sahibi; sahibi silebilir |
+| `lookup/{e_sha256 \| p_sha256}` | `{uid}`: doğrulanmış e-posta/telefon özetinden kişiye (D37) | tam anahtarı bilen (`get`); listeleme kapalı | yalnız o e-postanın/telefonun Auth'taki sahibi |
 | `friendRequests/{from_to}` | Bekleyen istek: from, to, fromName, createdAt | from veya to | from oluşturur; from/to siler |
 | `users/{uid}/friends/{fid}` | Arkadaşlık: since, shareLocation (uid'in konumunu fid görsün mü) | uid veya fid | kabul eden (istek varken) oluşturur; uid shareLocation'ı değiştirir; iki taraf da silebilir |
 | `locations/{uid}` | lat, lng, accuracy, heading, speed, updatedAt | sahibi + `users/{uid}/friends/{okuyan}` var VE shareLocation==true | sadece sahibi |
-| `meetups/{id}` | owner, title, lat, lng, invitees[], participants{uid:status}, progress{uid:{distanceM,etaS}}, active, expiresAt | owner + davetliler | owner oluşturur/bitirir; davetli sadece kendi durum/progress anahtarını |
+| `meetups/{id}` | owner, title, lat, lng, invitees[], participants{uid:status}, progress{uid:{distanceM,etaS}}, active, expiresAt | owner + davetliler | owner oluşturur/bitirir/siler; davetli sadece kendi durum/progress anahtarını yazar ya da kendini buluşmadan çıkarır (D38) |
 
 Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
 
@@ -79,5 +80,9 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
     D35 — arka planda paylaşımın ~1 dk sonra durması dahil; D36 — pencere kapanınca harita
     görüntüsünün donması: Android'de harita artık Hybrid Composition ile gömülü);
     doğrulanmış APK GitHub Releases'ta; isteğe bağlı iOS simülatör işi. ✅
+15. **Güvenlik ve gizlilik denetimi**: kullanıcı listesinin kapatılması, e-posta/telefonun
+    profilden çıkarılıp özetli arama dizinine taşınması (D37), hesabı silme ve çıkışta konum
+    silme (D38), Android ağ/yedekleme sertleştirmesi (D39), kural doğrulamaları ve CI en az
+    yetki (D40). Uzun vadeli yol haritası: GELISTIRME_PLANI.md. ✅
 
 Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.

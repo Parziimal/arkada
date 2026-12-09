@@ -4,9 +4,11 @@ import {
   Timestamp,
   centerFromArgs,
   connect,
+  emailLookupKey,
   hexToArgb,
   movementAt,
   offsetMeters,
+  phoneLookupKey,
   seed,
   userById,
 } from './common.mjs';
@@ -37,15 +39,16 @@ async function main() {
 
   const batch = db.batch();
   for (const u of seed.users) {
+    // Profilde e-posta/telefon yok; arkadaş bulma lookup/ özetleriyle (D37).
     batch.set(db.doc(`users/${u.uid}`), {
       displayName: u.name,
       displayNameLower: u.name.toLowerCase(),
-      email: u.email.toLowerCase(),
-      phone: u.phone,
       emoji: u.emoji,
       color: hexToArgb(u.color),
       ghost: !!u.ghost,
     });
+    batch.set(db.doc(`lookup/${emailLookupKey(u.email)}`), { uid: u.uid });
+    batch.set(db.doc(`lookup/${phoneLookupKey(u.phone)}`), { uid: u.uid });
   }
   const hidden = new Set((seed.hidden ?? []).map(([a, b]) => `${a}>${b}`));
   for (const [a, b] of seed.friendships) {

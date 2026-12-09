@@ -2,18 +2,27 @@ import 'dart:async';
 
 /// Oturum açmış kullanıcının minimum bilgisi.
 class AuthUser {
-  const AuthUser({required this.uid, this.email, this.phone});
+  const AuthUser({
+    required this.uid,
+    this.email,
+    this.phone,
+    this.emailVerified = false,
+  });
 
   final String uid;
   final String? email;
   final String? phone;
+
+  /// E-posta Firebase Auth'ta doğrulanmış mı? Doğrulanmamış e-postayla
+  /// arkadaşlar seni bulamaz (taklit önlemi, DECISIONS D37).
+  final bool emailVerified;
 }
 
 class AuthFailure implements Exception {
   AuthFailure(this.code, [this.message]);
 
   /// `invalid-credentials`, `email-in-use`, `weak-password`, `invalid-code`,
-  /// `invalid-phone`, `unknown` ...
+  /// `invalid-phone`, `requires-recent-login`, `unknown` ...
   final String code;
   final String? message;
 
@@ -52,4 +61,20 @@ abstract class AuthService {
   });
 
   Future<void> signOut();
+
+  /// Doğrulama e-postası gönderir (sadece e-postayla girişte anlamlı).
+  Future<void> sendEmailVerification();
+
+  /// Kullanıcıyı sunucudan tazeler (ör. e-posta doğrulandı mı) ve kimlik
+  /// jetonunu yeniler; güvenlik kuralları jetondaki bilgiye bakar.
+  Future<AuthUser?> reload();
+
+  /// Hesap silinmeden önce yeniden giriş gerekir mi? Firebase hesabı silmek
+  /// için son birkaç dakika içinde giriş yapılmış olmasını ister; veriler
+  /// silinip hesap silinemezse yarım kalmasın diye en başta sorulur.
+  bool get needsRecentLoginToDelete;
+
+  /// Oturumdaki hesabı Firebase Auth'tan siler (veriler önceden silinmeli).
+  /// Yeniden giriş gerekirse `AuthFailure('requires-recent-login')`.
+  Future<void> deleteAccount();
 }

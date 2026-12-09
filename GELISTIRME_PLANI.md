@@ -1,0 +1,863 @@
+# Arkada: Geliştirme Planı (Yol Haritası)
+
+Bu belge, gece yapılan güvenlik ve gizlilik denetiminin sonucunu ve uygulamanın bundan sonra
+nasıl büyüyeceğini anlatıyor. Kapsam: güvenlik altyapısı, gizlilik ve yasal konular, yeni
+özellikler, tema ve harita tasarımı, erişilebilirlik, performans, test, yayın ve ölçekleme.
+Acil olanlar bu gece yapıldı (✅). Gerisi öncelik sırasıyla aşağıda; zamanla birlikte yaparız.
+
+Kararların gerekçeleri [DECISIONS.md](DECISIONS.md), bilinen sınırlar [BLOCKERS.md](BLOCKERS.md)
+dosyasında.
+
+---
+
+## İçindekiler
+
+0. [Nasıl okunur](#0-nasıl-okunur)
+1. [Bu gece yapılanlar](#1-bu-gece-yapılanlar)
+2. [Güvenlik altyapısı](#2-güvenlik-altyapısı)
+3. [Gizlilik ve yasal (KVKK, GDPR, mağazalar)](#3-gizlilik-ve-yasal-kvkk-gdpr-mağazalar)
+4. [Tasarım: uygulama teması, harita temaları, görsel dil](#4-tasarım-uygulama-teması-harita-temaları-görsel-dil)
+5. [Yeni özellikler (Zenly benzeri deneyim)](#5-yeni-özellikler-zenly-benzeri-deneyim)
+6. [Erişilebilirlik](#6-erişilebilirlik)
+7. [Performans, pil ve boyut](#7-performans-pil-ve-boyut)
+8. [Çevrimdışı ve dayanıklılık](#8-çevrimdışı-ve-dayanıklılık)
+9. [Test ve kalite](#9-test-ve-kalite)
+10. [Yayın ve operasyon](#10-yayın-ve-operasyon)
+11. [Arka uç ve ölçekleme (maliyet hesabıyla)](#11-arka-uç-ve-ölçekleme-maliyet-hesabıyla)
+12. [Kod ve mimari bakımı](#12-kod-ve-mimari-bakımı)
+13. [Önerilen sıra (sprintler)](#13-önerilen-sıra-sprintler)
+14. [Senin yapman gerekenler](#14-senin-yapman-gerekenler)
+
+---
+
+## 0. Nasıl okunur
+
+| Etiket | Anlamı |
+|---|---|
+| **P0** | Mağazaya çıkmadan önce şart (yasal zorunluluk ya da ciddi güvenlik riski) |
+| **P1** | İlk herkese açık sürümde olmalı |
+| **P2** | Büyüme: kullanıcı geldikçe |
+| **P3** | Sonra / deneysel |
+| **S** | ≤ 1 gün iş |
+| **M** | 2–4 gün |
+| **L** | 1–2 hafta |
+| **XL** | 2 haftadan fazla |
+| ☁️ | Firebase **Blaze** (kullandıkça öde) planı ya da başka bir sunucu gerekir. Spark'ta olmaz. |
+| 🧑 | Senin bir hesap açman / konsolda bir şey yapman gerekir (bkz. §14) |
+| ✅ | Bu gece yapıldı, testlerle doğrulandı |
+
+---
+
+## 1. Bu gece yapılanlar
+
+Denetimde bakılanlar:
+- Firestore kuralları, veri modeli ve depo kodu
+- Android manifesti, iOS ayarları
+- Git geçmişinde gizli bilgi
+- CI yetkileri, günlüklere kişisel veri yazılıp yazılmadığı, çıkış davranışı
+
+| # | Bulgu | Önem | Yapılan | Karar |
+|---|---|---|---|---|
+| 1 | Giriş yapmış **herkes bütün kullanıcıları listeleyip e-posta ve telefonlarını çekebiliyordu** | 🔴 Kritik | `users` listelenemez; e-posta/telefon profilden çıkarıldı | ✅ D37 |
+| 2 | Profildeki e-posta/telefonu kimse doğrulamıyordu: biri başkası gibi görünüp aramalarda onun yerine çıkabiliyordu | 🔴 Kritik | Arama artık `lookup/` özetleriyle çalışıyor. Kural özeti Auth jetonundaki **doğrulanmış** e-postadan/telefondan kendisi hesaplıyor | ✅ D37 |
+| 3 | Hesap silme yoktu (KVKK/GDPR ihlali; Play ve App Store reddeder) | 🔴 Kritik | Ayarlar → **Hesabımı sil**: bütün veri ve Auth hesabı silinir | ✅ D38 |
+| 4 | Çıkış yapınca son konum arkadaşlarda süresiz görünüyordu | 🟠 Orta | Çıkışta konum siliniyor | ✅ D38 |
+| 5 | Release APK'da şifresiz HTTP açıktı | 🟠 Orta | HTTP yalnız emulator adreslerine; debug derlemesi serbest | ✅ D39 |
+| 6 | Uygulama verisi (oturum jetonu) Google yedeğine ve başka cihaza gidiyordu | 🟠 Orta | Yedekleme ve cihaz aktarımı kapalı | ✅ D39 |
+| 7 | İstek/buluşma alanları doğrulanmıyordu: başkası adına "kabul etti" yazılabiliyor, geçmiş/gelecek tarih ve sınırsız başlık girilebiliyordu | 🟡 Düşük | Alan listeleri, uzunluklar, sunucu zamanı, 7 gün sınırı | ✅ D40 |
+| 8 | CI jetonunun yetkisi gereğinden genişti | 🟡 Düşük | `permissions: contents: read` | ✅ D40 |
+| — | Git geçmişinde anahtar/şifre var mı? | — | Yok: `.env`, keystore, `google-services` hiç commit edilmemiş; `.gitignore` doğru | ✅ kontrol |
+| — | Günlüklere konum/kişisel veri yazılıyor mu? | — | Hayır: yalnız harita hata kodları | ✅ kontrol |
+
+Doğrulama:
+- 35 Firestore kural testi (öncesi 20)
+- 50 Dart testi (öncesi 45): hesap silme ekran testi dahil
+- Gerçek Auth emulator jetonlarıyla ayrı bir istemci betiği
+- Yerel release APK derlemesi
+- CI'da emülatörde uçtan uca test (mock + Firebase emulator modu)
+
+---
+
+## 2. Güvenlik altyapısı
+
+### 2.1 Firebase App Check: P0 · M · 🧑
+**Sorun:** APK'nın içindeki Firebase yapılandırması gizli değildir, olamaz da. Biri bunu çıkarıp
+kendi programıyla Firestore'a istek atabilir. Kurallar veriyi korur, ama sahte istemci:
+- Spark kotasını tüketebilir (günde 50 bin okuma),
+- sahte hesaplar açıp istek spam'i yapabilir.
+
+**Çözüm:** App Check, isteğin gerçekten mağazadan yüklenmiş ve değiştirilmemiş Arkada'dan
+geldiğini kanıtlar. Ücretsizdir.
+- Android: Play Integrity sağlayıcısı (günde 10 bin standart istek ücretsiz).
+- iOS: App Attest (iOS 14+), eski cihazlarda DeviceCheck.
+- Emulator/CI: "debug provider". Debug jetonu CI gizli değişkeninde tutulur, repoya girmez.
+
+**Adımlar:**
+1. `firebase_app_check` paketi; `main.dart` içinde `FirebaseAppCheck.instance.activate(...)`
+   (yalnız `BACKEND=firebase`).
+2. Konsolda App Check → uygulamaları kaydet (Android için SHA-256 imza parmak izi).
+3. **Önce yalnız izle** (metrics): 1–2 hafta "doğrulanmamış istek" oranına bak.
+4. Sonra Firestore ve Auth için **Enforce** aç.
+
+**Dikkat:** Play Integrity, Play'den yüklenmemiş APK'larda (bizim demo APK'mız) başarısız olur. Bu
+yüzden demo derlemesi mock modda kalmalı; gerçek Firebase derlemesi Play iç test kanalından dağıtılmalı.
+
+### 2.2 Firebase API anahtarını kısıtlama: P0 · S · 🧑
+Google Cloud Console → APIs & Services → Credentials → anahtarı seç:
+- **Application restrictions:** Android apps → paket adı `com.arkadatakip.app` + imza SHA-1;
+  iOS apps → bundle id.
+- **API restrictions:** yalnızca Identity Toolkit, Token Service, Cloud Firestore, Firebase
+  Installations, (ileride) FCM Registration, App Check.
+
+Bu, anahtar çalınsa bile başka uygulamadan ya da başka API'ye kullanılmasını zorlaştırır.
+
+### 2.3 Kimlik doğrulama sertleştirmesi: P0/P1
+| İş | Öncelik | Not |
+|---|---|---|
+| E-posta doğrulaması | ✅ | Doğrulanmadan e-postayla bulunamaz (D37) |
+| Şifre politikası | P0 · S · 🧑 | Konsol → Authentication → Settings → Password policy: en az 8 karakter, harf + rakam. Uygulamadaki 6 karakter kontrolü de 8'e çıkarılır. |
+| E-posta numaralandırma koruması | P0 · 🧑 | Açık kalsın (yeni projelerde varsayılan): "bu e-posta kayıtlı mı" sorusu dışarıdan yanıtlanamaz. |
+| **SMS pompalama (toll fraud) koruması** | P0 · S · 🧑 ☁️ | Telefon girişi açılırsa: Authentication → Settings → **SMS region policy** → yalnız Türkiye (+90) ve gerçekten gereken ülkeler. Saldırganlar pahalı ülkelere SMS gönderterek fatura şişirir. Blaze'de **bütçe uyarısı** şart. |
+| Şifre sıfırlama ekranı | P1 · S | Giriş ekranında "Şifremi unuttum" → `sendPasswordResetEmail`. Şu an yok. |
+| Hassas işlemde yeniden giriş | ✅ / P1 | Hesap silmede var (D38). E-posta/şifre değişikliğine de eklenecek. |
+| Oturum iptali | P2 · S ☁️ | Şifre değişince diğer cihazlardaki oturumları kapat (`revokeRefreshTokens`, Admin SDK). |
+| Google / Apple ile giriş | P2 · M | Google girişi eklenirse App Store kuralı gereği **Apple ile giriş** de eklenmeli. |
+| İki adımlı doğrulama (MFA) | P3 · M ☁️ | Identity Platform'a yükseltme gerekir. Konum uygulaması için iyi bir isteğe bağlı seçenek. |
+
+### 2.4 Kötüye kullanımı sınırlama ve engelleme: P1 · M
+Spark'ta sunucu kodu yok, ama kurallarla da hız sınırı konabilir.
+
+**Teknik:** her kullanıcının `rate/{uid}` belgesinde `lastRequestAt` alanı tutulur. İstek
+oluşturma ile aynı toplu yazımda bu belge de güncellenir. Kural `getAfter()` ile ikisinin aynı
+anda yazıldığını ve önceki değerin en az 10 sn önce olduğunu denetler:
+
+```
+// friendRequests create içinde:
+&& getAfter(/databases/$(database)/documents/rate/$(me())).data.lastRequestAt == request.time
+&& (!exists(/databases/$(database)/documents/rate/$(me()))
+    || get(/databases/$(database)/documents/rate/$(me())).data.lastRequestAt
+         < request.time - duration.value(10, 's'))
+```
+
+**Engelleme:**
+- `users/{uid}/blocked/{otherUid}` belgeleri.
+- Kurallar:
+  - Engellediğim kişi bana istek gönderemez (`!exists(.../users/$(to)/blocked/$(me()))`).
+  - Beni buluşmaya davet edemez (davetli listesi döngüsüz kontrol edilemediği için davet kabul
+    edilirken istemci + kural birlikte).
+  - Engellenince arkadaşlık iki taraftan silinir.
+- Arayüz: arkadaş kartında "Engelle". Ayarlar → Engellenenler.
+
+**Şikâyet:** `reports/{id}` (yalnız oluşturma, kimse okuyamaz; Firebase konsolundan bakılır).
+Play politikası, kullanıcı içeriği (isim, fotoğraf, buluşma başlığı) olan uygulamalarda şikâyet
+yolu ister.
+
+### 2.5 OpenRouteService anahtarını uygulamadan çıkarma: P1 · M
+Şu an ORS anahtarı derlemede APK'ya gömülüyor ve çıkarılabilir (BLOCKERS §7). Seçenekler:
+
+| Seçenek | Maliyet | Artı | Eksi |
+|---|---|---|---|
+| **Cloudflare Worker vekil** (önerilen) | Ücretsiz (günde 100 bin istek) | Anahtar Worker gizli değişkeninde. Worker Firebase ID jetonunu Google'ın açık anahtarlarıyla doğrular, kişi başı hız sınırı uygular (KV). | Ayrı bir hesap 🧑 |
+| Cloud Functions vekil | ☁️ Blaze (ayda 2 milyon çağrı ücretsiz) | Her şey Firebase'de | Faturalandırma açılmalı |
+| Kendi OSRM sunucun | Küçük bir VPS (~5 $/ay) | Anahtar yok, sınırsız | Bakım; Türkiye verisini güncel tutmak |
+
+Uygulamada `RouteService` zaten soyut. `ProxyRouteService` tek bir sınıf olarak eklenir, ID
+jetonunu `Authorization` başlığında gönderir.
+
+### 2.6 Gizli bilgi yönetimi: P1 · S
+- Kural aynen sürüyor: gizli bilgi **asla** repoya girmez. `.env` + `.gitignore`, CI'da GitHub
+  Secrets.
+- `--dart-define` ile APK'ya giren her değer **çıkarılabilir**. Oraya yalnız herkese açık
+  yapılandırma konur (Firebase ayarları gibi). Gerçek sırlar (ORS anahtarı, servis hesabı)
+  sunucu tarafında durur (§2.5).
+- **gitleaks** taraması:
+  - `.pre-commit-config.yaml` ile yerelde.
+  - CI'da hafif bir iş olarak (~20 sn). Yanlışlıkla commit edilen anahtarı push'tan önce yakalar.
+- Anahtar sızarsa: hemen döndür (yenisini üret, eskisini sil), git geçmişinden temizle
+  (`git filter-repo`), etkisini kontrol et (§2.12).
+
+### 2.7 Bağımlılık ve tedarik zinciri: P1/P2 · S
+- **Dependabot yalnız güvenlik güncellemeleri** (pub, npm, github-actions). Haftalık sürüm
+  güncellemeleri CI dakikalarını tüketir. Ayda bir elle `flutter pub outdated`.
+- GitHub Action'larını commit SHA'sına sabitleme (`actions/checkout@<sha> # v4`). P2. Dependabot
+  bunları da günceller.
+- `osv-scanner` ile `pubspec.lock` ve `package-lock.json` taraması (P2, CI'da ayda bir zamanlı).
+- `third_party/fake_cloud_firestore` yamalı kopyası: üst sürüm yeni sürüm çıkarınca yamanın hâlâ
+  gerekip gerekmediğine bak.
+
+### 2.8 Uygulama ikilisini sertleştirme: P1 · S
+- `flutter build appbundle --obfuscate --split-debug-info=build/symbols`: Dart kodu karıştırılır.
+  Sembol dosyaları Crashlytics'e yüklenir, repoya değil.
+- R8 küçültme (Android tarafı, varsayılan açık).
+- Demo/mock kodu (`DemoWorld`, `fake_cloud_firestore`, seed) **üretim derlemesinden
+  çıkarılmalı** (§12.2): saldırı yüzeyini ve boyutu küçültür.
+- Sertifika sabitleme (pinning) **önerilmez**: Google sertifikaları sık döner, uygulama kırılır.
+  Firebase SDK'ları zaten TLS ve Google kök sertifikalarını kullanıyor.
+- Root/jailbreak tespiti: P3. Konum uygulamasında sahte GPS (mock location) tespiti daha anlamlı:
+  Android'de `isMock` bayrağı, arayüzde "konum doğrulanamadı" rozeti.
+
+### 2.9 Konumun uçtan uca şifrelenmesi (E2EE): P3 · XL
+Bugün Firestore konumu Google sunucularında şifreli saklıyor (at rest) ve TLS ile taşıyor. Ancak
+proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
+1. Her kullanıcı cihazda bir X25519 anahtar çifti üretir; açık anahtar profilde durur.
+2. Konumu paylaştığım her arkadaş için ortak bir simetrik anahtar türetilir.
+3. `locations/{uid}` bunun yerine `sharedLocations/{uid}/to/{friendUid}` = şifreli
+   `{lat, lng, ...}` olur. Her arkadaş için ayrı yazım: N arkadaş = N yazım.
+4. Arkadaşlıktan çıkınca o kişinin belgesi silinir; anahtar artık işe yaramaz.
+
+**Bedelleri:**
+- Yazım sayısı arkadaş sayısıyla çarpılır (Spark'ta imkânsız; Blaze'de pahalı).
+- Çoklu cihaz desteği zorlaşır (anahtar yedekleme).
+- Sunucu tarafında "vardı" bildirimi hesaplanamaz.
+
+Öneri: ürün oturana kadar ertele. Bunun yerine §3'teki şeffaflık ve saklama süreleri, ayrıca
+"yaklaşık konum" seçeneği (§5.9).
+
+### 2.10 Günlük, izleme, alarm: P1 · S · 🧑
+- **Crashlytics** (ücretsiz). Kural: günlüğe **konum, e-posta, telefon yazılmaz**. Kullanıcı kimliği
+  olarak yalnız uid.
+- Firebase konsolunda kullanım uyarıları. Blaze'de **bütçe uyarısı** (ör. 5 $ / 20 $ / 50 $).
+- Firestore "Usage" sekmesi: okuma/yazma sıçramaları kötüye kullanımın ilk belirtisidir.
+- Bir gün Blaze'e geçilirse: Cloud Audit Logs (yönetici işlemleri) ve Firestore PITR (7 günlük
+  geri alma).
+
+### 2.11 Güvenlik testleri: P1 · S (sürekli)
+- Kural testleri her kural değişikliğinde genişler (şu an 35).
+- Emulator kapsam raporu: `http://localhost:8080/emulator/v1/projects/demo-arkada:ruleCoverage.html`.
+  Hiç çalışmayan kural dalı test edilmemiş demektir.
+- Yılda bir **OWASP MASVS L1** kontrol listesiyle elden geçirme: depolama, ağ, kimlik, kod
+  kalitesi, platform etkileşimi.
+- Firebase modunda uçtan uca "hesabı sil" testi (CI'ın Firebase emulator işine eklenebilir).
+
+### 2.12 Olay müdahale planı: P1 · S
+`docs/OLAY_MUDAHALE.md`: kim, ne zaman, ne yapar. Gerekenler:
+- Anahtar sızarsa döndürme adımları (Firebase API anahtarı, ORS, imza anahtarı yükleme kodu).
+- Kötü niyetli kullanıcıyı kapatma (konsol → Authentication → Disable; verisini silme betiği).
+- Kural hatası canlıya çıkarsa geri alma (`firebase deploy` geçmişinden önceki kurallar).
+- KVKK'ya göre veri ihlalinde **72 saat** içinde Kurul'a bildirim. İlgili kişilere bildirim
+  metni şablonu.
+
+---
+
+## 3. Gizlilik ve yasal (KVKK, GDPR, mağazalar)
+
+> Hukuki danışmanlık değildir. Yayından önce bir avukata göstermeni öneririm.
+
+### 3.1 Gizlilik politikası ve aydınlatma metni: P0 · M · 🧑
+İçermesi gerekenler:
+1. Veri sorumlusu: sen (iletişim e-postası).
+2. İşlenen veriler:
+   - İsim, fotoğraf.
+   - E-posta/telefon: yalnız Firebase Auth'ta. Firestore'da yalnız özeti tutulur.
+   - **Anlık konum** (son konum; geçmiş tutulmaz), hız, yön, doğruluk.
+   - Arkadaş listesi, buluşmalar.
+3. Amaçlar: arkadaşlarla konum paylaşımı, buluşma, yol tarifi.
+4. Hukuki sebep: açık rıza (konum) ve sözleşmenin ifası (hesap).
+5. **Yurt dışına aktarım:** Firebase/Google sunucuları. KVKK md. 9: açık rıza ya da standart
+   sözleşme. Firestore bölgesi olarak `europe-west` seçmek GDPR açısından da iyi.
+6. Hizmet sağlayıcılar: Google Firebase, OpenFreeMap (harita karoları: IP adresi görür),
+   OpenRouteService (yol tarifi: başlangıç ve bitiş noktası gönderilir).
+7. Saklama süreleri (§3.3).
+8. Haklar: erişim, düzeltme, silme (**uygulama içinde var**, D38), itiraz. Başvuru yolu.
+9. 13 yaş altı kullanamaz (§3.7).
+
+Barındırma: GitHub Pages (ücretsiz) → `https://<kullanıcı>.github.io/arkada/gizlilik`. Uygulamada
+Ayarlar → Hakkında → "Gizlilik politikası" bağlantısı ve kayıt ekranında onay kutusu.
+
+### 3.2 Açık rıza akışı: P0 · S
+- İlk açılışta (konum izninden önce) kısa ve anlaşılır bir ekran:
+  - Ne paylaşılıyor, kimle, ne zaman.
+  - Yurt dışına aktarım cümlesi.
+  - "Kabul ediyorum" düğmesi.
+- Rıza kaydı `users/{uid}/private/consent` içinde: `{version, acceptedAt, locale}`. Yalnız sahibi
+  okur.
+- Politika değişince sürüm artar, yeniden onay istenir.
+- Mevcut izin akışı (önce "kullanırken", sonra "her zaman", her adım açıklamalı) Google'ın
+  "belirgin açıklama" şartıyla zaten uyumlu.
+
+### 3.3 Saklama süreleri ve otomatik silme (TTL): P1 · S · 🧑
+Firestore **TTL politikaları**, belgedeki bir zaman damgası geçince belgeyi kendiliğinden siler.
+Silmeler kotadan sayılır; Spark'ta kullanılabilirliği konsolda kontrol edilmeli.
+
+| Koleksiyon | Alan | Süre | Neden |
+|---|---|---|---|
+| `locations` | `expireAt` = updatedAt + 7 gün | 7 gün | Uygulamayı bırakan kişinin konumu sonsuza dek durmasın |
+| `meetups` | `expireAt` = expiresAt + 1 gün | Bitişten 1 gün sonra | Eski buluşmalar birikmesin |
+| `friendRequests` | `expireAt` = createdAt + 30 gün | 30 gün | Yanıtsız istekler |
+| (ileride) `pokes`, `notifications` | | 1–7 gün | |
+
+Kod değişikliği küçük: yazımlara `expireAt` alanı eklenir, kurallarda alan listesine girer.
+
+### 3.4 "Verilerimi indir": P2 · S
+Ayarlar → Verilerimi indir: profil, arkadaş listesi, istekler, buluşmalar ve son konum tek bir JSON
+dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve taşınabilirlik).
+
+### 3.5 Google Play şartları: P0 · 🧑
+| Şart | Durum / yapılacak |
+|---|---|
+| **Uygulama içinden hesap silme** | ✅ D38 |
+| **Web'den hesap silme isteği bağlantısı** (Data safety formunda zorunlu URL) | P0 · S: GitHub Pages'te bir sayfa: "uygulamadan sil ya da şu e-postaya yaz" + adımlar |
+| **Arka planda konum** beyan formu + video | Play Console → App content → Location permissions. Arka planda paylaşımın neden gerekli olduğu ve uygulama içi açıklama ekranını gösteren 30 sn'lik bir video. Gerekçe: "Arkadaşlarınla canlı konum paylaşımı, uygulama kapalıyken de" (çekirdek özellik). |
+| **Ön plan servisi türü (Android 14)**: `location` | Manifestte var. Play Console'da FGS beyanı ve video. |
+| **Data safety** formu | Toplanan: kesin konum, isim, e-posta, telefon, fotoğraf, kullanıcı kimliği. Üçüncü tarafla paylaşım: yok. Aktarımda şifreli: evet. Silme isteği: evet. |
+| Hedef SDK | Flutter'ın `targetSdk` değeri her yıl Play şartına göre yükseltilmeli (Ağustos sonu). |
+| **Yeni kişisel hesaplarda kapalı test** | En az **12 test kullanıcısı, 14 gün** kapalı testte kalmadan üretime çıkılamıyor. Arkadaş grubunla erkenden başla. |
+| Kullanıcı içeriği politikası | Şikâyet ve engelleme (§2.4) |
+
+### 3.6 App Store şartları: P1 · 🧑
+- Konum izin metinleri (`NSLocationWhenInUseUsageDescription`,
+  `NSLocationAlwaysAndWhenInUseUsageDescription`) var. Türkçe/İngilizce `InfoPlist.strings`
+  eklenmeli (P1 · S).
+- Hesap silme ✅. Gizlilik etiketleri (nutrition labels) formu.
+- İnceleme notu: demo hesabı (`demo@arkada.app`) ve arka plan konumunun nasıl test edileceği.
+
+### 3.7 Yaş sınırı: P0 · S
+- Kayıtta doğum yılı ya da "13 yaşından büyüğüm" onayı.
+- 13–18 arası için KVKK'da veli onayı tartışmalı. En güvenli yol: politika ve mağaza
+  sınıflandırmasında **13+** (Zenly de 13+ idi), açık rıza metninde vurgu.
+
+### 3.8 Tasarımdan gizlilik ilkeleri (korunacak)
+- **Konum geçmişi sunucuda tutulmaz**: yalnız son konum. Bu ilke yeni özelliklerde de korunmalı;
+  §5.10'daki geçmiş cihazda kalır.
+- Varsayılanlar gizlilikten yana:
+  - Yeni arkadaşla paylaşım açık başlıyor (Zenly gibi), ama tek dokunuşla kapanıyor.
+  - Hayalet mod ve "kimler görüyor" ekranı ön planda.
+- Her yeni alan için "gerçekten gerekli mi?" sorusu sorulur (veri minimizasyonu).
+
+---
+
+## 4. Tasarım: uygulama teması, harita temaları, görsel dil
+
+### 4.1 Bugünkü durum
+- **Uygulama:** tek açık tema, pastel.
+  - `AppColors`: pembe `#FF8FAB`, lavanta `#CDB4DB`, nane `#B9FBC0`, krem `#FBF6EF`,
+    mürekkep `#4A3F55`.
+  - Material 3, yuvarlak kartlar (20 px), hap düğmeler.
+- **Harita:** tek stil, `PastelPalette` (`lib/core/map_style/map_style.dart`). Renkler sabit;
+  yaklaşık 27 renk belirteci. 2B/3B bina modu var.
+- Avatarlar: fotoğraf ya da emoji, renkli halka. Buluşma iğnesi pembe damla.
+
+### 4.2 Tema altyapısı (önce bu): P1 · M
+Bütün tema işlerinin temeli. Tek seferde yapılır, sonra her tema yalnız bir renk tablosu ekler.
+
+1. **Renk belirteçleri:**
+   - `MapPalette` sınıfı `PastelPalette`'in bütün alanlarını içerir (değerleri sabit değil, örnek
+     alanı).
+   - `MapTheme { id, ad (TR/EN), palet, koyu mu, 3B bina opaklığı, yazı tipi yığını, iğne rengi,
+     avatar halkası rengi, rota çizgisi rengi, doğruluk dairesi rengi }`.
+2. `MapStyleBuilder(source, theme)`: stil JSON'u temadan üretilir. Katman yapısı aynı kalır.
+3. **Uygulama renkleri:** `ThemeExtension<ArkadaColors>`:
+   - `pin`, `avatarRing`, `mapScrim`, `sheetBg`, `success`, `warning`, `ghost`.
+   - Koddaki sabit `AppColors.*` ve `Colors.white` kullanımları bu belirteçlere taşınır. Böylece
+     koyu tema "beyaz kart" sürprizleri yaşamaz.
+4. **Ayarlar** (SharedPreferences):
+   - `themeMode`: sistem / açık / koyu.
+   - `accent`: vurgu rengi.
+   - `mapTheme`: harita teması kimliği.
+   - `mapThemeAuto`: gece otomatik geçiş.
+5. **Sağlayıcı:** `mapStyleProvider` temayı izler. Tema değişince MapLibre stili yeniden yüklenir.
+   Avatar resimleri ve katmanlar `onStyleLoaded` ile yeniden eklenmeli. Mevcut kodun bunu
+   yaptığı **test edilmeli**: CI'da "tema değiştir → iğne hâlâ ekranda" piksel kontrolü.
+6. **CI piksel kontrolü** iğne rengine bakıyor (`#FF8FAB`). Ya iğne rengi temalar arasında sabit
+   kalır, ya da test temanın iğne rengini `E2E_PIN` satırıyla bildirir.
+
+### 4.3 Uygulama teması: açık / koyu / sistem: P1 · M
+**Koyu pastel paleti (öneri):**
+
+| Belirteç | Açık (bugün) | Koyu (öneri) |
+|---|---|---|
+| Zemin (scaffold) | `#FBF6EF` krem | `#17141F` |
+| Yüzey (kart, alt pencere) | `#FFFFFF` | `#221D2E` |
+| Yüzey üstü yazı | `#4A3F55` | `#EDE7F6` |
+| İkincil yazı | `#6B5E70` | `#B9AFC8` |
+| Birincil (vurgu) | `#FF8FAB` | `#FF8FAB` (koyu zeminde 7,8:1) |
+| İkincil | `#CDB4DB` | `#B79CED` |
+| Üçüncül (başarı) | `#B9FBC0` | `#7EDC9B` |
+| Hata | Material varsayılanı | `#FF6B81` |
+| Girdi alanı dolgusu | `#FFFFFF` | `#2A2438` |
+
+`ColorScheme.fromSeed(seedColor: accent, brightness: ...)` kullanılır, sonra yüzeyler bu tabloyla
+ezilir. Sistem modunda harita teması da otomatik "Gece"ye geçebilir (§4.5).
+
+### 4.4 Vurgu rengi seçimi: P2 · S
+Ayarlarda 6 renk noktası:
+- Pembe `#FF8FAB`, Lavanta `#B79CED`, Nane `#5FD3A0`, Şeftali `#FFA987`, Gökyüzü `#6EC1FF`,
+  Limon `#F7D35C`.
+- Android 12+'da "Sistem renkleri" (Material You, `dynamic_color` paketi) seçeneği.
+- Vurgu rengi düğmeleri, seçili sekmeyi ve kendi avatarımın halkasını boyar. Arkadaşların
+  avatarları kendi seçtikleri rengi korur.
+
+### 4.5 Harita temaları: P1 (ilk 3) / P2 (gerisi)
+**Kontrast ölçütleri:**
+- Bütün temalar WCAG kontrastına göre seçildi.
+- Etiket/zemin hedefi ≥ 4,5:1 (küçük metin). Gece temasında yazı açık, zemin koyu.
+- Harita iğnesinin zemine karşı kontrastı 3:1'in altında kalırsa iğnenin etrafına koyu bir
+  çerçeve konur.
+
+| # | Tema | Karakter | Zemin | Su | Park | Bina (2B) | Bina (3B yüksek) | Ana yol | Otoyol | Etiket | Su etiketi | İğne |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **Pastel** (varsayılan) | Bugünkü, şekerleme tonlar | `#FBF6EF` | `#BFE3F2` | `#CFEFC9` | `#EADFF2` | `#C9B3E0` | `#FFE3B8` | `#FFC9B9` | `#6B5E70` (5,6) | `#355F75` (5,1)¹ | `#FF8FAB` + `#C2185B` çerçeve² |
+| 2 | **Gece** | Koyu lacivert, yumuşak mor; gece otomatik | `#1E1B2E` | `#22385A` | `#1F3B33` | `#2E2A45` | `#4A4170` | `#5B4B6E` | `#7A5C7E` | `#E3DAF2` (12,4) | `#9CC3E6` (6,4) | `#FF8FAB` (7,8) |
+| 3 | **Kâğıt** (minimal) | Gri-beyaz, sade; avatarlar öne çıkar | `#F7F7F5` | `#D6E2EA` | `#E6EDE3` | `#E4E4E0` | `#CFCFCA` | `#ECE8DF` | `#E3DACB` | `#4F5358` (7,2) | `#3D5E73` (5,2) | `#E84A6F` (3,5) |
+| 4 | **Yüksek kontrast** | Erişilebilirlik; kalın yol kenarları | `#FFFFFF` | `#5AA9F5` | `#7FD17F` | `#BDBDBD` | `#8A8A8A` | `#FFD400` (siyah kenar) | `#FF7A00` (siyah kenar) | `#000000` (21) | `#002E5E` (5,4) | `#C2005A` (6,1) |
+| 5 | **Okyanus** | Maviler, ferah | `#EEF6FA` | `#86CBEA` | `#CDEBDF` | `#D3E3EE` | `#9FC3DB` | `#BEE3F8` | `#8DC9EE` | `#24506B` (7,9) | `#1D4F6E` (4,9) | `#E0487A` (3,6) |
+| 6 | **Orman** | Toprak ve yeşil | `#F3F1E7` | `#A7D3D9` | `#A9D8A0` | `#D9D3C1` | `#B8AE92` | `#F2D59A` | `#E7B56F` | `#3E4A35` (8,3) | `#245860` (4,9) | `#C94B3B` (4,1) |
+| 7 | **Gün batımı** | Şeftali, pembe, mor | `#FFEFE5` | `#C3B8F0` | `#FAD6C4` | `#F7C8C2` | `#E89BB1` | `#FFC59E` | `#FF9E8C` | `#6A3E5A` (7,6) | `#4E3F8F` (4,7) | `#E2557E` (3,2) |
+| 8 | **Neon** | Koyu, parlak yollar | `#0D0F1A` | `#0F2A44` | `#0F2B22` | `#191D33` | `#2C2F5A` | `#00E5FF` | `#FF2BD6` | `#E6E9FF` (15,9) | `#6FD3FF` (8,7) | `#FF2BD6` (6,0) |
+| 9 | **Retro atlas** | Sepya, eski harita | `#F4E9D2` | `#A9C7C4` | `#CFD8A8` | `#DCC9A6` | `#BFA780` | `#E9C98F` | `#D99A6C` | `#5A4632` (7,4) | `#244B48` (5,4) | `#C8553D` (3,6) |
+| 10 | **Kış** (mevsimsel) | Karlı, buz mavisi; Aralık–Şubat | `#F4F8FB` | `#BFD9EA` | `#E3EEF2` | `#E8EEF5` | `#C8D6E5` | `#DCE8F3` | `#C7D9EA` | `#425566` (7,2) | `#2D5675` (5,3) | `#D94A7A` (3,8) |
+
+¹ Pastel su etiketi `#5C8FA8` sadece 2,6:1 kontrasttaydı (küçük yazı için düşük); bu gece
+`#355F75` yapıldı ✅.
+² Pembe iğne krem zeminde 2,0:1. İğnenin etrafına 2 px `#C2185B` çerçeve (5,5:1) eklenmesi
+önerilir. Bu, CI piksel kontrolünü bozmaz (gövde rengi aynı).
+
+**Temaya özel dokunuşlar:**
+- **Gece:**
+  - Bina pencerelerine benzeyen ince ışık noktaları (3B modda `fill-extrusion` üst rengi biraz
+    sarı).
+  - Su üstünde yumuşak parıltı.
+  - Otomatik geçiş: cihazda güneşin batış saati hesaplanır (konum + tarih; ağ gerekmez).
+    Batıştan 30 dk sonra Gece, doğuştan 30 dk sonra seçili gündüz teması.
+- **Kış:**
+  - Parklar karla kaplı (açık gri-mavi).
+  - İsteğe bağlı kar yağışı: haritanın üstünde, dokunuşları geçiren, hareket azaltma açıksa
+    kapanan hafif bir Flutter katmanı (§6).
+  - Aralık–Şubat arası "Mevsimsel" seçiliyse otomatik.
+- **Retro atlas:**
+  - Serif yazı tipi (glyph sunucusunda varsa "Noto Serif").
+  - Yollar kahverengi kenarlı.
+  - Zeminde çok hafif kâğıt dokusu: MapLibre `background-pattern` ile küçük bir sprite.
+- **Neon:**
+  - Ana yollara `line-blur` ile parıltı (iki katman: geniş bulanık + ince parlak).
+  - Avatar halkaları da neon.
+- **Yüksek kontrast:**
+  - Yol kenarları siyah ve kalın.
+  - Etiket haleleri kalın.
+  - 3B binalar kapalı (karmaşayı azaltır).
+  - Erişilebilirlik ayarı "kontrastı artır" açıksa önerilir.
+
+**Seçici arayüzü** (Ayarlar → Görünüm → Harita):
+- Yatay kaydırılan kartlar. Her kartta temanın **gerçek önizlemesi** (aynı semtin küçük harita
+  görüntüsü) ve adı.
+- Önizlemeler derleme zamanında üretilir:
+  1. `dart run tool/export_map_styles.dart`: her tema için stil JSON'u.
+  2. `node tool/render_thumbnails.mjs`: maplibre-gl-js + Playwright (başsız tarayıcı) ile Kadıköy
+     merkezli 320×200 PNG. Sonuç `assets/map_themes/<id>.png`.
+- Seçince harita arkada canlı değişir; alt pencere yarı saydam olduğu için kullanıcı hemen görür.
+- "Otomatik gece teması" anahtarı ve "Mevsimsel tema" anahtarı.
+
+**Testler:**
+- Her temanın stil JSON'u geçerli ve bütün katmanları içeriyor (birim testi).
+- **Kontrast testi:** Dart'ta WCAG formülü; etiket/zemin ≥ 4,5, iğne ≥ 3 (çerçeveyle).
+- Ayarlar ekranının "golden" görüntü testleri (açık/koyu).
+- CI: tema değiştirip iğne piksel kontrolü (§4.2).
+
+### 4.6 Avatarlar ve iğneler: P2
+- **Avatar çerçeveleri:** halka rengi + isteğe bağlı küçük rozet: 🔋 düşük pil, 🚗 araçta,
+  🎧 meşgul, 👻 hayalet (yalnız kendime).
+- **Hareket animasyonu:** konum güncellenince avatar eski yerden yenisine 600 ms'de kayar.
+  Hareket ediyorsa altında hafif "nabız" dalgası.
+- **Kümeleme:** çok yakın arkadaşlar üst üste binince "+3" balonu; dokununca yakınlaşır.
+- **Renk körlüğü:** iğne türleri yalnız renkle değil şekille de ayrılır (buluşma: damla;
+  ev/iş: kare; ben: ok).
+- **Durum yazısı:** "5 dk önce · 1,2 km · yürüyor" tek satırda, avatar dokununca.
+
+### 4.7 Hareket ve etkileşim: P2 · M
+- Zenly'nin sevilen "zıplayan" hissi:
+  - Alt pencereler yay (spring) eğrisiyle açılır.
+  - Avatarlar dokununca hafif zıplar.
+  - Ağır işlem bitince küçük bir konfeti (buluşmaya herkes varınca).
+- **Dokunsal geri bildirim:** istek kabul, buluşmaya varış, uzun basma (buluşma oluştur).
+- **Hareket azaltma:** sistem ayarı açıksa (`MediaQuery.disableAnimations`) animasyonlar kısa ve
+  sade.
+
+### 4.8 Yazı tipi ve simge: P1/P2 · S
+- Yuvarlak, sıcak bir yazı tipi: **Nunito** ya da **Baloo 2** (OFL lisansı, uygulamaya gömülür).
+  Türkçe karakterler tam. Haritadaki yazılar için glyph sunucusunda aynı yazı tipi yoksa haritada
+  Noto Sans kalır.
+- **Uygulama simgesi** (P1):
+  - `flutter_launcher_icons` ile uyarlanabilir simge.
+  - Android 13 "temalı simge" için tek renkli katman.
+  - Demo sürümünde köşede "DEMO" şeridi (yanlış uygulamayı açma karışıklığını önler).
+- **Açılış ekranı** (P1): `flutter_native_splash`, açık/koyu, ortada simge. Şu an Flutter
+  varsayılanı.
+
+### 4.9 Karşılama (onboarding): P1 · M
+3–4 sayfalık kaydırmalı tanıtım:
+1. "Arkadaşların haritada": canlı avatar animasyonu.
+2. "Kontrol sende": hayalet mod ve kişi bazında gizleme.
+3. "Buluş": uzun basıp buluşma noktası.
+4. Açık rıza (§3.2) ve izinlere geçiş.
+
+Her sayfa tek cümle, büyük illüstrasyon, alt kısımda ilerleme noktaları.
+
+### 4.10 Boş ve hata durumları: P2 · S
+Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
+- "Henüz arkadaşın yok → Arkadaş ekle / Davet bağlantısı paylaş" (§5.2).
+- Çevrimdışı şeridi.
+- Harita yüklenemedi kartı (yeniden dene).
+- Konum izni kapalı kartı (ayarlara git).
+
+---
+
+## 5. Yeni özellikler (Zenly benzeri deneyim)
+
+Sıra, kullanıcıya değer / iş miktarı oranına göre.
+
+### 5.1 Anlık bildirimler (FCM): P1 · M–L · ☁️
+Bildirimler:
+- Arkadaşlık isteği geldi / kabul edildi.
+- Buluşma daveti.
+- "X buluşma noktasına vardı".
+- "X seni dürttü" (§5.6).
+
+**Neden sunucu gerekiyor?** Bildirimi bir sunucunun göndermesi gerekir. Gönderme anahtarı asla
+uygulamaya konmaz.
+
+| Yol | Plan | Nasıl |
+|---|---|---|
+| **Cloud Functions** (önerilen) | ☁️ Blaze (ayda 2 milyon çağrı ücretsiz, bütçe uyarısıyla) | Firestore tetikleyicileri: `friendRequests` oluşunca, `meetups.progress.*.arrived` true olunca → FCM |
+| Cloudflare Worker | Spark kalır | Uygulama, isteği yazdıktan sonra Worker'ı ID jetonuyla çağırır. Worker jetonu doğrular, Firestore'dan (REST + servis hesabı) gerçekten istek olduğunu kontrol eder, FCM HTTP v1 ile gönderir. Servis hesabı Worker gizli değişkeninde. |
+
+**Uygulama tarafı:**
+- `firebase_messaging`.
+- Cihaz jetonu `users/{uid}/private/devices/{token}` (yalnız sahibi).
+- Bildirim izni akışı zaten var.
+- Ayarlarda bildirim türlerine göre aç/kapa.
+
+### 5.2 Davet bağlantısı ve QR kod: P1 · M
+E-posta/telefon paylaşmadan arkadaş ekleme. Gizlilik için en iyisi.
+
+**Veri ve kurallar:**
+- `invites/{rastgele 10 karakter}` = `{ownerUid, ownerName, expiresAt (48 sa), uses}`.
+- Kurallar: oluşturma sahibinden; okuma giriş yapmış herkes (`get`); listeleme kapalı.
+
+**Akış:**
+- Bağlantı `https://arkada.app/i/AB12CD34EF`. Alan adı yoksa GitHub Pages ya da `arkada://i/...`
+  özel şeması.
+- Android App Links ve iOS Universal Links ile uygulama açılır. Uygulama yoksa mağaza sayfası.
+- Açan kişi bağlantı sahibine otomatik istek gönderir; sahibi tek dokunuşla kabul eder.
+
+**QR:**
+- `qr_flutter` ile profil QR'ı, `mobile_scanner` ile okuma.
+- Yan yana iki kişi saniyede arkadaş olur.
+
+### 5.3 Engelleme ve şikâyet: P1 · M
+Ayrıntılar §2.4'te.
+
+### 5.4 Pil seviyesi: P2 · S
+- `battery_plus`. Konum yazımına `battery` (0–100) ve `charging` alanları; kurallarda tür
+  denetimi.
+- Avatarda %15 altında 🔋 rozeti. Arkadaşa "telefonu ölmek üzere" ipucu.
+- Kişi bazında gizlenebilir.
+
+### 5.5 Yerler: Ev, İş, Okul: P2 · M
+- Kullanıcı kendi yerlerini işaretler. Yerler yalnız cihazda ya da `users/{uid}/private/places`
+  içinde tutulur.
+- Cihaz içi geofence:
+  - Android Geofencing API.
+  - iOS `CLCircularRegion` (en fazla 20 bölge).
+- Giriş/çıkışta arkadaşa "Ayşe eve vardı" bildirimi (§5.1) ya da avatar altında "🏠 evde"
+  etiketi. Koordinat paylaşmadan.
+- Gizlilik: yerin kendisi paylaşılmaz, yalnız "evde" durumu.
+
+### 5.6 "Dürt" ve hızlı tepkiler: P2 · S–M
+- Arkadaşın avatarına uzun bas → 👋 ❤️ 😂 🔥 🫶.
+- `pokes/{id}` (TTL 1 gün), bildirim §5.1.
+- Kurallar: yalnız arkadaşa, dakikada en çok 5 (hız sınırı §2.4).
+
+### 5.7 Sohbet: P2 · L
+- Önce **buluşma sohbeti** (daha basit: katılımcılar belli), sonra birebir.
+- Veri: `chats/{id}/messages/{mid}`; okuma yalnız katılımcılar, yazma yalnız katılımcı ve kendi
+  adına.
+- Metin, konum kartı, "geç kalıyorum" hazır mesajları.
+- Moderasyon: şikâyet (§2.4); mesaj silme yalnız gönderen.
+- TTL: buluşma bitince 7 gün sonra silinir.
+
+### 5.8 Gruplar / aile çemberleri: P2 · L
+- "Aile", "Okul", "Takım" gibi çemberler. Konum paylaşımı çember bazında açılıp kapanır.
+- Model: `circles/{id}` = `{owner, members[], name}` + üyelik onayı. Paylaşım kuralı mevcut
+  `friends.shareLocation` mantığının çember versiyonu.
+- Haritada çember filtresi.
+
+### 5.9 Yaklaşık konum paylaşımı: P2 · S
+- Kişi bazında "yalnız semt" seçeneği.
+- Gönderen cihaz o kişi için konumu ~1 km ızgaraya yuvarlar. Ayrı bir belge gerekir
+  (`approxLocations/{uid}`), okuma kuralı da ona göre.
+- Avatar haritada yarı saydam ve büyük bir daire olarak görünür.
+
+### 5.10 "Bugün" (cihazda kalan geçmiş): P3 · M
+- Opt-in. Günün rotası ve uğranan yerler **yalnız cihazda** (SQLite) tutulur, sunucuya gitmez.
+- 7 gün sonra kendiliğinden silinir. Zenly'nin "geçmiş" hissi, gizlilikten ödün vermeden.
+
+### 5.11 Rehberden arkadaş bulma: P3 · M
+- Rehber izni verilirse telefon numaraları cihazda normalleştirilir ve **özetlenir**.
+  Her biri için `lookup/p_<özet>` okunur (D37 dizini hazır).
+- Numaralar sunucuya gönderilmez; yalnız özetleri sorulur.
+- Hız sınırı gerekir: 500 kişilik rehber = 500 okuma. Spark'ta günde birkaç kişi.
+  Blaze'de toplu bir Function daha verimli.
+
+### 5.12 Uygulama kapalıyken paylaşım: P1 · M–L
+BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım duruyor.
+- **Android:**
+  - Ön plan servisini uygulama sürecinden bağımsız çalıştırmak (`stopWithTask=false` +
+    `START_STICKY`).
+  - Ya da her 15 dk'da WorkManager ile "son konumu yükle" (dakikalık hassasiyet yok, ama sıfırdan
+    iyi).
+  - Pil iyileştirme muafiyeti isteme ekranı (Xiaomi/Samsung için üreticiye özel yönlendirme,
+    dontkillmyapp.com bilgileri).
+- **iOS:** "önemli konum değişikliği" (significant-change) servisi. Uygulama kapalı olsa bile iOS
+  uygulamayı ~500 m'de bir uyandırır.
+
+### 5.13 Sesli navigasyon ve daha iyi rota: P2 · M
+- `flutter_tts`: ORS talimatlarını sesli okur (Türkçe ses cihazda var).
+- Şerit/ok simgeleri, yeniden hesaplama sesi.
+- Toplu taşıma rotası: ORS'ta yok. İleride Google/Moovit gibi bir sağlayıcı ya da yalnız
+  "yürüyüş + araç".
+
+### 5.14 Ana ekran widget'ı: P3 · L
+- Android `home_widget`: en yakın 3 arkadaş ve mesafeleri.
+- iOS WidgetKit: Swift tarafında ayrı kod.
+
+### 5.15 Saat uygulamaları: P3 · XL
+Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
+
+---
+
+## 6. Erişilebilirlik
+
+| İş | Öncelik | Ayrıntı |
+|---|---|---|
+| Ekran okuyucu için harita alternatifi | P1 · M | Harita bir platform görünümü; TalkBack/VoiceOver avatarları okuyamaz. Harita ekranına "Liste görünümü" düğmesi: arkadaşlar uzaklığa göre sıralı, "Ayşe, 1,2 km kuzeydoğu, 3 dk önce". Her satırdan "Yanına git". |
+| Anlamlı etiketler | P1 · S | Simge düğmelerine `Semantics`/`tooltip` (ayarlar, 2B/3B, konumum, buluşmalar). |
+| Yazı büyütme | P1 · S | %200'e kadar taşmadan. Alt pencere ve kartlar kaydırılabilir olmalı; test: `textScaler: 2.0` ile ekran testleri. |
+| Kontrast | P1 · S | Pastel ikincil yazılar beyaz kartta yeterli (`#6B5E70` beyazda 6,3:1), ama açık lavanta üstünde gri yazı kullanılmamalı. Su etiketi düzeltildi ✅ (§4.5 ¹). Yüksek kontrast harita teması (§4.5 #4). |
+| Hareket azaltma | P2 · S | §4.7 |
+| Renk körlüğü | P2 · S | §4.6: şekil + renk. |
+| Dokunma hedefleri | P1 · S | En az 48×48 dp. Harita üstündeki küçük düğmeler kontrol edilmeli. |
+| Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. CI'da eksik çeviri kontrolü (P2 · S): `untranslated-messages-file` boş olmalı. |
+
+---
+
+## 7. Performans, pil ve boyut
+
+### 7.1 APK boyutu: P1 · S
+Demo APK **~89 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
+- Play'e **App Bundle (AAB)** yüklenince her telefon yalnız kendi mimarisini indirir (~25–35 MB).
+- GitHub'daki demo için `--split-per-abi`: `arm64-v8a` APK'sı tek başına ~30 MB. README'de
+  "çoğu telefon için bu" denir.
+- `fake_cloud_firestore` ve demo seed üretim derlemesinden çıkarılınca biraz daha küçülür (§12.2).
+
+### 7.2 Harita gömme modu (D36): P1 · S (ölçüm)
+- Hybrid Composition, GPU'suz CI emülatöründe yavaş, gerçek telefonda hızlı olmalı. **Ölçmek
+  gerek:**
+  - Düşük seviye bir Android (ör. 3 GB RAM) üzerinde `flutter run --profile`.
+  - Harita açıkken alt pencere aç/kapa sırasında kare süreleri (DevTools).
+- Kötüyse: maplibre_gl'in yeni sürümleri izlenir (0.28 çıktı). TextureView donma hatası
+  düzelirse `MAP_VIEW=texture`'a dönülebilir.
+
+### 7.3 Pil: P1/P2
+Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
+- **Hareket tanıma** (P2 · M): Android Activity Recognition / iOS CoreMotion. "Durgun" kesinleşince
+  GPS tamamen kapanır, yalnız hareket algılanınca açılır. Pilde en büyük kazanç.
+- **Toplu yükleme** (P2 · S): kötü bağlantıda örnekler biriktirilir, yalnız sonuncusu gönderilir
+  (zaten son konum modeli; kuyrukta tek yazım kalmalı).
+- **Arkadaş dinleyicileri:** uygulama arka plandayken arkadaş konumları dinlenmez (okuma ve pil
+  tasarrufu). Davranış kontrol edilip test edilmeli.
+- Pil ölçümü: Android Battery Historian ile 1 saatlik gerçek kullanım; hedef < %4/saat.
+
+### 7.4 Açılış ve akıcılık: P2 · S
+- Açılış süresini ölç (`flutter run --trace-startup`). Seed/demo yalnız demo derlemesinde.
+- Avatar bitmapleri önbellekte (var mı kontrol). Fotoğraf çözme `compute` ile ayrı isolate'te.
+- Arkadaş sayısı arttıkça harita sembol güncellemelerini 250 ms'de bir topluca yapmak.
+
+---
+
+## 8. Çevrimdışı ve dayanıklılık
+
+| İş | Öncelik | Ayrıntı |
+|---|---|---|
+| Çevrimdışı şeridi | P2 · S | Bağlantı yokken üstte "Çevrimdışı: konumun bağlantı gelince gönderilecek". Firestore bekleyen yazımları zaten kuyrukta tutuyor. |
+| Çevrimdışı harita indirme | P2 · L | BLOCKERS §5. "Bu bölgeyi indir": MapLibre offline region API (ya da şehir PMTiles dosyası). Glyph ve sprite da yerel. Boyut uyarısı. |
+| Rota yedeği | ✅ | ORS yoksa düz çizgi (D16). |
+| Hata sınırları | P2 · S | Beklenmeyen hata ekranı + "yeniden dene"; hata Crashlytics'e. |
+
+---
+
+## 9. Test ve kalite
+
+**Bugün:**
+- 50 Dart birim/ekran testi, 35 kural testi.
+- Android emülatöründe iki modda uçtan uca test (piksel kontrollü).
+- İzin akışı testi, release APK duman testi.
+- İsteğe bağlı iOS simülatör işi.
+
+| İş | Öncelik | Ayrıntı |
+|---|---|---|
+| Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
+| Firebase modunda hesap silme | P1 · S | Uçtan uca testin Firebase emulator işine ekle. |
+| Tema testleri | P2 · S | §4.5: kontrast + golden. |
+| Kural kapsamı | P2 · S | §2.11. |
+| CI dakika bütçesi | sürekli | Ayda 2000 dakika. Bir tam çalıştırma ~70 dakika. Belge değişiklikleri CI'ı tetiklemiyor; `[skip ci]`; iOS işi yalnız `[ios]` ile. Gerekirse e2e'yi yalnız `main` dalında ve elle tetiklemeye almak. |
+| Sürüm notları | P2 · S | Her release'te TR/EN kısa notlar (GitHub Release gövdesi). |
+
+---
+
+## 10. Yayın ve operasyon
+
+### 10.1 Ortamlar: P1 · M · 🧑
+Üç ayrı Firebase projesi:
+- `arkada-dev`: emulator ve deneme.
+- `arkada-staging`: kapalı test grubu.
+- `arkada-prod`: mağaza.
+
+Flutter "flavor" + her ortam için ayrı `.env` (`--dart-define-from-file=.env.prod`). Paket adı
+sonekleri: `.dev`, `.staging`. Test verisi gerçek kullanıcılara karışmaz.
+
+### 10.2 Google Play: P0 · 🧑
+1. Play Console hesabı (tek sefer 25 $, kimlik doğrulama birkaç gün).
+2. **Play App Signing:** Google asıl imza anahtarını tutar. Sen yalnız "yükleme anahtarı"
+   kullanırsın; o da GitHub Secrets'ta (base64 keystore + şifreler).
+3. CI'da `flutter build appbundle` ve `fastlane supply` (ya da `r0adkll/upload-google-play`
+   Action'ı) ile **iç test** kanalına otomatik yükleme.
+4. Kapalı test: 12 kişi, 14 gün (yeni kişisel hesap şartı, §3.5).
+5. Mağaza sayfası:
+   - TR/EN açıklama, 4–8 ekran görüntüsü (CI'daki ekran görüntüleri temel alınabilir), tanıtım
+     görseli.
+   - Gizlilik politikası URL'si, hesap silme URL'si.
+
+### 10.3 App Store: P2 · 🧑
+- Apple Developer (yıllık 99 $), sertifika ve profil.
+- CI'da macOS işi (dakikalar 10 kat sayılır; dikkat).
+- TestFlight.
+- İnceleme notunda demo hesabı ve arka plan konum gerekçesi.
+
+### 10.4 Sürümleme: ✅ / P2
+- Sürüm kodu CI çalıştırma numarasından (D27). Mağaza için anlamsal sürüm (`1.2.0`) ve değişiklik
+  günlüğü (`CHANGELOG.md`).
+- **Uzaktan yapılandırma** (Remote Config, ücretsiz): özellik bayrakları, zorunlu güncelleme
+  ("bu sürüm artık desteklenmiyor") ekranı.
+
+### 10.5 Analitik: P2 · S
+Gizliliğe saygılı, **opt-in** Firebase Analytics. Konum ya da kişi verisi olmadan yalnız ürün
+olayları: kayıt tamamlandı, ilk arkadaş eklendi, buluşma oluşturuldu.
+
+### 10.6 Yedekleme: P2 · ☁️
+Blaze'de Firestore zamanlanmış dışa aktarma (Cloud Storage'a, gecelik) ya da PITR (7 gün). Spark'ta
+yönetilen yedekleme yok: el ile `gcloud firestore export` (Blaze ister). Kullanıcı sayısı artınca
+Blaze'e geçişin sebeplerinden biri.
+
+---
+
+## 11. Arka uç ve ölçekleme (maliyet hesabıyla)
+
+### 11.1 Spark sınırları ne kadar kullanıcı taşır?
+Spark günlük sınırları: 50 bin okuma, 20 bin yazma, 20 bin silme, 1 GiB depolama.
+
+**Yazma tahmini (kişi başı/gün):**
+- Hareketli 1,5 saat × (3600 / 15 sn) = 360 yazım.
+- Hareketsiz 22,5 saat × 12/saat = 270 yazım.
+- Buluşma, istek vb. ~20 yazım.
+- Toplam **≈ 650 yazım/kişi/gün**.
+
+20 bin / 650 → **≈ 30 aktif kullanıcı**.
+
+**Okuma tahmini:** her konum yazımı, o anda uygulaması **açık** olan her arkadaşa bir okuma
+demektir.
+- Varsayım: 8 arkadaş, günde toplam 1 saat açık.
+- Açıkken arkadaş başına dakikada ~2 güncelleme → 8 × 120 ≈ 1.000 okuma/kişi/gün.
+- 50 bin / 1.000 → **≈ 50 kullanıcı**.
+
+**Sonuç:** Spark, **~20–30 kişilik** bir arkadaş grubu için yeterli. Daha fazlası Blaze ister.
+
+### 11.2 Blaze maliyeti (yaklaşık; güncel fiyatlara bak)
+Firestore (tek bölge, yaklaşık):
+- 100 bin okuma ≈ 0,06 $.
+- 100 bin yazma ≈ 0,18 $.
+- 100 bin silme ≈ 0,02 $.
+- Günlük ücretsiz kota Blaze'de de sürer.
+
+**1.000 aktif kullanıcı:**
+- Yazma: 650 bin/gün ≈ 1,1 $/gün.
+- Okuma: 1 milyon/gün ≈ 0,6 $/gün.
+- Toplam **≈ 50–60 $/ay**.
+
+**10.000 kullanıcı:** ≈ 500 $/ay. Burada mimari değişmeli (§11.3).
+
+### 11.3 Ölçekte mimari evrimi: P2/P3
+1. **Konumu Realtime Database'e taşımak** (P2 · L):
+   - Sık ve küçük konum güncellemelerinde RTDB işlem başına değil, **veri miktarı** (GB) üzerinden
+     ücretlendirir. Konum gibi yüksek frekanslı küçük yazımlarda 10–50 kat ucuz.
+   - Kurallar benzer şekilde yazılabilir.
+   - Firestore profil, arkadaşlık ve buluşma için kalır.
+   - Spark'ta RTDB eşzamanlı bağlantı sınırı 100: Blaze ile birlikte düşünülmeli.
+2. **Cloud Functions** (☁️):
+   - Bildirimler (§5.1).
+   - Hesap silme temizliği (D38'deki tek yönlü arkadaşlık belgesi dahil).
+   - Davetlilerin arkadaş olması denetimi (D40'ta yapılamayan).
+   - Rehber eşleştirme (§5.11), sayaçlar.
+3. **Bölge:** kullanıcılar Türkiye'de → `europe-west1` (Belçika) ya da `europe-west3` (Frankfurt)
+   gecikme ve GDPR için iyi. Firestore konumu proje oluşturulurken seçilir, **sonradan
+   değişmez**.
+4. Konum güncellemelerini kendi WebSocket sunucunla dağıtmak (Zenly'nin yaptığı gibi) ancak
+   100 bin+ kullanıcıda anlamlı (XL).
+
+---
+
+## 12. Kod ve mimari bakımı
+
+### 12.1 Bilinen küçük borçlar: P2 · S
+- `buildTheme()` sabit renkler kullanıyor → tema belirteçlerine (§4.2).
+- Profil kurulumunda isim sınırı (60) arayüzde de uygulanmalı (`maxLength`). Buluşma başlığı da
+  80 ile (kurallarla aynı, D40).
+- Kayıtta şifre kuralı 6 → 8 (§2.3).
+- `AppUser.initials` emoji/birleşik karakterlerde `characters` paketiyle daha doğru olur.
+
+### 12.2 Demo kodunu üretimden ayırma: P1 · S
+- Bugün `DemoWorld`, seed JSON'u ve `fake_cloud_firestore` her derlemede var. Mock modu
+  `BACKEND=mock` ile seçiliyor.
+- Üretimde ayrı giriş noktası (`lib/main_prod.dart`) ve yalnız Firebase arka ucu kullanılır.
+  `fake_cloud_firestore` yalnız demo giriş noktasından içe aktarılır; Dart'ın "tree shaking"i onu
+  üretimden atar.
+- Yararları: daha küçük APK, daha küçük saldırı yüzeyi, yanlışlıkla mock modda yayın riski yok.
+
+### 12.3 Yapı: P3
+- Riverpod düzeni iyi.
+- Büyüyünce:
+  - Özellik klasörlerinde `data/ domain/ ui/` ayrımı.
+  - `freezed` ile değişmez modeller.
+  - Daha sıkı lint seti (`very_good_analysis`).
+
+---
+
+## 13. Önerilen sıra (sprintler)
+
+| Sprint | Süre | İçerik | Sonuç |
+|---|---|---|---|
+| **0** ✅ | bu gece | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
+| **1: Mağaza temeli** | 1–2 hafta | Gizlilik politikası + açık rıza (§3.1–3.2) · yaş onayı (§3.7) · App Check + API anahtarı kısıtlama (§2.1–2.2) · şifre sıfırlama + politika (§2.3) · demo kodunu ayırma (§12.2) · simge + açılış ekranı (§4.8) · Crashlytics (§2.10) · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
+| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2) · koyu mod (§4.3) · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
+| **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · engelle/şikâyet + hız sınırı (§2.4) · ORS vekil (§2.5) · TTL (§3.3) · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
+| **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
+| **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
+
+---
+
+## 14. Senin yapman gerekenler
+
+Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
+
+1. **Firebase projesi** (`europe-west` bölgesiyle):
+   - README §5 adımları.
+   - Kuralları yükle (`npx firebase deploy --only firestore:rules`).
+   - Şifre politikası, SMS bölge politikası (§2.3).
+   - App Check kaydı, API anahtarı kısıtlaması (§2.1–2.2).
+2. **Gizlilik politikası metni** için son okuma; istersen bir avukata gösterme (taslağı ben
+   hazırlarım).
+3. **Google Play Console** hesabı (25 $) ve **12 kişilik test grubu**. Arkadaşlarını şimdiden
+   topla (14 gün sürüyor).
+4. (İsteğe bağlı) **Alan adı** (ör. `arkada.app`): davet bağlantıları ve gizlilik sayfası için. Yoksa
+   GitHub Pages yeter.
+5. (İleride) Blaze planı + **bütçe uyarısı**: bildirimler ve büyüme için.
+6. (İleride) Apple Developer hesabı (99 $/yıl): iPhone yayını.

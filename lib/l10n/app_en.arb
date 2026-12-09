@@ -210,5 +210,33 @@
   },
   "backgroundActive": "Background sharing active",
   "about": "About",
-  "mapAttribution": "Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors"
+  "mapAttribution": "Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors",
+  "deleteAccount": "Delete my account",
+  "deleteAccountDesc": "Permanently deletes your profile, location, friendships and meetups.",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmBody": "Your profile, last location, friendships (on both sides), friend requests and the meetups you created will be permanently deleted, and you will leave the meetups you were invited to. This cannot be undone.",
+  "deleteAccountConfirmBtn": "Delete permanently",
+  "deletingAccount": "Deleting your account…",
+  "accountDeleted": "Your account has been deleted.",
+  "deleteAccountReauthTitle": "Sign in again first",
+  "deleteAccountReauthBody": "For your security, you must have signed in within the last few minutes to delete your account. Sign out, sign back in and tap “Delete my account” again.",
+  "deleteAccountFailed": "Your account could not be deleted: {message}",
+  "@deleteAccountFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "emailNotVerified": "Email not verified: friends can't find you by email yet.",
+  "sendVerification": "Send link",
+  "verificationSent": "Verification email sent to {email}.",
+  "@verificationSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "iVerified": "I verified",
+  "emailVerifiedNow": "Email verified. Friends can now find you.",
+  "stillNotVerified": "Not verified yet. Tap the link in the email first.",
+  "searchPrivacyNote": "Only people who know your exact email or phone number can find you.",
+  "noConnection": "no internet connection"
 }

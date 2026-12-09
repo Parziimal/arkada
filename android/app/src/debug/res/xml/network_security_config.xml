@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YALNIZ DEBUG derlemesi (DECISIONS D39): gerçek telefon, yerel ağdaki
+     bilgisayarda çalışan Firebase Emulator'e (EMULATOR_HOST=192.168.x.x)
+     şifresiz bağlanabilsin. Release derlemesi src/main'deki sıkı dosyayı kullanır. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

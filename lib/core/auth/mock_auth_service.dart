@@ -46,10 +46,18 @@ class MockAuthService implements AuthService {
     if (acc == null || acc.password != password) {
       throw AuthFailure('invalid-credentials');
     }
-    final u = AuthUser(uid: acc.uid, email: acc.email, phone: acc.phone);
+    final u = _user(acc);
     _set(u);
     return u;
   }
+
+  /// Demo hesaplarında e-posta doğrulanmış sayılır.
+  AuthUser _user(_Account acc, {String? phone}) => AuthUser(
+        uid: acc.uid,
+        email: acc.email,
+        phone: phone ?? acc.phone,
+        emailVerified: acc.email != null,
+      );
 
   @override
   Future<AuthUser> registerWithEmail(String email, String password) async {
@@ -59,7 +67,7 @@ class MockAuthService implements AuthService {
     if (password.length < 6) throw AuthFailure('weak-password');
     final uid = 'local-${_nextId++}';
     addAccount(uid: uid, email: key, password: password);
-    final u = AuthUser(uid: uid, email: key);
+    final u = _user(_accounts[key]!);
     _set(u);
     return u;
   }
@@ -80,7 +88,7 @@ class MockAuthService implements AuthService {
           addAccount(uid: 'local-${_nextId++}', phone: phone);
           acc = _accounts[phone]!;
         }
-        final u = AuthUser(uid: acc.uid, email: acc.email, phone: phone);
+        final u = _user(acc, phone: phone);
         _set(u);
         return u;
       },
@@ -90,6 +98,23 @@ class MockAuthService implements AuthService {
 
   @override
   Future<void> signOut() async => _set(null);
+
+  @override
+  Future<void> sendEmailVerification() async {}
+
+  @override
+  Future<AuthUser?> reload() async => _current;
+
+  @override
+  bool get needsRecentLoginToDelete => false;
+
+  @override
+  Future<void> deleteAccount() async {
+    final uid = _current?.uid;
+    if (uid == null) return;
+    _accounts.removeWhere((_, a) => a.uid == uid);
+    _set(null);
+  }
 }
 
 class _Account {

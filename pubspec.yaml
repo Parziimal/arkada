@@ -41,6 +41,8 @@ dependencies:
   geolocator: ^14.1.2
   flutter_riverpod: ^3.3.2
   http: ^1.6.0
+  # Arkadaş bulma anahtarı: e-posta/telefonun SHA-256 özeti (DECISIONS D37)
+  crypto: ^3.0.6
   shared_preferences: ^2.5.6
   # Release derlemede çalışması için yamalı kopya
   # (bkz. third_party/fake_cloud_firestore/ARKADA_PATCH.md)

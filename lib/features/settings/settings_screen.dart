@@ -7,6 +7,7 @@ import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/time_format.dart';
 import '../sharing/permission_flow.dart';
+import 'account_actions.dart';
 import 'language_toggle.dart';
 import 'photo_picker.dart';
 import 'visibility_screen.dart';
@@ -55,6 +56,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final me = ref.watch(myProfileProvider).value;
     final tracker = ref.watch(locationTrackerProvider);
     final backend = ref.watch(backendProvider);
+    final authUser = ref.watch(authStateProvider).value;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
@@ -75,10 +77,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     ListTile(
                       title: Text(me.displayName),
-                      subtitle: Text(me.email ?? me.phone ?? ''),
+                      // İletişim bilgisi profilde tutulmaz; oturumdan (D37).
+                      subtitle: Text(authUser?.email ?? authUser?.phone ?? ''),
                       trailing: const Icon(Icons.edit_outlined),
                       onTap: () => _editName(me.displayName),
                     ),
+                    if (authUser?.email != null && !authUser!.emailVerified)
+                      EmailVerificationTile(email: authUser.email!),
                   ],
                 ),
               ),
@@ -164,14 +169,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   leading: const Icon(Icons.logout),
                   title: Text(l.signOut),
                   onTap: () async {
-                    await ref.read(locationTrackerProvider.notifier).stop();
-                    await ref.read(authServiceProvider).signOut();
+                    await signOutAndForgetLocation(ref);
                     if (context.mounted) {
                       Navigator.of(context).popUntil((r) => r.isFirst);
                     }
                   },
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('delete-account'),
+              leading: Icon(
+                Icons.delete_forever_outlined,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                l.deleteAccount,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              subtitle: Text(l.deleteAccountDesc),
+              onTap: () => confirmAndDeleteAccount(context, ref),
             ),
           ),
         ],

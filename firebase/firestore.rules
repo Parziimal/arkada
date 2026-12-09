@@ -1,8 +1,15 @@
 rules_version = '2';
 
 // Arkada güvenlik kuralları
-// Temel ilke: konum SADECE karşılıklı onaylı arkadaşlar arasında ve sahibi
-// o arkadaşla paylaşımı açık tuttuğu sürece okunabilir.
+// Temel ilkeler:
+// - Konum SADECE karşılıklı onaylı arkadaşlar arasında ve sahibi o arkadaşla
+//   paylaşımı açık tuttuğu sürece okunabilir.
+// - Profiller uid ile tek tek okunur; koleksiyon listelenemez/sorgulanamaz.
+//   E-posta ve telefon profilde TUTULMAZ (D37).
+// - Arkadaş bulma: lookup/{anahtar} = { uid }. Anahtar e-postanın/telefonun
+//   SHA-256 özetidir ve yalnızca Firebase Auth'ta DOĞRULANMIŞ e-posta/telefonun
+//   sahibi tarafından yazılabilir (taklit edilemez). Listelenemez (D37).
+// - Kullanıcı kendi verisinin tamamını silebilir (hesabı silme, D38).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -12,10 +19,6 @@ service cloud.firestore {
 
     function me() {
       return request.auth.uid;
-    }
-
-    function docPath(path) {
-      return /databases/$(database)/documents/$(path);
     }
 
     function friendDoc(owner, other) {
@@ -32,22 +35,62 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/friendRequests/$(from + '_' + to));
     }
 
+    function validLatLng(d) {
+      return d.lat is number && d.lng is number
+        && d.lat >= -90 && d.lat <= 90
+        && d.lng >= -180 && d.lng <= 180;
+    }
+
+    function optionalNumber(d, key) {
+      return !(key in d) || d[key] is number;
+    }
+
+    function shortString(s, max) {
+      return s is string && s.size() <= max;
+    }
+
+    // ---- Arkadaş bulma anahtarları (uygulamadaki contact_lookup.dart ile aynı) ----
+    // e_<sha256(küçük harf e-posta)> — sadece doğrulanmış e-posta
+    function emailLookupKey() {
+      return request.auth.token.get('email_verified', false) == true
+          && request.auth.token.get('email', null) is string
+        ? 'e_' + hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+        : '-';
+    }
+
+    // p_<sha256(E.164 telefon)> — Firebase telefon girişi SMS ile doğrular
+    function phoneLookupKey() {
+      return request.auth.token.get('phone_number', null) is string
+        ? 'p_' + hashing.sha256(request.auth.token.phone_number).toHexString().lower()
+        : '-';
+    }
+
     // ---------------- Profiller ----------------
     match /users/{uid} {
-      // Arkadaş bulmak için (e-posta/telefon araması) giriş yapmış herkes okuyabilir.
-      // Profilde konum YOKTUR.
-      allow read: if signedIn();
+      // uid bilinirse okunur (arkadaş listesi, istekler, buluşmalar). Profilde
+      // konum, e-posta, telefon YOKTUR. Listeleme/sorgu kapalı: kullanıcılar
+      // toplu olarak çekilemez.
+      allow get: if signedIn();
+      allow list: if false;
+
       allow create, update: if signedIn() && me() == uid
         && request.resource.data.keys().hasOnly([
-          'displayName', 'displayNameLower', 'email', 'phone', 'photo',
-          'emoji', 'color', 'ghost'
+          'displayName', 'displayNameLower', 'photo', 'emoji', 'color', 'ghost'
         ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
         && request.resource.data.displayName.size() <= 60
+        && (!('displayNameLower' in request.resource.data)
+            || shortString(request.resource.data.displayNameLower, 60))
         && (!('photo' in request.resource.data)
-            || request.resource.data.photo.size() < 300000);
-      allow delete: if false;
+            || shortString(request.resource.data.photo, 300000))
+        && (!('emoji' in request.resource.data)
+            || shortString(request.resource.data.emoji, 32))
+        && (!('color' in request.resource.data) || request.resource.data.color is int)
+        && (!('ghost' in request.resource.data) || request.resource.data.ghost is bool);
+
+      // Hesabı silme: kişi kendi profilini silebilir.
+      allow delete: if signedIn() && me() == uid;
 
       // ------------- Arkadaşlıklar -------------
       // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu.
@@ -77,17 +120,38 @@ service cloud.firestore {
       }
     }
 
+    // ---------------- Arkadaş bulma (e-posta / telefon özeti → uid) ----------------
+    match /lookup/{key} {
+      // Tam anahtar bilinirse okunur (arama); liste/sorgu kapalı.
+      allow get: if signedIn();
+      allow list: if false;
+
+      // Sadece kendi doğrulanmış e-postanın/telefonunun anahtarına, kendi uid'ini.
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == me()
+        && (key == emailLookupKey() || key == phoneLookupKey());
+
+      // Kendini aranamaz yapma / hesabı silme
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
     // ---------------- Arkadaşlık istekleri ----------------
     match /friendRequests/{rid} {
       allow read: if signedIn()
         && (resource.data.from == me() || resource.data.to == me());
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'createdAt'])
         && request.resource.data.from == me()
         && request.resource.data.to is string
         && request.resource.data.to != me()
         && rid == me() + '_' + request.resource.data.to
-        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'createdAt'])
+        && shortString(request.resource.data.fromName, 60)
+        && (!('toName' in request.resource.data) || shortString(request.resource.data.toName, 60))
+        && request.resource.data.createdAt == request.time
+        // Var olmayan hesaba istek gönderilmez.
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
         && !exists(friendDoc(me(), request.resource.data.to));
 
       // Reddet / geri çek / kabul sonrası temizle
@@ -103,13 +167,13 @@ service cloud.firestore {
 
       allow create, update: if signedIn() && me() == uid
         && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt'])
-        && request.resource.data.lat is number
-        && request.resource.data.lng is number
-        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
-        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && validLatLng(request.resource.data)
+        && optionalNumber(request.resource.data, 'accuracy')
+        && optionalNumber(request.resource.data, 'heading')
+        && optionalNumber(request.resource.data, 'speed')
         && request.resource.data.updatedAt is timestamp;
 
-      // Hayalet mod: konum belgesi silinir.
+      // Hayalet mod / çıkış / hesabı silme: konum belgesi silinir.
       allow delete: if signedIn() && me() == uid;
     }
 
@@ -118,21 +182,44 @@ service cloud.firestore {
       allow read: if signedIn() && me() in resource.data.invitees;
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'ownerName', 'title', 'lat', 'lng', 'createdAt', 'expiresAt',
+          'active', 'invitees', 'participants', 'progress'
+        ])
         && request.resource.data.ownerId == me()
-        && me() in request.resource.data.invitees
+        && shortString(request.resource.data.ownerName, 60)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 80
+        && validLatLng(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(7, 'd')
+        && request.resource.data.active == true
         && request.resource.data.invitees is list
         && request.resource.data.invitees.size() <= 20
-        && request.resource.data.active == true
-        && request.resource.data.lat is number
-        && request.resource.data.lng is number
-        && request.resource.data.expiresAt is timestamp
-        && request.resource.data.participants[me()] == 'accepted';
+        && me() in request.resource.data.invitees
+        // Katılım durumu: her davetli için bir giriş; sadece sahibi "kabul etti",
+        // diğerleri "davetli" başlar (kimse başkası adına kabul edilmiş sayılmaz).
+        && request.resource.data.participants is map
+        && request.resource.data.participants.keys().hasOnly(request.resource.data.invitees)
+        && request.resource.data.participants.keys().hasAll(request.resource.data.invitees)
+        && request.resource.data.participants[me()] == 'accepted'
+        && request.resource.data.participants.values().removeAll(['invited']).size() == 1
+        && request.resource.data.progress is map
+        && request.resource.data.progress.size() == 0;
 
       allow update: if signedIn() && (
         // Sahibi: bitirebilir / başlık-süre değiştirebilir
         (me() == resource.data.ownerId
           && request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['active', 'title', 'expiresAt', 'progress'])
+          && request.resource.data.active is bool
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 80
+          && request.resource.data.expiresAt is timestamp
           && (!('progress' in request.resource.data.diff(resource.data).affectedKeys())
               || request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()])))
         ||
@@ -142,6 +229,18 @@ service cloud.firestore {
           && request.resource.data.participants.diff(resource.data.participants).affectedKeys().hasOnly([me()])
           && request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()])
           && request.resource.data.participants[me()] in ['invited', 'accepted', 'declined'])
+        ||
+        // Davetli buluşmadan tamamen ayrılır (hesabı silme): kendini davetliler,
+        // katılımcılar ve ETA listesinden çıkarır, başka hiçbir şeye dokunmaz.
+        (me() in resource.data.invitees
+          && me() != resource.data.ownerId
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['invitees', 'participants', 'progress'])
+          && request.resource.data.invitees == resource.data.invitees.removeAll([me()])
+          && !(me() in request.resource.data.participants)
+          && request.resource.data.participants.diff(resource.data.participants).affectedKeys().hasOnly([me()])
+          && !(me() in request.resource.data.progress)
+          && request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()]))
       );
 
       allow delete: if signedIn() && me() == resource.data.ownerId;

@@ -36,8 +36,6 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       await ref.read(userRepoProvider).saveProfile(AppUser(
             uid: widget.authUser.uid,
             displayName: name,
-            email: widget.authUser.email,
-            phone: widget.authUser.phone,
             photoBase64: _photo,
           ));
     } finally {

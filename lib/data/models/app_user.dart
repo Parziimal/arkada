@@ -1,12 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// `users/{uid}` — herkese (giriş yapmış) açık profil.
+/// `users/{uid}` — giriş yapmış herkesin uid ile okuyabildiği profil.
+///
+/// E-posta ve telefon burada TUTULMAZ (DECISIONS D37): arkadaş bulma
+/// `lookup/` koleksiyonundaki özetlerle yapılır, kendi iletişim bilgim
+/// oturumdan ([AuthUser]) okunur.
 class AppUser {
   const AppUser({
     required this.uid,
     required this.displayName,
-    this.email,
-    this.phone,
     this.photoBase64,
     this.emoji,
     this.colorValue,
@@ -14,8 +16,6 @@ class AppUser {
 
   final String uid;
   final String displayName;
-  final String? email;
-  final String? phone;
 
   /// 128 px JPEG, base64 (Storage yerine; bkz. DECISIONS D7).
   final String? photoBase64;
@@ -38,8 +38,6 @@ class AppUser {
         displayName: (data['displayName'] as String?)?.trim().isNotEmpty == true
             ? data['displayName'] as String
             : 'Kullanıcı',
-        email: data['email'] as String?,
-        phone: data['phone'] as String?,
         photoBase64: data['photo'] as String?,
         emoji: data['emoji'] as String?,
         colorValue: (data['color'] as num?)?.toInt(),
@@ -51,8 +49,6 @@ class AppUser {
   Map<String, dynamic> toMap() => {
         'displayName': displayName,
         'displayNameLower': displayName.toLowerCase(),
-        if (email != null) 'email': email!.toLowerCase(),
-        if (phone != null) 'phone': normalizePhone(phone!),
         if (photoBase64 != null) 'photo': photoBase64,
         if (emoji != null) 'emoji': emoji,
         if (colorValue != null) 'color': colorValue,
@@ -67,8 +63,6 @@ class AppUser {
       AppUser(
         uid: uid,
         displayName: displayName ?? this.displayName,
-        email: email,
-        phone: phone,
         photoBase64: photoBase64 ?? this.photoBase64,
         emoji: emoji ?? this.emoji,
         colorValue: colorValue ?? this.colorValue,

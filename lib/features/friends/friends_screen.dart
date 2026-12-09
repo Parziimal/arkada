@@ -251,6 +251,13 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             ),
             onSubmitted: (_) => _search(),
           ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 4),
+            child: Text(
+              l.searchPrivacyNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
           if (_busy) const LinearProgressIndicator(),
           if (_message != null)
             Padding(
@@ -261,7 +268,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             ListTile(
               leading: UserAvatar(user: u),
               title: Text(u.displayName),
-              subtitle: Text(u.email ?? u.phone ?? ''),
+              subtitle: Text(_query.text.trim()),
               trailing: FilledButton(
                 key: Key('send-${u.uid}'),
                 onPressed: () => _send(u),
