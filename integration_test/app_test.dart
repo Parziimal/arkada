@@ -10,14 +10,17 @@
 // Hata olursa test durmaz; hepsini toplar, sonda tek seferde raporlar.
 
 import 'dart:async';
+import 'dart:convert' show base64Encode;
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:arkada_takip/core/backend/backend.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/core/location/location_source.dart';
 import 'package:arkada_takip/core/location/upload_policy.dart';
 import 'package:arkada_takip/core/map_style/map_style.dart';
+import 'package:arkada_takip/data/models/app_user.dart';
 import 'package:arkada_takip/features/friends/friend_sheet.dart';
 import 'package:arkada_takip/features/friends/friends_screen.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
@@ -28,11 +31,14 @@ import 'package:arkada_takip/features/settings/settings_screen.dart';
 import 'package:arkada_takip/features/settings/visibility_screen.dart';
 import 'package:arkada_takip/main.dart' as app;
 import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada_takip/widgets/avatar_renderer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
+
+import 'png_decode.dart';
 
 /// Kadıköy (seed merkezi). Sahte GPS buradan başlar.
 const _start = GeoPoint(40.9876, 29.0287);
@@ -219,6 +225,80 @@ void reportCoord(WidgetTester t, String name, Finder f) {
   );
 }
 
+/// Bir PNG'yi CI günlüğüne parça parça yazar (`E2E_PNG:<ad>:<i>:<n>:<base64>`);
+/// CI betiği parçaları birleştirip dosyaya ve ekran görüntülerine ekler.
+void dumpPng(String name, Uint8List png) {
+  final b64 = base64Encode(png);
+  const chunk = 3000;
+  final n = (b64.length / chunk).ceil();
+  for (var i = 0; i < n; i++) {
+    final part = b64.substring(
+      i * chunk,
+      math.min(b64.length, (i + 1) * chunk),
+    );
+    debugPrint('E2E_PNG:$name:${i + 1}:$n:$part');
+  }
+}
+
+int _diff(List<int> p, Color c) =>
+    (p[0] - (c.r * 255).round()).abs() +
+    (p[1] - (c.g * 255).round()).abs() +
+    (p[2] - (c.b * 255).round()).abs();
+
+String _rgba(List<int> p) => 'rgba(${p.join(',')})';
+
+/// Haritada kullanılan avatar PNG'sini piksel piksel denetler: saydam köşe,
+/// beyaz kenarlık, pastel zemin, ortada emoji/baş harf, büyük siyah alan yok.
+/// (Bu hatalar emülatörde GPU'daki ekran dışı çizimden çıkmıştı.)
+void inspectAvatar(
+  Checks checks,
+  String label,
+  Uint8List png,
+  Color bg, {
+  required bool emoji,
+}) {
+  final img = decodePng(png);
+  checks.check(
+    '$label: 128×128 PNG',
+    img.width == 128 && img.height == 128,
+    '${img.width}×${img.height}',
+  );
+  const cx = 64.0, cy = 60.0, r = 50.0;
+  final corner = img.at(1, 1);
+  checks.check('$label: köşe saydam', corner[3] < 10, _rgba(corner));
+  final ring = img.at(cx - r - 3, cy);
+  checks.check(
+    '$label: beyaz kenarlık',
+    ring[3] > 235 && ring[0] > 235 && ring[1] > 235 && ring[2] > 235,
+    _rgba(ring),
+  );
+  // Yazının/emojinin üstünde kalan bir nokta.
+  final fill = img.at(cx, cy - r * 0.8);
+  checks.check(
+    '$label: pastel zemin rengi',
+    fill[3] > 245 && _diff(fill, bg) < 36,
+    '${_rgba(fill)} beklenen ${bg.toARGB32().toRadixString(16)}',
+  );
+  var black = 0, mark = 0;
+  final text = const Color(0xFF5B4B63);
+  for (var y = 0; y < img.height; y++) {
+    for (var x = 0; x < img.width; x++) {
+      final p = img.at(x, y);
+      if (p[3] > 200 && p[0] < 50 && p[1] < 50 && p[2] < 50) black++;
+      final d = math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+      if (d < r * 0.6 && p[3] > 200) {
+        if (emoji ? _diff(p, bg) > 60 : _diff(p, text) < 70) mark++;
+      }
+    }
+  }
+  checks.check('$label: siyah leke yok', black < 40, 'siyah piksel=$black');
+  checks.check(
+    emoji ? '$label: emoji çizildi' : '$label: baş harfler çizildi',
+    mark > (emoji ? 150 : 80),
+    'piksel=$mark',
+  );
+}
+
 /// Bir test bölümünü çalıştırır. Beklenmeyen bir hata (ör. düğme bulunamadı)
 /// kaydedilir ve sonraki bölümler yine denenir: tek bir sorun raporun geri
 /// kalanını kaybettirmesin. Her bölümden sonra ana harita ekranına dönülür.
@@ -362,6 +442,75 @@ void main() {
         ),
       );
       await checkpoint(tester, '02_map_normal');
+
+      await section(tester, checks, 'avatar görseli', () async {
+        // ------------------------------------------ avatar PNG'si (cihazda çizilen)
+        const flower = AppUser(
+          uid: 'u_e2e_avatar',
+          displayName: 'Test Kişi',
+          emoji: '🌸',
+          colorValue: 0xFFA8DADC,
+        );
+        const initials = AppUser(
+          uid: 'u_e2e_initials',
+          displayName: 'Test Kişi',
+          colorValue: 0xFFFFB5A7,
+        );
+        final a = await AvatarRenderer.render(flower);
+        dumpPng('avatar_emoji', a);
+        inspectAvatar(
+          checks,
+          'avatar (emoji)',
+          a,
+          const Color(0xFFA8DADC),
+          emoji: true,
+        );
+        final b = await AvatarRenderer.render(initials, highlight: false);
+        dumpPng('avatar_initials', b);
+        inspectAvatar(
+          checks,
+          'avatar (baş harf)',
+          b,
+          const Color(0xFFFFB5A7),
+          emoji: false,
+        );
+        final me = await AvatarRenderer.render(flower, highlight: true);
+        dumpPng('avatar_me', me);
+        final ring = decodePng(me).at(64 - 53, 60);
+        checks.check(
+          'avatar (ben): pembe kenarlık',
+          ring[3] > 235 && _diff(ring, const Color(0xFFFF8FAB)) < 40,
+          _rgba(ring),
+        );
+        final stale = await AvatarRenderer.render(flower, faded: true);
+        dumpPng('avatar_faded', stale);
+        final pin = await AvatarRenderer.renderMeetupPin();
+        dumpPng('meetup_pin', pin);
+        final pimg = decodePng(pin);
+        final pink = pimg.at(64 - 34, 52);
+        final white = pimg.at(64 - 24, 52);
+        checks.check(
+          'buluşma iğnesi: pembe damla + beyaz daire',
+          pink[3] > 235 &&
+              _diff(pink, const Color(0xFFFF8FAB)) < 40 &&
+              white[3] > 235 &&
+              white[0] > 235 &&
+              white[1] > 235 &&
+              white[2] > 235,
+          'pembe=${_rgba(pink)} beyaz=${_rgba(white)}',
+        );
+        // Bilgi için: aynı avatarın Flutter GPU (Picture.toImage) ile çizimi.
+        // Bazı GPU'larda bozuk çıktığı için uygulama Android'de yerel çizimi
+        // kullanıyor; burada yalnızca karşılaştırma görseli olarak kaydedilir.
+        try {
+          final g = await AvatarRenderer.renderInDart(
+            flower,
+          ).timeout(const Duration(seconds: 10));
+          dumpPng('avatar_gpu_reference', g);
+        } catch (e) {
+          debugPrint('E2E_WARN: GPU avatar reference failed: $e');
+        }
+      });
 
       await section(tester, checks, 'canlı hareket', () async {
         // ------------------------------------------------- canlı hareket (botlar)

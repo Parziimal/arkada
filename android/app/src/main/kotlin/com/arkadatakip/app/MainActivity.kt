@@ -19,6 +19,29 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Harita avatarları CPU'da çizilir (bkz. AvatarPainter).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arkada/avatar")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "avatar" -> result.success(
+                            AvatarPainter.avatar(
+                                sizePx = call.argument<Int>("size") ?: 128,
+                                background = (call.argument<Number>("color") ?: 0xFFFFB5A7).toInt(),
+                                text = call.argument<String>("text") ?: "",
+                                isEmoji = call.argument<Boolean>("emoji") ?: false,
+                                photo = call.argument<ByteArray>("photo"),
+                                highlight = call.argument<Boolean>("highlight") ?: false,
+                                faded = call.argument<Boolean>("faded") ?: false,
+                            ),
+                        )
+                        "pin" -> result.success(AvatarPainter.pin(call.argument<Int>("size") ?: 128))
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("avatar", e.message, null)
+                }
+            }
     }
 
     // Android 13+: arka planda konum paylaşılırken çıkan kalıcı bildirim

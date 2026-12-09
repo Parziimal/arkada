@@ -1,8 +1,10 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/models/app_user.dart';
 
@@ -30,10 +32,51 @@ Color avatarColor(AppUser u) =>
 
 /// Haritada kullanılacak yuvarlak avatar PNG'si üretir:
 /// beyaz kenarlık + yumuşak gölge + fotoğraf / emoji / baş harfler.
+///
+/// Android'de PNG, yerel tarafta CPU ile çizilir (MainActivity → AvatarPainter):
+/// Flutter'ın GPU'daki ekran dışı çizimi (Picture.toImage) bazı GPU'larda yarı
+/// saydam boyaları bozuyordu (emülatörde avatar beyaz daire + siyah halka
+/// çıktı). Yerel kanal yoksa (testler, iOS) aynı görünüm Dart'ta çizilir.
 class AvatarRenderer {
   static const double size = 128;
+  static const _native = MethodChannel('arkada/avatar');
+
+  /// Testlerde yerel çizimi kapatmak için.
+  @visibleForTesting
+  static bool useNative = true;
+
+  static bool get _nativeAvailable => useNative && !kIsWeb && Platform.isAndroid;
 
   static Future<Uint8List> render(
+    AppUser user, {
+    bool faded = false,
+    bool highlight = false,
+  }) async {
+    if (_nativeAvailable) {
+      try {
+        final photo = (user.photoBase64?.isNotEmpty ?? false)
+            ? base64Decode(user.photoBase64!)
+            : null;
+        final hasEmoji = user.emoji?.isNotEmpty ?? false;
+        final png = await _native.invokeMethod<Uint8List>('avatar', {
+          'size': size.toInt(),
+          'color': avatarColor(user).toARGB32(),
+          'text': hasEmoji ? user.emoji! : user.initials,
+          'emoji': hasEmoji,
+          'photo': photo,
+          'highlight': highlight,
+          'faded': faded,
+        });
+        if (png != null && png.isNotEmpty) return png;
+      } catch (_) {
+        // Yerel çizim yoksa Dart'a düş.
+      }
+    }
+    return renderInDart(user, faded: faded, highlight: highlight);
+  }
+
+  /// Dart (Flutter Canvas) ile çizim: iOS, testler ve yedek yol.
+  static Future<Uint8List> renderInDart(
     AppUser user, {
     bool faded = false,
     bool highlight = false,
@@ -139,6 +182,16 @@ class AvatarRenderer {
 
   /// Buluşma pini: yuvarlak pastel damla + emoji.
   static Future<Uint8List> renderMeetupPin() async {
+    if (_nativeAvailable) {
+      try {
+        final png = await _native.invokeMethod<Uint8List>('pin', {'size': size.toInt()});
+        if (png != null && png.isNotEmpty) return png;
+      } catch (_) {}
+    }
+    return renderMeetupPinInDart();
+  }
+
+  static Future<Uint8List> renderMeetupPinInDart() async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const s = size;

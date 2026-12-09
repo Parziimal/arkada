@@ -102,6 +102,20 @@ run_flutter_test() {
         probe "$n" "$pkg" ;;
       *E2E_ACTION:home*)
         background_trip "$prefix" "$pkg" & ;;
+      *E2E_PNG:*)
+        # Cihazda üretilen bir PNG (avatar vb.), parça parça: ad:i:n:base64
+        IFS=: read -r n i total chunk <<< "${line##*E2E_PNG:}"
+        n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
+        mkdir -p "$OUT/avatars"
+        [ "$i" = 1 ] && : > "$OUT/avatars/$prefix$n.b64"
+        printf '%s' "$chunk" | tr -cd 'A-Za-z0-9+/=' >> "$OUT/avatars/$prefix$n.b64"
+        if [ "$i" = "$total" ]; then
+          base64 -d "$OUT/avatars/$prefix$n.b64" > "$OUT/avatars/$prefix$n.png" 2>/dev/null || true
+          rm -f "$OUT/avatars/$prefix$n.b64"
+          # Önizleme: gri zemin üzerinde 3 kat büyütülmüş (saydamlık görünsün)
+          convert "$OUT/avatars/$prefix$n.png" -background '#9e9e9e' -flatten \
+            -filter point -resize 300% "$OUT/shots/${prefix}png_$n.png" 2>/dev/null || true
+        fi ;;
     esac
   done
   return "${PIPESTATUS[0]}"
