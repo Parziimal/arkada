@@ -13,7 +13,9 @@ UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 d = json.load(sys.stdin)["devices"]
 c = [(k, x) for k, v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")]
-c.sort(key=lambda kx: kx[0])
+# En yeni iOS sürümü; o sürümde iPhone SE (375x667, küçük ekran) yerine
+# güncel boyutlu bir iPhone tercih edilir.
+c.sort(key=lambda kx: (kx[0], "SE" not in kx[1]["name"]))
 print(c[-1][1]["udid"] if c else "")')
 if [ -z "$UDID" ]; then
   echo "- ❌ iPhone simülatörü bulunamadı" >> "$REPORT"; exit 1

@@ -40,6 +40,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @visibleForTesting
   MapLayers? get debugLayers => _layers;
 
+  /// Entegrasyon testi için: haritaya uzun basmanın yaptığını yapar. iOS'ta
+  /// test sürücüsünün dokunuşları yerel haritaya ulaşmıyor (UIKit'e gerçek
+  /// dokunuş gerekir); orada akışın devamı bununla sınanır.
+  @visibleForTesting
+  Future<void> debugLongPress(math.Point<double> point, LatLng latLng) =>
+      _onLongPress(point, latLng);
+
   @override
   void initState() {
     super.initState();

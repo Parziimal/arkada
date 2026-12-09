@@ -3,19 +3,25 @@
 Gerçekten çözülemeyen ya da bu ortamda doğrulanamayan konular. Her birinin yanında kurulan
 geçici çözüm (varsa) yazıyor.
 
-## 1. Arayüz gerçek cihazda/emülatörde görsel olarak denenmedi
-- **Neden:** Bulut ortamında Android emülatörü (KVM) yok; `tiles.openfreemap.org` bu ortamın ağından
-  erişilemiyor, yani harita stilini tarayıcıda da render edemedim.
-- **Yapılan:** `flutter analyze` temiz, 41 Dart testi (widget testleri dahil) ve 20 Firestore kural testi
-  geçiyor, APK derleniyor. Stil JSON'u testte doğrulanıyor (geçerli JSON, benzersiz katmanlar, 3D bina
-  katmanı, varsayılan yükseklik).
-- **Senden:** APK'yı telefona kurup haritanın renklerine, 3D binalara ve avatarlara bakman lazım.
-  Görsel bir sorun olursa `lib/core/map_style/map_style.dart` içindeki `PastelPalette` tek yerden ayarlanıyor.
+## 1. Testler gerçek telefonda değil, Android emülatöründe
+- **Durum:** Bulut ortamında KVM olmadığı için emülatör GitHub Actions'ta açılıyor (Android 14).
+  Her push'ta uygulama orada gerçekten kurulup kullanılıyor: kurulum/güncelleme, gerçek izin
+  pencereleri, gerçek GPS, haritanın ekranda çizildiği (ekran görüntüsünün piksel analizi),
+  avatarlar, 3B binalar, navigasyon, buluşmalar, gerçek dokunuş/uzun basma, arka planda paylaşım,
+  arka plandan dönüş (README > Testler). Ekran görüntüleri her çalıştırmanın artifact'ında.
+- **Kalan risk:** Üreticiye özel pil tasarrufu (Xiaomi, Huawei, Samsung vb.) arka planda paylaşımı
+  durdurabilir; telefonda uygulamayı pil kısıtlamasından muaf tutmak gerekir. Emülatörün GPU'su
+  yazılımsal: gerçek telefonda renkler aynı, akıcılık daha iyi olmalı. Görsel bir ayar gerekirse
+  `lib/core/map_style/map_style.dart` içindeki `PastelPalette` tek yerden değişir.
 
-## 2. iOS derlemesi yapılamadı
-- **Neden:** iOS derlemesi için macOS + Xcode + CocoaPods gerekiyor.
-- **Yapılan:** iOS kodu ve ayarları hazır: Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`,
-  bundle id `com.arkadatakip.app`, Podfile `platform :ios, '15.0'`.
+## 2. iOS: simülatörde derleniyor; gerçek iPhone için imza gerekiyor
+- **Yapılan:** CI'daki iOS işi (macOS) uygulamayı iPhone simülatörü için derleyip uçtan uca testi
+  çalıştırıyor (commit mesajında `[ios]` ile; macOS dakikaları pahalı olduğu için her push'ta değil).
+  Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`, bundle id
+  `com.arkadatakip.app`, Podfile `platform :ios, '15.0'`.
+- **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
+  Capabilities) gerekiyor. iOS'ta test sürücüsünün dokunuşları yerel haritaya (UIKit) ulaşmadığı
+  için haritaya dokunma/uzun basma iOS'ta elle denenmeli (akışın geri kalanı testte).
 
 ## 3. Telefonla giriş (SMS) gerçek Firebase'de ek kurulum istiyor
 - **mock modu:** Kod her zaman `123456`.

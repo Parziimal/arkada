@@ -235,17 +235,22 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    MapLibre'ye "ekranda hangi katmandan kaç öğe çizili" diye sorarak vektör karoları, yazıları,
    avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
    *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma,
-   hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener.
+   hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener. Haritaya
+   dokunma ve uzun basma `adb shell input` ile gerçek Android dokunuşlarıdır. Sonda uygulamayı
+   arka plana alıp geri getirir ve haritanın yeniden çizildiğini doğrular.
 4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, demo hesabıyla
    girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
-   servisini, bildirimi, arka planda paylaşımı ve çökme olmadığını doğrular.
+   servisini, bildirimi, arka planda paylaşımı, arka plandan dönünce haritanın yeniden
+   çizildiğini ve çökme olmadığını doğrular.
 
 **firebase:** 3. adımdaki bütün akışlar Firebase Emulator Suite'e karşı (gerçek Firebase
 SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
 
-Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main / e2e-results-firebase**
-artifact'larında ekran görüntüleri. Aynı rapor ve ekran görüntüleri iş loguna da yazılır
-(`scripts/ci/extract_from_log.py` ile geri çıkarılabilir).
+İki iş emülatörü iki farklı yazılımsal GPU moduyla açar (`swangle` ve `swiftshader_indirect`,
+bkz. DECISIONS D32). Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main /
+e2e-results-firebase** artifact'larında ekran görüntüleri. Aynı rapor ve ekran görüntüleri iş
+loguna da yazılır (`scripts/ci/extract_from_log.py` ile geri çıkarılabilir). Bütün işler geçerse
+CI, test edilen APK'yı **Releases → Arkada Demo — son doğrulanmış sürüm** olarak yayınlar.
 
 ## 8. Demo senaryosu
 
@@ -282,12 +287,17 @@ Mock modda *Demo* hesabıyla gir:
 - Pastel MapLibre stili (OpenFreeMap), 2D ve 3D (fill-extrusion, OSM yükseklik/kat verisi, verisi yoksa 6 m)
 - TR / EN arayüz, uygulama içinden değiştirilebilir
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
-- `flutter analyze` temiz, 41 Dart testi, 20 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 44 Dart testi, 20 kural testi, Android APK derleniyor
+- Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
+  haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
+  hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında
 
 ### ⚠️ Eksik / doğrulanmadı (ayrıntılar [BLOCKERS.md](BLOCKERS.md))
-- Arayüz bu ortamda gerçek cihazda/emülatörde **görsel olarak** denenemedi (Android emülatörü yoktu, harita
-  karolarına erişim kapalıydı). İlk denemede renk/ölçü ayarı gerekebilir.
-- iOS derlemesi Mac gerektiriyor (kod ve ayarlar hazır).
+- Testler gerçek telefonda değil, Android 14 emülatöründe koşuyor. Üreticiye özel pil tasarrufu
+  (Xiaomi, Samsung vb.) arka planda paylaşımı durdurabilir: telefonda uygulamayı pil
+  kısıtlamasından muaf tut.
+- iOS: CI'da simülatörde derlenip test ediliyor (bkz. [iOS](#10-ios)); gerçek iPhone'a kurmak için
+  Apple geliştirici hesabıyla imzalama gerekiyor.
 - Uygulama görev listesinden kaydırılıp kapatılınca paylaşım durur.
 - Sesli navigasyon yok. Talimat metni sadece ORS anahtarı varken gösterilir.
 - Çevrimdışı harita: yapı hazır, Türkiye PMTiles dosyası gömülü değil.
@@ -296,7 +306,11 @@ Mock modda *Demo* hesabıyla gir:
 
 ## 10. iOS
 
-iOS kodu hazır ama **Mac olmadan derlenemez**. Mac'te:
+iOS derlemesi için Mac gerekir. GitHub Actions'taki **iOS simulator** işi (macOS makinesi) commit
+mesajında `[ios]` geçtiğinde ya da elle başlatıldığında uygulamayı iPhone simülatörü için derler ve
+uçtan uca testi orada çalıştırır ([scripts/ci/ios_e2e.sh](scripts/ci/ios_e2e.sh)). iOS'ta test
+sürücüsünün dokunuşları yerel haritaya ulaşmadığı için haritaya dokunma/uzun basma orada elle
+denenmeli. Kendi Mac'inde:
 
 ```bash
 flutter pub get
