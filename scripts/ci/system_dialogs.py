@@ -10,6 +10,7 @@ uiautomator ile ekrana bakar ve yalnızca izin denetleyicisinin
   - konum diyaloğu        → "While using the app"
   - arka plan ayar sayfası → "Allow all the time", sonra GERİ
   - bildirim diyaloğu     → "Allow"
+  - "... isn't responding" (yavaş emülatörde sistem ANR penceresi) → "Wait"
 Her dokunuştan önce ekran görüntüsü alır, ne yaptığını system_dialogs.txt'ye yazar.
 """
 import os
@@ -53,11 +54,28 @@ def dump():
     return adb('exec-out', 'cat', '/sdcard/sys_ui.xml').stdout.decode('utf-8', 'replace')
 
 
+def bounds_center(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
+    if not m:
+        return None
+    x1, y1, x2, y2 = map(int, m.groups())
+    if x2 <= x1 or y2 <= y1:
+        return None
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
 def find(xml):
     try:
         root = ET.fromstring(xml)
     except ET.ParseError:
         return None
+    # Aşırı yüklü emülatörde "System UI isn't responding" penceresi izin
+    # penceresinin önüne geçip akışı kilitleyebiliyor: "Wait" ile kapat.
+    for n in root.iter('node'):
+        if (n.get('resource-id') or '').endswith('aerr_wait'):
+            c = bounds_center(n)
+            if c:
+                return 'anr_wait', c[0], c[1], False, False, n.get('package') or ''
     for name, texts, ids, back in RULES:
         for n in root.iter('node'):
             pkg = n.get('package') or ''

@@ -148,6 +148,10 @@ adb shell settings put system screen_off_timeout 1800000 || true
 adb shell svc power stayon true || true
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard 2>/dev/null || true
+# 2 çekirdekli CI makinesinde sistem bazen "... isn't responding" penceresi açıp
+# uygulamanın ve izin pencerelerinin önüne geçiyor (Firebase Test Lab da kapatır).
+adb shell settings put global hide_error_dialogs 1 2>/dev/null || true
+adb shell settings put secure anr_show_background 0 2>/dev/null || true
 # Konum servisini aç, emülatöre Kadıköy konumunu ver (boylam enlem).
 adb shell cmd location set-location-enabled true 2>/dev/null || true
 adb shell settings put secure location_mode 3 2>/dev/null || true

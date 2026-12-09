@@ -190,8 +190,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Gradle cache
-        uses: actions/cache@v4
+      # Yalnızca geri yükle; kaydetme ısınma derlemesinden hemen sonra (aşağıda).
+      - name: Gradle cache (restore)
+        id: gradle-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.gradle/caches
@@ -266,8 +268,22 @@ jobs:
           run-id: 48170102460
           github-token: ${{ github.token }}
       # Gradle/Kotlin derlemesini emülatör RAM'i almadan önce yap.
+      # `flutter test` cihazda yalnızca cihazın mimarisi için derler (x86_64);
+      # ısınma derlemesi de aynısını yapsın ki emülatör açıkken Gradle neredeyse hiç
+      # çalışmasın (2 çekirdekli makinede emülatör yoksa "isn't responding" oluyordu).
       - name: Warm up debug build
-        run: flutter build apk --debug --target=integration_test/app_test.dart
+        run: flutter build apk --debug --target-platform android-x64 --target=integration_test/app_test.dart
+      # actions/cache yalnızca başarılı işin sonunda kaydeder; emülatör testi
+      # başarısız olunca önbellek hiç oluşmuyordu. Derlemeden hemen sonra kaydet.
+      - name: Gradle cache (save)
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-debug-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -278,7 +294,10 @@ jobs:
           ram-size: 2560M
           heap-size: 512M
           disk-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # swangle: SwiftShader + ANGLE (GLES → Vulkan). Eski swiftshader_indirect
+          # (emülatör 36.4.9'dan beri kullanımdan kalktı) MapLibre'nin yazı ve simge
+          # katmanlarını (avatarlar, sokak adları) hiç çizmiyordu.
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash scripts/ci/e2e.sh ${{ matrix.suite }}
       - name: Results to log + summary
