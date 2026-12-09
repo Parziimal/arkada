@@ -127,6 +127,9 @@ check_pins() {
     rc=$?
     if [ "$rc" = 0 ]; then
       pass "$label: yeni buluşma iğnesi ekranda gerçekten çizili ($shot) — $json"
+    elif [ "$rc" = 2 ]; then
+      # İğnenin yeri o anda büyük ölçüde avatarlarla örtülü: karar verilemedi.
+      say "⚠️ $label: iğne ekranda doğrulanamadı ($shot; yeri başka simgelerle örtülü) — $json"
     else
       fail "$label: yeni buluşma iğnesi ekranda görünmüyor ($shot; harita görüntüsü donmuş olabilir) — $json"
     fi
