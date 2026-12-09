@@ -41,7 +41,8 @@ geçici çözüm (varsa) yazıyor.
 
 ## 7. Üretim öncesi yapılması gerekenler
 - `android:usesCleartextTraffic="true"` kaldırılmalı/daraltılmalı (sadece emulator için gerekli).
-- Release APK debug anahtarıyla imzalı; mağaza için kendi keystore'un gerekir.
+- Demo APK, CI önbelleğinde tutulan sabit bir CI anahtarıyla imzalı (repoya girmez, 2 günde bir
+  tazelenir). Mağaza (Play Store) için kendi keystore'un gerekir: README > "Kalıcı imza anahtarı".
 - ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
 
 ## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)
