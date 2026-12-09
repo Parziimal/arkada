@@ -238,8 +238,10 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
    *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma,
    hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener. Haritaya
-   dokunma ve uzun basma `adb shell input` ile gerçek Android dokunuşlarıdır. Sonda uygulamayı
-   arka plana alıp geri getirir ve haritanın yeniden çizildiğini doğrular.
+   dokunma ve uzun basma `adb shell input` ile gerçek Android dokunuşlarıdır. Yeni buluşma
+   iğnesinin ekranda gerçekten çizildiğini ekran görüntüsünün piksel analiziyle de doğrular
+   (harita görüntüsü donarsa yakalanır, bkz. DECISIONS D36). Sonda uygulamayı arka plana alıp
+   geri getirir ve haritanın yeniden çizildiğini doğrular.
 4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, demo hesabıyla
    girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
    servisini, bildirimi, arka planda paylaşımı (1 dakikadan uzun), arka plandan dönünce

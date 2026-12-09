@@ -184,6 +184,81 @@ Future<int> count(
   List<String> layers,
 ) async => (await rendered(t, c, layers)).length;
 
+/// Bir harita öğesinin [lng, lat] konumu (sorgu sonucundan).
+List<double>? lngLatOf(Map<dynamic, dynamic> f) {
+  final coords = (f['geometry'] as Map?)?['coordinates'];
+  if (coords is List && coords.length >= 2) {
+    return [(coords[0] as num).toDouble(), (coords[1] as num).toDouble()];
+  }
+  return null;
+}
+
+/// Haritadaki bir noktanın ekrandaki yeri, fiziksel piksel (CI betiğinin
+/// ekran görüntüsünde bakacağı yer).
+Future<Offset?> screenPhysical(
+  WidgetTester t,
+  MapLibreMapController c,
+  List<double> lngLat,
+) async {
+  try {
+    final p = await c.toScreenLocation(LatLng(lngLat[1], lngLat[0]));
+    final dpr = t.view.devicePixelRatio;
+    final k = mapUnitsPerLogicalPixel(t);
+    final origin = t.getTopLeft(find.byType(MapLibreMap).first) * dpr;
+    return origin + Offset(p.x / k * dpr, p.y / k * dpr);
+  } catch (e) {
+    debugPrint('E2E_WARN: toScreenLocation failed: $e');
+    return null;
+  }
+}
+
+/// CI'a [title] başlıklı buluşma iğnesinin ekranda nereye çizilmesi
+/// gerektiğini bildirir: betik [shot] ekran görüntüsünde orada iğnenin pembe
+/// damlasını arar (scripts/ci/pin_check.py). Harita sorgusu iğneyi bulsa da
+/// ekrandaki görüntü donmuş olabilir (DECISIONS D36). Başka pembe şeylerin
+/// (kendi avatarımın halkası, diğer iğneler) ve iğneyi örtebilecek
+/// avatarların kutuları sayıma katılmasın diye ayrıca bildirilir.
+Future<void> announcePin(
+  WidgetTester t,
+  MapLibreMapController c,
+  String shot,
+  String title,
+) async {
+  if (!Platform.isAndroid) return;
+  Offset? pin;
+  final avoid = <Rect>[];
+  for (final f in await rendered(t, c, [MapLayers.meetupLayer])) {
+    final ll = lngLatOf(f);
+    final p = ll == null ? null : await screenPhysical(t, c, ll);
+    if (p == null) continue;
+    if (pin == null && '${(f['properties'] as Map?)?['title']}' == title) {
+      pin = p;
+      continue;
+    }
+    // 128 px'lik iğne görseli × 0,7; alt ortası noktada.
+    avoid.add(Rect.fromLTRB(p.dx - 46, p.dy - 92, p.dx + 46, p.dy + 2));
+  }
+  for (final f in await rendered(t, c, [MapLayers.peopleLayer])) {
+    final ll = lngLatOf(f);
+    final p = ll == null ? null : await screenPhysical(t, c, ll);
+    if (p == null) continue;
+    // 128 px'lik avatar × 0,75; alt ortası noktada.
+    avoid.add(Rect.fromLTRB(p.dx - 49, p.dy - 98, p.dx + 49, p.dy + 2));
+  }
+  if (pin == null) {
+    debugPrint('E2E_INFO: $shot: "$title" iğnesi ekranda sorgulanamadı');
+    return;
+  }
+  final box = Rect.fromLTRB(pin.dx - 40, pin.dy - 95, pin.dx + 40, pin.dy + 3);
+  for (final r in avoid.where(box.overlaps)) {
+    debugPrint(
+      'E2E_PINAVOID:$shot:${r.left.round()}:${r.top.round()}'
+      ':${r.right.round()}:${r.bottom.round()}',
+    );
+  }
+  debugPrint('E2E_PIN:$shot:${pin.dx.round()}:${pin.dy.round()}');
+}
+
 /// Haritadaki kişi avatarlarının konumları (uid → [lng, lat]).
 Future<Map<String, List<double>>> peoplePositions(
   WidgetTester t,
@@ -926,25 +1001,64 @@ void main() {
         final titleField = find.byKey(const Key('meetup-title'));
         bool titleShown() => titleField.evaluate().isNotEmpty;
         // Uzun basılacak yer boş olsun: avatarın/iğnenin üstüne uzun basmak
-        // artık onu açıyor (buluşma oluşturmuyor). Botlar dolaştığı için
+        // artık onu açıyor (buluşma oluşturmuyor). Yeni iğnenin çizileceği
+        // alan (noktanın hemen üstü) da boş olsun ki CI onu ekran görüntüsünde
+        // piksel olarak arayabilsin (announcePin). Botlar dolaştığı için
         // birkaç aday noktadan haritada boş olanı seç.
         final k = mapUnitsPerLogicalPixel(tester);
-        var at = mapCenter + const Offset(0, 90);
-        for (final o in const [
+        final dpr = tester.view.devicePixelRatio;
+        Future<bool> pointFree(Offset p) async {
+          final hit = await home.debugLayers?.hitTest(
+            math.Point(p.dx * k, p.dy * k),
+          );
+          return hit != null && hit.uid == null && hit.meetupId == null;
+        }
+
+        Future<bool> areaFree(Offset p) async {
+          if (!await pointFree(p)) return false;
+          final m = k / dpr; // fiziksel piksel → harita birimi
+          final x = p.dx * dpr, y = p.dy * dpr;
+          try {
+            final f = await c.queryRenderedFeaturesInRect(
+              Rect.fromLTRB(
+                (x - 60) * m,
+                (y - 115) * m,
+                (x + 60) * m,
+                (y + 15) * m,
+              ),
+              [MapLayers.peopleLayer, MapLayers.meetupLayer],
+              null,
+            );
+            return f.isEmpty;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        const candidates = [
           Offset(0, 90),
           Offset(0, 160),
           Offset(-100, 130),
           Offset(100, 130),
           Offset(0, 230),
-        ]) {
-          final p = mapCenter + o;
-          final hit = await home.debugLayers?.hitTest(
-            math.Point(p.dx * k, p.dy * k),
-          );
-          if (hit != null && hit.uid == null && hit.meetupId == null) {
-            at = p;
-            break;
+          Offset(-120, 220),
+          Offset(120, 220),
+        ];
+        var at = mapCenter + candidates.first;
+        var chosen = false;
+        for (final strict in const [true, false]) {
+          for (final o in candidates) {
+            final p = mapCenter + o;
+            if (strict ? await areaFree(p) : await pointFree(p)) {
+              at = p;
+              chosen = true;
+              if (!strict) {
+                debugPrint('E2E_INFO: iğnenin yeri tam boş değil: $o');
+              }
+              break;
+            }
           }
+          if (chosen) break;
         }
         var sheetOk = await adbGesture(tester, 'longpress', at, titleShown);
         var how = 'gerçek uzun basma (adb)';
@@ -1013,6 +1127,7 @@ void main() {
             }, timeout: const Duration(seconds: 20)),
             'pins=$pins [${titles.join(', ')}]',
           );
+          await announcePin(tester, c, '11_meetup_pins', 'Test buluşması');
           await checkpoint(tester, '11_meetup_pins');
         }
       });
@@ -1131,6 +1246,7 @@ void main() {
           'harita ekranı Türkçe',
           find.text('Yürüyüş').evaluate().isNotEmpty,
         );
+        await announcePin(tester, c, '16_map_tr', 'Test buluşması');
         await checkpoint(tester, '16_map_tr');
       });
 
@@ -1148,9 +1264,11 @@ void main() {
         // o anki halini göstersin.
         final binding = tester.binding as LiveTestWidgetsFlutterBinding;
         final policy = binding.framePolicy;
-        binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+        binding.framePolicy =
+            LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
         try {
-          AppLifecycleState? state() => SchedulerBinding.instance.lifecycleState;
+          AppLifecycleState? state() =>
+              SchedulerBinding.instance.lifecycleState;
           debugPrint('E2E_ACTION:resume');
           final wentBg = await waitLifecycle(
             tester,

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:maplibre_gl/maplibre_gl.dart' show MapLibreMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/backend/backend.dart';
 import 'core/config/app_config.dart';
+import 'features/map/android_map_view.dart';
 import 'state/providers.dart';
 
 Future<void> main() => runArkada();
@@ -15,13 +15,12 @@ Future<void> main() => runArkada();
 /// kaynağı verebilir; normal açılışta boştur.
 Future<void> runArkada({List<Override> overrides = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Android: harita TextureView'a çizilir ve Flutter onu doku katmanı olarak
-  // birleştirir. Varsayılan SurfaceView modunda Flutter haritayı bir "sanal
-  // ekran"da tutar ve uygulama her öne geldiğinde (izin diyaloğundan dönüş
-  // dahil) görünümü yeni bir sanal ekrana taşır; MapLibre bu taşımada
-  // çizicisini sıfırlayıp yeniden çizim bağlantısını kaybeder ve harita boş
-  // kalırdı (bkz. DECISIONS D33). İlk harita kurulmadan önce ayarlanmalı.
-  MapLibreMap.useHybridComposition = true;
+  // Android: harita gerçek bir Android görünümü olarak (Hybrid Composition)
+  // gömülür. Eski iki modda harita ya uygulama öne her geldiğinde boş
+  // kalıyordu (sanal ekran) ya da bir pencere kapanınca görüntüsü donuyordu
+  // (TextureView); bkz. DECISIONS D33, D36. İlk harita kurulmadan önce
+  // ayarlanmalı.
+  configureAndroidMapView();
   final config = AppConfig.fromEnvironment();
   final prefs = await SharedPreferences.getInstance();
   Backend backend;

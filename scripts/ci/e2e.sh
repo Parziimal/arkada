@@ -105,6 +105,37 @@ check_resume_map() {
   fi
 }
 
+# Yeni buluşma iğnesi ekran görüntüsünde GERÇEKTEN çizili mi? Harita sorgusu
+# iğneyi bulsa da ekrandaki görüntü donmuş olabilir (bkz. DECISIONS D36).
+# Test, iğnenin yerini E2E_PIN:<ekran>:x:y, sayıma katılmayacak kutuları
+# E2E_PINAVOID:<ekran>:x0:y0:x1:y1 olarak yazar. $1 log, $2 önek, $3 etiket,
+# $4 bildirilmesi zorunlu ekran (boş olabilir)
+check_pins() {
+  local log="$1" prefix="$2" label="$3" must="${4:-}" shot x y json rc seen=""
+  local -a args
+  while IFS=: read -r shot x y; do
+    seen="$seen $shot"
+    args=()
+    while IFS=: read -r ax0 ay0 ax1 ay1; do
+      args+=("--avoid=$ax0,$ay0,$ax1,$ay1")
+    done < <(grep -ao "E2E_PINAVOID:$shot:[0-9-]*:[0-9-]*:[0-9-]*:[0-9-]*" "$log" | cut -d: -f3-)
+    if [ ! -f "$OUT/shots/$prefix$shot.png" ]; then
+      fail "$label: buluşma iğnesi ekranda mı ($shot) — ekran görüntüsü yok"
+      continue
+    fi
+    json=$(python3 -I scripts/ci/pin_check.py "$OUT/shots/$prefix$shot.png" "$x" "$y" "${args[@]}" 2>&1)
+    rc=$?
+    if [ "$rc" = 0 ]; then
+      pass "$label: yeni buluşma iğnesi ekranda gerçekten çizili ($shot) — $json"
+    else
+      fail "$label: yeni buluşma iğnesi ekranda görünmüyor ($shot; harita görüntüsü donmuş olabilir) — $json"
+    fi
+  done < <(grep -ao "E2E_PIN:[A-Za-z0-9_]*:[0-9-]*:[0-9-]*" "$log" | cut -d: -f2- | awk '!s[$0]++')
+  if [ -n "$must" ] && [[ " $seen " != *" $must "* ]]; then
+    fail "$label: yeni buluşma iğnesinin ekrandaki yeri bildirilmedi ($must)"
+  fi
+}
+
 # `flutter test` (entegrasyon testi) çalıştırır ve çıktısındaki işaretleri izler:
 #  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
 #  E2E_ACTION:home → background_trip, E2E_ACTION:resume → resume_trip,
@@ -277,6 +308,8 @@ run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
 IT=$?
 report_it "$OUT/integration.log" ""
 [ -f "$OUT/shots/it_17_after_resume.png" ] && check_resume_map "$OUT/shots/it_17_after_resume.png" "Mock mod"
+# (Yalnız bu işte: firebase işinin yazılım GPU'su haritaya sembol çizmiyor.)
+check_pins "$OUT/integration.log" "it_" "Mock mod" "11_meetup_pins"
 if [ "$IT" -eq 0 ]; then pass "Akış testi (mock) geçti"; else fail "Akış testi (mock) başarısız (çıkış $IT)"; fi
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true
 adb uninstall "$APP_PKG" >/dev/null 2>&1 || true

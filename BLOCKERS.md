@@ -13,6 +13,9 @@ geçici çözüm (varsa) yazıyor.
   durdurabilir; telefonda uygulamayı pil kısıtlamasından muaf tutmak gerekir. Emülatörün GPU'su
   yazılımsal: gerçek telefonda renkler aynı, akıcılık daha iyi olmalı. Görsel bir ayar gerekirse
   `lib/core/map_style/map_style.dart` içindeki `PastelPalette` tek yerden değişir.
+- **Harita gömme modu (DECISIONS D36):** Android'de harita Hybrid Composition ile gömülü. Bir
+  telefonda haritada beklenmedik bir çizim sorunu görülürse eski modlarla derlenebilir:
+  `--dart-define=MAP_VIEW=texture` (TextureView) ya da `MAP_VIEW=virtual` (sanal ekran).
 
 ## 2. iOS: simülatörde derleniyor; gerçek iPhone için imza gerekiyor
 - **Yapılan:** CI'daki iOS işi (macOS) uygulamayı iPhone simülatörü için derleyip uçtan uca testi

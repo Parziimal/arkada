@@ -238,6 +238,8 @@ birleştiriyor, görünüm hiç taşınmıyor, MapLibre'nin çizicisi korunuyor.
 fazla GPU işi; harita ekranları için kabul edilebilir. iOS'ta etkisi yok. Doğrulama: CI'da
 hem mock akış testinde hem release APK'da "arka plana git → geri gel → ekran görüntüsünün
 piksel analizi" ve yerel haritadan yol/avatar sorgusu.
+**Güncelleme:** D36 ile yerini Hybrid Composition'a bıraktı (bu modda bir alt pencere
+kapanınca harita görüntüsü donuyordu).
 
 ### D34 — Buluşma iğnesi başlığı sığmasa da görünür (`textOptional: true`)
 Sorun (CI run 18, Firebase işi): yeni buluşma oluşturulunca haritada iki iğneden yalnız biri
@@ -270,3 +272,29 @@ dönünce yeni filtreyle kuruluyor; eski kodla başarısız oluyor). CI'daki rel
 de "arka plana geçince konum servisi sürüyor mu" diye bakıyor.
 CI'daki izin betiği de sağlamlaştırıldı: "Allow all the time" dokunuşu yavaş emülatörde
 kaybolabiliyordu; artık seçimin gerçekten yapıldığı doğrulanıyor, gerekirse yeniden dokunuluyor.
+
+### D36 — Android'de harita gerçek Hybrid Composition ile gömülüyor
+Sorun (CI run 17–20 ekran görüntüleri): D33'teki TextureView modunda (Flutter "TLHC") bir
+alt pencere kapandıktan sonra haritanın ekrandaki görüntüsü donuyordu. Örn. yeni buluşma
+oluşturulunca harita sorgusu iğneyi buluyordu ama ekranda iğne yoktu, botlar da yerinde
+sayıyordu; başka sayfaya gidip dönünce düzeliyordu. Önceki testler bunu yakalamıyordu, çünkü
+haritanın "ne çizdiğini" MapLibre'ye soruyorlardı; ekranda ne göründüğüne bakmıyorlardı.
+Seçenekler:
+1. TextureView (D33): öne dönüş sorunu yok ama pencereden sonra görüntü donuyor.
+2. Sanal ekran (eklentinin varsayılanı): iğne görünüyordu (run 16) ama öne dönüşte harita boş
+   kalıyordu (D33).
+3. **Hybrid Composition** (Flutter'ın `initExpensiveAndroidView`): MapLibre'nin SurfaceView'ı
+   gerçek bir Android görünümü olarak ekranda durur; Flutter arayüzü üstüne ayrı katmanlarda
+   çizilir. Görünüm hiçbir zaman taşınmaz ya da kopyalanmaz: ne öne dönüşte boş kalma ne de
+   pencereden sonra donma oluşabilir. Bedeli: harita ekranı açıkken Flutter arayüzünün
+   çizimi biraz daha pahalı (Google Haritalar eklentisinin de sunduğu mod).
+Seçim: 3. maplibre_gl 0.27.1 bu modu sunmadığı (`useHybridComposition` adına rağmen 1'i
+seçiyor) için `lib/features/map/android_map_view.dart`'ta eklentinin platform sınıfından
+türeyen küçük bir sınıf (`HybridCompositionMapLibre`) yalnız Android'de görünümü bu modla
+kuruyor; geri kalan her şey eklentinin kendi kodu. Yedek: `--dart-define=MAP_VIEW=texture`
+(1) ya da `virtual` (2) ile derlenebilir.
+Test: CI artık haritayı ekran görüntüsünden de doğruluyor. Test, yeni iğnenin ekranda
+nereye çizilmesi gerektiğini hesaplayıp bildiriyor (`E2E_PIN`); `scripts/ci/pin_check.py` o
+noktanın üstünde iğnenin pembe damlasını sayıyor (kendi avatarımın pembe halkası ve diğer
+iğneler sayılmıyor). Run 20'nin donmuş karesinde 0 pembe piksel buluyor (hata), düzgün karede
+~600 (geçti). "Arka plandan dönünce harita çiziliyor mu" kontrolleri de sürüyor.

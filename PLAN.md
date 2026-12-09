@@ -76,7 +76,8 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
 14. **Gerçek cihaz testleri (CI)**: Android emülatöründe kurulum/güncelleme, gerçek izin akışı,
     release APK duman testi, uçtan uca entegrasyon testi (mock + Firebase emulator modu), ekran
     görüntüleri ve piksel analizi (D28, D32); bulunan hatalar düzeltildi (D29, D31, D33, D34,
-    D35 — arka planda paylaşımın ~1 dk sonra durması dahil);
+    D35 — arka planda paylaşımın ~1 dk sonra durması dahil; D36 — pencere kapanınca harita
+    görüntüsünün donması: Android'de harita artık Hybrid Composition ile gömülü);
     doğrulanmış APK GitHub Releases'ta; isteğe bağlı iOS simülatör işi. ✅
 
 Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.
