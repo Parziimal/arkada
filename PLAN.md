@@ -71,5 +71,10 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
 10. **Firebase**: firebase.json, firestore.rules, emulator seed + simülatör scriptleri, kural testleri. ✅
 11. **Kalite**: `flutter analyze`, `flutter test`, kural testleri, `flutter build apk`. ✅
 12. **README**: kurulum, çalıştırma, anahtarlar, çalışan/eksik özellikler. ✅
+13. **Telefonda deneme düzeltmeleri**: release'de mock çökmesi (D25), "Uygulama yüklenmedi"
+    (ayrı demo kimliği + sabit imza + artan sürüm kodu, D26–D27), izin akışı iyileştirmeleri. ✅
+14. **Gerçek cihaz testleri (CI)**: Android emülatöründe kurulum/güncelleme, release APK duman
+    testi, uçtan uca entegrasyon testi (mock + Firebase emulator modu), ekran görüntüleri (D28);
+    isteğe bağlı iOS simülatör işi.
 
 Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.

@@ -1,23 +1,33 @@
 #!/usr/bin/env bash
 # Android emülatöründe her şeyi dener (CI: .github/workflows/ci.yml → "e2e" işi).
 #
-#  A) Kurulum teşhisi: telefondaki eski APK (CI #3) yüklüyken CI #5 APK'sı neden
-#     "Uygulama yüklenmedi" dedi? Yeni demo APK'sı yanına sorunsuz kuruluyor mu?
-#  B) Duman testi: kullanıcının indireceği RELEASE APK'sını kurar; gerçek GPS
-#     (geo fix) ve gerçek izinlerle açar, demo hesabıyla girer, haritanın piksel
-#     olarak çizildiğini, çökme olmadığını, arka plan servisinin çalıştığını kontrol eder.
-#  C) Entegrasyon testi (integration_test/app_test.dart): bütün akışlar.
+#  A) Kurulum: telefondaki eski APK (CI #3) yüklüyken CI #5 APK'sı neden
+#     "Uygulama yüklenmedi" dedi? Yeni demo APK'sı yanına kuruluyor mu? Bir önceki
+#     CI'ın demo APK'sının ÜSTÜNE güncelleme olarak kuruluyor mu?
+#  B) Gerçek ilk açılış izin akışı (integration_test/permissions_test.dart):
+#     açıklama diyalogları, sistem izin pencereleri (system_dialogs.py dokunur),
+#     ön plan servisi + bildirim, arka planda paylaşım, hayalet mod.
+#  C) Bütün akışlar, mock mod (integration_test/app_test.dart): haritanın
+#     çizildiğini MapLibre'ye sorarak doğrular; ekran görüntüleri alır.
+#  D) Duman testi: kullanıcının indireceği RELEASE APK'sı; gerçek GPS (geo fix),
+#     demo hesabıyla giriş, harita piksel analizi, arka plan servisi, çökme kontrolü.
+#  E) Bütün akışlar, Firebase Emulator Suite modu (gerçek SDK + güvenlik kuralları).
+#
+# Kullanım: e2e.sh [main|firebase|all]   main = A–D, firebase = E (CI'da paralel iki iş).
 #
 # Çıktı: $OUT (ekran görüntüleri, loglar, report.md). Çıkış kodu: hata varsa 1.
 set -uo pipefail
 
+SUITE="${1:-all}"   # main | firebase | all
 OUT="${E2E_OUT:-e2e-out}"
 NEW_APK="${NEW_APK:-$(ls apk/new/*.apk 2>/dev/null | head -1)}"
-PKG="com.arkadatakip.app.demo"
+PKG="com.arkadatakip.app.demo"   # release demo APK (kullanıcının kuracağı)
+APP_PKG="com.arkadatakip.app"    # entegrasyon testlerinin debug derlemesi
 ACT="com.arkadatakip.app.MainActivity"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
 REPORT="$OUT/report.md"
 FAIL=0
+WATCH=""; GEO=""; DLG=""
 
 mkdir -p "$OUT/shots"
 : > "$REPORT"
@@ -27,139 +37,37 @@ pass() { echo "E2E_PASS: $*"; echo "- ✅ $*" >> "$REPORT"; }
 fail() { echo "E2E_FAIL: $*"; echo "- ❌ $*" >> "$REPORT"; FAIL=1; }
 section() { echo; echo "======== $*"; printf '\n## %s\n\n' "$*" >> "$REPORT"; }
 shot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null || true; }
-crashed() { adb logcat -d -b crash 2>/dev/null | grep -E "FATAL EXCEPTION|$1" | head -20; }
+# adb install sonucunun son anlamlı satırı (hata satırı sonda, boş satırlar olabiliyor)
+install_apk() { adb install "$@" 2>&1 | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -1; }
+cert_of() { "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}'; }
+# Şimdiye kadarki sonuçları iş loguna yaz (makine yarıda kapanırsa kaybolmasın).
+dump_now() { bash scripts/ci/dump_results.sh "$OUT" partial || true; }
+cleanup() { stop_watcher; for p in $GEO $DLG; do kill "$p" 2>/dev/null || true; done; }
+trap cleanup EXIT
 
-adb wait-for-device
-adb shell settings put system screen_off_timeout 1800000 || true
-adb shell svc power stayon true || true
-adb shell input keyevent KEYCODE_WAKEUP || true
-adb shell wm dismiss-keyguard 2>/dev/null || true
-# Konum servisini aç ve emülatöre Kadıköy konumunu ver (boylam enlem).
-adb shell cmd location set-location-enabled true 2>/dev/null || true
-adb shell settings put secure location_mode 3 2>/dev/null || true
-adb emu geo fix 29.0287 40.9876 || true
-say "Emülatör: Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')), $(adb shell wm size | tr -d '\r')"
+# Gerçek GPS gibi: emülatöre sürekli konum ver, $1 derece adımla kuzeye yürü.
+start_geo() {
+  local step="$1"
+  ( i=0; while true; do
+      lat=$(python3 -c "print(round(40.9876 + $step*$i, 6))")
+      adb emu geo fix 29.0287 "$lat" >/dev/null 2>&1
+      i=$((i+1)); sleep 2; done ) &
+  GEO=$!
+}
+stop_geo() { [ -n "$GEO" ] && kill "$GEO" 2>/dev/null; GEO=""; adb emu geo fix 29.0287 40.9876 >/dev/null 2>&1 || true; }
 
-# --------------------------------------------------------------------------- A
-section "A) Kurulum teşhisi (Uygulama yüklenmedi hatası)"
-for f in apk/run3/*.apk apk/run5/*.apk "$NEW_APK"; do
-  [ -f "$f" ] || continue
-  badge=$("$BT/aapt" dump badging "$f" 2>/dev/null | head -1)
-  cert=$("$BT/apksigner" verify --print-certs "$f" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}')
-  say "\`$f\` → $badge — imza SHA-256: \`${cert:-?}\`"
-done
-OLD3=$(ls apk/run3/*.apk 2>/dev/null | head -1)
-OLD5=$(ls apk/run5/*.apk 2>/dev/null | head -1)
-if [ -n "$OLD3" ] && [ -n "$OLD5" ]; then
-  r=$(adb install "$OLD3" 2>&1 | tail -1); say "Telefondaki durum: eski APK (CI #3) kuruldu → $r"
-  r=$(adb install -r "$OLD5" 2>&1 | tail -1); say "Üstüne CI #5 APK'sı kurulmaya çalışıldı → $r"
-  if echo "$r" | grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE"; then
-    say "TEŞHİS: CI #5, CI #3'ten FARKLI bir anahtarla imzalanmış (her CI makinesi rastgele debug anahtarı üretiyordu) → Android güncellemeyi reddediyor = 'Uygulama yüklenmedi'."
-  fi
-  r=$(adb install -r "$NEW_APK" 2>&1 | tail -1)
-  if echo "$r" | grep -q Success; then
-    pass "Yeni demo APK, eski 'Arkada' telefonda yüklüyken sorunsuz kuruldu ($r)"
-  else
-    fail "Yeni demo APK eski uygulamanın yanına kurulamadı: $r"
-  fi
-  adb uninstall com.arkadatakip.app >/dev/null 2>&1 || true
-else
-  say "Eski APK'lar indirilemedi (süresi dolmuş olabilir); senaryo atlandı."
-fi
+# Konum ön plan servisi çalışıyor mu? ($1: dumpsys activity services çıktısı)
+fgs_on() {
+  tr -d '\r' < "$1" | awk '/GeolocatorLocationService/{f=1} f && /isForeground=/{print; exit}' | grep -q "isForeground=true"
+}
+probe() {  # $1: ad, $2: paket
+  adb shell dumpsys activity services "$2" > "$OUT/probe_$1_services.txt" 2>&1 || true
+  adb shell dumpsys notification --noredact > "$OUT/probe_$1_notifications.txt" 2>&1 || true
+}
 
-PREV_APK=$(ls apk/prev/*.apk 2>/dev/null | head -1)
-if [ -n "$PREV_APK" ]; then
-  pc=$("$BT/apksigner" verify --print-certs "$PREV_APK" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}')
-  nc=$("$BT/apksigner" verify --print-certs "$NEW_APK" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}')
-  adb uninstall "$PKG" >/dev/null 2>&1 || true
-  r=$(adb install "$PREV_APK" 2>&1 | tail -1); say "Önceki CI demo APK'sı ($(basename "$PREV_APK")) kuruldu → $r"
-  r=$(adb install -r "$NEW_APK" 2>&1 | tail -1)
-  if echo "$r" | grep -q Success; then
-    pass "Yeni demo APK, bir öncekinin ÜSTÜNE güncelleme olarak kuruldu (imza aynı)"
-  elif [ "$pc" != "$nc" ]; then
-    say "⚠️ Önceki demo APK farklı anahtarla imzalı (anahtar geçişi): $r"
-  else
-    fail "Aynı imzaya rağmen güncelleme kurulamadı: $r"
-  fi
-  adb uninstall "$PKG" >/dev/null 2>&1 || true
-fi
-
-# --------------------------------------------------------------------------- B
-section "B) Release APK duman testi (kullanıcının indireceği dosya)"
-r=$(adb install -r "$NEW_APK" 2>&1 | tail -1)
-if echo "$r" | grep -q Success; then pass "Release APK kuruldu ($r)"; else fail "Release APK kurulamadı: $r"; fi
-# Üstüne yeniden kurulum (güncelleme) de çalışmalı.
-r=$(adb install -r "$NEW_APK" 2>&1 | tail -1)
-if echo "$r" | grep -q Success; then pass "Aynı APK üstüne güncelleme olarak kuruldu"; else fail "Güncelleme kurulumu başarısız: $r"; fi
-
-for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION POST_NOTIFICATIONS; do
-  adb shell pm grant "$PKG" "android.permission.$p" 2>/dev/null || true
-done
-adb logcat -c; adb logcat -b crash -c 2>/dev/null || true
-# Konumu sürekli besle (gerçek GPS gibi): küçük adımlarla hareket.
-( i=0; while true; do
-    lat=$(python3 -c "print(40.9876 + 0.00003*$i)"); adb emu geo fix 29.0287 "$lat" >/dev/null 2>&1
-    i=$((i+1)); sleep 2; done ) &
-GEO=$!
-
-adb shell am start -W -n "$PKG/$ACT" | tr -d '\r'
-sleep 12
-shot smoke_01_launch
-if python3 scripts/ci/ui_tap.py "Startup failed" "$OUT/ui_launch.xml" --check >/dev/null; then
-  fail "Release APK açılışta 'Startup failed' gösterdi"
-else
-  pass "Release APK açıldı, başlatma hatası yok"
-fi
-if python3 scripts/ci/ui_tap.py "Demo" "$OUT/ui_login.xml" --exact; then
-  pass "Giriş ekranında demo hesabına dokunuldu"
-else
-  fail "Giriş ekranında demo hesabı bulunamadı"
-fi
-sleep 25
-shot smoke_02_map
-if python3 scripts/ci/map_check.py "$OUT/shots/smoke_02_map.png" | tee "$OUT/map_check_normal.json"; then
-  pass "Release APK: harita piksel olarak çizildi ($(cat "$OUT/map_check_normal.json"))"
-else
-  fail "Release APK: harita çizilmemiş görünüyor ($(cat "$OUT/map_check_normal.json"))"
-fi
-python3 scripts/ci/ui_tap.py "Walking" "$OUT/ui_map.xml" --exact || say "Yürüyüş düğmesi bulunamadı"
-sleep 12
-shot smoke_03_walking_3d
-python3 scripts/ci/map_check.py "$OUT/shots/smoke_03_walking_3d.png" > "$OUT/map_check_walking.json" || true
-say "Yürüyüş/3B piksel analizi: $(cat "$OUT/map_check_walking.json")"
-python3 scripts/ci/ui_tap.py "Normal" "$OUT/ui_map2.xml" --exact || true
-sleep 4
-
-svc=$(adb shell dumpsys activity services "$PKG" | tr -d '\r' | grep -m1 -o "GeolocatorLocationService" || true)
-if [ -n "$svc" ]; then pass "Arka plan konum paylaşımı servisi (bildirimli) çalışıyor"; else fail "Arka plan konum servisi çalışmıyor"; fi
-adb shell input keyevent KEYCODE_HOME
-sleep 8
-svc=$(adb shell dumpsys activity services "$PKG" | tr -d '\r' | grep -m1 -o "GeolocatorLocationService" || true)
-if [ -n "$svc" ]; then pass "Uygulama arka plandayken konum paylaşımı sürüyor"; else fail "Arka planda konum servisi durdu"; fi
-adb shell cmd statusbar expand-notifications 2>/dev/null || true
-sleep 3
-shot smoke_04_notification
-adb shell cmd statusbar collapse 2>/dev/null || true
-adb shell am start -W -n "$PKG/$ACT" >/dev/null
-sleep 6
-shot smoke_05_resume
-kill $GEO 2>/dev/null || true
-
-adb logcat -d > "$OUT/logcat_release.txt" 2>/dev/null || true
-adb logcat -d -b crash > "$OUT/crash_release.txt" 2>/dev/null || true
-# Sadece BİZİM sürecimizin çökmeleri (Java: "Process: <paket>", yerel: ">>> <paket> <<<").
-if grep -hA3 "FATAL EXCEPTION" "$OUT/crash_release.txt" "$OUT/logcat_release.txt" | grep -q "Process: $PKG" \
-   || grep -q ">>> $PKG <<<" "$OUT/crash_release.txt" "$OUT/logcat_release.txt"; then
-  fail "Release APK çöktü — ayrıntı crash_release.txt"
-  head -80 "$OUT/crash_release.txt"
-else
-  pass "Release APK'da çökme yok (logcat temiz)"
-fi
-grep -E "flutter|MapLibre|maplibre|E/|Exception" "$OUT/logcat_release.txt" | grep -iE "error|exception|fail" | head -40 > "$OUT/release_errors.txt" || true
-adb shell am force-stop "$PKG" || true
-
-# --------------------------------------------------------------------------- C
-# Entegrasyon testi `E2E_CHECKPOINT:<ad>` yazınca ekran görüntüsü al.
+# Entegrasyon testinin işaretlerini izle: $1 ekran görüntüsü öneki, $2 paket.
+#  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
+#  E2E_ACTION:home → uygulamayı arka plana at, bekle, kaydet, geri getir.
 start_watcher() {
   adb logcat -c
   ( adb logcat -v raw -s flutter:I | while IFS= read -r line; do
@@ -167,9 +75,29 @@ start_watcher() {
         *E2E_CHECKPOINT:*)
           n="${line##*E2E_CHECKPOINT:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
           adb exec-out screencap -p > "$OUT/shots/$1$n.png" 2>/dev/null ;;
+        *E2E_PROBE:*)
+          n="${line##*E2E_PROBE:}"; n="$(printf '%s' "$n" | tr -cd 'A-Za-z0-9_-')"
+          probe "$n" "$2" ;;
+        *E2E_ACTION:home*)
+          sleep 1
+          adb shell input keyevent KEYCODE_HOME
+          sleep 30
+          probe bg "$2"
+          adb shell cmd statusbar expand-notifications 2>/dev/null
+          sleep 3
+          adb exec-out screencap -p > "$OUT/shots/${1}05_background_notification.png" 2>/dev/null
+          adb shell cmd statusbar collapse 2>/dev/null
+          sleep 1
+          adb shell am start -n "$2/$ACT" >/dev/null 2>&1 ;;
       esac
     done ) &
   WATCH=$!
+}
+stop_watcher() {
+  # Boru hattındaki `adb logcat` da ölmeli, yoksa eski döngü sonraki testin
+  # işaretlerini de yakalamaya devam eder.
+  pkill -f "adb logcat -v raw -s flutter:I" 2>/dev/null || true
+  [ -n "$WATCH" ] && kill "$WATCH" 2>/dev/null; WATCH=""
 }
 
 # Entegrasyon testi sonuç satırlarını rapora ekle. $1: log, $2: etiket
@@ -183,27 +111,204 @@ report_it() {
   done < <(grep -E "E2E_(PASS|FAIL):" "$1" | sed 's/^.*\(E2E_\)/\1/' | awk '!seen[$0]++'; grep -E "E2E_LAYERS:" "$1" | sed 's/^.*\(E2E_\)/\1/' | tail -1)
 }
 
-APP_PKG="com.arkadatakip.app"
+adb wait-for-device
+adb shell settings put system screen_off_timeout 1800000 || true
+adb shell svc power stayon true || true
+adb shell input keyevent KEYCODE_WAKEUP || true
+adb shell wm dismiss-keyguard 2>/dev/null || true
+# Konum servisini aç, emülatöre Kadıköy konumunu ver (boylam enlem).
+adb shell cmd location set-location-enabled true 2>/dev/null || true
+adb shell settings put secure location_mode 3 2>/dev/null || true
+adb emu geo fix 29.0287 40.9876 || true
+say "Emülatör: Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')), $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')"
 DEVICE=$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')
 
-section "C) Entegrasyon testi — mock mod (bütün akışlar, debug derleme)"
+suite_main() {
+# --------------------------------------------------------------------------- A
+section "A) Kurulum ve güncelleme (\"Uygulama yüklenmedi\" hatası)"
+for f in apk/run3/*.apk apk/run5/*.apk apk/prev/*.apk "$NEW_APK"; do
+  [ -f "$f" ] || continue
+  badge=$("$BT/aapt" dump badging "$f" 2>/dev/null | head -1 | sed 's/ platformBuild.*//')
+  say "\`$(basename "$(dirname "$f")")/$(basename "$f")\` → $badge — imza SHA-256: \`$(cert_of "$f")\`"
+done
+OLD3=$(ls apk/run3/*.apk 2>/dev/null | head -1)
+OLD5=$(ls apk/run5/*.apk 2>/dev/null | head -1)
+if [ -n "$OLD3" ] && [ -n "$OLD5" ]; then
+  r=$(install_apk "$OLD3"); say "Telefondaki durum: eski APK (CI #3) kuruldu → $r"
+  r=$(install_apk -r "$OLD5"); say "Üstüne CI #5 APK'sı kurulmaya çalışıldı → $r"
+  if echo "$r" | grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE"; then
+    pass "TEŞHİS doğrulandı: CI #5, CI #3'ten farklı anahtarla imzalı → Android güncellemeyi reddediyor (telefondaki \"Uygulama yüklenmedi\")"
+  elif [ "$(cert_of "$OLD3")" != "$(cert_of "$OLD5")" ]; then
+    pass "TEŞHİS: CI #3 ve CI #5 farklı anahtarlarla imzalı (telefondaki \"Uygulama yüklenmedi\" nedeni)"
+  fi
+  r=$(install_apk -r "$NEW_APK")
+  if echo "$r" | grep -q Success; then
+    pass "Yeni demo APK, eski \"Arkada\" telefonda yüklüyken sorunsuz kuruldu"
+  else
+    fail "Yeni demo APK eski uygulamanın yanına kurulamadı: $r"
+  fi
+  adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
+else
+  say "Eski APK'lar indirilemedi (süresi dolmuş olabilir); senaryo atlandı."
+fi
+PREV_APK=$(ls apk/prev/*.apk 2>/dev/null | head -1)
+if [ -n "$PREV_APK" ]; then
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+  r=$(install_apk "$PREV_APK"); say "Önceki CI demo APK'sı ($(basename "$PREV_APK")) kuruldu → $r"
+  r=$(install_apk -r "$NEW_APK")
+  if echo "$r" | grep -q Success; then
+    pass "Yeni demo APK, bir öncekinin ÜSTÜNE güncelleme olarak kuruldu (imza sabit)"
+  elif [ "$(cert_of "$PREV_APK")" != "$(cert_of "$NEW_APK")" ]; then
+    say "⚠️ Önceki demo APK farklı anahtarla imzalı (bir kerelik anahtar geçişi): $r"
+  else
+    fail "Aynı imzaya rağmen güncelleme kurulamadı: $r"
+  fi
+fi
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
+
+dump_now
+
+# --------------------------------------------------------------------------- B
+section "B) Gerçek ilk açılış: izin diyalogları, ön plan servisi, arka planda paylaşım"
+start_geo 0.0001
+python3 scripts/ci/system_dialogs.py "$OUT" > "$OUT/system_dialogs_stdout.txt" 2>&1 &
+DLG=$!
+start_watcher "perm_" "$APP_PKG"
+flutter test integration_test/permissions_test.dart -d "$DEVICE" --no-pub 2>&1 | tee "$OUT/permissions.log"
+PT=${PIPESTATUS[0]}
+stop_watcher
+kill "$DLG" 2>/dev/null; DLG=""
+stop_geo
+report_it "$OUT/permissions.log" ""
+taps() { grep -c "SYSTEM_TAP $1" "$OUT/system_dialogs.txt" 2>/dev/null || true; }
+say "Sistem pencereleri: konum diyaloğu $(taps location_while_in_use) kez, \"Allow all the time\" sayfası $(taps location_allow_all_the_time) kez, bildirim diyaloğu $(taps notifications_allow) kez açıldı"
+[ "$(taps location_allow_all_the_time)" = "1" ] \
+  && pass "Arka plan izni için ayar sayfası tam BİR kez açıldı (eski çift ekran hatası yok)" \
+  || fail "Arka plan ayar sayfası $(taps location_allow_all_the_time) kez açıldı (beklenen 1)"
+if [ -f "$OUT/probe_fg_services.txt" ]; then
+  fgs_on "$OUT/probe_fg_services.txt" && pass "Konum ön plan servisi çalışıyor (uygulama açıkken)" \
+    || fail "Konum ön plan servisi çalışmıyor (uygulama açıkken)"
+  grep -q "sharing your location" "$OUT/probe_fg_notifications.txt" \
+    && pass "Kalıcı bildirim görünüyor: \"Arkada is sharing your location\"" \
+    || fail "Paylaşım bildirimi görünmüyor"
+fi
+if [ -f "$OUT/probe_bg_services.txt" ]; then
+  fgs_on "$OUT/probe_bg_services.txt" && pass "Uygulama arka plandayken ön plan servisi sürüyor" \
+    || fail "Uygulama arka plana geçince konum servisi durdu"
+fi
+if [ -f "$OUT/probe_ghost_services.txt" ]; then
+  fgs_on "$OUT/probe_ghost_services.txt" && fail "Hayalet modda konum servisi hâlâ açık" \
+    || pass "Hayalet modda konum servisi ve bildirimi kapandı"
+fi
+if [ "$PT" -eq 0 ]; then pass "İzin akışı testi geçti"; else fail "İzin akışı testi başarısız (çıkış $PT)"; fi
+adb logcat -d > "$OUT/logcat_permissions.txt" 2>/dev/null || true
+
+dump_now
+
+# --------------------------------------------------------------------------- C
+section "C) Bütün akışlar — mock mod (harita, 3B, avatar, yol tarifi, buluşma, hayalet, dil)"
 adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
-start_watcher "it_"
+start_watcher "it_" "$APP_PKG"
 flutter test integration_test/app_test.dart -d "$DEVICE" --no-pub 2>&1 | tee "$OUT/integration.log"
 IT=${PIPESTATUS[0]}
-kill $WATCH 2>/dev/null || true
+stop_watcher
 report_it "$OUT/integration.log" ""
-if [ "$IT" -eq 0 ]; then pass "Entegrasyon testi (mock) geçti"; else fail "Entegrasyon testi (mock) başarısız (çıkış $IT)"; fi
+if [ "$IT" -eq 0 ]; then pass "Akış testi (mock) geçti"; else fail "Akış testi (mock) başarısız (çıkış $IT)"; fi
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true
+adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
+# Testin ölçtüğü düğme konumları (fiziksel piksel) → release duman testinde dokunmak için.
+grep -o "E2E_COORD:[a-z_]*:[0-9]*:[0-9]*:[0-9]*:[0-9]*" "$OUT/integration.log" | awk '!s[$0]++' > "$OUT/coords.txt" || true
+coord() {  # ekranda görünüyorsa "x y"
+  awk -F: -v k="$1" '$2==k && $4 < $6 - 120 && $4 > 60 {print $3" "$4; exit}' "$OUT/coords.txt"
+}
+
+dump_now
 
 # --------------------------------------------------------------------------- D
-section "D) Firebase Emulator Suite modu (gerçek Firebase SDK'ları + güvenlik kuralları)"
+section "D) Release APK duman testi (indirilecek dosyanın kendisi; gerçek GPS)"
+r=$(install_apk "$NEW_APK")
+if echo "$r" | grep -q Success; then pass "Release APK kuruldu"; else fail "Release APK kurulamadı: $r"; fi
+r=$(install_apk -r "$NEW_APK")
+if echo "$r" | grep -q Success; then pass "Aynı APK üstüne güncelleme olarak kuruldu"; else fail "Güncelleme kurulumu başarısız: $r"; fi
+# İzin diyalogları B'de test edildi; burada önceden verilir.
+for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION POST_NOTIFICATIONS; do
+  adb shell pm grant "$PKG" "android.permission.$p" 2>/dev/null || true
+done
+adb logcat -c; adb logcat -b crash -c 2>/dev/null || true
+start_geo 0.00003
+
+adb shell am start -W -n "$PKG/$ACT" | tr -d '\r' | grep -E "Status|TotalTime" || true
+sleep 15
+shot smoke_01_launch
+xy=$(coord demo)
+if [ -n "$xy" ]; then
+  # shellcheck disable=SC2086
+  adb shell input tap $xy; say "Giriş ekranında \"Demo\" hesabına dokunuldu (x y = $xy)"
+else
+  python3 scripts/ci/ui_tap.py "Demo" "$OUT/ui_login.xml" --exact || say "Demo düğmesinin konumu bilinmiyor"
+fi
+sleep 30
+shot smoke_02_map
+if python3 scripts/ci/map_check.py "$OUT/shots/smoke_02_map.png" > "$OUT/map_check_normal.json"; then
+  pass "Release APK: giriş yapıldı, harita piksel olarak çizildi — $(cat "$OUT/map_check_normal.json")"
+else
+  fail "Release APK: harita çizilmemiş görünüyor — $(cat "$OUT/map_check_normal.json")"
+fi
+xy=$(coord walking)
+if [ -n "$xy" ]; then
+  # shellcheck disable=SC2086
+  adb shell input tap $xy
+  sleep 15
+  shot smoke_03_walking_3d
+  python3 scripts/ci/map_check.py "$OUT/shots/smoke_03_walking_3d.png" > "$OUT/map_check_walking.json" || true
+  say "Yürüyüş (3B) ekranı piksel analizi: $(cat "$OUT/map_check_walking.json")"
+  xy=$(coord normal)
+  # shellcheck disable=SC2086
+  [ -n "$xy" ] && adb shell input tap $xy
+  sleep 4
+fi
+probe release "$PKG"
+fgs_on "$OUT/probe_release_services.txt" && pass "Release APK: konum ön plan servisi çalışıyor" \
+  || fail "Release APK: konum ön plan servisi çalışmıyor"
+grep -q "sharing your location" "$OUT/probe_release_notifications.txt" \
+  && pass "Release APK: paylaşım bildirimi görünüyor" || fail "Release APK: paylaşım bildirimi yok"
+adb shell input keyevent KEYCODE_HOME
+sleep 20
+probe release_bg "$PKG"
+fgs_on "$OUT/probe_release_bg_services.txt" && pass "Release APK arka plandayken konum paylaşımı sürüyor" \
+  || fail "Release APK arka plana geçince konum servisi durdu"
+adb shell cmd statusbar expand-notifications 2>/dev/null || true
+sleep 3
+shot smoke_04_notification
+adb shell cmd statusbar collapse 2>/dev/null || true
+adb shell am start -W -n "$PKG/$ACT" >/dev/null 2>&1
+sleep 8
+shot smoke_05_resume
+stop_geo
+
+adb logcat -d > "$OUT/logcat_release.txt" 2>/dev/null || true
+adb logcat -d -b crash > "$OUT/crash_release.txt" 2>/dev/null || true
+# Sadece BİZİM sürecimizin çökmeleri (Java: "Process: <paket>", yerel: ">>> <paket> <<<").
+if grep -hA3 "FATAL EXCEPTION" "$OUT/crash_release.txt" "$OUT/logcat_release.txt" | grep -q "Process: $PKG" \
+   || grep -q ">>> $PKG <<<" "$OUT/crash_release.txt" "$OUT/logcat_release.txt"; then
+  fail "Release APK çöktü — ayrıntı crash_release.txt"
+  head -80 "$OUT/crash_release.txt"
+else
+  pass "Release APK'da çökme yok (logcat temiz)"
+fi
+adb shell am force-stop "$PKG" || true
+}
+
+suite_firebase() {
+# --------------------------------------------------------------------------- E
+section "E) Firebase Emulator Suite modu (gerçek Firebase SDK'ları + güvenlik kuralları)"
 if [ -d firebase/node_modules ]; then
-  ( cd firebase && exec npx firebase emulators:start --only auth,firestore \
+  ( cd firebase && JAVA_TOOL_OPTIONS="-Xmx768m" exec npx firebase emulators:start --only auth,firestore \
       --project demo-arkada --config ../firebase.json ) > "$OUT/firebase_emulators.txt" 2>&1 &
   FBE=$!
   up=0
-  for i in $(seq 1 120); do
+  for _ in $(seq 1 120); do
     if curl -s -o /dev/null http://127.0.0.1:8080 && curl -s -o /dev/null http://127.0.0.1:9099; then up=1; break; fi
     sleep 2
   done
@@ -217,27 +322,32 @@ if [ -d firebase/node_modules ]; then
     ( cd firebase && exec node scripts/simulate.mjs ) > "$OUT/simulate.txt" 2>&1 &
     SIM=$!
     adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
-    start_watcher "fb_"
+    start_watcher "fb_" "$APP_PKG"
     flutter test integration_test/app_test.dart -d "$DEVICE" --no-pub \
       --dart-define=BACKEND=emulator --dart-define=EMULATOR_HOST=10.0.2.2 2>&1 \
       | tee "$OUT/integration_emulator.log"
     IT2=${PIPESTATUS[0]}
-    kill $WATCH $SIM 2>/dev/null || true
+    stop_watcher
+    kill "$SIM" 2>/dev/null || true
     report_it "$OUT/integration_emulator.log" "[Firebase emulator] "
     if [ "$IT2" -eq 0 ]; then
-      pass "Entegrasyon testi (Firebase emulator modu) geçti"
+      pass "Akış testi (Firebase emulator modu) geçti"
     else
-      fail "Entegrasyon testi (Firebase emulator modu) başarısız (çıkış $IT2)"
+      fail "Akış testi (Firebase emulator modu) başarısız (çıkış $IT2)"
     fi
     adb logcat -d > "$OUT/logcat_emulator_mode.txt" 2>/dev/null || true
   else
     fail "Firebase emulator'ü açılamadı (firebase_emulators.txt)"
   fi
-  kill $FBE 2>/dev/null || true
+  kill "$FBE" 2>/dev/null || true
   pkill -f "cloud-firestore-emulator" 2>/dev/null || true
 else
   say "firebase/node_modules yok; emulator modu atlandı"
 fi
+}
+
+[ "$SUITE" = main ] || [ "$SUITE" = all ] && suite_main
+[ "$SUITE" = firebase ] || [ "$SUITE" = all ] && suite_firebase
 
 section "Sonuç"
 if [ "$FAIL" -eq 0 ]; then say "HEPSİ GEÇTİ"; else say "HATALAR VAR"; fi

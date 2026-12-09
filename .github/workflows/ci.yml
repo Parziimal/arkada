@@ -140,27 +140,37 @@ jobs:
       - run: npm ci
       - run: npm run test:rules
 
+  # İki paralel emülatör işi (ayrı makineler → RAM yetiyor, biri çökerse diğeri sürer):
+  #  main:     kurulum/güncelleme, gerçek izin akışı, bütün akışlar (mock), release APK
+  #  firebase: bütün akışlar Firebase Emulator Suite'e karşı (gerçek SDK + kurallar)
   e2e:
-    name: Android emulator (map, flows, install)
+    name: Android emulator (${{ matrix.suite }})
     needs: flutter
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [main, firebase]
     permissions:
       contents: read
       actions: read
     steps:
       # Emülatör imajı + AVD + Gradle derlemesi varsayılan diske sığmıyor
-      # ("No space left on device"): kullanılmayan önyüklü araçları sil.
-      - name: Free disk space
+      # ("No space left on device"): kullanılmayan önyüklü araçları sil. Emülatör
+      # ve Gradle aynı RAM'i paylaşıyor: takas alanı ekle (bellek yetmezse
+      # makine kapanıyordu: "runner has received a shutdown signal").
+      - name: Runner resources, disk space, swap
         run: |
-          df -h / | tail -1
+          echo "CPU: $(nproc)"; free -h; df -h / | tail -1
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
             /opt/hostedtoolcache/CodeQL /usr/local/share/powershell /usr/share/swift \
             /usr/local/lib/node_modules /opt/microsoft /opt/google/chrome /opt/az \
             /usr/local/julia* /usr/local/share/chromium /opt/pipx || true
           sudo docker image prune --all --force >/dev/null 2>&1 || true
           sudo apt-get clean || true
-          df -h / | tail -1
+          sudo fallocate -l 6G /e2e-swap && sudo chmod 600 /e2e-swap && sudo mkswap /e2e-swap >/dev/null && sudo swapon /e2e-swap || true
+          free -h; df -h / | tail -1
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
@@ -172,10 +182,24 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # Proje şablonundaki -Xmx8G emülatörle birlikte belleği tüketiyordu.
+      # Kalıcı Gradle/Kotlin daemon'ları da derleme bittikten sonra RAM tutuyordu.
+      - name: Gradle memory limits
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC
+          org.gradle.daemon=false
+          org.gradle.workers.max=2
+          kotlin.compiler.execution.strategy=in-process
+          EOF
+          cat ~/.gradle/gradle.properties
       - uses: actions/setup-node@v4
+        if: matrix.suite == 'firebase'
         with:
           node-version: '22'
-      - name: Firebase tools (emulator-mode E2E)
+      - name: Firebase tools
+        if: matrix.suite == 'firebase'
         working-directory: firebase
         run: npm ci
       - name: Tools (ImageMagick)
@@ -186,12 +210,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: actions/download-artifact@v4
+        if: matrix.suite == 'main'
         with:
           name: Arkada-Demo-APK
           path: apk/new
       # Güncelleme testi: bir önceki CI çalıştırmasının demo APK'sı yüklüyken
       # yenisi üstüne kurulabiliyor mu (imza sabit mi)?
       - name: Previous demo APK (update test)
+        if: matrix.suite == 'main'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -206,6 +232,7 @@ jobs:
       # Kurulum hatasını birebir yeniden üretmek için: kullanıcının telefonunda
       # yüklü olan eski APK (CI #3) ve kurulamayan APK (CI #5).
       - name: Old APK (CI run 3, installed on the phone)
+        if: matrix.suite == 'main'
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -214,6 +241,7 @@ jobs:
           run-id: 48037258669
           github-token: ${{ github.token }}
       - name: Old APK (CI run 5, failed to install)
+        if: matrix.suite == 'main'
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -221,28 +249,31 @@ jobs:
           path: apk/run5
           run-id: 48170102460
           github-token: ${{ github.token }}
-      # Gradle/Dart derlemesini emülatör açılmadan önce ısıt.
+      # Gradle/Kotlin derlemesini emülatör RAM'i almadan önce yap.
       - name: Warm up debug build
         run: flutter build apk --debug --target=integration_test/app_test.dart
-      - name: Run everything on an Android emulator
+      - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 4096M
+          ram-size: 2560M
+          heap-size: 512M
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash scripts/ci/e2e.sh
+          script: bash scripts/ci/e2e.sh ${{ matrix.suite }}
       - name: Results to log + summary
         if: always()
+        env:
+          E2E_TITLE: Android emülatör testleri (${{ matrix.suite }})
         run: bash scripts/ci/dump_results.sh e2e-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.suite }}
           path: e2e-out
           retention-days: 14
 

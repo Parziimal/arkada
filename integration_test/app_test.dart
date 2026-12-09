@@ -194,6 +194,18 @@ Future<bool> tapIfPresent(WidgetTester t, Finder f) async {
   return true;
 }
 
+/// Bir düğmenin ekrandaki merkezini fiziksel piksel olarak yazar. CI'daki
+/// release APK duman testi aynı yere `adb shell input tap` ile dokunur
+/// (Flutter düğmeleri uiautomator'a güvenilir şekilde görünmüyor).
+void reportCoord(WidgetTester t, String name, Finder f) {
+  if (f.evaluate().isEmpty) return;
+  final c = t.getCenter(f.first);
+  final dpr = t.view.devicePixelRatio;
+  final s = t.view.physicalSize;
+  debugPrint('E2E_COORD:$name:${(c.dx * dpr).round()}:${(c.dy * dpr).round()}'
+      ':${s.width.round()}:${s.height.round()}');
+}
+
 Future<void> back(WidgetTester t) async {
   final nav = t.state<NavigatorState>(find.byType(Navigator).first);
   nav.pop();
@@ -228,6 +240,7 @@ void main() {
         find.textContaining('Startup failed').evaluate().isEmpty,
       );
       await checkpoint(tester, '01_login');
+      reportCoord(tester, 'demo', demoChip);
       await tester.scrollUntilVisible(demoChip, 200,
           scrollable: find.byType(Scrollable).first);
       await tester.tap(demoChip);
@@ -311,6 +324,8 @@ void main() {
       checks.check('arkadaşlar canlı hareket ediyor', moved.isNotEmpty, 'moved=$moved');
 
       // ------------------------------------------------------- yürüyüş = 3B
+      reportCoord(tester, 'walking', find.text('Walking'));
+      reportCoord(tester, 'normal', find.text('Normal'));
       await tester.tap(find.text('Walking'));
       await pumpFor(tester, const Duration(seconds: 3));
       checks.check(
