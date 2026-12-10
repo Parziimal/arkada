@@ -84,12 +84,26 @@ keytool -genkeypair -keystore arkada.jks -alias arkada -keyalg RSA -keysize 2048
 base64 -w0 arkada.jks        # çıktıyı kopyala (macOS: base64 -i arkada.jks)
 ```
 
+Windows (PowerShell), çıktıyı doğrudan panoya kopyalar:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("arkada.jks")) | Set-Clipboard
+```
+
 GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
 `ARKADA_KEYSTORE_BASE64` (yukarıdaki çıktı), `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`
 (`arkada`), `ARKADA_KEY_PASSWORD`. Bundan sonra CI bu anahtarla imzalar. (Anahtar değişeceği
 için ilk seferde telefondaki Arkada Demo'yu bir kez kaldırıp kurman gerekir.) `arkada.jks`
-dosyasını güvenli bir yerde sakla, repoya koyma. Sürüm notlarındaki **İmza:** satırı hangi
-anahtarın kullanıldığını yazar: "kalıcı anahtar" görüyorsan gizli değişkenler doğru girilmiştir.
+dosyasını güvenli bir yerde sakla, repoya koyma.
+
+- `keytool` bugün varsayılan olarak PKCS12 üretir: anahtar şifresi depo şifresiyle aynıdır.
+  `ARKADA_KEY_PASSWORD`'e de aynısını yaz.
+- Sürüm notlarındaki **İmza:** satırı hangi anahtarın kullanıldığını yazar. "kalıcı anahtar"
+  görüyorsan gizli değişkenler doğru girilmiştir.
+- Bir değer yanlışsa derleme durmaz: APK önceki gibi CI anahtarıyla imzalanır. Sürüm notunun
+  başında ve CI özetinde **hangi değerin** yanlış olduğu yazar (D48).
+- CI yaygın yapıştırma hatalarını kendisi düzeltir: satır sonları, boşluk, Windows satır sonu,
+  `certutil -encode` başlıkları, eksik `=`, tek anahtarlı dosyada yanlış takma ad.
 
 ## 2. Geliştirme ortamı
 

@@ -616,3 +616,31 @@ onay → silme → çıkış.
   - iOS Universal Links (`apple-app-site-association` + Associated Domains);
   - Google ile giriş (+ App Store kuralı gereği Apple ile giriş);
   - hesaba ikinci yöntem bağlama (telefon + e-posta).
+
+### D48 — Kalıcı imza anahtarı: yapıştırma hatalarına dayanıklı seçim, okunamazsa CI anahtarı
+- **Olay:** kalıcı anahtar gizli değişkenleri eklendikten sonraki ilk derleme (CI #31)
+  `base64: error: invalid input` ile düştü. Demo APK yayımlanamadı.
+  - `ARKADA_KEYSTORE_BASE64` değeri olduğu gibi `base64 -d`'ye veriliyordu.
+  - GNU `base64` satır sonunu yok sayar, ama Windows satır sonunu (`\r`), boşluğu ya da
+    `certutil -encode` başlıklarını kabul etmez.
+- **Yeni seçim** (`scripts/ci/choose_signing_key.sh`):
+  - Yapıştırma hataları temizleniyor: boşluk/satır sonu/CR, tırnak, `-----BEGIN/END-----`
+    satırları, URL-güvenli base64, eksik `=` dolgusu.
+  - Sonra adım adım doğrulanıyor: base64 mi, yeterince uzun mu, çözülüyor mu, depo şifresi
+    dosyayı açıyor mu, takma ad var mı, anahtar imza için açılıyor mu.
+  - Takma ad boş/yanlışsa ve dosyada tek anahtar varsa o kullanılıyor.
+  - PKCS12'de anahtar şifresi depo şifresidir. JKS'de anahtar şifresi yanlışsa depo şifresi
+    deneniyor.
+- **Kalıcı anahtar kullanılamıyorsa iş durmuyor.**
+  - APK önceki gibi CI önbelleğindeki anahtarla imzalanıyor, telefondakinin üstüne kurulmaya
+    devam ediyor.
+  - Hangi değerin yanlış olduğu CI uyarısında ve sürüm notunun başında yazıyor.
+  - Gerekçe: yanlış girilmiş bir gizli değişken, test edilmiş APK'nın yayınını durdurmamalı.
+    Anahtarlar arasında gidip gelme olmuyor: kalıcı anahtar ya hep okunuyor ya hiç.
+- Gizli değerlerin kendisi asla yazdırılmıyor; yalnızca uzunluk ve geçersiz karakter sayısı.
+- Sürüm notunda **İmza:** satırı kullanılan anahtarı yazıyor: kalıcı / CI / CI (kalıcı okunamadı).
+- Testler: `scripts/ci/test_choose_signing_key.sh`, 17 senaryo (doğru giriş, satırlara bölünmüş,
+  CRLF, certutil, dolgusuz, tırnaklı, takma ad boş/yanlış, PKCS12/JKS şifreleri, dosya yolu
+  yapıştırılmış, eksik kopya, yanlış/boş şifre, anahtar deposu olmayan veri). CI her
+  derlemede çalıştırıyor.
+
