@@ -676,8 +676,9 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 ### 5.16 Haritada yer arama: ✅ D51
 - Photon (OSM, anahtarsız) + ORS yedeği, yakına göre sıralı; yer kartından yol tarifi, buluşma,
   Google Maps.
-- Sonra (P2 · S): son aramalar (yalnız cihazda), kategori kısayolları (☕ kafe, 🍔 yemek, 🌳 park),
-  "Buraya ara" (haritayı kaydırınca o bölgede arama).
+- ✅ Son aramalar (yalnız cihazda, en çok 6).
+- Sonra (P2 · S): kategori kısayolları (☕ kafe, 🍔 yemek, 🌳 park; Overpass ile "yakındaki
+  bütün kafeler"), "Buraya ara" (haritayı kaydırınca o bölgede arama).
 - Ölçek (P2 · ☁️): Photon adil kullanım sınırına yaklaşınca kendi Photon sunucusu (Türkiye verisi,
   ~2 GB) ya da ücretli bir sağlayıcı.
 

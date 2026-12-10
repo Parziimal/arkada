@@ -169,6 +169,16 @@ void main() {
     expect(await store.gridFor(const GeoPoint(37.0, 35.3)), isNull); // dizinde yok
   });
 
+  test('gerçek İstanbul ızgarası: Levent yüksek, Moda tipik apartman (D54)', () {
+    final idx = HeightGridIndex.parse(File('assets/heights/index.json').readAsStringSync());
+    final c = idx.cities['istanbul'];
+    if (c == null) return; // ızgara henüz üretilmemiş
+    final g = HeightGrid.parse(File('assets/heights/${c.file}').readAsBytesSync());
+    expect(g.heightAt(const GeoPoint(41.0790, 29.0110))!, greaterThan(30)); // Levent
+    expect(g.heightAt(const GeoPoint(40.9820, 29.0270))!, inInclusiveRange(6, 18)); // Moda
+    expect(g.heightAt(const GeoPoint(41.20, 29.40)), isNull); // Karadeniz kıyısı/orman
+  });
+
   test('depodaki dizin geçerli; ızgaralar varsa dizindekilerle tutarlı', () {
     final idx = HeightGridIndex.parse(File('assets/heights/index.json').readAsStringSync());
     for (final e in idx.cities.entries) {

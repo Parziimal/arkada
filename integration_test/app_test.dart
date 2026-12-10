@@ -890,16 +890,25 @@ void main() {
           (c.cameraPosition?.tilt ?? 0) > 30,
           'tilt=${c.cameraPosition?.tilt}',
         );
-        // GHSL yükseklikleri (D54): bu şehrin ızgarası uygulamadaysa, bilgisi
-        // olmayan binaların bir kısmı hücre ortalamasıyla yükseltilmiş olmalı.
+        await checkpoint(tester, '03_walking_3d');
+        // GHSL yükseklikleri (D54): Levent'te (hücre ortalaması ≈ 40 m) bilgisi
+        // olmayan binalar yükseltilmiş olmalı. Kadıköy'ün ortalaması 12 m ile
+        // aynı, orada yükseltilecek bina çıkmayabilir: kamera Levent'e gider.
         final idx = HeightGridIndex.parse(
           await rootBundle.loadString('assets/heights/index.json'),
         );
-        final target = c.cameraPosition?.target;
-        if (target != null && idx.cityFor(toGeo(target)) != null) {
+        const levent = GeoPoint(41.0790, 29.0110);
+        if (idx.cityFor(levent) != null) {
+          final before = c.cameraPosition;
+          await c.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(
+            target: toLatLng(levent),
+            zoom: 16.3,
+            tilt: 60,
+            bearing: 20,
+          )));
           var tall = 0;
           checks.check(
-            'yürüyüş modunda GHSL ile yükseltilen binalar çizildi',
+            'yürüyüş modunda GHSL ile yükseltilen binalar çizildi (Levent)',
             await waitUntil(
               tester,
               () async {
@@ -907,15 +916,19 @@ void main() {
                 tall = await count(tester, c, [MapStyleBuilder.buildingGhslLayer]);
                 return home.debugTallerBuildings > 0 && tall > 0;
               },
-              timeout: const Duration(seconds: 40),
+              timeout: const Duration(seconds: 45),
               step: const Duration(seconds: 3),
             ),
             'yükseltilen=${home.debugTallerBuildings} çizilen=$tall',
           );
+          await checkpoint(tester, '03b_walking_ghsl_levent');
+          if (before != null) {
+            await c.moveCamera(CameraUpdate.newCameraPosition(before));
+            await pumpFor(tester, const Duration(seconds: 2));
+          }
         } else {
-          debugPrint('E2E_INFO: bu konum için GHSL ızgarası yok, yükseltme denetimi atlandı');
+          debugPrint('E2E_INFO: GHSL ızgarası yok, yükseltme denetimi atlandı');
         }
-        await checkpoint(tester, '03_walking_3d');
 
         // ------------------------------------------------------ araç = 2B
         await tester.tap(find.text('Driving'));

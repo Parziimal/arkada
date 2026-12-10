@@ -744,6 +744,8 @@ onay → silme → çıkış.
 - Sonuca dokununca haritada mor iğne çıkıyor ve yer kartı açılıyor. Karttaki seçenekler:
   **Yol tarifi** (D52), **Burada buluşma ayarla** (başlık yerin adıyla dolu gelir),
   **Google Maps'te aç**.
+- Son aramalar yalnız telefonda tutuluyor (en çok 6, `SharedPreferences`), "Temizle" ile
+  siliniyor. Sunucuya gitmiyor.
 - Testlerde ve uçtan uca testte `PLACE_SEARCH=demo` kullanılıyor: ağsız, konuma göre sabit 10 yer
   (3 McDonald's dahil). Sonuç ağdaki bir servise bağlı olmasın diye.
 - Gizlilik: aranan metin ve yaklaşık bölge Photon'a gidiyor, kimlik gitmiyor. Gizlilik metni ve
@@ -835,6 +837,28 @@ onay → silme → çıkış.
   - 300'den fazla bina varsa hesap ayrı isolate'te yapılıyor, arayüz takılmıyor.
   - Izgara yoksa (şehir dışı) ya da bir hata olursa hiçbir şey değişmiyor: OSM yüksekliği ve
     12 m kalıyor.
+- **Ölçüm (GHSL ANBH 2018, 3 açı saniyesi, 10.12.2026):** JRC sunucusu yavaş (dizin listesi
+  40–60 sn) ama çalışıyor. Bu yüzden WSF3D yedeğine gerek kalmadı.
+
+  | Yer | Hücre ortalaması |
+  |---|---|
+  | Levent | 41 m (çevre 5×5 ort. 33 m) |
+  | Maslak | 23 m (en çok 41 m) |
+  | Ataşehir finans merkezi | 22 m |
+  | Mecidiyeköy | 21 m (en çok 35 m) |
+  | Kızılay (Ankara) | 25 m |
+  | Alsancak (İzmir) | 14 m |
+  | Sultanahmet | 13 m |
+  | Kadıköy Moda | 12 m |
+
+  - İstanbul'da yapılaşmış hücrelerin ortancası 8 m, %90'ı 16 m altında.
+  - Izgara dosyaları: İstanbul 90 KB, Ankara 35 KB, İzmir 21 KB, Bursa 13 KB, Antalya 12 KB.
+    Toplam ≈ 180 KB.
+  - Sonuç: tipik mahallelerde (Kadıköy ≈ 12 m) varsayılan zaten doğru, değişiklik olmuyor.
+    İş ve kule bölgelerinde binalar 20–40 m'ye çıkıyor; "uzun binalar kısa görünüyor" şikâyeti en
+    çok buralarda.
+  - Hücre ortalaması tek tek kuleleri yine kısa gösteriyor (ör. 150 m'lik bir kule ≈ 40 m).
+    Gerçek boy için OSM etiketi ya da bina bina veri gerekiyor (aşağıda).
 - **Neden bina bina değil hücre ortalaması:** karolar aynı özellikteki binaları birleştiriyor
   (D50). Bina bina yükseklik için kendi bina karolarımızı barındırmak gerekiyor.
   GELISTIRME_PLANI §4.11 (a); 3D-GloBFP ya da Global Building Atlas verisiyle, sunucu gerekiyor.

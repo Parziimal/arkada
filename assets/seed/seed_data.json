@@ -40,7 +40,7 @@
   "statuses": [
     { "uid": "u_zeynep", "preset": "reading", "hours": 3 },
     { "uid": "u_mehmet", "preset": "available", "hours": 2 },
-    { "uid": "u_ayse",   "preset": "coffee", "text": "Moda'da kahve, gelen olur mu?", "hours": 1 }
+    { "uid": "u_ayse",   "preset": "coffee", "text": "Moda'da kahve, gelen olur mu?", "hours": 2 }
   ],
   "meetups": [
     { "id": "m_kahve", "owner": "u_ayse", "title": "Kahve ☕", "offset": [180, -140], "hours": 3,
