@@ -33,6 +33,41 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
   String _searched = '';
   List<Place> _results = const [];
 
+  /// Son aramalar yalnız bu telefonda tutulur (D51).
+  static const recentKey = 'recentPlaceSearches';
+  static const maxRecent = 6;
+  List<String> _recent = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _recent = ref.read(sharedPrefsProvider).getStringList(recentKey) ?? const [];
+  }
+
+  Future<void> _remember(String query) async {
+    final q = query.trim();
+    if (q.length < 2) return;
+    final next = [
+      q,
+      for (final r in _recent)
+        if (r.toLowerCase() != q.toLowerCase()) r,
+    ].take(maxRecent).toList();
+    _recent = next;
+    await ref.read(sharedPrefsProvider).setStringList(recentKey, next);
+  }
+
+  Future<void> _clearRecent() async {
+    setState(() => _recent = const []);
+    await ref.read(sharedPrefsProvider).remove(recentKey);
+  }
+
+  void _runRecent(String q) {
+    _ctrl.text = q;
+    _ctrl.selection = TextSelection.collapsed(offset: q.length);
+    setState(() {});
+    _search(q);
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -103,6 +138,34 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       );
     } else if (_results.isEmpty && _searched.isNotEmpty && !_loading) {
       body = _Message(text: l.noPlacesFound);
+    } else if (_results.isEmpty && _recent.isNotEmpty && _ctrl.text.trim().length < 2) {
+      body = ListView(
+        children: [
+          ListTile(
+            title: Text(l.recentSearches, style: Theme.of(context).textTheme.titleSmall),
+            trailing: TextButton(
+              key: const Key('recent-clear'),
+              onPressed: _clearRecent,
+              child: Text(l.clearRecent),
+            ),
+          ),
+          for (final (i, q) in _recent.indexed)
+            ListTile(
+              key: Key('recent-$i'),
+              leading: const Icon(Icons.history_rounded),
+              title: Text(q),
+              onTap: () => _runRecent(q),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l.searchPlacesIntro,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ],
+      );
     } else if (_results.isEmpty) {
       body = _Message(text: l.searchPlacesIntro);
     } else {
@@ -128,7 +191,10 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                     formatDistance(haversineMeters(near, p.point), locale: lang),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
-            onTap: () => Navigator.of(context).pop(p),
+            onTap: () {
+              unawaited(_remember(_searched.isNotEmpty ? _searched : _ctrl.text));
+              Navigator.of(context).pop(p);
+            },
           );
         },
       );

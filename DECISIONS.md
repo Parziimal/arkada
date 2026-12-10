@@ -804,3 +804,40 @@ onay → silme → çıkış.
   ekranına eklendi. Eski sürümü onaylamış herkes yeni metni bir kez görüp onaylıyor.
 - **Yan bulgu:** telefon genişliğinde (≈ 430 dp) gelen istek kartındaki Kabul/Reddet satırı
   taşıyordu. `Row` yerine `Wrap` kullanıldı.
+
+### D54 — Bina yükseklikleri 2. aşama: uydu verisiyle hücre ortalaması (yürüyüş modu)
+- **Sorun (D50):** büyük şehir merkezlerinde binaların %75–99'unun OSM'de yüksekliği yok. 12 m
+  varsayılanı apartmanlar için iyi, ama bilgisi olmayan bir kule de 12 m görünüyor.
+- **Veri:** uydudan türetilmiş, 90–100 m hücre başına ortalama bina yüksekliği (CC BY 4.0).
+  - Öncelik JRC GHSL GHS-BUILT-H (2018, ANBH).
+  - JRC sunucusuna ulaşılamazsa DLR World Settlement Footprint 3D (90 m).
+  - Kullanılan kaynak ve atıf `assets/heights/index.json` içinde.
+  - Haritanın ⓘ atfında ve Ayarlar → Hakkında'da da yazıyor.
+- **Izgaralar:**
+  - 5 büyük şehir için üretiliyor: İstanbul, Ankara, İzmir, Bursa, Antalya.
+  - Hücre 3 açı saniyesi (≈ 90 m); değer metre (uint8), zlib ile sıkıştırılmış kendi biçimimiz
+    `AGH1`.
+  - Varlık olarak APK'ya giriyor.
+  - Elle başlatılan bir iş üretiyor (`building-heights.yml` → `scripts/data/build_height_grids.py`).
+    Geliştirme ortamından bu sunuculara erişilemiyor; GitHub makinelerinden erişiliyor.
+  - İş, ürettiğini dala kendisi commit'liyor (yalnız bu işe `contents: write`). Veri yılda bir
+    değiştiği için yeniden çalıştırmak nadiren gerekiyor.
+- **Uygulamada (yürüyüş modu, yakınlık ≥ 15):**
+  - Kamera durunca ekrandaki yüksekliği bilinmeyen binalar sorgulanıyor (stildeki koşulun aynısı).
+  - Çokgenlere ayrılıyor; her binanın merkezi için ızgaradaki hücre ortalamasına bakılıyor.
+  - Ortalama 12 m'den en az 3 m yüksekse bina, ayrı bir GeoJSON 3B katmanında aynı taban üzerinde
+    o yükseklikte yeniden çiziliyor.
+  - 3B katmanlar aynı derinlik tamponunu paylaştığı için uzun kutu 12 m'lik çizimi örtüyor, önde
+    duran binalar da önde kalıyor.
+- **Sınırlar:**
+  - 80 m²'den küçük tabanlar (büfe, kulübe) atlanıyor.
+  - En çok 300 m, ekranda en çok 4.000 bina.
+  - 300'den fazla bina varsa hesap ayrı isolate'te yapılıyor, arayüz takılmıyor.
+  - Izgara yoksa (şehir dışı) ya da bir hata olursa hiçbir şey değişmiyor: OSM yüksekliği ve
+    12 m kalıyor.
+- **Neden bina bina değil hücre ortalaması:** karolar aynı özellikteki binaları birleştiriyor
+  (D50). Bina bina yükseklik için kendi bina karolarımızı barındırmak gerekiyor.
+  GELISTIRME_PLANI §4.11 (a); 3D-GloBFP ya da Global Building Atlas verisiyle, sunucu gerekiyor.
+- **Bilinen yan etki:** hücre ortalaması bir kulenin gerçek boyundan kısa, yanındaki alçak
+  binadan uzun olabilir. Yine de kule bölgelerinde (Levent, Maslak, Ataşehir) siluet 12 m'lik düz
+  görüntüden belirgin biçimde daha gerçekçi.

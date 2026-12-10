@@ -539,10 +539,11 @@ Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
 - Harita yüklenemedi kartı (yeniden dene).
 - Konum izni kapalı kartı (ayarlara git).
 
-### 4.11 Gerçeğe yakın bina yükseklikleri: ✅ ilk adım (D50) · sonrası P2 · M–L
+### 4.11 Gerçeğe yakın bina yükseklikleri: ✅ 1. ve 2. adım (D50, D54) · sonrası P2 · M–L
 - ✅ Bilgisi olmayan bina 5 m yerine 12 m (≈ 4 kat); `hide_3d` dış hatları 3B'de çizilmiyor.
-- **Sonraki: GHSL GHS-BUILT-H** (JRC, 100 m hücre başına ortalama bina yüksekliği, CC BY 4.0).
-  Bilgisi olmayan binaya bulunduğu hücrenin ortalaması verilir. İki yol:
+- ✅ 5 büyük şehirde bilgisi olmayan binaya uydu verisinden (GHSL / WSF3D, ≈ 90 m hücre) hücre
+  ortalaması veriliyor (yol (b), D54).
+- Sonraki: bina bina yükseklik (3D-GloBFP, Global Building Atlas) için kendi karolarımız. İki yol:
   - (a) Büyük şehirler için kendi bina karolarımız (PMTiles): Geofabrik Türkiye + GHSL →
     tippecanoe → Firebase Hosting / Cloudflare R2. Haritada ikinci bir kaynak olarak yalnız
     bina katmanı. Bakımı: ayda bir yeniden üretim (CI'da zamanlanmış iş).

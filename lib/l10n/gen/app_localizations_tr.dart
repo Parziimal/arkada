@@ -783,4 +783,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get setStatus => 'Durum paylaş';
+
+  @override
+  String get recentSearches => 'Son aramalar';
+
+  @override
+  String get clearRecent => 'Temizle';
 }

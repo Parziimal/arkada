@@ -226,5 +226,7 @@
   "statusSport": "Spor yapıyorum",
   "statusAvailable": "Müsaitim, gelin!",
   "statusAlone": "Biraz yalnız kalmak istiyorum",
-  "setStatus": "Durum paylaş"
+  "setStatus": "Durum paylaş",
+  "recentSearches": "Son aramalar",
+  "clearRecent": "Temizle"
 }

@@ -786,4 +786,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setStatus => 'Share status';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get clearRecent => 'Clear';
 }

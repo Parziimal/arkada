@@ -80,6 +80,44 @@ void main() {
     expect(find.textContaining("result: Place(McDonald's"), findsOneWidget);
   });
 
+  testWidgets('son aramalar: seçince kaydedilir (en yenisi üstte), dokununca yeniden arar, temizlenir',
+      (tester) async {
+    final env = await TestEnv.create();
+    await env.prefs.setStringList('recentPlaceSearches', ['Moda']);
+    await tester.pumpWidget(env.wrap(const _Host<Place>(
+      page: PlaceSearchScreen(near: near, debounce: Duration(milliseconds: 10)),
+    )));
+    await tester.tap(find.byKey(const Key('host-open')));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent searches'), findsOneWidget);
+    expect(find.byKey(const Key('recent-0')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('place-search-field')), "mcdonald's");
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent searches'), findsNothing);
+    await tester.tap(find.byKey(const Key('place-result-0')));
+    await tester.pumpAndSettle();
+    expect(env.prefs.getStringList('recentPlaceSearches'), ["mcdonald's", 'Moda']);
+
+    await tester.tap(find.byKey(const Key('host-open')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.byKey(const Key('recent-0')), matching: find.text("mcdonald's")),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('recent-0')));
+    await tester.pumpAndSettle();
+    expect(find.text("McDonald's"), findsNWidgets(3));
+
+    await tester.enterText(find.byKey(const Key('place-search-field')), '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('recent-clear')));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent searches'), findsNothing);
+    expect(env.prefs.getStringList('recentPlaceSearches'), isNull);
+  });
+
   testWidgets('yer arama: sonuç yoksa açıklama',
       (tester) async {
     final env = await TestEnv.create();

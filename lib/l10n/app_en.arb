@@ -362,5 +362,7 @@
   "statusSport": "Working out",
   "statusAvailable": "Free, come join!",
   "statusAlone": "Want some me-time",
-  "setStatus": "Share status"
+  "setStatus": "Share status",
+  "recentSearches": "Recent searches",
+  "clearRecent": "Clear"
 }

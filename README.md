@@ -382,7 +382,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - ORS → düz çizgi fallback, OSRM'e hazır soyut rota katmanı
 - Buluşma noktası: oluştur, davet et, kabul/ret, pin sadece kabul edenlerde, katılımcı mesafe/ETA listesi, manuel ve süreli bitiş
 - Pastel MapLibre stili (OpenFreeMap): Araç modu 2B, Yürüyüş modu 3B (fill-extrusion; OSM
-  yükseklik/kat verisi, verisi yoksa 12 m ≈ 4 kat, D50)
+  yükseklik/kat verisi, verisi yoksa 12 m ≈ 4 kat, D50; İstanbul, Ankara, İzmir, Bursa ve
+  Antalya'da bilgisi olmayan binalar uydu verisinden hücre ortalamasıyla yükseltiliyor, D54)
 - TR / EN arayüz, uygulama içinden değiştirilebilir
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
 - Gizlilik ve güvenlik (gece denetimi, D37–D40):
@@ -398,7 +399,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 123 Dart testi, 47 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 132 Dart testi, 47 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, durum, yer arama → yer kartı → yol tarifi, arka planda paylaşım, arka plandan
