@@ -74,8 +74,9 @@ ARKADA_DEMO_APP=true flutter build apk --release   # CI'daki gibi "Arkada Demo"
 ### Kalıcı imza anahtarı (isteğe bağlı)
 CI, imza anahtarını kendi önbelleğinde tutar (repoya asla girmez). GitHub 7 gün okunmayan
 önbelleği siler; bunu önlemek için [keystore-keepalive](.github/workflows/keystore-keepalive.yml)
-iş akışı anahtarı 2 günde bir okur. Yine de önbellek silinirse (ör. iş akışları kapatılırsa) bir
-sonraki APK eskisinin üstüne kurulamaz. Tamamen kalıcı çözüm:
+iş akışı anahtarı 2 günde bir okur. Yine de önbellek silinirse bir sonraki APK eskisinin üstüne
+kurulamaz. Örneğin önbellek 10 GB'ı aşarsa GitHub eskileri siler; 10 Aralık'ta bu oldu (D46).
+O zaman sürüm notlarının başında uyarı çıkar. Tamamen kalıcı çözüm:
 
 ```bash
 keytool -genkeypair -keystore arkada.jks -alias arkada -keyalg RSA -keysize 2048 -validity 10000

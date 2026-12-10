@@ -58,6 +58,29 @@ void main() {
     expect((await env.db.doc('users/u_demo/private/consent').get()).exists, isFalse);
   });
 
+  testWidgets('hesap değişince önceki kişinin onayı yeni kişiye geçmez', (tester) async {
+    final env = await TestEnv.create();
+    // A onaylıyor (profili yok → profil kurulumu).
+    await env.auth.registerWithEmail('a@x.com', 'gizli123');
+    final a = env.auth.currentUser!.uid;
+    await env.db.doc('users/$a/private/consent').set({'version': 1});
+    await tester.pumpWidget(env.wrap(const AuthGate()));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
+
+    // A çıkıyor, B giriyor: B hiç onaylamadı.
+    await env.auth.signOut();
+    await tester.pumpAndSettle();
+    await env.auth.registerWithEmail('b@x.com', 'gizli123');
+    // İlk karede bile B'ye profil/harita gösterilmemeli.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+      expect(find.byType(ProfileSetupScreen), findsNothing, reason: 'kare $i');
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(ConsentScreen), findsOneWidget);
+  });
+
   testWidgets('gizlilik politikası uygulamada açılır; iletişim yer tutucusu dolar', (tester) async {
     final env = await TestEnv.create(locale: 'tr');
     await tester.pumpWidget(env.wrap(const PrivacyPolicyScreen(), locale: 'tr'));

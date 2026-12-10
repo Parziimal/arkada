@@ -494,3 +494,45 @@ onay → silme → çıkış.
   tarama için GitHub'ın kendi "Secret scanning" özelliği açılabilir (özel depoda ücretli plan
   gerekebilir) (GELISTIRME_PLANI §2.6).
 
+
+### D46 — Gece CI bulguları: imza anahtarı kaybı, yayın 403'ü, geç çizilen iğne, hesap değişimi
+- **İmza anahtarı önbellekten silindi (10 Aralık gecesi, CI #25).** Sebep bizim önbellek
+  kullanımımız: emülatör işindeki Gradle önbelleğinin kayıt anahtarı, derleme `android/` altında
+  yeni `.gradle` dosyaları ürettiği için geri yükleme anahtarından farklı çıkıyordu. Her
+  çalıştırma 2 × 2,4 GB yeni önbellek bıraktı, 10 GB sınırı aşıldı ve GitHub 3 KB'lık imza
+  anahtarı önbelleğini de sildi. CI #25 yeni bir anahtar üretti.
+  - Sonuç: CI #25'ten sonraki demo APK'lar, telefondaki **Arkada Demo**'nun üstüne kurulmaz. Bir
+    kerelik eskisini silip kurmak gerekiyor; demo verisi zaten bellekte, kaybolan bir şey yok.
+  - Düzeltme:
+    - Önbellek anahtarı yalnız elle yazılan dosyalardan hesaplanıyor.
+    - Kaydederken geri yüklemedeki anahtar (`cache-primary-key`) kullanılıyor.
+    - Yalnız bir test kolu kaydediyor.
+    - Bu sayede kararlı durumda toplam önbellek ≈ 6,5 GB.
+  - Kalıcı çözüm hâlâ README'deki kalıcı anahtar gizli değişkenleri (BLOCKERS).
+  - Anahtarı yedek olarak bir iş çıktısına (artifact) koymayı düşündük, ama **yapmadık**: bu,
+    özel anahtarı repoyu okuyabilen herkesin indirebileceği bir yere koymak olurdu.
+- **"demo" sürümü yayınlanamadı (HTTP 403) ve indirme bağlantısı kayboldu.** Yayın işi önce eski
+  sürümü siliyor, sonra yenisini test edilen commit'e etiket açarak oluşturuyordu.
+  - GITHUB_TOKEN'ın `workflows` yetkisi yok. Bu yüzden iş akışı dosyaları varsayılan daldakinden
+    farklı olan bir commit'e etiket açamıyor. İş çalışırken dalın ucu ilerlemiş ve `ci.yml`
+    değişmişse silme başarılı, oluşturma başarısız oluyordu.
+  - Yeni akış:
+    - Sürüm varsa APK yerinde değiştiriliyor (`upload --clobber`) ve notlar güncelleniyor; etiket
+      yerinde kalıyor, test edilen commit notlarda yazıyor.
+    - Sürüm yoksa önce commit'e, olmazsa dalın ucuna etiket açılıyor.
+    - Hiçbir durumda önce silinmiyor.
+    - Notlar imza sertifikasını yazıyor. Önceki sürümün APK'sından farklıysa en üste "önce eskisini
+      sil" uyarısı ekleniyor.
+- **Yeni buluşma iğnesi haritada geç çiziliyordu** (emülatörde 6 → 14 → 16 → 20+ saniye; CI #26
+  testi bu yüzden düştü).
+  - Her harita eşitlemesi, o anki verinin kopyasıyla sıraya giriyordu. Arkadaşlar hareket
+    ettikçe yavaş cihazda kuyruk büyüyordu ve yeni iğne en sonda bekliyordu.
+  - `CoalescingRunner` (`lib/core/async/`): aynı anda tek eşitleme çalışıyor. O sürerken gelenler
+    tek bir ek turda, güncel veriyle birleşiyor. Birim testli.
+- **Hesap değişiminde açılış:** çıkış yapıp başka hesapla girişte AuthGate'te Riverpod "build
+  sırasında setState" hatası veriyordu.
+  - Sebep: rıza/profil sağlayıcıları çıkışta duraklatılıyordu ve yeniden girişte build
+    sırasında uyanıyordu.
+  - Bu sağlayıcılar artık her zaman dinleniyor. Yeniden yüklenirken (uid değişti) açılış
+    ekranı gösteriliyor: yeni kişiye bir kare bile önceki kişinin rızası/profili kullanılmıyor.
+  - Widget testi var.

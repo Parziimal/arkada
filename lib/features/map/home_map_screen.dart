@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../app.dart';
+import '../../core/async/coalescing_runner.dart';
 import '../../core/geo/geo.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
@@ -91,7 +92,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     _syncDebounce = Timer(const Duration(milliseconds: 150), _sync);
   }
 
-  Future<void> _sync() async {
+  /// Eşitlemeler üst üste binmez: biri sürerken gelenler tek bir ek turda
+  /// (güncel veriyle) birleşir; kuyruk büyüyüp iğneler gecikmez (D46).
+  late final _syncRunner = CoalescingRunner(_syncNow);
+
+  Future<void> _sync() => _syncRunner.run();
+
+  Future<void> _syncNow() async {
     final layers = _layers;
     if (layers == null || !layers.ready || !mounted) return;
     final now = DateTime.now();

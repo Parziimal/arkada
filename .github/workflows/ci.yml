@@ -36,7 +36,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-release-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          key: gradle-release-${{ hashFiles('android/*.gradle*', 'android/app/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'android/gradle.properties', 'pubspec.lock') }}
           restore-keys: gradle-release-
       - run: flutter analyze
       - run: flutter test
@@ -215,6 +215,11 @@ jobs:
           cache: true
       - run: flutter pub get
       # Yalnızca geri yükle; kaydetme ısınma derlemesinden hemen sonra (aşağıda).
+      # Anahtar yalnızca elle yazılan dosyalardan hesaplanır ve kaydederken
+      # AYNISI kullanılır (cache-primary-key). Eskiden derleme android/ altında
+      # yeni .gradle dosyaları ürettiği için kayıt anahtarı her seferinde
+      # değişiyor, her çalıştırma 2 × 2,4 GB yeni önbellek bırakıyordu; 10 GB
+      # sınırı aşılınca GitHub imza anahtarı önbelleğini de sildi (D46).
       - name: Gradle cache (restore)
         id: gradle-cache
         uses: actions/cache/restore@v4
@@ -222,7 +227,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-debug-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          key: gradle-debug-${{ hashFiles('android/*.gradle*', 'android/app/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'android/gradle.properties', 'pubspec.lock') }}
           restore-keys: gradle-debug-
       # Proje şablonundaki -Xmx8G emülatörle birlikte belleği tüketiyordu.
       # Kalıcı Gradle/Kotlin daemon'ları da derleme bittikten sonra RAM tutuyordu.
@@ -301,15 +306,16 @@ jobs:
         run: flutter build apk --debug --target-platform android-x64 --target=integration_test/app_test.dart
       # actions/cache yalnızca başarılı işin sonunda kaydeder; emülatör testi
       # başarısız olunca önbellek hiç oluşmuyordu. Derlemeden hemen sonra kaydet.
+      # Tek kopya yeter: iki test kolu aynı bağımlılıkları kullanır.
       - name: Gradle cache (save)
-        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        if: steps.gradle-cache.outputs.cache-hit != 'true' && matrix.suite == 'main'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-debug-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -353,18 +359,40 @@ jobs:
         with:
           name: Arkada-Demo-APK
           path: apk
+      # Önce silip sonra oluşturmuyoruz: oluşturma başarısız olursa (ör.
+      # GITHUB_TOKEN, iş akışı dosyaları varsayılan daldakinden farklı bir
+      # commit'e etiket açamıyor: HTTP 403) indirme bağlantısı yok olmasın
+      # (D46). Sürüm varsa yalnızca dosya ve notlar güncellenir; etiket yerinde
+      # kalır, test edilen commit notlarda yazar.
       - name: GitHub Release "demo"
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           APK=$(ls apk/*.apk | head -1)
           cp "$APK" Arkada-Demo.apk
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* 2>/dev/null | sort -V | tail -1)
+          cert() { [ -x "$BT/apksigner" ] && "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}'; }
+          NEW_CERT=$(cert Arkada-Demo.apk || true)
+          EXISTS=""; KEY_NOTE=""
+          if gh release view demo -R "$REPO" >/dev/null 2>&1; then
+            EXISTS=1
+            if gh release download demo -R "$REPO" -p Arkada-Demo.apk -D prev 2>/dev/null; then
+              PREV_CERT=$(cert prev/Arkada-Demo.apk || true)
+              if [ -n "$PREV_CERT" ] && [ -n "$NEW_CERT" ] && [ "$PREV_CERT" != "$NEW_CERT" ]; then
+                KEY_NOTE="> ⚠️ **Bu sürüm yeni bir imza anahtarıyla imzalandı.** Telefondaki **Arkada Demo**'nun üstüne kurulmaz (\"Uygulama yüklenmedi\"): önce onu sil, sonra bunu kur. Demo verisi zaten her açılışta sıfırlanır, bir şey kaybolmaz."
+                echo "::warning::Demo APK imzası değişti ($PREV_CERT → $NEW_CERT)"
+              fi
+            fi
+          fi
           cat > notes.md <<NOTES
+          $KEY_NOTE
+
           **$(basename "$APK")** — Android emülatöründe kurulum, güncelleme, izinler, harita ve
-          bütün akışlar test edildi ([test çalıştırması]($RUN_URL)).
+          bütün akışlar test edildi ([test çalıştırması]($RUN_URL), commit \`${SHA:0:7}\`).
 
           1. Aşağıdaki **Arkada-Demo.apk** dosyasına telefondan dokun, indir, aç → **Yükle**.
              ("Bilinmeyen uygulamaları yükle" izni istenirse ver; Play Protect sorarsa
@@ -372,10 +400,22 @@ jobs:
           2. Uygulamanın adı **Arkada Demo**. Giriş ekranında **Demo** çipine dokun
              (şifre gerekirse **demo1234**).
           3. Telefondaki eski **Arkada** uygulamasıyla çakışmaz; istersen eskisini silebilirsin.
+          4. "Uygulama yüklenmedi" derse: telefondaki **Arkada Demo**'yu silip tekrar kur
+             (imza anahtarı değişmiş olabilir).
+
+          İmza sertifikası (SHA-256): \`${NEW_CERT:-?}\`
           NOTES
-          gh release delete demo -R "$REPO" -y --cleanup-tag || true
-          gh release create demo Arkada-Demo.apk -R "$REPO" --target "$SHA" \
-            --title "Arkada Demo — son doğrulanmış sürüm" --notes-file notes.md --latest
+          TITLE="Arkada Demo — son doğrulanmış sürüm"
+          if [ -n "$EXISTS" ]; then
+            gh release upload demo Arkada-Demo.apk -R "$REPO" --clobber
+            gh release edit demo -R "$REPO" --title "$TITLE" --notes-file notes.md --latest
+          else
+            gh release create demo Arkada-Demo.apk -R "$REPO" --target "$SHA" \
+                --title "$TITLE" --notes-file notes.md --latest \
+              || gh release create demo Arkada-Demo.apk -R "$REPO" --target "$BRANCH" \
+                --title "$TITLE" --notes-file notes.md --latest
+          fi
+          gh release view demo -R "$REPO" --json url,assets --jq '.url, (.assets[].name)'  || true
 
   # iOS: macOS dakikaları pahalı (10x) olduğu için sadece commit mesajında [ios]
   # varsa ya da elle başlatılınca çalışır.

@@ -74,7 +74,10 @@ geçici çözüm (varsa) yazıyor.
 - Hesap silmede başkasının tarafında kalmış tek yönlü arkadaşlık belgesi (normalde oluşmaz)
   silinemiyor. Tam temizlik için Cloud Function gerekir (Blaze planı) (D38).
 - Demo APK, CI önbelleğinde tutulan sabit bir CI anahtarıyla imzalı (repoya girmez, 2 günde bir
-  tazelenir). Mağaza (Play Store) için kendi keystore'un gerekir: README > "Kalıcı imza anahtarı".
+  tazelenir). **Önbellek bir kez silindi (D46):** CI #25'ten sonraki demo APK telefondaki
+  Arkada Demo'nun üstüne kurulmaz. Bir kerelik eskisini silip kur. Önbellek taşması düzeltildi,
+  ama tam kalıcı çözüm README > "Kalıcı imza anahtarı" (4 gizli değişken). Mağaza (Play Store)
+  için zaten kendi keystore'un gerekir.
 - ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
 
 ## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)

@@ -95,18 +95,23 @@ class AuthGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authStateProvider);
+    // Oturum kapalıyken de dinlenir: yeniden girişte duraklatılmış sağlayıcı
+    // build sırasında uyanıp hata vermez. Hesap değişince (uid) yeniden
+    // yüklenirken önceki kişinin rızası/profili bir kare bile kullanılmaz:
+    // isLoading iken açılış ekranı gösterilir.
+    final consent = ref.watch(consentVersionProvider);
+    final profile = ref.watch(myProfileProvider);
     return auth.when(
       loading: () => const _Splash(),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (user) {
         if (user == null) return const LoginScreen();
         // Açık rıza (KVKK) profil ve konumdan önce gelir (D42).
-        final consent = ref.watch(consentVersionProvider);
-        if (consent.isLoading && !consent.hasValue) return const _Splash();
+        if (consent.isLoading) return const _Splash();
         if ((consent.value ?? 0) < ConsentRepository.currentVersion) {
           return const ConsentScreen();
         }
-        final profile = ref.watch(myProfileProvider);
+        if (profile.isLoading) return const _Splash();
         return profile.when(
           loading: () => const _Splash(),
           error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
