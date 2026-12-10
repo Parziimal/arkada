@@ -4,6 +4,39 @@ import 'package:arkada_takip/core/routing/route_service.dart';
 import 'package:arkada_takip/core/routing/straight_line_route_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Üç seçenek öneren sahte servis (ilk en kısa).
+class OptionsRouteService implements AlternativesRouteService {
+  int routeCalls = 0;
+  int optionCalls = 0;
+  @override
+  String get name => 'options';
+  @override
+  Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode) {
+    routeCalls++;
+    return const StraightLineRouteService().route(from, to, mode);
+  }
+
+  @override
+  Future<List<RouteResult>> routes(
+    GeoPoint from,
+    GeoPoint to,
+    TravelMode mode, {
+    int count = 3,
+  }) async {
+    optionCalls++;
+    final base = await const StraightLineRouteService().route(from, to, mode);
+    return [
+      for (var i = 0; i < 3; i++)
+        RouteResult(
+          points: base.points,
+          distanceM: base.distanceM * (1 + i * 0.2),
+          durationS: base.durationS * (1 + i * 0.2),
+          provider: 'fake$i',
+        ),
+    ];
+  }
+}
+
 class CountingRouteService implements RouteService {
   int calls = 0;
   @override
@@ -79,5 +112,49 @@ void main() {
     await nav.setMode(TravelMode.driving);
     expect(svc.calls, 2);
     expect(nav.state.remainingS, lessThan(walkEta));
+  });
+
+  test('ilk rotada seçenekler gelir; seçilen rota süre dolunca değişmez', () async {
+    final opt = OptionsRouteService();
+    final n = NavigationSession(
+      routeService: opt,
+      mode: TravelMode.walking,
+      clock: () => now,
+    );
+    addTearDown(n.dispose);
+    await n.updateMe(me);
+    await n.updateTarget(offsetPoint(me, 0, 1500));
+    expect(opt.optionCalls, 1);
+    expect(n.state.alternatives, hasLength(3));
+    expect(n.state.route!.provider, 'fake0');
+    n.selectRoute(2);
+    expect(n.state.routeIndex, 2);
+    expect(n.state.route!.provider, 'fake2');
+    expect(n.state.route!.durationS, greaterThan(n.state.alternatives[0].durationS));
+    // 30 sn sonra: seçim korunur (en hızlıya dönülmez).
+    now = now.add(const Duration(seconds: 40));
+    await n.updateMe(offsetPoint(me, 0, 5));
+    expect(opt.routeCalls, 0);
+    expect(n.state.route!.provider, 'fake2');
+    // Ulaşım şekli değişince seçenekler yeniden istenir.
+    await n.setMode(TravelMode.driving);
+    expect(opt.optionCalls, 2);
+    expect(n.state.routeIndex, 0);
+  });
+
+  test('seçenek yoksa periyodik yeniden hesaplama tek rota ister ve seçenekleri kaldırır', () async {
+    final opt = OptionsRouteService();
+    final n = NavigationSession(
+      routeService: opt,
+      mode: TravelMode.walking,
+      clock: () => now,
+    );
+    addTearDown(n.dispose);
+    await n.updateMe(me);
+    await n.updateTarget(offsetPoint(me, 0, 1500));
+    now = now.add(const Duration(seconds: 40));
+    await n.updateMe(offsetPoint(me, 0, 5));
+    expect(opt.routeCalls, 1);
+    expect(n.state.alternatives, isEmpty);
   });
 }

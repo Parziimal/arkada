@@ -6,7 +6,7 @@ import 'route_service.dart';
 import 'straight_line_route_service.dart';
 
 /// Önce birincil servisi dener; hata olursa düz çizgi fallback'ine düşer.
-class FallbackRouteService implements RouteService {
+class FallbackRouteService implements AlternativesRouteService {
   FallbackRouteService(
     this.primary, {
     this.fallback = const StraightLineRouteService(),
@@ -24,6 +24,20 @@ class FallbackRouteService implements RouteService {
       return await primary.route(from, to, mode);
     } catch (_) {
       return fallback.route(from, to, mode);
+    }
+  }
+
+  @override
+  Future<List<RouteResult>> routes(
+    GeoPoint from,
+    GeoPoint to,
+    TravelMode mode, {
+    int count = 3,
+  }) async {
+    try {
+      return await routeOptions(primary, from, to, mode, count: count);
+    } catch (_) {
+      return [await fallback.route(from, to, mode)];
     }
   }
 }

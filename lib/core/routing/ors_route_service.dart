@@ -8,7 +8,7 @@ import 'route_service.dart';
 /// OpenRouteService (https://openrouteservice.org) — ücretsiz plan, API anahtarı gerekir
 /// (account.heigit.org). Eski `api.openrouteservice.org` adresi 2026'da kapatıldı;
 /// yeni adres `api.heigit.org/openrouteservice` (DECISIONS D49).
-class OrsRouteService implements RouteService {
+class OrsRouteService implements AlternativesRouteService {
   OrsRouteService({
     required this.apiKey,
     http.Client? client,
@@ -33,7 +33,35 @@ class OrsRouteService implements RouteService {
       };
 
   @override
-  Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode) async {
+  Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode) async =>
+      parse(await _request(from, to, mode, alternatives: 1));
+
+  /// ORS `alternative_routes`: en fazla [count] rota. ORS alternatifleri uzun
+  /// mesafede (≈100 km üstü) vermez; o zaman tek rota istenir.
+  @override
+  Future<List<RouteResult>> routes(
+    GeoPoint from,
+    GeoPoint to,
+    TravelMode mode, {
+    int count = 3,
+  }) async {
+    if (count > 1 && haversineMeters(from, to) < 90000) {
+      try {
+        final all = parseAll(await _request(from, to, mode, alternatives: count));
+        if (all.isNotEmpty) return all;
+      } on RouteException {
+        // Alternatif isteği reddedildiyse tek rotaya düş.
+      }
+    }
+    return [await route(from, to, mode)];
+  }
+
+  Future<Map<String, dynamic>> _request(
+    GeoPoint from,
+    GeoPoint to,
+    TravelMode mode, {
+    required int alternatives,
+  }) async {
     final uri = Uri.parse('$baseUrl/v2/directions/${profileFor(mode)}/geojson');
     final http.Response res;
     try {
@@ -52,6 +80,12 @@ class OrsRouteService implements RouteService {
               ],
               'language': language,
               'instructions': true,
+              if (alternatives > 1)
+                'alternative_routes': {
+                  'target_count': alternatives,
+                  'weight_factor': 1.6,
+                  'share_factor': 0.6,
+                },
             }),
           )
           .timeout(const Duration(seconds: 12));
@@ -61,16 +95,23 @@ class OrsRouteService implements RouteService {
     if (res.statusCode != 200) {
       throw RouteException('ORS HTTP ${res.statusCode}: ${res.body}');
     }
-    return parse(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 
-  /// ORS GeoJSON yanıtını ayrıştırır (testlerde doğrudan kullanılır).
-  static RouteResult parse(Map<String, dynamic> json) {
+  /// ORS GeoJSON yanıtındaki ilk rotayı ayrıştırır (testlerde doğrudan kullanılır).
+  static RouteResult parse(Map<String, dynamic> json) => parseAll(json).first;
+
+  /// ORS GeoJSON yanıtındaki bütün rotalar (alternatifler dahil), ORS'un
+  /// verdiği sırayla (ilki önerilen).
+  static List<RouteResult> parseAll(Map<String, dynamic> json) {
     final features = json['features'] as List<dynamic>?;
     if (features == null || features.isEmpty) {
       throw RouteException('ORS: rota bulunamadı');
     }
-    final feature = features.first as Map<String, dynamic>;
+    return [for (final f in features) _parseFeature(f as Map<String, dynamic>)];
+  }
+
+  static RouteResult _parseFeature(Map<String, dynamic> feature) {
     final coords = (feature['geometry']['coordinates'] as List<dynamic>)
         .map((c) => GeoPoint(
               (c[1] as num).toDouble(),

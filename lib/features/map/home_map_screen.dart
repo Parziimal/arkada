@@ -8,6 +8,8 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../app.dart';
 import '../../core/async/coalescing_runner.dart';
 import '../../core/geo/geo.dart';
+import '../../core/places/external_maps.dart';
+import '../../core/places/place.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
@@ -17,6 +19,9 @@ import '../friends/friends_screen.dart';
 import '../meetups/create_meetup_sheet.dart';
 import '../meetups/meetup_detail_screen.dart';
 import '../meetups/meetups_screen.dart';
+import '../navigation/navigation_screen.dart';
+import '../places/place_search_screen.dart';
+import '../places/place_sheet.dart';
 import '../settings/settings_screen.dart';
 import '../sharing/permission_flow.dart';
 import 'map_layers.dart';
@@ -219,6 +224,66 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ));
   }
 
+  /// Yer arama → seçilen yeri haritada göster → yer kartı → işlem (D51).
+  Future<void> openPlaceSearch() async {
+    if (_sheetOpen) return;
+    final near = ref.read(locationTrackerProvider).point ??
+        (_controller?.cameraPosition?.target == null
+            ? null
+            : toGeo(_controller!.cameraPosition!.target));
+    final place = await Navigator.of(context).push<Place>(
+      MaterialPageRoute(builder: (_) => PlaceSearchScreen(near: near)),
+    );
+    if (place == null || !mounted) return;
+    await showPlace(place);
+  }
+
+  /// Yeri iğneyle gösterir ve kartını açar.
+  @visibleForTesting
+  Future<void> showPlace(Place place) async {
+    await _layers?.setPlace(place.point, title: place.name);
+    if (!mounted) return;
+    unawaited(safeCamera(
+      _controller,
+      (c) => c.animateCamera(
+        CameraUpdate.newLatLngZoom(toLatLng(place.point), 16),
+        duration: const Duration(milliseconds: 800),
+      ),
+    ));
+    _sheetOpen = true;
+    final action = await showModalBottomSheet<PlaceAction>(
+      context: context,
+      builder: (_) => PlaceSheet(place: place),
+    ).whenComplete(() => _sheetOpen = false);
+    if (!mounted) return;
+    switch (action) {
+      case PlaceAction.directions:
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => NavigationScreen.place(place: place),
+        ));
+      case PlaceAction.meetup:
+        _sheetOpen = true;
+        await showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => CreateMeetupSheet(
+            point: place.point,
+            initialTitle: place.name,
+          ),
+        ).whenComplete(() => _sheetOpen = false);
+      case PlaceAction.googleMaps:
+        final ok = await ExternalMaps.open(ExternalMaps.place(place.point));
+        if (!ok && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.couldNotOpenMaps)),
+          );
+        }
+      case null:
+        break;
+    }
+    await _layers?.setPlace(null);
+  }
+
   Future<void> _onLongPress(math.Point<double> point, LatLng latLng) async {
     // Bir arkadaşın avatarına ya da buluşma iğnesine uzun basmak onu açar
     // (yavaş bir telefonda kısa dokunuş da uzun basmaya dönebilir); boş bir
@@ -297,6 +362,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
               padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
+                  _SearchBar(onTap: openPlaceSearch),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(child: _ModeSelector(mode: settings.mapMode)),
@@ -478,6 +545,40 @@ class _RoundButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white,
+        elevation: 2,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          key: const Key('map-search'),
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.search_rounded, color: AppColors.ink),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    context.l10n.searchPlacesHint,
+                    style: TextStyle(color: AppColors.ink.withValues(alpha: 0.6)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class _Pill extends StatelessWidget {

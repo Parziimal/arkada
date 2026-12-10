@@ -8,6 +8,8 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../app.dart';
 import '../../core/geo/geo.dart';
 import '../../core/navigation/navigation_session.dart';
+import '../../core/places/external_maps.dart';
+import '../../core/places/place.dart';
 import '../../core/routing/route_service.dart';
 import '../../data/models/meetup.dart';
 import '../../state/location_tracker.dart';
@@ -17,19 +19,28 @@ import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../map/map_layers.dart';
 
-/// Uygulamadan ÇIKMADAN yol tarifi. Hedef bir arkadaş (canlı konum) ya da
-/// bir buluşma noktası olabilir.
+/// Uygulamadan ÇIKMADAN yol tarifi. Hedef bir arkadaş (canlı konum), bir
+/// buluşma noktası ya da aranıp bulunan herhangi bir yer olabilir.
+/// Yürüyüş/araç seçenekleri, alternatif rotalar ve adımlar uygulama içinde;
+/// toplu taşıma Google Maps'te (D52).
 class NavigationScreen extends ConsumerStatefulWidget {
   const NavigationScreen.friend({super.key, required String uid})
       : friendUid = uid,
-        meetupId = null;
+        meetupId = null,
+        place = null;
 
   const NavigationScreen.meetup({super.key, required String id})
       : meetupId = id,
-        friendUid = null;
+        friendUid = null,
+        place = null;
+
+  const NavigationScreen.place({super.key, required Place this.place})
+      : friendUid = null,
+        meetupId = null;
 
   final String? friendUid;
   final String? meetupId;
+  final Place? place;
 
   @override
   ConsumerState<NavigationScreen> createState() => NavigationScreenState();
@@ -91,6 +102,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   }
 
   GeoPoint? _currentTarget() {
+    if (widget.place != null) return widget.place!.point;
     if (widget.friendUid != null) {
       return ref.read(friendViewProvider(widget.friendUid!))?.location?.point;
     }
@@ -156,10 +168,17 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     final m = widget.meetupId != null ? _meetup() : null;
     final route = _snap.route;
     final follow = _followMe;
+    final place = widget.place;
+    final alts = [
+      for (var i = 0; i < _snap.alternatives.length; i++)
+        if (i != _snap.routeIndex) _snap.alternatives[i].points,
+    ];
     await layers.setPeople(people);
     await layers.setMeetups([
       if (m != null) MeetupMarker(id: m.id, title: m.title, point: m.point),
     ]);
+    await layers.setPlace(place?.point, title: place?.name ?? '');
+    await layers.setAlternativeRoutes(alts);
     await layers.setRoute(
       route == null ? null : [...route.points, ?target],
       dashed: route?.approximate ?? false,
@@ -205,6 +224,30 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Toplu taşıma: Google Maps'te metro/otobüs/vapur tarifi (D52).
+  Future<void> _openTransit() async {
+    final target = _snap.target ?? _currentTarget();
+    if (target == null) return;
+    final ok = await ExternalMaps.open(ExternalMaps.directions(
+      origin: _snap.me,
+      destination: target,
+    ));
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotOpenMaps)),
+      );
+    }
+  }
+
+  void _showSteps() {
+    final steps = _snap.route?.steps ?? const <RouteStep>[];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _StepsSheet(steps: steps),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -217,16 +260,17 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
         final p = v?.location?.point;
         if (p != null) _session.updateTarget(p);
       });
-    } else {
+    } else if (widget.meetupId != null) {
       ref.listen(liveMeetupsProvider, (_, _) {
         final m = _meetup();
         if (m != null) _session.updateTarget(m.point);
       });
     }
 
-    final name = widget.friendUid != null
-        ? ref.watch(friendViewProvider(widget.friendUid!))?.user?.displayName ?? ''
-        : _meetup()?.title ?? '';
+    final name = widget.place?.name ??
+        (widget.friendUid != null
+            ? ref.watch(friendViewProvider(widget.friendUid!))?.user?.displayName ?? ''
+            : _meetup()?.title ?? '');
     final targetUser = widget.friendUid != null
         ? ref.watch(friendViewProvider(widget.friendUid!))?.user
         : null;
@@ -260,7 +304,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
               child: Column(
                 children: [
                   _TopBar(
-                    title: l.navTitle(name),
+                    title: widget.place != null ? name : l.navTitle(name),
+                    emoji: widget.place?.emoji,
                     avatar: targetUser,
                     step: _snap.nextStep?.instruction,
                     onClose: () => Navigator.of(context).pop(),
@@ -300,6 +345,11 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                     mode: _session.mode,
                     onMode: _setMode,
                     onEnd: () => Navigator.of(context).pop(),
+                    onSelectRoute: (i) {
+                      _session.selectRoute(i);
+                    },
+                    onTransit: _openTransit,
+                    onSteps: _showSteps,
                   ),
                 ],
               ),
@@ -317,12 +367,14 @@ class _TopBar extends StatelessWidget {
     required this.onClose,
     this.avatar,
     this.step,
+    this.emoji,
   });
 
   final String title;
   final VoidCallback onClose;
   final dynamic avatar;
   final String? step;
+  final String? emoji;
 
   @override
   Widget build(BuildContext context) {
@@ -336,7 +388,8 @@ class _TopBar extends StatelessWidget {
           children: [
             IconButton(onPressed: onClose, icon: const Icon(Icons.arrow_back)),
             if (avatar != null) UserAvatar(user: avatar, radius: 18),
-            if (avatar == null) const Text('📍', style: TextStyle(fontSize: 26)),
+            if (avatar == null)
+              Text(emoji ?? '📍', style: const TextStyle(fontSize: 26)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -386,12 +439,18 @@ class _BottomPanel extends StatelessWidget {
     required this.mode,
     required this.onMode,
     required this.onEnd,
+    required this.onSelectRoute,
+    required this.onTransit,
+    required this.onSteps,
   });
 
   final NavigationSnapshot snap;
   final TravelMode mode;
   final ValueChanged<TravelMode> onMode;
   final VoidCallback onEnd;
+  final ValueChanged<int> onSelectRoute;
+  final VoidCallback onTransit;
+  final VoidCallback onSteps;
 
   @override
   Widget build(BuildContext context) {
@@ -449,6 +508,29 @@ class _BottomPanel extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
+            if (snap.alternatives.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (var i = 0; i < snap.alternatives.length; i++)
+                      ChoiceChip(
+                        key: Key('route-option-$i'),
+                        selected: i == snap.routeIndex,
+                        onSelected: (_) => onSelectRoute(i),
+                        label: Text(
+                          '${i == 0 ? '⚡ ' : ''}'
+                          '${formatDuration(snap.alternatives[i].durationS, locale: lang)}'
+                          ' · ${formatDistance(snap.alternatives[i].distanceM, locale: lang)}',
+                        ),
+                        tooltip: i == 0 ? l.fastestRoute : null,
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -481,6 +563,78 @@ class _BottomPanel extends StatelessWidget {
                 ),
               ],
             ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    key: const Key('nav-transit'),
+                    onPressed: onTransit,
+                    icon: const Text('🚇'),
+                    label: Text(
+                      '${l.transitInGoogleMaps} · Google Maps',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  key: const Key('nav-steps'),
+                  onPressed: onSteps,
+                  icon: const Icon(Icons.format_list_numbered_rounded),
+                  label: Text(l.routeSteps),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StepsSheet extends StatelessWidget {
+  const _StepsSheet({required this.steps});
+
+  final List<RouteStep> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final lang = context.lang;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.7,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l.routeSteps,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            if (steps.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                child: Text(l.noRouteSteps, textAlign: TextAlign.center),
+              )
+            else
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: steps.length,
+                  itemBuilder: (context, i) => ListTile(
+                    dense: true,
+                    leading: CircleAvatar(radius: 14, child: Text('${i + 1}')),
+                    title: Text(steps[i].instruction),
+                    trailing: steps[i].distanceM > 0
+                        ? Text(formatDistance(steps[i].distanceM, locale: lang))
+                        : null,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

@@ -670,4 +670,117 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get clipboardNoLink =>
       'Panoda giriş bağlantısı yok. Önce e-postadaki bağlantıyı kopyala.';
+
+  @override
+  String get searchPlaces => 'Yer ara';
+
+  @override
+  String get searchPlacesHint => 'Kafe, park, McDonald\'s, adres…';
+
+  @override
+  String get searchPlacesIntro =>
+      'Yakındaki yerleri bul: yazmaya başla. Sonuçlar yakından uzağa sıralanır.';
+
+  @override
+  String get noPlacesFound => 'Sonuç bulunamadı. Başka bir kelime dene.';
+
+  @override
+  String get placeSearchFailed =>
+      'Arama yapılamadı. İnternet bağlantını kontrol et.';
+
+  @override
+  String get placeSearchAttribution =>
+      'Arama: Photon · © OpenStreetMap katkıcıları';
+
+  @override
+  String get directions => 'Yol tarifi';
+
+  @override
+  String get setMeetupHere => 'Burada buluşma ayarla';
+
+  @override
+  String get openInGoogleMaps => 'Google Maps\'te aç';
+
+  @override
+  String get transitInGoogleMaps => 'Toplu taşıma';
+
+  @override
+  String get transitHelp =>
+      'Metro, otobüs ve vapur tarifi Google Maps\'te açılır.';
+
+  @override
+  String get routeSteps => 'Adımlar';
+
+  @override
+  String get noRouteSteps => 'Bu rota için adım adım tarif yok.';
+
+  @override
+  String get couldNotOpenMaps => 'Google Maps açılamadı.';
+
+  @override
+  String get fastestRoute => 'En hızlı';
+
+  @override
+  String get myStatus => 'Durumun';
+
+  @override
+  String get statusQuestion => 'Şu an ne yapıyorsun?';
+
+  @override
+  String get statusHint =>
+      'Arkadaşların haritada simgende ve kartında görür. Süre dolunca kendiliğinden silinir.';
+
+  @override
+  String get statusCustomHint => 'Kendi durumunu yaz…';
+
+  @override
+  String get statusFor => 'Ne kadar süre?';
+
+  @override
+  String statusHours(int hours) {
+    return '$hours saat';
+  }
+
+  @override
+  String get statusShare => 'Paylaş';
+
+  @override
+  String get statusClear => 'Durumu kaldır';
+
+  @override
+  String statusUntil(String time) {
+    return '$time\'e kadar';
+  }
+
+  @override
+  String statusSaveFailed(String message) {
+    return 'Durum kaydedilemedi: $message';
+  }
+
+  @override
+  String get statusReading => 'Kitap okuyorum';
+
+  @override
+  String get statusStudying => 'Ders çalışıyorum';
+
+  @override
+  String get statusEating => 'Yemek yiyorum';
+
+  @override
+  String get statusCoffee => 'Kahve içiyorum';
+
+  @override
+  String get statusWorking => 'Çalışıyorum';
+
+  @override
+  String get statusSport => 'Spor yapıyorum';
+
+  @override
+  String get statusAvailable => 'Müsaitim, gelin!';
+
+  @override
+  String get statusAlone => 'Biraz yalnız kalmak istiyorum';
+
+  @override
+  String get setStatus => 'Durum paylaş';
 }

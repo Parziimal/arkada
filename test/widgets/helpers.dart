@@ -51,6 +51,8 @@ class TestEnv {
       firebaseIosAppId: '',
       firebaseIosBundleId: '',
       firebaseAuthDomain: '',
+      // Ağsız, belirlenimci yer araması.
+      placeSearch: 'demo',
     );
     final backend = Backend(config: config, db: db, auth: auth, seed: seed);
     return TestEnv(backend, prefs, auth, db);

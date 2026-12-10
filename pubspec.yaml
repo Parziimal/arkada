@@ -53,6 +53,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   app_links: ^7.0.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

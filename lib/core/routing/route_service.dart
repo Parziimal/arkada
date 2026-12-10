@@ -85,3 +85,28 @@ abstract class RouteService {
 
   Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode);
 }
+
+/// Birden çok rota önerebilen servis (Google Maps'teki gibi seçenekler).
+/// İlk eleman önerilen (en hızlı) rotadır; liste hiçbir zaman boş değildir.
+abstract class AlternativesRouteService implements RouteService {
+  Future<List<RouteResult>> routes(
+    GeoPoint from,
+    GeoPoint to,
+    TravelMode mode, {
+    int count = 3,
+  });
+}
+
+/// Servis alternatif destekliyorsa onları, desteklemiyorsa tek rotayı döner.
+Future<List<RouteResult>> routeOptions(
+  RouteService service,
+  GeoPoint from,
+  GeoPoint to,
+  TravelMode mode, {
+  int count = 3,
+}) async {
+  if (service is AlternativesRouteService && count > 1) {
+    return service.routes(from, to, mode, count: count);
+  }
+  return [await service.route(from, to, mode)];
+}

@@ -9,9 +9,12 @@ import '../../widgets/time_format.dart';
 
 /// Haritada uzun basılan noktada buluşma oluşturur ve arkadaşları davet eder.
 class CreateMeetupSheet extends ConsumerStatefulWidget {
-  const CreateMeetupSheet({super.key, required this.point});
+  const CreateMeetupSheet({super.key, required this.point, this.initialTitle});
 
   final GeoPoint point;
+
+  /// Aranan bir yerden gelindiyse yerin adı (başlık olarak önerilir).
+  final String? initialTitle;
 
   @override
   ConsumerState<CreateMeetupSheet> createState() => _CreateMeetupSheetState();
@@ -23,6 +26,17 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
   int _hours = 2;
   bool _busy = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.initialTitle?.trim();
+    if (t != null && t.isNotEmpty) {
+      _title.text = t.length > Meetup.maxTitleLength
+          ? t.substring(0, Meetup.maxTitleLength)
+          : t;
+    }
+  }
 
   @override
   void dispose() {

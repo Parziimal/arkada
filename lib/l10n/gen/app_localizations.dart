@@ -1255,6 +1255,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sign-in link on the clipboard. Copy the link from the email first.'**
   String get clipboardNoLink;
+
+  /// No description provided for @searchPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Search places'**
+  String get searchPlaces;
+
+  /// No description provided for @searchPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Café, park, McDonald\'s, address…'**
+  String get searchPlacesHint;
+
+  /// No description provided for @searchPlacesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Find places nearby: start typing. Closest results come first.'**
+  String get searchPlacesIntro;
+
+  /// No description provided for @noPlacesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No results. Try another word.'**
+  String get noPlacesFound;
+
+  /// No description provided for @placeSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed. Check your internet connection.'**
+  String get placeSearchFailed;
+
+  /// No description provided for @placeSearchAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: Photon · © OpenStreetMap contributors'**
+  String get placeSearchAttribution;
+
+  /// No description provided for @directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get directions;
+
+  /// No description provided for @setMeetupHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a meetup here'**
+  String get setMeetupHere;
+
+  /// No description provided for @openInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get openInGoogleMaps;
+
+  /// No description provided for @transitInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Public transport'**
+  String get transitInGoogleMaps;
+
+  /// No description provided for @transitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Metro, bus and ferry directions open in Google Maps.'**
+  String get transitHelp;
+
+  /// No description provided for @routeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get routeSteps;
+
+  /// No description provided for @noRouteSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'No turn-by-turn steps for this route.'**
+  String get noRouteSteps;
+
+  /// No description provided for @couldNotOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open Google Maps.'**
+  String get couldNotOpenMaps;
+
+  /// No description provided for @fastestRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest'**
+  String get fastestRoute;
+
+  /// No description provided for @myStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Your status'**
+  String get myStatus;
+
+  /// No description provided for @statusQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you up to?'**
+  String get statusQuestion;
+
+  /// No description provided for @statusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends see it on your avatar and card. It clears itself when time is up.'**
+  String get statusHint;
+
+  /// No description provided for @statusCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your own…'**
+  String get statusCustomHint;
+
+  /// No description provided for @statusFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For how long?'**
+  String get statusFor;
+
+  /// No description provided for @statusHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String statusHours(int hours);
+
+  /// No description provided for @statusShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get statusShare;
+
+  /// No description provided for @statusClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear status'**
+  String get statusClear;
+
+  /// No description provided for @statusUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String statusUntil(String time);
+
+  /// No description provided for @statusSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save status: {message}'**
+  String statusSaveFailed(String message);
+
+  /// No description provided for @statusReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get statusReading;
+
+  /// No description provided for @statusStudying.
+  ///
+  /// In en, this message translates to:
+  /// **'Studying'**
+  String get statusStudying;
+
+  /// No description provided for @statusEating.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating'**
+  String get statusEating;
+
+  /// No description provided for @statusCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Having coffee'**
+  String get statusCoffee;
+
+  /// No description provided for @statusWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get statusWorking;
+
+  /// No description provided for @statusSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out'**
+  String get statusSport;
+
+  /// No description provided for @statusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, come join!'**
+  String get statusAvailable;
+
+  /// No description provided for @statusAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Want some me-time'**
+  String get statusAlone;
+
+  /// No description provided for @setStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Share status'**
+  String get setStatus;
 }
 
 class _AppLocalizationsDelegate

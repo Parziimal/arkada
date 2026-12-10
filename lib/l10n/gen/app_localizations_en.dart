@@ -673,4 +673,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get clipboardNoLink =>
       'No sign-in link on the clipboard. Copy the link from the email first.';
+
+  @override
+  String get searchPlaces => 'Search places';
+
+  @override
+  String get searchPlacesHint => 'Café, park, McDonald\'s, address…';
+
+  @override
+  String get searchPlacesIntro =>
+      'Find places nearby: start typing. Closest results come first.';
+
+  @override
+  String get noPlacesFound => 'No results. Try another word.';
+
+  @override
+  String get placeSearchFailed =>
+      'Search failed. Check your internet connection.';
+
+  @override
+  String get placeSearchAttribution =>
+      'Search: Photon · © OpenStreetMap contributors';
+
+  @override
+  String get directions => 'Directions';
+
+  @override
+  String get setMeetupHere => 'Set up a meetup here';
+
+  @override
+  String get openInGoogleMaps => 'Open in Google Maps';
+
+  @override
+  String get transitInGoogleMaps => 'Public transport';
+
+  @override
+  String get transitHelp =>
+      'Metro, bus and ferry directions open in Google Maps.';
+
+  @override
+  String get routeSteps => 'Steps';
+
+  @override
+  String get noRouteSteps => 'No turn-by-turn steps for this route.';
+
+  @override
+  String get couldNotOpenMaps => 'Couldn\'t open Google Maps.';
+
+  @override
+  String get fastestRoute => 'Fastest';
+
+  @override
+  String get myStatus => 'Your status';
+
+  @override
+  String get statusQuestion => 'What are you up to?';
+
+  @override
+  String get statusHint =>
+      'Friends see it on your avatar and card. It clears itself when time is up.';
+
+  @override
+  String get statusCustomHint => 'Write your own…';
+
+  @override
+  String get statusFor => 'For how long?';
+
+  @override
+  String statusHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get statusShare => 'Share';
+
+  @override
+  String get statusClear => 'Clear status';
+
+  @override
+  String statusUntil(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String statusSaveFailed(String message) {
+    return 'Couldn\'t save status: $message';
+  }
+
+  @override
+  String get statusReading => 'Reading';
+
+  @override
+  String get statusStudying => 'Studying';
+
+  @override
+  String get statusEating => 'Eating';
+
+  @override
+  String get statusCoffee => 'Having coffee';
+
+  @override
+  String get statusWorking => 'Working';
+
+  @override
+  String get statusSport => 'Working out';
+
+  @override
+  String get statusAvailable => 'Free, come join!';
+
+  @override
+  String get statusAlone => 'Want some me-time';
+
+  @override
+  String get setStatus => 'Share status';
 }

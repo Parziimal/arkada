@@ -307,5 +307,60 @@
   "errorLinkEmailMismatch": "This link was sent to a different email address.",
   "errorPhoneUnavailable": "Phone sign-in is unavailable right now. Try your email.",
   "errorTooManyRequests": "Too many attempts. Wait a bit and try again.",
-  "clipboardNoLink": "No sign-in link on the clipboard. Copy the link from the email first."
+  "clipboardNoLink": "No sign-in link on the clipboard. Copy the link from the email first.",
+  "searchPlaces": "Search places",
+  "searchPlacesHint": "Café, park, McDonald's, address…",
+  "searchPlacesIntro": "Find places nearby: start typing. Closest results come first.",
+  "noPlacesFound": "No results. Try another word.",
+  "placeSearchFailed": "Search failed. Check your internet connection.",
+  "placeSearchAttribution": "Search: Photon · © OpenStreetMap contributors",
+  "directions": "Directions",
+  "setMeetupHere": "Set up a meetup here",
+  "openInGoogleMaps": "Open in Google Maps",
+  "transitInGoogleMaps": "Public transport",
+  "transitHelp": "Metro, bus and ferry directions open in Google Maps.",
+  "routeSteps": "Steps",
+  "noRouteSteps": "No turn-by-turn steps for this route.",
+  "couldNotOpenMaps": "Couldn't open Google Maps.",
+  "fastestRoute": "Fastest",
+  "myStatus": "Your status",
+  "statusQuestion": "What are you up to?",
+  "statusHint": "Friends see it on your avatar and card. It clears itself when time is up.",
+  "statusCustomHint": "Write your own…",
+  "statusFor": "For how long?",
+  "statusHours": "{hours} h",
+  "@statusHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statusShare": "Share",
+  "statusClear": "Clear status",
+  "statusUntil": "until {time}",
+  "@statusUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusSaveFailed": "Couldn't save status: {message}",
+  "@statusSaveFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "statusReading": "Reading",
+  "statusStudying": "Studying",
+  "statusEating": "Eating",
+  "statusCoffee": "Having coffee",
+  "statusWorking": "Working",
+  "statusSport": "Working out",
+  "statusAvailable": "Free, come join!",
+  "statusAlone": "Want some me-time",
+  "setStatus": "Share status"
 }

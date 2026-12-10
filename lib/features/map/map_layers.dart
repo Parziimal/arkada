@@ -77,6 +77,10 @@ class MapLayers {
   static const routeLayer = 'route-layer';
   static const routeCasingLayer = 'route-casing';
   static const meetupPinImage = 'meetup-pin';
+  static const placeSource = 'place';
+  static const placeLayer = 'place-layer';
+  static const altRouteSource = 'route-alternatives';
+  static const altRouteLayer = 'route-alternatives-layer';
 
   bool _ready = false;
   bool _disposed = false;
@@ -85,6 +89,8 @@ class MapLayers {
   String? _lastPeople;
   String? _lastMeetups;
   String? _lastRoute;
+  String? _lastPlace;
+  String? _lastAlt;
 
   bool get ready => _ready && !_disposed;
 
@@ -110,7 +116,7 @@ class MapLayers {
         if (_disposed) return;
         debugPrint('MapLayers.$what: ${e.code} ${e.message}');
         _imageSignatures.clear();
-        _lastPeople = _lastMeetups = _lastRoute = null;
+        _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastAlt = null;
       }
     });
     _tail = next.catchError((Object _) {});
@@ -122,9 +128,24 @@ class MapLayers {
   Future<void> _init() async {
     _ready = false;
     _imageSignatures.clear();
-    _lastPeople = _lastMeetups = _lastRoute = null;
+    _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastAlt = null;
     const empty = {'type': 'FeatureCollection', 'features': <dynamic>[]};
     await controller.addImage(meetupPinImage, await AvatarRenderer.renderMeetupPin());
+
+    // Alternatif rotalar (gri), seçili rotanın altında.
+    await controller.addGeoJsonSource(altRouteSource, empty);
+    await controller.addLineLayer(
+      altRouteSource,
+      altRouteLayer,
+      const LineLayerProperties(
+        lineColor: '#B9AFC6',
+        lineWidth: 5,
+        lineOpacity: 0.85,
+        lineCap: 'round',
+        lineJoin: 'round',
+      ),
+      enableInteraction: false,
+    );
 
     await controller.addGeoJsonSource(routeSource, empty);
     await controller.addLineLayer(
@@ -174,6 +195,30 @@ class MapLayers {
         // bir arkadaşın adının yanındaki iğne haritadan kayboluyordu.)
         textOptional: true,
       ),
+    );
+
+    // Aranıp seçilen yer (buluşma iğnesiyle aynı simge, adıyla).
+    await controller.addGeoJsonSource(placeSource, empty);
+    await controller.addSymbolLayer(
+      placeSource,
+      placeLayer,
+      const SymbolLayerProperties(
+        iconImage: meetupPinImage,
+        iconSize: 0.8,
+        iconAnchor: 'bottom',
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+        textField: ['get', 'title'],
+        textFont: ['Noto Sans Bold'],
+        textSize: 13,
+        textOffset: [0, 0.4],
+        textAnchor: 'top',
+        textColor: '#5B4B8A',
+        textHaloColor: '#FFFFFF',
+        textHaloWidth: 1.6,
+        textOptional: true,
+      ),
+      enableInteraction: false,
     );
 
     await controller.addGeoJsonSource(peopleSource, empty);
@@ -268,6 +313,55 @@ class MapLayers {
     _lastMeetups = json;
     await controller.setGeoJsonSource(meetupSource, fc);
   }
+
+  /// Aranıp seçilen yeri gösterir (null: kaldırır).
+  Future<void> setPlace(GeoPoint? point, {String title = ''}) =>
+      _run('setPlace', () async {
+        if (!_ready) return;
+        final fc = {
+          'type': 'FeatureCollection',
+          'features': [
+            if (point != null)
+              {
+                'type': 'Feature',
+                'properties': {'title': title},
+                'geometry': {
+                  'type': 'Point',
+                  'coordinates': [point.lng, point.lat],
+                },
+              },
+          ],
+        };
+        final json = jsonEncode(fc);
+        if (json == _lastPlace) return;
+        _lastPlace = json;
+        await controller.setGeoJsonSource(placeSource, fc);
+      });
+
+  /// Seçilmemiş alternatif rotalar (gri çizgiler).
+  Future<void> setAlternativeRoutes(List<List<GeoPoint>> routes) =>
+      _run('setAlternativeRoutes', () async {
+        if (!_ready) return;
+        final fc = {
+          'type': 'FeatureCollection',
+          'features': [
+            for (final r in routes)
+              if (r.length >= 2)
+                {
+                  'type': 'Feature',
+                  'properties': <String, dynamic>{},
+                  'geometry': {
+                    'type': 'LineString',
+                    'coordinates': [for (final p in r) [p.lng, p.lat]],
+                  },
+                },
+          ],
+        };
+        final json = jsonEncode(fc);
+        if (json == _lastAlt) return;
+        _lastAlt = json;
+        await controller.setGeoJsonSource(altRouteSource, fc);
+      });
 
   Future<void> setRoute(List<GeoPoint>? points, {bool dashed = false}) =>
       _run('setRoute', () => _setRoute(points, dashed: dashed));

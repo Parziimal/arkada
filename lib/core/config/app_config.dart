@@ -38,6 +38,7 @@ class AppConfig {
     required this.firebaseIosBundleId,
     required this.firebaseAuthDomain,
     this.privacyContact = '',
+    this.placeSearch = 'photon',
   });
 
   factory AppConfig.fromEnvironment() => AppConfig(
@@ -65,6 +66,10 @@ class AppConfig {
         ),
         firebaseAuthDomain: const String.fromEnvironment('FIREBASE_AUTH_DOMAIN'),
         privacyContact: const String.fromEnvironment('PRIVACY_CONTACT'),
+        placeSearch: const String.fromEnvironment(
+          'PLACE_SEARCH',
+          defaultValue: 'photon',
+        ),
       );
 
   final BackendMode backend;
@@ -96,6 +101,10 @@ class AppConfig {
   /// Gizlilik politikasındaki iletişim adresi (KVKK başvuruları için), ör. bir
   /// e-posta. Boşsa politika mağaza sayfasındaki geliştirici adresini gösterir.
   final String privacyContact;
+
+  /// Yer arama: `photon` (varsayılan; ORS anahtarı varsa onunla yedekli) |
+  /// `ors` | `demo` (çevrimdışı, uçtan uca testler için).
+  final String placeSearch;
 
   bool get hasOrsKey => orsApiKey.trim().isNotEmpty;
 

@@ -169,4 +169,69 @@ void main() {
     expect(atMiddle.distanceM, lessThan(atStart.distanceM));
     expect(r.remainingFrom(b).distanceM, closeTo(0, 1));
   });
+
+  test('ORS alternatif rotalar: hepsi ayrıştırılır, istek alternative_routes içerir', () async {
+    final first = (orsBody['features']! as List<dynamic>)[0];
+    final second = jsonDecode(jsonEncode(first)) as Map<String, dynamic>;
+    (second['properties'] as Map<String, dynamic>)['summary'] = {
+      'distance': 400.0,
+      'duration': 300.0,
+    };
+    late Map<String, dynamic> sent;
+    final client = MockClient((req) async {
+      sent = jsonDecode(req.body) as Map<String, dynamic>;
+      return http.Response.bytes(
+        utf8.encode(jsonEncode({
+          'type': 'FeatureCollection',
+          'features': [first, second],
+        })),
+        200,
+      );
+    });
+    final svc = OrsRouteService(apiKey: 'K', client: client);
+    final all = await svc.routes(a, b, TravelMode.walking);
+    expect(all, hasLength(2));
+    expect(all[0].distanceM, 320.5);
+    expect(all[1].distanceM, 400.0);
+    expect(sent['alternative_routes'], {
+      'target_count': 3,
+      'weight_factor': 1.6,
+      'share_factor': 0.6,
+    });
+  });
+
+  test('ORS alternatif isteğini reddederse tek rota istenir', () async {
+    final bodies = <Map<String, dynamic>>[];
+    final client = MockClient((req) async {
+      final body = jsonDecode(req.body) as Map<String, dynamic>;
+      bodies.add(body);
+      if (body.containsKey('alternative_routes')) {
+        return http.Response('{"error":{"code":2004}}', 400);
+      }
+      return http.Response.bytes(utf8.encode(jsonEncode(orsBody)), 200);
+    });
+    final all = await OrsRouteService(apiKey: 'K', client: client)
+        .routes(a, b, TravelMode.driving);
+    expect(all, hasLength(1));
+    expect(bodies, hasLength(2));
+    expect(bodies.last.containsKey('alternative_routes'), isFalse);
+  });
+
+  test('yedekli servis: alternatifler de düz çizgiye düşer; destek yoksa tek rota', () async {
+    final failing = FallbackRouteService(
+      OrsRouteService(
+        apiKey: 'K',
+        client: MockClient((_) async => http.Response('quota', 403)),
+      ),
+    );
+    final r = await failing.routes(a, b, TravelMode.walking);
+    expect(r.single.provider, 'straight');
+    final single = await routeOptions(
+      const StraightLineRouteService(),
+      a,
+      b,
+      TravelMode.walking,
+    );
+    expect(single, hasLength(1));
+  });
 }

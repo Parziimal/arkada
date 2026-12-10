@@ -16,6 +16,8 @@ class NavigationSnapshot {
     this.error,
     this.lastRouteAt,
     this.nextStep,
+    this.alternatives = const [],
+    this.routeIndex = 0,
   });
 
   final GeoPoint? me;
@@ -28,6 +30,13 @@ class NavigationSnapshot {
   final String? error;
   final DateTime? lastRouteAt;
   final RouteStep? nextStep;
+
+  /// Rota seçenekleri (Google Maps'teki gibi). İlk hesaplamada ve ulaşım
+  /// şekli değişince dolar; yol üstünde yeniden hesaplanınca boşalır.
+  final List<RouteResult> alternatives;
+
+  /// [alternatives] içinde seçili rota.
+  final int routeIndex;
 
   bool get approximate => route?.approximate ?? false;
 }
@@ -66,6 +75,10 @@ class NavigationSession {
   NavigationSnapshot _state = const NavigationSnapshot();
   GeoPoint? _routedTarget;
   bool _inFlight = false;
+
+  /// Kullanıcı bir alternatif seçtiyse süre dolunca en hızlıya geri dönülmez;
+  /// yalnızca rotadan çıkınca ya da hedef taşınınca yeniden hesaplanır.
+  bool _pinnedChoice = false;
   Timer? _timer;
 
   Stream<NavigationSnapshot> get stream => _controller.stream;
@@ -93,6 +106,8 @@ class NavigationSession {
     bool clearError = false,
     DateTime? lastRouteAt,
     RouteStep? nextStep,
+    List<RouteResult>? alternatives,
+    int? routeIndex,
   }) =>
       NavigationSnapshot(
         me: me ?? _state.me,
@@ -105,6 +120,8 @@ class NavigationSession {
         error: clearError ? null : (error ?? _state.error),
         lastRouteAt: lastRouteAt ?? _state.lastRouteAt,
         nextStep: nextStep ?? _state.nextStep,
+        alternatives: alternatives ?? _state.alternatives,
+        routeIndex: routeIndex ?? _state.routeIndex,
       );
 
   Future<void> updateMe(GeoPoint me) async {
@@ -120,7 +137,23 @@ class NavigationSession {
   Future<void> setMode(TravelMode m) async {
     if (m == mode) return;
     mode = m;
-    await reroute();
+    _pinnedChoice = false;
+    await reroute(withAlternatives: true);
+  }
+
+  /// Rota seçeneklerinden birini seçer.
+  void selectRoute(int index) {
+    final alts = _state.alternatives;
+    if (index < 0 || index >= alts.length || index == _state.routeIndex) return;
+    _pinnedChoice = true;
+    _emit(_recompute(NavigationSnapshot(
+      me: _state.me,
+      target: _state.target,
+      route: alts[index],
+      lastRouteAt: _state.lastRouteAt,
+      alternatives: alts,
+      routeIndex: index,
+    )));
   }
 
   NavigationSnapshot _recompute(NavigationSnapshot s) {
@@ -139,6 +172,8 @@ class NavigationSession {
         error: s.error,
         remainingM: direct,
         remainingS: direct / mode.averageSpeedMps,
+        alternatives: s.alternatives,
+        routeIndex: s.routeIndex,
       );
     }
     final rem = route.remainingFrom(me);
@@ -169,6 +204,8 @@ class NavigationSession {
       remainingM: arrived ? direct : rem.distanceM + tail,
       remainingS: arrived ? 0 : (rem.distanceM + tail) / speed,
       nextStep: next,
+      alternatives: s.alternatives,
+      routeIndex: s.routeIndex,
     );
   }
 
@@ -181,7 +218,8 @@ class NavigationSession {
     final now = _clock();
     final last = _state.lastRouteAt;
     if (last != null && now.difference(last) < minRerouteGap) return false;
-    if (last == null || now.difference(last) >= rerouteInterval) return true;
+    if (last == null) return true;
+    if (!_pinnedChoice && now.difference(last) >= rerouteInterval) return true;
     if (_routedTarget != null &&
         haversineMeters(_routedTarget!, target) > targetMoveThresholdM) {
       return true;
@@ -194,23 +232,30 @@ class NavigationSession {
   }
 
   Future<void> _maybeReroute() async {
-    if (needsReroute()) await reroute();
+    if (needsReroute()) await reroute(withAlternatives: _state.route == null);
   }
 
-  Future<void> reroute() async {
+  /// Rotayı yeniden hesaplar. [withAlternatives]: seçenekler de istenir (ilk
+  /// hesaplama, ulaşım şekli değişimi). Yol üstündeki yeniden hesaplama tek
+  /// rota ister ve seçenekleri kaldırır (başlangıç noktası değişti).
+  Future<void> reroute({bool withAlternatives = false}) async {
     final me = _state.me;
     final target = _state.target;
     if (me == null || target == null || _inFlight) return;
     _inFlight = true;
     _emit(_copy(calculating: true));
     try {
-      final r = await routeService.route(me, target, mode);
+      final options = withAlternatives
+          ? await routeOptions(routeService, me, target, mode)
+          : [await routeService.route(me, target, mode)];
       _routedTarget = target;
+      if (!withAlternatives) _pinnedChoice = false;
       _emit(_recompute(NavigationSnapshot(
         me: _state.me,
         target: _state.target,
-        route: r,
+        route: options.first,
         lastRouteAt: _clock(),
+        alternatives: options.length > 1 ? options : const [],
       )));
     } catch (e) {
       _emit(_copy(calculating: false, error: e.toString(), lastRouteAt: _clock()));

@@ -7,6 +7,7 @@ import '../core/config/app_config.dart';
 import '../core/location/location_source.dart';
 import '../core/location/notification_permission.dart';
 import '../core/map_style/map_style.dart';
+import '../core/places/place_search_service.dart';
 import '../core/routing/fallback_route_service.dart';
 import '../core/routing/route_service.dart';
 import '../data/models/app_user.dart';
@@ -91,6 +92,16 @@ final lookupSyncProvider =
 final routeServiceProvider = Provider<RouteService>((ref) {
   final lang = ref.watch(settingsProvider).localeCode;
   return createRouteService(ref.watch(configProvider), language: lang);
+});
+
+final placeSearchProvider = Provider<PlaceSearchService>((ref) {
+  final config = ref.watch(configProvider);
+  final ors = config.hasOrsKey ? OrsPlaceSearch(apiKey: config.orsApiKey) : null;
+  return switch (config.placeSearch.toLowerCase()) {
+    'demo' => const DemoPlaceSearch(),
+    'ors' when ors != null => FallbackPlaceSearch(ors, PhotonPlaceSearch()),
+    _ => ors == null ? PhotonPlaceSearch() : FallbackPlaceSearch(PhotonPlaceSearch(), ors),
+  };
 });
 
 final mapStyleProvider = Provider<String>((ref) {
