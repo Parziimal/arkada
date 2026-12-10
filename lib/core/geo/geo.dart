@@ -115,3 +115,11 @@ String formatDuration(double seconds, {String locale = 'tr'}) {
   if (m == 0) return tr ? '$h sa' : '$h h';
   return tr ? '$h sa $m dk' : '$h h $m min';
 }
+
+/// Merkeze göre doğu/kuzey metre ofsetiyle nokta.
+GeoPoint offsetMeters(GeoPoint center, double east, double north) {
+  const r = 6371000.0;
+  final dLat = north / r * 180 / math.pi;
+  final dLng = east / (r * math.cos(center.lat * math.pi / 180)) * 180 / math.pi;
+  return GeoPoint(center.lat + dLat, center.lng + dLng);
+}
