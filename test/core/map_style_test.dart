@@ -14,9 +14,16 @@ void main() {
     final b3d = layers.firstWhere((l) => l['id'] == MapStyleBuilder.building3dLayer);
     expect(b3d['type'], 'fill-extrusion');
     expect(b3d['layout']['visibility'], 'none');
-    // Verisi olmayan binaya varsayılan yükseklik.
-    expect(b3d['paint']['fill-extrusion-height'],
-        ['coalesce', ['get', 'render_height'], MapStyleBuilder.defaultBuildingHeightM]);
+    // Yüksekliği bilinmeyen bina (OpenMapTiles: render_height 5, taban 0)
+    // tek kat değil, tipik apartman yüksekliğinde; bilinen değer olduğu gibi.
+    final h = b3d['paint']['fill-extrusion-height'] as List;
+    expect(h.first, 'case');
+    expect(h[2], MapStyleBuilder.unknownBuildingHeightM);
+    expect(h[3], ['get', 'render_height']);
+    expect(jsonEncode(h[1]), contains('"render_height"'));
+    expect(jsonEncode(h[1]), contains('"render_min_height"'));
+    // Parçaları ayrıca çizilen binanın dış hattı 3B'de gizli.
+    expect(b3d['filter'], ['!=', ['get', 'hide_3d'], true]);
     expect(layers.any((l) => l['id'] == MapStyleBuilder.building2dLayer), isTrue);
   });
 

@@ -50,9 +50,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get choosePhoto => 'Fotoğraf seç';
 
   @override
-  String get mapModeNormal => 'Normal';
-
-  @override
   String get mapModeWalking => 'Yürüyüş';
 
   @override

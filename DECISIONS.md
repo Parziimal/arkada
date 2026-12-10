@@ -684,3 +684,45 @@ onay → silme → çıkış.
 - Anahtar APK'dan çıkarılabilir (BLOCKERS §7). Demo için kabul edilebilir. Mağaza sürümü için ara
   sunucu ya da kendi OSRM sunucu yol haritasında.
 
+### D50 — Harita modları sadeleşti; bina yükseklikleri: ölçüm, ilk düzeltme, sonraki aşamalar
+- **"Normal" modu kaldırıldı.** Araç moduyla neredeyse aynıydı (ikisi de 2B kuş bakışı, yalnız
+  yakınlık farklı). Modlar artık Yürüyüş (3B, eğik) ve Araç (2B). Kayıtlı "normal" ayarı Araç'a
+  dönüyor.
+- **Ölçüm (OpenFreeMap, 22.11.2026 karoları, z14):** OSM'de yükseklik/kat bilgisi olmayan binaya
+  OpenMapTiles `render_height = 5` yazıyor. Merkezlerde bunların oranı:
+
+  | Yer | Bina | Bilgisi yok (5 m) | ≥ 30 m |
+  |---|---|---|---|
+  | Kadıköy | 5.949 | 5.312 (%89) | 44 |
+  | Mecidiyeköy/Şişli | 3.462 | 3.252 (%94) | 53 |
+  | Levent | 1.825 | 1.774 (%97) | 40 |
+  | Ataşehir | 1.676 | 1.498 (%89) | 104 |
+  | Kızılay (Ankara) | 3.256 | 2.448 (%75) | 69 |
+  | Alsancak (İzmir) | 2.862 | 2.834 (%99) | 11 |
+
+  - Yüksekliği girilmiş kuleler doğru: Ataşehir'de 301 m, Levent'te 235 m var.
+  - "Uzun bina kısa görünüyor" şikâyetinin sebebi bilgisi olmayan binaların tek kat çizilmesi.
+    Bilgisi olmayan bir kule de 5 m görünüyor.
+  - Karolar aynı özellikteki binaları tek bir çoklu çokgende birleştiriyor (Levent: 36 özellik,
+    1.825 bina). Bu yüzden stilde bina bina farklı tahmin yapılamıyor.
+- **İlk düzeltme (bu sürüm):**
+  - Bilgisi olmayan bina (render_height 5 ve taban 0) tipik şehir apartmanı yüksekliğinde,
+    12 m (≈ 4 kat) çiziliyor. Bilgisi olanlar gerçek değeriyle.
+  - `hide_3d` işaretli dış hatlar 3B'de çizilmiyor. Parçaları ayrıca çizilen binada dış hat
+    parçaların içinden geçiyordu.
+- **Değerlendirilen veri kaynakları:**
+  - Microsoft ML bina izleri: Türkiye'de 5,8 milyon bina, ama yükseklik tahmini yalnız
+    ABD/Batı Avrupa'da.
+  - Overture: yükseklikler OSM, Esri ve Microsoft'tan; Türkiye'de ek yarar beklenmiyor.
+  - Google Open Buildings 2.5D: Türkiye kapsamda değil.
+- **Sonraki aşama (GELISTIRME_PLANI §6, P2):** JRC GHSL GHS-BUILT-H (2018, 100 m hücre başına
+  ortalama bina yüksekliği; uydu + yükseklik modeli; CC BY 4.0, küresel).
+  - Bilgisi olmayan binaya bulunduğu hücrenin ortalaması veriliyor.
+  - İki yol var:
+    - (a) Büyük şehirler için kendi bina karolarımızı (PMTiles) üretip barındırmak. Gerekenler:
+      Geofabrik Türkiye özeti, tippecanoe, Firebase Hosting veya Cloudflare R2.
+    - (b) Yürüyüş modunda görünen binaları uygulamada çokgen çokgen ayırıp şehir başına küçük bir
+      GHSL ızgarasıyla (İstanbul ≈ 600 KB) yükseltmek.
+- **Kalıcı çözüm OSM'de:** eksik `height` / `building:levels` etiketleri eklenince OpenFreeMap'in
+  haftalık güncellemesiyle herkes için düzelir.
+

@@ -176,12 +176,6 @@ abstract class AppLocalizations {
   /// **'Choose photo'**
   String get choosePhoto;
 
-  /// No description provided for @mapModeNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get mapModeNormal;
-
   /// No description provided for @mapModeWalking.
   ///
   /// In en, this message translates to:

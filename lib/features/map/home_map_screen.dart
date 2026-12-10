@@ -148,8 +148,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       target: target,
       zoom: switch (mode) {
         MapMode.walking => 17.2,
-        MapMode.driving => 14.5,
-        MapMode.normal => math.max(pos?.zoom ?? 15, 14),
+        MapMode.driving => math.max(pos?.zoom ?? 15, 14),
       },
       tilt: mode == MapMode.walking ? 60 : 0,
       bearing: mode == MapMode.walking ? (pos?.bearing ?? 0) : 0,
@@ -380,11 +379,6 @@ class _ModeSelector extends ConsumerWidget {
           showSelectedIcon: false,
           style: const ButtonStyle(visualDensity: VisualDensity.compact),
           segments: [
-            ButtonSegment(
-              value: MapMode.normal,
-              icon: const Icon(Icons.map_outlined),
-              label: Text(l.mapModeNormal),
-            ),
             ButtonSegment(
               value: MapMode.walking,
               icon: const Icon(Icons.directions_walk),

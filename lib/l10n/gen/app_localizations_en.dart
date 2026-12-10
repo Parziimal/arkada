@@ -51,9 +51,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get choosePhoto => 'Choose photo';
 
   @override
-  String get mapModeNormal => 'Normal';
-
-  @override
   String get mapModeWalking => 'Walking';
 
   @override

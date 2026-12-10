@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'providers.dart';
 
-enum MapMode { normal, walking, driving }
+/// Harita görünümü: yürüyüş (3B, eğik kamera) ya da araç (2B kuş bakışı).
+/// Eski "normal" modu araçla neredeyse aynıydı, kaldırıldı; kayıtlı "normal"
+/// değeri araca döner.
+enum MapMode { walking, driving }
 
 class AppSettings {
   const AppSettings({
@@ -58,7 +61,7 @@ class SettingsController extends Notifier<AppSettings> {
       ghostMode: prefs.getBool(_kGhost) ?? false,
       mapMode: MapMode.values.firstWhere(
         (m) => m.name == prefs.getString(_kMapMode),
-        orElse: () => MapMode.normal,
+        orElse: () => MapMode.driving,
       ),
       backgroundSharing: prefs.getBool(_kBackground) ?? true,
       onboardingDone: prefs.getBool(_kOnboarding) ?? false,

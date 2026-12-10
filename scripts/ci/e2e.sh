@@ -432,7 +432,7 @@ if [ -n "$xy" ]; then
   shot smoke_03_walking_3d
   python3 scripts/ci/map_check.py "$OUT/shots/smoke_03_walking_3d.png" > "$OUT/map_check_walking.json" || true
   say "Yürüyüş (3B) ekranı piksel analizi: $(cat "$OUT/map_check_walking.json")"
-  xy=$(coord normal)
+  xy=$(coord driving)
   # shellcheck disable=SC2086
   [ -n "$xy" ] && adb shell input tap $xy
   sleep 4

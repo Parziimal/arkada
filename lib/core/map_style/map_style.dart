@@ -88,8 +88,14 @@ class MapStyleBuilder {
   static const building2dLayer = 'building-2d';
   static const building3dLayer = 'building-3d';
 
-  /// OSM'de yükseklik/kat verisi olmayan binalar için varsayılan (metre).
-  static const defaultBuildingHeightM = 6.0;
+  /// OpenMapTiles, OSM'de yükseklik ve kat bilgisi olmayan binaya
+  /// `render_height = 5` yazar (tek kat). Türkiye'de şehir merkezlerindeki
+  /// binaların %75–99'u böyle; hepsi tek katlı görünüyordu (DECISIONS D50).
+  static const omtUnknownHeightM = 5;
+
+  /// Bilgisi olmayan binanın çizileceği yükseklik: tipik şehir apartmanı
+  /// (≈ 4 kat). Yüksekliği girilmiş binalar (kuleler dahil) gerçek değeriyle.
+  static const unknownBuildingHeightM = 12.0;
 
   String buildJson() => jsonEncode(build());
 
@@ -188,6 +194,9 @@ class MapStyleBuilder {
           'source': sourceId,
           'source-layer': 'building',
           'minzoom': 14,
+          // Parçaları (building:part) ayrıca çizilen binanın dış hattı: kendi
+          // yüksekliğiyle çizilirse parçaların içinden geçer.
+          'filter': ['!=', ['get', 'hide_3d'], true],
           'layout': {'visibility': 'none'},
           'paint': {
             'fill-extrusion-color': [
@@ -296,9 +305,18 @@ class MapStyleBuilder {
   }
 
   static const List<Object> _heightExpr = [
-    'coalesce',
+    'case',
+    [
+      'all',
+      [
+        '==',
+        ['coalesce', ['get', 'render_height'], omtUnknownHeightM],
+        omtUnknownHeightM,
+      ],
+      ['==', ['coalesce', ['get', 'render_min_height'], 0], 0],
+    ],
+    unknownBuildingHeightM,
     ['get', 'render_height'],
-    defaultBuildingHeightM,
   ];
 
   static Map<String, dynamic> _fill(

@@ -845,7 +845,7 @@ void main() {
       await section(tester, checks, '2B/3B modları', () async {
         // ------------------------------------------------------- yürüyüş = 3B
         reportCoord(tester, 'walking', find.text('Walking'));
-        reportCoord(tester, 'normal', find.text('Normal'));
+        reportCoord(tester, 'driving', find.text('Driving'));
         await tester.tap(find.text('Walking'));
         await pumpFor(tester, const Duration(seconds: 3));
         // (getLayerVisibility Android'de yok: ekranda ne çizildiğine bakıyoruz.)
@@ -894,8 +894,6 @@ void main() {
           'buildings3d=$b3dDriving buildings2d=$b2d tilt=${c.cameraPosition?.tilt}',
         );
         await checkpoint(tester, '04_driving_2d');
-        await tester.tap(find.text('Normal'));
-        await pumpFor(tester, const Duration(seconds: 3));
       });
 
       await section(tester, checks, 'avatar + yanına git', () async {
