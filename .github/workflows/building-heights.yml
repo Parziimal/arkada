@@ -51,5 +51,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/heights
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
-          git commit -m "Bina yükseklik ızgaraları: GHSL GHS-BUILT-H (D54) [skip ci]"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git commit -m "Bina yükseklik ızgaraları (D54) [skip ci]"
+          # İş sürerken dala başka commit gelmiş olabilir: üstüne taşı.
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 10
+          done
+          exit 1
