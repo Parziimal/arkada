@@ -19,7 +19,7 @@ permissions:
 jobs:
   grids:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +27,12 @@ jobs:
           python-version: "3.12"
       - name: Bağımlılıklar
         run: pip install "rasterio>=1.3,<2" "numpy>=1.26"
+      - name: JRC sunucusu erişilebilir mi
+        run: |
+          for u in https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/ \
+                   https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/; do
+            curl -sS -m 240 -o /dev/null -w "%{http_code} %{time_total}s $u\n" "$u" || echo "hata: $u"
+          done
       - name: Izgaraları üret
         run: python scripts/data/build_height_grids.py --out assets/heights
       - name: Özet

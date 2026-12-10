@@ -32,6 +32,7 @@ import os
 import re
 import struct
 import sys
+import time
 import urllib.request
 import zlib
 
@@ -80,10 +81,22 @@ class _Links(html.parser.HTMLParser):
                     self.links.append(v)
 
 
-def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+def fetch(url: str, tries: int = 5) -> bytes:
+    """JRC sunucusu zaman zaman çok yavaş: uzun zaman aşımı + yeniden deneme."""
+    last: Exception | None = None
+    for i in range(tries):
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = r.read()
+            log(f"  GET {url} → {len(data)} bayt, {time.time() - t0:.1f} sn")
+            return data
+        except Exception as e:  # zaman aşımı, bağlantı kopması, 5xx
+            last = e
+            log(f"  GET {url} denemesi {i + 1}/{tries} başarısız ({time.time() - t0:.0f} sn): {e}")
+            time.sleep(10 * (i + 1))
+    raise SystemExit(f"{url} indirilemedi: {last}")
 
 
 def listing(url: str) -> list[str]:
@@ -239,6 +252,9 @@ def main() -> None:
     os.environ.setdefault("GDAL_HTTP_USERAGENT", UA)
     os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".zip,.tif")
     os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+    os.environ.setdefault("GDAL_HTTP_TIMEOUT", "180")
+    os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "5")
+    os.environ.setdefault("GDAL_HTTP_RETRY_DELAY", "10")
     os.makedirs(args.out, exist_ok=True)
 
     product, kind = find_product()
