@@ -1,0 +1,44 @@
+# Bina yükseklik ızgaraları (DECISIONS D54): JRC GHSL GHS-BUILT-H verisinden
+# büyük şehirler için küçük ızgaralar üretir ve assets/heights/ altına commit'ler.
+# Elle başlatılır (Actions → "Bina yükseklik ızgaraları" → Run workflow). Veri
+# yılda bir değişir; yeniden çalıştırmak yalnız yeni bir sürüm çıkınca gerekir.
+name: Bina yükseklik ızgaraları (GHSL)
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Üretilen dosyaları dala commit et"
+        type: boolean
+        default: true
+
+# Yalnız bu iş, yalnız elle başlatılınca, ürettiği dosyaları dala yazar.
+permissions:
+  contents: write
+
+jobs:
+  grids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıklar
+        run: pip install "rasterio>=1.3,<2" "numpy>=1.26"
+      - name: Izgaraları üret
+        run: python scripts/data/build_height_grids.py --out assets/heights
+      - name: Özet
+        run: |
+          ls -l assets/heights
+          cat assets/heights/index.json
+      - name: Commit
+        if: inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/heights
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -m "Bina yükseklik ızgaraları: GHSL GHS-BUILT-H (D54) [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
