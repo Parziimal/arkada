@@ -94,13 +94,24 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   /// Eşitlemeler üst üste binmez: biri sürerken gelenler tek bir ek turda
   /// (güncel veriyle) birleşir; kuyruk büyüyüp iğneler gecikmez (D46).
-  late final _syncRunner = CoalescingRunner(_syncNow);
+  /// Her harita katmanı nesnesinin (stil her yüklendiğinde yenisi) kendi
+  /// sırası var: eski haritada yanıtı hiç gelmeyen bir çağrı (ör. uygulama
+  /// arka plandan dönerken) yeni haritanın eşitlemesini kilitlemez.
+  CoalescingRunner? _syncRunner;
+  MapLayers? _syncRunnerFor;
 
-  Future<void> _sync() => _syncRunner.run();
-
-  Future<void> _syncNow() async {
+  Future<void> _sync() {
     final layers = _layers;
-    if (layers == null || !layers.ready || !mounted) return;
+    if (layers == null) return Future.value();
+    if (!identical(_syncRunnerFor, layers)) {
+      _syncRunnerFor = layers;
+      _syncRunner = CoalescingRunner(() => _syncNow(layers));
+    }
+    return _syncRunner!.run();
+  }
+
+  Future<void> _syncNow(MapLayers layers) async {
+    if (!identical(layers, _layers) || !layers.ready || !mounted) return;
     final now = DateTime.now();
     final me = ref.read(locationTrackerProvider).point;
     final myProfile = ref.read(myProfileProvider).value;
