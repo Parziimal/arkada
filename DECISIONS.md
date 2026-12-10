@@ -479,3 +479,16 @@ onay → silme → çıkış.
   kullanılırsa yalnız kişinin kendi belgesinin silinme zamanı değişir.
 - Gizlilik politikası bu süreleri yazıyor: **yayından önce TTL politikaları açılmalı.**
 
+### D45 — Gizli bilgi taraması (CI + isteğe bağlı commit öncesi)
+- `scripts/ci/secret_scan.sh`: izlenen dosyalarda imza/anahtar dosyası adlarını (`.env`, `*.jks`,
+  `key.properties`, `google-services.json` ...) ve anahtar biçimlerini (Google/Firebase `AIza…`,
+  ORS, GitHub jetonu, özel anahtar başlığı, imza şifresi ...) arar. Bulursa yalnız dosya ve satırı
+  yazar, değeri yazdırmaz.
+- CI'da her push'ta çalışıyor (rules işinin ilk adımı). `--history` bütün git geçmişini tarar
+  (bu gece çalıştırıldı: 40 commit, temiz). `--staged` commit öncesi kanca için:
+  `git config core.hooksPath scripts/hooks` ile açılır.
+- Neden hazır bir araç (gitleaks) değil: dışarıdan ikili dosya indirip çalıştırmak bu ortamda
+  izinli değil, ayrıca bağımlılık eklemeden aynı işin büyük kısmı yapılabiliyor. Daha kapsamlı
+  tarama için GitHub'ın kendi "Secret scanning" özelliği açılabilir (özel depoda ücretli plan
+  gerekebilir) (GELISTIRME_PLANI §2.6).
+

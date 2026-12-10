@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Commit öncesi gizli bilgi taraması. Açmak için bir kez:
+#   git config core.hooksPath scripts/hooks
+exec "$(git rev-parse --show-toplevel)/scripts/ci/secret_scan.sh" --staged

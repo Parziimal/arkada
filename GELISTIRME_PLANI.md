@@ -170,6 +170,9 @@ Uygulamada `RouteService` zaten soyut. `ProxyRouteService` tek bir sınıf olara
 jetonunu `Authorization` başlığında gönderir.
 
 ### 2.6 Gizli bilgi yönetimi: P1 · S
+
+> **Durum:** Basit tarama ✅ (D45): `scripts/ci/secret_scan.sh` CI'da her push'ta; commit öncesi
+> kanca için `git config core.hooksPath scripts/hooks`. Geçmiş taraması temiz.
 - Kural aynen sürüyor: gizli bilgi **asla** repoya girmez. `.env` + `.gitignore`, CI'da GitHub
   Secrets.
 - `--dart-define` ile APK'ya giren her değer **çıkarılabilir**. Oraya yalnız herkese açık

@@ -107,6 +107,10 @@ flutter run --dart-define-from-file=.env
 
 > `.env` olmadan `flutter run` de çalışır; o zaman tüm ayarlar varsayılan olur (mock + düz çizgi rota).
 
+> **Gizli bilgi koruması:** CI her push'ta `scripts/ci/secret_scan.sh` ile anahtar/şifre/imza
+> dosyası arar (D45). Commit etmeden önce yakalamak için bir kez
+> `git config core.hooksPath scripts/hooks` çalıştır.
+
 ## 3. Çalıştırma modları
 
 `.env` içindeki `BACKEND` değeri:
@@ -318,6 +322,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   - **Engelle / şikâyet et** (arkadaş listesi, arkadaş kartı, gelen istek); Ayarlar →
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
+  - Her push'ta gizli bilgi taraması (D45).
 - `flutter analyze` temiz, 62 Dart testi, 44 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

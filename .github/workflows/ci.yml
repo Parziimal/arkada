@@ -145,6 +145,10 @@ jobs:
         working-directory: firebase
     steps:
       - uses: actions/checkout@v4
+      # Repoya anahtar / şifre / imza dosyası girmiş mi? (dış araç yok: git + grep)
+      - name: Secret scan
+        working-directory: .
+        run: bash scripts/ci/secret_scan.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
