@@ -87,14 +87,48 @@ geçici çözüm (varsa) yazıyor.
   İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
 - Hesap silmede başkasının tarafında kalmış tek yönlü arkadaşlık belgesi (normalde oluşmaz)
   silinemiyor. Tam temizlik için Cloud Function gerekir (Blaze planı) (D38).
-- Demo APK, CI önbelleğinde tutulan sabit bir CI anahtarıyla imzalı (repoya girmez, 2 günde bir
-  tazelenir). **Önbellek bir kez silindi (D46):** CI #25'ten sonraki demo APK telefondaki
-  Arkada Demo'nun üstüne kurulmaz. Bir kerelik eskisini silip kur. Önbellek taşması düzeltildi,
-  ama tam kalıcı çözüm README > "Kalıcı imza anahtarı" (4 gizli değişken). Mağaza (Play Store)
-  için zaten kendi keystore'un gerekir.
+- Demo APK, GitHub gizli değişkenlerindeki **kalıcı anahtarla** imzalı (D48; README > "Kalıcı
+  imza anahtarı"). Bundan sonraki sürümler telefondaki Arkada Demo'nun üstüne kurulur.
+  - Kalıcı anahtardan önceki (CI önbellek anahtarıyla imzalı) bir APK yüklüysen bir kerelik
+    silip kurman gerekir.
+  - Kalıcı anahtar okunamazsa CI önbellek anahtarına düşülüyor (D48).
+  - Mağaza (Play Store) için yine kendi yükleme anahtarın gerekir.
 - ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
 
 ## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)
 - `dl.google.com` başta kapalıydı. Flutter/Android SDK bir Docker imajından alındı, sonra ortamın ağ
   izinlerine `dl.google.com` eklendi (Gradle Google Maven ve NDK için).
 - Maven Central zaman zaman 429 (hız sınırı) verdi; tekrar deneyerek çözüldü.
+
+## 9. GitHub Actions dakika kotası doldu: CI ve yeni sürüm bekliyor (D55)
+- **Durum (10.12.2026):** CI #37 hiç başlamadı. GitHub: "recent account payments have failed or
+  your spending limit needs to be increased".
+  - Özel repolarda ücretsiz plan ayda 2.000 dakika veriyor. 8–10 Aralık'taki yoğun çalışmada
+    doldu.
+  - Bu yüzden 10 Aralık öğleden sonraki özellikler **henüz yayınlanmış APK'da yok**:
+    - Normal modun kaldırılması;
+    - yer arama;
+    - yol tarifi seçenekleri ve toplu taşıma;
+    - durum;
+    - GHSL bina yükseklikleri.
+  - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
+- **Yerelde doğrulanan:** `flutter analyze` temiz, 135 birim/widget testi geçiyor, 47 kural
+  testi geçiyor, APK derleniyor.
+- **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
+  - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
+    - araç modunda yakınlık;
+    - alt sayfa animasyonu sırasında dokunuş.
+  - Ayrıca yeni Levent 3B bina denetimi ve büyütülen durum rozeti de bu testi bekliyor.
+- **Seçenekler (hesap sahibi seçer):**
+  1. **Ay dönümünü beklemek:** kota faturalama döneminin başında yenilenir.
+  2. **Küçük bir bütçe tanımlamak:** GitHub → Settings → Billing and licensing → Budgets.
+     - Linux dakikası 0,006 $, bir tam CI ≈ 80 dakika ≈ 0,5 $.
+     - 5 $ yaklaşık 10 çalıştırmaya yeter.
+     - "Payment failed" diyorsa önce ödeme yöntemi düzeltilmeli.
+  3. **Repoyu herkese açık yapmak:** açık repolarda standart Actions dakikası ücretsiz.
+     - Kod ve demo verisi herkese görünür olur.
+     - Gizli değişkenler (ORS, imza anahtarı) gizli kalır; repoda gizli bilgi yok, CI'daki tarama
+       bunu her push'ta denetliyor.
+     - Bu bir ürün kararı; ben değiştirmedim.
+- **Kota açılınca:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son commit
+  test edilir, geçerse APK yayınlanır.

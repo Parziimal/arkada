@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../integration_test/png_decode.dart';
 import 'helpers.dart';
 
 class _Host extends StatelessWidget {
@@ -122,5 +123,21 @@ void main() {
     final badged = await AvatarRenderer.renderInDart(u, badge: '📖');
     expect(badged, isA<Uint8List>());
     expect(badged.length, isNot(plain.length));
+    // Rozet haritada okunabilecek kadar iri: beyaz kenar merkezden 24 px
+    // uzakta hâlâ beyaz, ortada emoji (test yazı tipinde glif) var.
+    final img = decodePng(badged);
+    const c = AvatarRenderer.badgeCenter;
+    expect(img.at(c.dx - 24, c.dy), [255, 255, 255, 255]);
+    var glyph = false;
+    for (var dx = -12; dx <= 12 && !glyph; dx++) {
+      for (var dy = -12; dy <= 12 && !glyph; dy++) {
+        final px = img.at(c.dx + dx, c.dy + dy);
+        glyph = px[3] > 200 && px.take(3).any((v) => v < 160);
+      }
+    }
+    expect(glyph, isTrue, reason: 'rozetin ortasında emoji/glif yok');
+    expect(AvatarRenderer.badgeRadius, greaterThanOrEqualTo(26));
+    // Rozetsiz tuvalde aynı köşe boş (rozet gerçekten çiziliyor).
+    expect(decodePng(plain).at(c.dx + 20, c.dy - 20)[3], lessThan(40));
   });
 }

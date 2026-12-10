@@ -106,16 +106,17 @@ object AvatarPainter {
 
         // Durum rozeti (D53): sağ üstte beyaz daire + emoji.
         if (!badge.isNullOrEmpty()) {
-            val bx = 104 * k
-            val by = 22 * k
-            val br = 21 * k
+            // Ölçüler AvatarRenderer.badgeCenter/badgeRadius/badgeFontSize ile aynı.
+            val bx = 100 * k
+            val by = 27 * k
+            val br = 27 * k
             c.drawCircle(bx, by + 2 * k, br, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.argb(46, 0, 0, 0)
                 maskFilter = BlurMaskFilter(3 * k, BlurMaskFilter.Blur.NORMAL)
             })
             c.drawCircle(bx, by, br, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
             val bp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = 24 * k
+                textSize = 34 * k
                 textAlign = Paint.Align.CENTER
             }
             val bfm = bp.fontMetrics

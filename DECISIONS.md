@@ -813,6 +813,14 @@ onay → silme → çıkış.
 - **CI #36 bulgusu (yalnız test):** uçtan uca test, alt sayfa yukarı kayarken çiplere dokunuyordu.
   Düğmeler o anda ekranın altında kaldığı için dokunuş boşa gidiyordu. Test artık düğme ekrana
   tam girene kadar bekliyor (`onScreen`). Uygulamada bir hata yoktu.
+- **Rozet büyütüldü (CI #36 ekran görüntüsünden):** haritada avatar 0,75 ölçekle (~37 dp)
+  çiziliyor. İlk rozet (128'lik tuvalde yarıçap 21, emoji 24) haritada ~7 dp'lik bir emojiye
+  düşüyor, okunmuyordu.
+  - Yeni ölçü: merkez (100, 27), yarıçap 27, emoji 34. Haritada emoji ~10 dp oluyor.
+  - Rozet avatarın sağ üst köşesine biraz daha biniyor; yüz (emoji ya da harf) açık kalıyor.
+  - Dart'ta rozet metninin rengi açıkça veriliyor. dart:ui'da varsayılan metin rengi beyaz; emoji
+    yazı tipi olmayan bir cihazda yedek glif beyaz dairede kaybolurdu.
+  - Birim testi artık pikselleri de denetliyor: kenar beyaz, ortada glif var.
 
 ### D54 — Bina yükseklikleri 2. aşama: uydu verisiyle hücre ortalaması (yürüyüş modu)
 - **Sorun (D50):** büyük şehir merkezlerinde binaların %75–99'unun OSM'de yüksekliği yok. 12 m
@@ -872,3 +880,36 @@ onay → silme → çıkış.
 - **Bilinen yan etki:** hücre ortalaması bir kulenin gerçek boyundan kısa, yanındaki alçak
   binadan uzun olabilir. Yine de kule bölgelerinde (Levent, Maslak, Ataşehir) siluet 12 m'lik düz
   görüntüden belirgin biçimde daha gerçekçi.
+
+### D55 — GitHub Actions dakikaları: kota doldu, CI daha az dakika harcıyor
+- **Olay (10.12.2026):** CI #37 hiç başlamadı. GitHub'ın mesajı: "recent account payments have
+  failed or your spending limit needs to be increased".
+  - Repo özel. GitHub Free'de özel repolar için ayda 2.000 Actions dakikası var; macOS dakikası
+    10 kat sayılıyor.
+  - 8–10 Aralık'ta ≈ 1.500 Linux dakikası ve iOS işinin ≈ 33 macOS dakikası (≈ 330 dakika
+    yerine geçiyor) harcandı. Sonuç: kota doldu.
+  - Bir tam CI çalıştırması ≈ 80 Linux dakikası: analiz, test, APK, kural testi ve iki emülatör
+    kolu.
+- **Benim yapabileceğim bir şey yok:** faturalama ayarı yalnız hesap sahibinde. Seçenekler
+  BLOCKERS §9'da.
+- **Kota yetene kadar doğrulama yerelde yapılıyor:**
+  - Yerelde çalışan: `flutter analyze`, `flutter test`, kural testleri (Firestore emülatörü),
+    `flutter build apk --debug` (Kotlin dahil derleniyor).
+  - Yerelde çalışmayan: Android emülatörü. Bu ortamda KVM yok, gerçek uçtan uca testler ancak
+    CI'da koşuyor.
+- **CI artık daha az dakika harcıyor:**
+  - **İş düzeyinde iptal:** aynı dala yeni bir push gelince eski çalıştırmanın analiz/test,
+    kural ve emülatör işleri iptal ediliyor. Arka arkaya iki push artık ≈ 160 değil ≈ 80+ dakika.
+  - **Yayın işi iptal edilmiyor, sırayla çalışıyor (`release-demo` grubu).** Sebebi: `gh release
+    upload --clobber` eski APK'yı silip yenisini yüklüyor. Tam o anda kesilirse indirme
+    bağlantısı APK'sız kalırdı.
+  - Bu yüzden iptal tüm çalıştırma yerine iş düzeyinde. Çalıştırma düzeyindeki iptal yayın işini
+    de keserdi.
+  - **CI'yı tetiklemeyen değişiklikler:** uygulamaya girmeyen veri betiği
+    (`scripts/data/**`) ve yardımcı iş dosyaları (bina ızgarası, imza anahtarı, anahtar
+    tazeleme). Bunlar zaten kendi işleriyle çalışıyor. `*.md` daha önce de hariçti.
+- **Çalışma alışkanlığı:**
+  - Değişiklikler birikip tek push'ta CI'ya gidiyor; ara commit'ler `[skip ci]`.
+  - iOS işi yalnız `[ios]` ile ya da elle çalışıyor.
+- **Kota gelince yapılacak:** Actions → CI → **Run workflow** (dal: `ccr-08a1e7d4-np27ef`). Son
+  commit'i doğrulayıp sürümü yayınlar.

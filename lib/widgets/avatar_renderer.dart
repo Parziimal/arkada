@@ -79,10 +79,13 @@ class AvatarRenderer {
     return renderInDart(user, faded: faded, highlight: highlight, badge: b);
   }
 
-  /// Rozet dairesinin merkezi ve yarıçapı (128'lik tuval). Yerel çizim
-  /// (AvatarPainter.kt) aynı ölçüleri kullanır.
-  static const badgeCenter = Offset(104, 22);
-  static const badgeRadius = 21.0;
+  /// Rozet dairesinin merkezi, yarıçapı ve emoji boyu (128'lik tuval).
+  /// Yerel çizim (AvatarPainter.kt) aynı ölçüleri kullanır. Haritada avatar
+  /// 0,75 ölçekle (~37 dp) çizildiği için rozet bilerek iri: ilk sürümdeki
+  /// 21/24'lük rozetin emojisi ~7 dp kalıyor, okunmuyordu (CI #36 görüntüsü).
+  static const badgeCenter = Offset(100, 27);
+  static const badgeRadius = 27.0;
+  static const badgeFontSize = 34.0;
 
   /// Dart (Flutter Canvas) ile çizim: iOS, testler ve yedek yol.
   static Future<Uint8List> renderInDart(
@@ -194,7 +197,13 @@ class AvatarRenderer {
       );
       canvas.drawCircle(badgeCenter, badgeRadius, Paint()..color = Colors.white);
       final tp = TextPainter(
-        text: TextSpan(text: badge, style: const TextStyle(fontSize: 24)),
+        // Renk açıkça verilmeli: dart:ui'da varsayılan metin rengi beyaz;
+        // emoji yazı tipi olmayan bir cihazda yedek glif beyaz dairede
+        // kaybolurdu (yerel Paint'te varsayılan zaten siyah).
+        text: TextSpan(
+          text: badge,
+          style: const TextStyle(fontSize: badgeFontSize, color: Color(0xFF3D2C3A)),
+        ),
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout(maxWidth: badgeRadius * 2);

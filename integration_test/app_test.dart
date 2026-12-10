@@ -807,11 +807,12 @@ void main() {
         final badged = await AvatarRenderer.render(flower, badge: '📖');
         dumpPng('avatar_badge', badged);
         final bimg = decodePng(badged);
-        final bRing = bimg.at(104 - 18, 22);
+        const bc = AvatarRenderer.badgeCenter;
+        final bRing = bimg.at(bc.dx - 24, bc.dy);
         var bGlyph = false;
-        for (var dx = -6; dx <= 6 && !bGlyph; dx += 2) {
-          for (var dy = -6; dy <= 6 && !bGlyph; dy += 2) {
-            final px = bimg.at(104 + dx, 22 + dy);
+        for (var dx = -8; dx <= 8 && !bGlyph; dx += 2) {
+          for (var dy = -8; dy <= 8 && !bGlyph; dy += 2) {
+            final px = bimg.at(bc.dx + dx, bc.dy + dy);
             bGlyph = px[3] > 200 && (px[0] < 200 || px[1] < 200 || px[2] < 200);
           }
         }

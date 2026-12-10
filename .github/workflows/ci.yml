@@ -4,6 +4,11 @@ on:
   push:
     paths-ignore:
       - '**.md'
+      # Uygulamaya girmeyen yardımcılar (D55: Actions dakikası kotalı).
+      - 'scripts/data/**'
+      - '.github/workflows/building-heights.yml'
+      - '.github/workflows/signing-key.yml'
+      - '.github/workflows/keystore-keepalive.yml'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -20,6 +25,11 @@ permissions:
 jobs:
   flutter:
     name: Analyze, test, build demo APK
+    # D55: aynı dala yeni push gelince eski çalıştırmanın test/derleme işleri
+    # iptal edilir (Actions dakikası kotalı). Yayın işi iptal edilmez (aşağıda).
+    concurrency:
+      group: ci-flutter-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     outputs:
       apk_name: ${{ steps.apk.outputs.name }}
@@ -160,6 +170,9 @@ jobs:
 
   rules:
     name: Firestore rules tests
+    concurrency:
+      group: ci-rules-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -187,6 +200,9 @@ jobs:
   #  firebase: bütün akışlar Firebase Emulator Suite'e karşı (gerçek SDK + kurallar)
   e2e:
     name: Android emulator (${{ matrix.suite }})
+    concurrency:
+      group: ci-e2e-${{ github.ref }}-${{ matrix.suite }}
+      cancel-in-progress: true
     needs: flutter
     runs-on: ubuntu-latest
     timeout-minutes: 80
@@ -370,6 +386,11 @@ jobs:
   # dosya her zaman testlerden geçmiş son sürümdür.
   release:
     name: Publish verified demo APK
+    # Yayın asla yarıda kesilmez (APK silinip yenisi yüklenirken kesilirse
+    # indirme bağlantısı boş kalırdı); iki yayın da sırayla çalışır.
+    concurrency:
+      group: release-demo
+      cancel-in-progress: false
     needs: [flutter, e2e]
     # Elle başlatma da yayımlar: gizli değişken (imza / ORS anahtarı) değişince
     # kod değişmeden yeni APK almak için Actions → CI → Run workflow.
