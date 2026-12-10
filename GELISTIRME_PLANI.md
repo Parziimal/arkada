@@ -917,6 +917,33 @@ Firestore (tek bölge, yaklaşık):
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
 
+### 13.1 CI arası planı (10–13 Aralık 2026)
+GitHub Actions kotası doldu (D55). Öğrenci paketiyle gelen GitHub Pro (aylık 3.000 dakika) 13 Aralık
+civarı açılıyor. O güne kadar burada eksiksiz doğrulanabilen işler öne alındı. Doğrulama araçları:
+analiz, birim/widget testleri, kural testleri, yerel APK derlemesi. Hepsi 13 Aralık'ta tek bir
+CI çalıştırmasıyla emülatörde de denenecek.
+
+| Sıra | İş | Neden şimdi | Yerelde doğrulama |
+|---|---|---|---|
+| 1 | **Demo kodunu üretimden ayırma** (§12.2) | Yayın öncesi P1. Yanlışlıkla mock modda yayın riski kalkar, APK küçülür. | Tam |
+| 2 | **Mağaza hazırlığı** (§3.5, §10.2): üretim AAB derlemesi ve sürüm numarası; TR/EN mağaza metinleri; Data safety cevapları; arka planda konum beyanı ve video senaryosu | Play tarafı en uzun süren iş: kapalı test 12 kişi × 14 gün. Data safety artık Photon/ORS/Google Maps aktarımlarını da kapsamalı. | Tam (yükleme hariç) |
+| 3 | **Davet bağlantısı ve QR** (§5.2) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
+| 4 | **İlk açılış ve boş durumlar** (§4.9, §4.10): "Henüz arkadaşın yok → Davet gönder", konum izni kapalı kartı, çevrimdışı şeridi | Test kullanıcılarının ilk dakikası | Tam |
+| 5 | **"Geliyorum 👋" hızlı yanıtı** (§5.17): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
+| 6 | **Gerçek yazı tipiyle ekran görüntüsü testleri** | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
+| — | 13 Aralık: tek CI çalıştırması, hata düzeltme, yeni APK | | |
+
+**Sonraya kalanlar:**
+- Sesli navigasyon (§5.13): telefonda denenmesi gerekiyor.
+- Koyu tema (§4.3).
+- App Check (§2.1): Firebase konsolunda senin adımın gerekiyor.
+
+**Senin yapabileceklerin (paralel):**
+- Play Console hesabını aç: 25 $, kimlik doğrulaması birkaç gün sürüyor.
+- Kapalı test için 12+ kişilik bir liste hazırla (Gmail adresleri). 14 gün kesintisiz kalmaları
+  gerekiyor.
+- Mağazadaki ad ve simge kararı: "Arkada" mı, başka bir ad mı?
+
 ---
 
 ## 14. Senin yapman gerekenler
