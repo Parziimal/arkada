@@ -77,7 +77,8 @@ sonra (kullanıcı isterse) "her zaman". Android 11+ kuralı gereği arka plan i
 ### D14 — Pil dostu yükleme politikası
 `UploadPolicy` saf fonksiyon (test edilebilir): hareket varken ~15 sn / 20 m, araçta ~10 sn,
 2 dk'dan uzun süredir hareketsizse 5 dk'da bir "hâlâ buradayım" yazımı. Konum akışında da
-`distanceFilter` kullanılır.
+`distanceFilter` kullanılır. (D59: 10 dk'ya çıktı, hareketsizlik yarıçapı GPS doğruluğuna göre
+büyüyor.)
 
 ### D15 — Harita stili kod içinde üretiliyor
 Pastel stil JSON'u `MapStyleBuilder` ile üretiliyor. Karo kaynağı tek parametre
@@ -1004,3 +1005,61 @@ onay → silme → çıkış.
 - **Testler:** pusula yönleri ve sınırlar, sıralama (konumum var/yok), ekranda satırların
   yakından uzağa dizildiği.
 
+### D59 — Pil: arka planda arkadaş dinleyicileri kapalı, hareketsizlik GPS sapmasına dayanıklı
+- **Neden:** "Daha az şarj yesin" isteği. Kod incelemesinde üç gereksiz harcama bulundu.
+  1. Uygulama arka plandayken de her arkadaş için 4 canlı dinleyici açık kalıyordu (profil,
+     paylaşım, konum, durum) ve 30 sn'lik bir sayaç çalışıyordu. Arkadaşlar yürürken ~15 sn'de
+     bir gelen güncellemeler cepteki telefonun ağını ve işlemcisini uyandırıyordu. Ekranda kimse
+     görmüyordu.
+  2. Bina içinde GPS 20–60 m oynar. "Hareketsiz" yarıçapı sabit 30 m olduğu için masada duran
+     telefon "yürüyor" sayılıyor ve 15 sn'de bir yüklüyordu (saatte ~240 yazım yerine 6).
+  3. Hareketsizken 5 dk'da bir "buradayım" yazımı gerekenden sık: konum zaten 15 dk'da
+     soluklaşıyor.
+- **Ne değişti:**
+  - `AppForeground` (`lib/state/app_lifecycle.dart`): uygulama görünür mü. Arka plana geçince
+    **30 sn sonra** `false` olur. Fotoğraf seçmek, bağlantı açıp dönmek gibi kısa çıkışlarda
+    dinleyiciler kapanıp açılmaz. `inactive` (bildirim perdesi, izin penceresi) görünür sayılır.
+    Dönünce anında `true`.
+  - `whileVisible(ref, ...)`: arka plandayken akışı hiç olay üretmeyen bir akışla değiştirir.
+    Riverpod önceki değeri korur, yani ekran (ve geri dönüşte ilk kare) son bilinen hali
+    gösterir. Bununla sarılanlar:
+    - arkadaşın konumu, durumu, paylaşım bayrağı, profili;
+    - buluşmalarım;
+    - 30 sn'lik dakika sayacı (dönünce hemen bir kez tetiklenir).
+  - **Sarılmayanlar:**
+    - Benim konumumu yükleyen izleyici: arka planda paylaşımın kendisi o.
+    - Oturum, rıza, engellenenler, arkadaş listesi, istekler: seyrek değişir; engel ve
+      arkadaşlık kaldırma hemen uygulanmalı.
+  - Paylaşım bayrağı `select` ile izleniyor: yalnız değer değişince konum/durum dinleyicisi
+    yeniden kurulur, "yükleniyor" ara hali dinlemeyi boşuna kapatıp açmaz.
+  - `UploadPolicy`:
+    - Hareketsizken yükleme aralığı **10 dk** (kalp atışı dahil). En kötü durumda konum ~11 dk
+      eski, 15 dk'daki soluklaşma eşiğinin altında.
+    - "Aynı yerde" yarıçapı = iki ölçümün doğruluk toplamı. Alt sınır 30 m (iyi GPS'te gerçek
+      40 m'lik hareket hâlâ hareket sayılır), üst sınır 100 m (500 m'lik baz istasyonu
+      konumu yürüyüşü gizlemez). 200 m sıçrama kuralı aynen geçerli.
+- **Etkisi:**
+  - Arka planda yürüyen arkadaşlardan gelen trafik sıfır.
+  - Bina içinde saatte ~240 yerine ~6 yazım. Firestore Spark kotası da rahatlar (her dinleyici
+    güncellemesi bir okuma, her yükleme bir yazım).
+  - Arka planda bir arkadaşa navigasyon yapılırken hedef donar, uygulamaya dönünce güncellenir.
+    Sesli yönlendirme olmadığı için kabul edildi; sesli navigasyon (§5.13) gelince yeniden bakılmalı.
+- **Ertelenen (gerçek cihaz/CI gerekiyor):**
+  - **Uyarlamalı GPS:** cihaz şu an her zaman yüksek doğrulukla 5 sn'de bir konum üretiyor.
+    Hareketsizken "dengeli güç" önceliğine ve 30–60 sn aralığa inmek pilde en büyük kazanç.
+  - Ancak bu, akışı yeniden kurmak demek. Android 12+ ön plan servisini arka planda yeniden
+    başlatmaya izin vermiyor (D35).
+  - Güvenli yol: yerli `FusedLocationProviderClient` ile servisi durdurmadan isteği değiştirmek,
+    ya da Activity Recognition ile "durgun" kesinleşince GPS'i tamamen kapatmak
+    (GELISTIRME_PLANI §7.3).
+  - İkisi de emülatörde/gerçek telefonda denenmeden yayına alınmamalı. Pil ölçümü (Battery
+    Historian) de gerçek telefon ister.
+- **Testler:**
+  - Kısa çıkışlar (10 sn, bildirim perdesi) ön planı bozmuyor; 30 sn sonra kapanıyor, dönünce
+    açılıyor.
+  - Demo verisiyle: arka planda arkadaşın yeni konumu gelmiyor, eskisi ve profiller kaybolmuyor;
+    dönünce en güncel konum geliyor, dinleme yeniden başlıyor. `whileVisible` kaldırılınca
+    test kırılıyor (denendi).
+  - Bina içi sapma (±60 m, 30 dk): hareketsiz sayılıyor, ≤12 yükleme (eskisi ~120). Sabit
+    30 m yarıçapla test kırılıyor (denendi).
+  - Yarıçap sınırları; 10 dk kalp atışı.

@@ -732,14 +732,23 @@ Demo APK **~89 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
   düzelirse `MAP_VIEW=texture`'a dönülebilir.
 
 ### 7.3 Pil: P1/P2
-Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
+Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10 sn.
+"Hareketsiz" yarıçapı GPS doğruluğuna göre 30–100 m.
+- ✅ **Arkadaş dinleyicileri** (D59): uygulama 30 sn'den uzun arka plandayken arkadaş konumu,
+  durumu, profili, buluşmalar ve dakika sayacı dinlenmiyor. Dönünce anında yeniden başlıyor.
+- ✅ **Bina içi GPS sapması** (D59): masada duran telefon artık "yürüyor" sayılmıyor.
+- **Uyarlamalı GPS** (P1 · M · 📱): cihaz şu an hep yüksek doğruluk, 5 sn. Hareketsizken
+  "dengeli güç" + 30–60 sn aralık.
+  - Akışı yeniden kurmak Android 12+'da arka planda yasak (D35).
+  - Yerli `FusedLocationProviderClient` ile ön plan servisini durdurmadan istek önceliği
+    değiştirilmeli.
+  - Gerçek telefonda/emülatörde denenmeli.
 - **Hareket tanıma** (P2 · M): Android Activity Recognition / iOS CoreMotion. "Durgun" kesinleşince
-  GPS tamamen kapanır, yalnız hareket algılanınca açılır. Pilde en büyük kazanç.
+  GPS tamamen kapanır, yalnız hareket algılanınca açılır. Pilde en büyük kazanç; Play'de ek izin
+  beyanı gerektirir.
 - **Toplu yükleme** (P2 · S): kötü bağlantıda örnekler biriktirilir, yalnız sonuncusu gönderilir
   (zaten son konum modeli; kuyrukta tek yazım kalmalı).
-- **Arkadaş dinleyicileri:** uygulama arka plandayken arkadaş konumları dinlenmez (okuma ve pil
-  tasarrufu). Davranış kontrol edilip test edilmeli.
-- Pil ölçümü: Android Battery Historian ile 1 saatlik gerçek kullanım; hedef < %4/saat.
+- Pil ölçümü (📱): Android Battery Historian ile 1 saatlik gerçek kullanım; hedef < %4/saat.
 
 ### 7.4 Açılış ve akıcılık: P2 · S
 - Açılış süresini ölç (`flutter run --trace-startup`). Seed/demo yalnız demo derlemesinde.
@@ -925,6 +934,7 @@ CI çalıştırmasıyla emülatörde de denenecek.
 
 | Sıra | İş | Neden şimdi | Yerelde doğrulama |
 |---|---|---|---|
+| 0 | ✅ **Pil** (§7.3, D59): arka planda arkadaş dinleyicileri kapalı; bina içi GPS sapması; 10 dk kalp atışı | Kullanıcı isteği | Tam (uyarlamalı GPS hariç: telefonda) |
 | 1 | **Demo kodunu üretimden ayırma** (§12.2) | Yayın öncesi P1. Yanlışlıkla mock modda yayın riski kalkar, APK küçülür. | Tam |
 | 2 | **Mağaza hazırlığı** (§3.5, §10.2): üretim AAB derlemesi ve sürüm numarası; TR/EN mağaza metinleri; Data safety cevapları; arka planda konum beyanı ve video senaryosu | Play tarafı en uzun süren iş: kapalı test 12 kişi × 14 gün. Data safety artık Photon/ORS/Google Maps aktarımlarını da kapsamalı. | Tam (yükleme hariç) |
 | 3 | **Davet bağlantısı ve QR** (§5.2) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |

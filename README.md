@@ -254,7 +254,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    `flutter build apk --release --dart-define-from-file=.env`
 
 > **Spark plan sınırları:** günde 50.000 okuma / 20.000 yazma. Pil dostu yükleme politikası
-> (hareket varken ~15 sn, dururken 5 dk) ile 10-20 kişilik bir test grubu rahatça sığar.
+> (hareket varken ~15 sn, dururken 10 dk; arka plandayken arkadaşlar dinlenmez) ile 10-20 kişilik bir test grubu rahatça sığar.
 > Telefonla giriş için SMS Blaze planı ister. Test için Authentication → Phone → *test numaraları*
 > tanımla: bunlara SMS gitmez, sabit kod kullanılır ve ücret yoktur.
 
@@ -368,7 +368,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - Onaylı arkadaşların canlı konumu, fotoğraflı/emoji'li yuvarlak avatarlar, eski konum soluk gösterilir
 - Hayalet mod, arka planda paylaşım (Android ön plan servisi + bildirim, iOS arka plan konum modu)
 - İzinler iki adımlı ve her adımda nedeni açıklanarak isteniyor (önce "kullanırken", sonra "her zaman")
-- Pil dostu güncelleme: hareketsizken 5 dk'da bir, hareketliyken ~15 sn, araçta ~10 sn
+- Pil dostu güncelleme: hareketsizken 10 dk'da bir, hareketliyken ~15 sn, araçta ~10 sn.
+  Bina içi GPS sapması "yürüyor" sayılmaz; uygulama arka plandayken arkadaş konumları dinlenmez (D59)
 - Konumumu kimler görüyor ekranı (kişi bazında kapatma)
 - Arkadaş listesi yakından uzağa: "Ayşe · 350 m kuzeydoğuda · 3 dk önce" (D58; ekran okuyucuyla
   haritanın yerini de tutar)
@@ -403,7 +404,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 183 Dart testi (38'i erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 187 Dart testi (38'i erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, kontrast), 47 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

@@ -23,6 +23,7 @@ import '../data/repositories/meetup_repository.dart';
 import '../data/repositories/safety_repository.dart';
 import '../data/repositories/status_repository.dart';
 import '../data/repositories/user_repository.dart';
+import 'app_lifecycle.dart';
 import 'settings_controller.dart';
 
 /// main() içinde override edilir.
@@ -119,8 +120,9 @@ final myProfileProvider = StreamProvider<AppUser?>((ref) {
   return ref.watch(userRepoProvider).watchUser(uid);
 });
 
+/// Başkasının profili. Uygulama arka plandayken dinlenmez (pil, D59).
 final userProfileProvider = StreamProvider.family<AppUser?, String>(
-  (ref, uid) => ref.watch(userRepoProvider).watchUser(uid),
+  (ref, uid) => whileVisible(ref, () => ref.watch(userRepoProvider).watchUser(uid)),
 );
 
 /// Benim arkadaşlık belgelerim (shareLocation = benim onlarla paylaşımım).
@@ -134,19 +136,26 @@ final friendsProvider = StreamProvider<List<Friendship>>((ref) {
 final friendSharesWithMeProvider = StreamProvider.family<bool, String>((ref, uid) {
   final me = ref.watch(currentUidProvider);
   if (me == null) return Stream.value(false);
-  return ref
-      .watch(friendRepoProvider)
-      .watchFriendSide(me, uid)
-      .map((f) => f?.shareLocation ?? false)
-      .handleError((Object _) {});
+  return whileVisible(
+    ref,
+    () => ref
+        .watch(friendRepoProvider)
+        .watchFriendSide(me, uid)
+        .map((f) => f?.shareLocation ?? false)
+        .handleError((Object _) {}),
+  );
 });
 
 /// Arkadaşın canlı konumu. Paylaşım kapalıysa hiç dinlenmez; tekrar açılınca
 /// dinleme otomatik yeniden başlar (kurallar zaten okumayı engeller).
+/// Uygulama arka plandayken de dinlenmez: arkadaşlar yürürken ~15 sn'de bir
+/// gelen güncellemeler cepteki telefonu uyandırmasın (D59).
 final friendLocationProvider = StreamProvider.family<UserLocation?, String>((ref, uid) {
-  final shares = ref.watch(friendSharesWithMeProvider(uid)).value ?? false;
+  // Yalnız değer değişince yeniden kur (arka plan/ön plan geçişindeki
+  // "yükleniyor" ara hali dinlemeyi boşuna kapatıp açmasın).
+  final shares = ref.watch(friendSharesWithMeProvider(uid).select((s) => s.value ?? false));
   if (!shares) return Stream.value(null);
-  return ref.watch(locationRepoProvider).watch(uid);
+  return whileVisible(ref, () => ref.watch(locationRepoProvider).watch(uid));
 });
 
 /// Bir kişinin "ne yapıyorum" durumu (D53), süresi dolmuşsa null. Kendi
@@ -156,10 +165,10 @@ final statusProvider = StreamProvider.family<UserStatus?, String>((ref, uid) {
   final me = ref.watch(currentUidProvider);
   if (me == null) return Stream.value(null);
   if (uid != me) {
-    final shares = ref.watch(friendSharesWithMeProvider(uid)).value ?? false;
+    final shares = ref.watch(friendSharesWithMeProvider(uid).select((s) => s.value ?? false));
     if (!shares) return Stream.value(null);
   }
-  return ref.watch(statusRepoProvider).watch(uid);
+  return whileVisible(ref, () => ref.watch(statusRepoProvider).watch(uid));
 });
 
 final liveStatusProvider = Provider.family<UserStatus?, String>((ref, uid) {
@@ -186,15 +195,22 @@ final outgoingRequestsProvider = StreamProvider<List<FriendRequest>>((ref) {
 });
 
 /// Dakikada bir tetiklenir; süresi dolan buluşma pinlerinin kaybolması için.
+/// Arka planda durur; ön plana dönünce hemen bir kez tetiklenir (D59).
 final minuteTickerProvider = StreamProvider<DateTime>(
-  (ref) => Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now()),
+  (ref) => whileVisible(
+    ref,
+    () async* {
+      yield DateTime.now();
+      yield* Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now());
+    },
+  ),
 );
 
 /// Aktif ve süresi dolmamış buluşmalarım (davetli olduklarım dahil).
 final meetupsProvider = StreamProvider<List<Meetup>>((ref) {
   final uid = ref.watch(currentUidProvider);
   if (uid == null) return Stream.value(const []);
-  return ref.watch(meetupRepoProvider).watchMine(uid);
+  return whileVisible(ref, () => ref.watch(meetupRepoProvider).watchMine(uid));
 });
 
 final liveMeetupsProvider = Provider<List<Meetup>>((ref) {

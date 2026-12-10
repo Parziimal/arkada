@@ -1,20 +1,27 @@
+import 'dart:math' as math;
+
 import '../geo/geo.dart';
 
 /// Pil dostu konum yükleme politikası (saf, test edilebilir).
 ///
 /// - Hareket varken: ~15 sn veya 25 m'de bir yükle (araçta 10 sn / 50 m).
-/// - 2 dakikadan uzun süredir hareketsizse: sadece 5 dakikada bir "buradayım" yükle.
+/// - 2 dakikadan uzun süredir hareketsizse: sadece 10 dakikada bir "buradayım"
+///   yükle (konum 15 dakikada soluklaşır, D59).
+/// - "Hareketsiz" sayılma yarıçapı konumun doğruluğuna göre büyür: bina içinde
+///   GPS 20–60 m oynar, sabit yarıçapla telefon masada dururken bile "yürüyor"
+///   sanılıp 15 sn'de bir yüklüyordu (D59).
 /// - Ani büyük sıçrama (>200 m) her zaman hemen yüklenir.
 class UploadPolicy {
   const UploadPolicy({
     this.movingInterval = const Duration(seconds: 15),
     this.drivingInterval = const Duration(seconds: 10),
-    this.stationaryInterval = const Duration(minutes: 5),
+    this.stationaryInterval = const Duration(minutes: 10),
     this.stationaryAfter = const Duration(minutes: 2),
     this.movingMinDistanceM = 25,
     this.drivingMinDistanceM = 50,
     this.stationarySpeedMps = 0.5,
     this.stationaryRadiusM = 30,
+    this.maxJitterRadiusM = 100,
     this.jumpDistanceM = 200,
   });
 
@@ -26,6 +33,10 @@ class UploadPolicy {
   final double drivingMinDistanceM;
   final double stationarySpeedMps;
   final double stationaryRadiusM;
+
+  /// Doğruluğa göre büyüyen hareketsizlik yarıçapının üst sınırı: doğruluğu
+  /// çok kötü (ör. 500 m'lik baz istasyonu) örnekler yürüyüşü gizlemesin.
+  final double maxJitterRadiusM;
   final double jumpDistanceM;
 
   /// Sürüş hızı eşiği (~18 km/s).
@@ -61,9 +72,17 @@ class UploadPolicy {
   }) {
     final slow = sample.speedMps < stationarySpeedMps;
     final near = anchor == null ||
-        haversineMeters(sample.point, anchor.point) < stationaryRadiusM;
+        haversineMeters(sample.point, anchor.point) < stationaryRadiusFor(sample, anchor);
     if (slow && near) return stationarySince ?? sample.time;
     return null;
+  }
+
+  /// [sample] [anchor]'a bu kadar yakınsa "aynı yerde" sayılır. Aynı noktanın
+  /// iki ölçümü en çok doğruluklarının toplamı kadar ayrışabilir; yarıçap en
+  /// az [stationaryRadiusM], en çok [maxJitterRadiusM].
+  double stationaryRadiusFor(LocationSample sample, LocationSample anchor) {
+    final uncertainty = sample.accuracyM + anchor.accuracyM;
+    return math.max(stationaryRadiusM, math.min(uncertainty, maxJitterRadiusM));
   }
 
   /// Cihazdan konum isterken kullanılacak mesafe filtresi (metre).

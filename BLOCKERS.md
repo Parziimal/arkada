@@ -13,6 +13,12 @@ geçici çözüm (varsa) yazıyor.
   durdurabilir; telefonda uygulamayı pil kısıtlamasından muaf tutmak gerekir. Emülatörün GPU'su
   yazılımsal: gerçek telefonda renkler aynı, akıcılık daha iyi olmalı. Görsel bir ayar gerekirse
   `lib/core/map_style/map_style.dart` içindeki `PastelPalette` tek yerden değişir.
+- **Pil (D59):** arka planda dinleyicilerin kapanması ve GPS sapmasına dayanıklı hareketsizlik
+  testlerle doğrulandı. Gerçek pil tüketimi ölçülemedi (gerçek telefon + Battery Historian
+  gerekir).
+  - En büyük kalan kazanç, hareketsizken GPS'i "dengeli güç"e indirmek. Ertelendi: Android 12+'da
+    arka planda akış yeniden kurulamıyor (D35), yerli kodla telefonda denenmesi gerekiyor.
+  - Geçici durum: GPS hep yüksek doğrulukta. Yükleme ve dinleme tarafı zaten seyreltildi.
 - **Harita gömme modu (DECISIONS D36):** Android'de harita Hybrid Composition ile gömülü. Bir
   telefonda haritada beklenmedik bir çizim sorunu görülürse eski modlarla derlenebilir:
   `--dart-define=MAP_VIEW=texture` (TextureView) ya da `MAP_VIEW=virtual` (sanal ekran).
@@ -113,7 +119,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan:** `flutter analyze` temiz, 183 birim/widget testi geçiyor, 47 kural
+- **Yerelde doğrulanan:** `flutter analyze` temiz, 187 birim/widget testi geçiyor, 47 kural
   testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
