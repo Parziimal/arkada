@@ -12,6 +12,7 @@ import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
 import '../../core/routing/route_service.dart';
 import '../../data/models/meetup.dart';
+import '../../state/app_lifecycle.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
@@ -117,22 +118,23 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     return null;
   }
 
+  MeetupProgress? _lastProgress;
+
   Future<void> _publishMeetupProgress() async {
     final uid = ref.read(currentUidProvider);
     final id = widget.meetupId;
     final s = _snap;
     if (uid == null || id == null || s.remainingM == null) return;
+    final progress = MeetupProgress(
+      distanceM: s.remainingM!,
+      etaS: s.remainingS ?? 0,
+      updatedAt: DateTime.now(),
+      arrived: s.arrived,
+    );
+    if (!progress.worthPublishingAfter(_lastProgress)) return;
     try {
-      await ref.read(meetupRepoProvider).publishProgress(
-            id,
-            uid,
-            MeetupProgress(
-              distanceM: s.remainingM!,
-              etaS: s.remainingS ?? 0,
-              updatedAt: DateTime.now(),
-              arrived: s.arrived,
-            ),
-          );
+      await ref.read(meetupRepoProvider).publishProgress(id, uid, progress);
+      _lastProgress = progress;
     } catch (_) {}
   }
 
@@ -151,9 +153,17 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
 
   /// Haritayı oturumun son durumuyla eşitler. Ekran her an kapanabilir;
   /// bu yüzden `ref` ile okunacak her şey ilk `await`ten önce okunur.
+  /// Arka plandayken harita (rota, kamera) güncellenmez; dönünce bir kez
+  /// eşitlenir (D60). Rota hesabı ve buluşma ilerlemesi sürer.
+  bool _syncWhenVisible = false;
+
   Future<void> _syncMap() async {
     final layers = _layers;
     if (layers == null || !layers.ready || !mounted) return;
+    if (!ref.read(appForegroundProvider)) {
+      _syncWhenVisible = true;
+      return;
+    }
     final myProfile = ref.read(myProfileProvider).value;
     final me = _snap.me;
     final target = _snap.target;
@@ -251,6 +261,12 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    ref.listen(appForegroundProvider, (_, visible) {
+      if (visible && _syncWhenVisible) {
+        _syncWhenVisible = false;
+        _syncMap();
+      }
+    });
     // Kendi konumum ve hedef değiştikçe oturumu besle.
     ref.listen(locationTrackerProvider.select((s) => s.point), (_, p) {
       if (p != null) _session.updateMe(p);

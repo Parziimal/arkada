@@ -22,14 +22,18 @@ Future<void> runArkada({List<Override> overrides = const []}) async {
   // ayarlanmalı.
   configureAndroidMapView();
   final config = AppConfig.fromEnvironment();
-  final prefs = await SharedPreferences.getInstance();
+  // Ayarlar diskten okunurken arka uç (Firebase) aynı anda başlatılır: açılışta
+  // ikisini sırayla beklemek gereksiz (D60).
+  final prefsLoading = SharedPreferences.getInstance();
   Backend backend;
   try {
     backend = await Backend.init(config);
   } catch (e) {
+    prefsLoading.ignore();
     runApp(StartupErrorApp(error: e.toString()));
     return;
   }
+  final prefs = await prefsLoading;
   runApp(
     ProviderScope(
       overrides: [

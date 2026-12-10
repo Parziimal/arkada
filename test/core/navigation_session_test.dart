@@ -88,7 +88,7 @@ void main() {
     expect(svc.calls, 2);
   });
 
-  test('periyodik yeniden hesaplama (30 sn)', () async {
+  test('periyodik yeniden hesaplama: yaklaşık rotada 30 sn', () async {
     await nav.updateMe(me);
     await nav.updateTarget(offsetPoint(me, 0, 800));
     now = now.add(const Duration(seconds: 20));
@@ -152,9 +152,29 @@ void main() {
     addTearDown(n.dispose);
     await n.updateMe(me);
     await n.updateTarget(offsetPoint(me, 0, 1500));
+    // Gerçek rotada 30 sn'de bir değil, 2 dk'da bir (D60).
     now = now.add(const Duration(seconds: 40));
     await n.updateMe(offsetPoint(me, 0, 5));
+    expect(opt.routeCalls, 0);
+    expect(n.state.alternatives, hasLength(3));
+    now = now.add(const Duration(seconds: 81));
+    await n.updateMe(offsetPoint(me, 0, 10));
     expect(opt.routeCalls, 1);
     expect(n.state.alternatives, isEmpty);
+  });
+
+  test('gerçek rotada rotadan sapınca 2 dk beklemeden yeniden hesaplanır', () async {
+    final opt = OptionsRouteService();
+    final n = NavigationSession(
+      routeService: opt,
+      mode: TravelMode.walking,
+      clock: () => now,
+    );
+    addTearDown(n.dispose);
+    await n.updateMe(me);
+    await n.updateTarget(offsetPoint(me, 0, 1500));
+    now = now.add(const Duration(seconds: 20));
+    await n.updateMe(offsetPoint(me, 90, 120)); // rotanın 120 m yanı
+    expect(opt.routeCalls, 1);
   });
 }

@@ -40,6 +40,17 @@ class MeetupProgress {
         'updatedAt': Timestamp.fromDate(updatedAt),
         'arrived': arrived,
       };
+
+  /// Bunu yazmaya değer mi? Her yazım buluşmadaki herkese bir güncelleme
+  /// (okuma) olarak gider; yerinde beklerken 30 sn'de bir aynı sayıyı yazmak
+  /// gereksiz (D60). Ekranda yuvarlanmış gösterildiği için küçük farklar
+  /// görünmez.
+  bool worthPublishingAfter(MeetupProgress? previous) {
+    if (previous == null || arrived != previous.arrived) return true;
+    if ((distanceM - previous.distanceM).abs() >= 25) return true;
+    if ((etaS - previous.etaS).abs() >= 60) return true;
+    return updatedAt.difference(previous.updatedAt) >= const Duration(minutes: 5);
+  }
 }
 
 /// `meetups/{id}` — buluşma noktası.

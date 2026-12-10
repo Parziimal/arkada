@@ -46,7 +46,11 @@ class NavigationSnapshot {
 /// - Hedef hareket ettikçe günceller ([updateTarget]).
 /// - Rota şu durumlarda yeniden hesaplanır:
 ///   * ilk konum + hedef geldiğinde,
-///   * [rerouteInterval] dolduğunda (varsayılan 30 sn),
+///   * süre dolduğunda: yaklaşık (düz çizgi) rotada [rerouteInterval]
+///     (30 sn; gerçek rota servisi geri geldi mi diye), gerçek rotada
+///     [exactRerouteInterval] (2 dk). Gerçek rotada kalan mesafe/süre zaten
+///     her konumda telefonda hesaplanıyor; sık yeniden istemek yalnız ağ,
+///     pil ve rota servisi kotası harcıyordu (D60).
 ///   * hedef son rotadan bu yana [targetMoveThresholdM] metreden fazla kaydıysa,
 ///   * kullanıcı rotadan [offRouteThresholdM] metreden fazla saptıysa.
 /// - Kalan mesafe ve süre her konum güncellemesinde rota üzerinden hesaplanır.
@@ -55,6 +59,7 @@ class NavigationSession {
     required this.routeService,
     required this.mode,
     this.rerouteInterval = const Duration(seconds: 30),
+    this.exactRerouteInterval = const Duration(minutes: 2),
     this.minRerouteGap = const Duration(seconds: 8),
     this.targetMoveThresholdM = 50,
     this.offRouteThresholdM = 60,
@@ -65,6 +70,7 @@ class NavigationSession {
   final RouteService routeService;
   TravelMode mode;
   final Duration rerouteInterval;
+  final Duration exactRerouteInterval;
   final Duration minRerouteGap;
   final double targetMoveThresholdM;
   final double offRouteThresholdM;
@@ -219,7 +225,8 @@ class NavigationSession {
     final last = _state.lastRouteAt;
     if (last != null && now.difference(last) < minRerouteGap) return false;
     if (last == null) return true;
-    if (!_pinnedChoice && now.difference(last) >= rerouteInterval) return true;
+    final interval = route.approximate ? rerouteInterval : exactRerouteInterval;
+    if (!_pinnedChoice && now.difference(last) >= interval) return true;
     if (_routedTarget != null &&
         haversineMeters(_routedTarget!, target) > targetMoveThresholdM) {
       return true;

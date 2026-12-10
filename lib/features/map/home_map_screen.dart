@@ -15,6 +15,7 @@ import '../../core/map_style/map_style.dart';
 import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
 import '../../data/models/user_status.dart';
+import '../../state/app_lifecycle.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
@@ -152,7 +153,16 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     await layers.setTallerBuildings(taller);
   }
 
+  /// Uygulama arka plandayken gelen değişiklikler haritaya gönderilmez
+  /// (görünmeyen harita için yerel kanala avatar/GeoJSON taşımak boşuna
+  /// işlemci, D60); ön plana dönünce tek seferde eşitlenir.
+  bool _syncWhenVisible = false;
+
   void _scheduleSync() {
+    if (!ref.read(appForegroundProvider)) {
+      _syncWhenVisible = true;
+      return;
+    }
     _syncDebounce?.cancel();
     _syncDebounce = Timer(const Duration(milliseconds: 150), _sync);
   }
@@ -431,6 +441,12 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
     ref.listen(myProfileProvider, (_, _) => _scheduleSync());
     ref.listen(myStatusProvider, (_, _) => _scheduleSync());
+    ref.listen(appForegroundProvider, (_, visible) {
+      if (visible && _syncWhenVisible) {
+        _syncWhenVisible = false;
+        _scheduleSync();
+      }
+    });
     ref.listen(locationTrackerProvider.select((s) => s.point), (prev, next) {
       _scheduleSync();
       if (!_centeredOnMe && next != null && _controller != null) {

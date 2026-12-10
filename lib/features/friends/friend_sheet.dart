@@ -20,7 +20,7 @@ class FriendSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final view = ref.watch(friendViewProvider(uid));
-    final me = ref.watch(locationTrackerProvider).point;
+    final me = ref.watch(locationTrackerProvider.select((s) => s.point));
     final user = view?.user ?? ref.watch(userProfileProvider(uid)).value;
     final loc = view?.location;
     final distance =

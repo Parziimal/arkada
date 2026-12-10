@@ -737,6 +737,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 - ✅ **Arkadaş dinleyicileri** (D59): uygulama 30 sn'den uzun arka plandayken arkadaş konumu,
   durumu, profili, buluşmalar ve dakika sayacı dinlenmiyor. Dönünce anında yeniden başlıyor.
 - ✅ **Bina içi GPS sapması** (D59): masada duran telefon artık "yürüyor" sayılmıyor.
+- ✅ **Görünmeyen harita** (D60): arka plandayken haritaya yazım yok; navigasyonda gerçek rota
+  2 dk'da bir yenileniyor; buluşma ilerlemesi yalnız anlamlı değişince yazılıyor.
 - **Uyarlamalı GPS** (P1 · M · 📱): cihaz şu an hep yüksek doğruluk, 5 sn. Hareketsizken
   "dengeli güç" + 30–60 sn aralık.
   - Akışı yeniden kurmak Android 12+'da arka planda yasak (D35).

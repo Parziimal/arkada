@@ -1063,3 +1063,39 @@ onay → silme → çıkış.
   - Bina içi sapma (±60 m, 30 dk): hareketsiz sayılıyor, ≤12 yükleme (eskisi ~120). Sabit
     30 m yarıçapla test kırılıyor (denendi).
   - Yarıçap sınırları; 10 dk kalp atışı.
+
+### D60 — Performans/pil ikinci tur: görünmeyen haritaya yazım yok, seyrek rota ve ilerleme
+- **Neden:** "Performansı bozmadan optimizasyon" isteği. D59'dan sonra kod yeniden tarandı;
+  kullanıcıya görünen hiçbir şeyi değiştirmeyen kazançlar seçildi.
+- **Ne değişti:**
+  - **Görünmeyen harita** (ana harita ve navigasyon): uygulama arka plandayken haritaya
+    hiçbir şey gönderilmiyor. Eskiden cepte yürürken her konum örneğinde avatar GeoJSON'u ve
+    (navigasyonda) rota + kamera hareketi yerel haritaya taşınıyordu. Ön plana dönünce tek
+    eşitlemeyle en güncel hal geliyor. Rota hesabı ve buluşma ilerlemesi arka planda sürüyor.
+  - **Navigasyonda yeniden hesaplama:** gerçek rotada 30 sn yerine **2 dk**'da bir.
+    - Kalan mesafe/süre zaten her konumda telefonda, rota üzerinden hesaplanıyor.
+    - Rotadan sapınca (60 m) ya da hedef 50 m kayınca yine hemen yeniden hesaplanıyor.
+    - Yaklaşık (düz çizgi) rotada 30 sn kaldı: rota servisi geri gelince hemen geçilsin.
+    - Kazanç: navigasyon başına saatte ~120 yerine ~30 rota isteği (ağ, pil, ORS'nin günlük
+      2.000 isteklik kotası).
+  - **Buluşma ilerlemesi:** 30 sn'de bir koşulsuz yazmak yerine yalnız anlamlı değişince
+    yazılıyor: 25 m+ ilerleme, 1 dk+ süre farkı, varış, en geç 5 dk'da bir. Her yazım
+    buluşmadaki herkese bir güncelleme (okuma) olarak gidiyor; ışıkta beklerken boşuna
+    yazılmıyor. Ekranda değerler yuvarlanmış gösterildiği için fark görünmez.
+  - **Daha dar yeniden çizim:** arkadaş kartı ve buluşma ekranı konum izleyicisinin tamamını
+    değil yalnız konumu izliyor (her yüklemede boşuna yeniden çizilmiyordu).
+  - **Açılış:** ayarlar diskten okunurken Firebase aynı anda başlatılıyor (sırayla değil).
+- **Bakılıp değiştirilmeyenler (zaten verimli ya da risk/kazanç oranı kötü):**
+  - Harita eşitlemesi zaten birleştiriliyor (D46), avatarlar yalnız görünüşleri değişince
+    çiziliyor, GeoJSON aynıysa gönderilmiyor.
+  - GHSL bina yüksekliği: ızgara önbellekte, 300+ binada ayrı isolate (D54).
+  - Konum akışının doğruluk/aralık ayarı: arka planda yeniden kurulamadığı için (D35)
+    telefonda denenmeden değiştirilmedi (D59 "Ertelenen").
+  - APK'yı mimariye göre bölmek: yayın işini değiştiriyor, CI'da denenmeden yapılmadı; Play'e
+    AAB yüklenince kendiliğinden çözülüyor (§13.1 Mağaza hazırlığı).
+- **Testler:**
+  - Sahte harita kanalıyla ana harita: ön planda değişiklik haritaya gidiyor; arka planda
+    cepte yürürken hiçbir yazım yok; dönünce tek eşitlemede kendi son konumum ve arkadaşın
+    son konumu. Koruma kaldırılınca test kırılıyor (denendi: 3 gereksiz yazım).
+  - Navigasyon: yaklaşık rotada 30 sn, gerçek rotada 2 dk; rotadan sapınca beklemeden.
+  - Buluşma ilerlemesi: ilk/varış her zaman, yerinde beklerken yazılmıyor, 25 m / 1 dk / 5 dk.

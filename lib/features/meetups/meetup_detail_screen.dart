@@ -54,7 +54,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final uid = ref.watch(currentUidProvider);
-    final me = ref.watch(locationTrackerProvider).point;
+    final me = ref.watch(locationTrackerProvider.select((s) => s.point));
     Meetup? meetup;
     for (final m in ref.watch(liveMeetupsProvider)) {
       if (m.id == widget.meetupId) meetup = m;
