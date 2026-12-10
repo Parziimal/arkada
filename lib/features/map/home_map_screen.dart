@@ -219,7 +219,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       target: target,
       zoom: switch (mode) {
         MapMode.walking => 17.2,
-        MapMode.driving => math.max(pos?.zoom ?? 15, 14),
+        // Yürüyüşten (17,2) gelince eski Araç görünümüne (14,5) döner; aksi
+        // halde kişinin seçtiği yakınlık korunur (en az 14). Yakın kalınca
+        // 300 m ötedeki arkadaşlar ekran dışında kalıyordu (CI #36).
+        MapMode.driving => drivingZoom(pos?.zoom),
       },
       tilt: mode == MapMode.walking ? 60 : 0,
       bearing: mode == MapMode.walking ? (pos?.bearing ?? 0) : 0,
@@ -529,6 +532,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       ),
     );
   }
+}
+
+/// Araç (2B) modunun yakınlığı: yürüyüşün yakın görünümünden gelince 14,5.
+@visibleForTesting
+double drivingZoom(double? current) {
+  final z = current ?? 14.5;
+  return z > 15.5 ? 14.5 : math.max(z, 14);
 }
 
 class _ModeSelector extends ConsumerWidget {

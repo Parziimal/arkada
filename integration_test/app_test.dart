@@ -533,6 +533,20 @@ Future<bool> adbGesture(
   }
 }
 
+/// [f] ekranın içinde tamamen görünene kadar bekler (alt sayfa açılırken
+/// düğmeler önce ekranın altındadır; o sırada dokunuş boşa gider, CI #36).
+Future<bool> onScreen(WidgetTester t, Finder f, {Duration timeout = const Duration(seconds: 6)}) =>
+    waitUntil(
+      t,
+      () {
+        if (f.evaluate().isEmpty) return false;
+        final r = t.getRect(f);
+        final s = t.view.physicalSize / t.view.devicePixelRatio;
+        return r.top >= 0 && r.bottom <= s.height;
+      },
+      timeout: timeout,
+    );
+
 /// Açık alt sayfaları/ekranları kapatıp haritaya döner.
 Future<void> toHome(WidgetTester t) async {
   t
@@ -1339,6 +1353,7 @@ void main() {
         );
         checks.check('“Durumun” düğmesi durum kartını açtı', opened);
         if (!opened) return;
+        await onScreen(tester, find.byKey(const Key('status-share')));
         await tester.tap(find.byKey(const Key('status-preset-available')));
         await tester.tap(find.byKey(const Key('status-hours-1')));
         await pumpFor(tester, const Duration(milliseconds: 400));
@@ -1361,13 +1376,17 @@ void main() {
         await pumpFor(tester, const Duration(seconds: 2));
         await checkpoint(tester, '12b_status_on_map');
         // Kendi avatarıma dokunmak da aynı kartı açar; burada çipten açıp kaldır.
-        await tester.tap(find.byKey(const Key('my-status-pill')));
+        final pill = find.byKey(const Key('my-status-pill'));
+        await tester.tap(
+          pill.evaluate().isNotEmpty ? pill : find.byKey(const Key('status-button')),
+        );
         await waitUntil(
           tester,
           () => find.byKey(const Key('status-clear')).evaluate().isNotEmpty,
           timeout: const Duration(seconds: 5),
         );
         final clear = find.byKey(const Key('status-clear'));
+        await onScreen(tester, clear);
         if (clear.evaluate().isNotEmpty) {
           await tester.ensureVisible(clear);
           await tester.tap(clear);

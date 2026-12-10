@@ -688,6 +688,10 @@ onay → silme → çıkış.
 - **"Normal" modu kaldırıldı.** Araç moduyla neredeyse aynıydı (ikisi de 2B kuş bakışı, yalnız
   yakınlık farklı). Modlar artık Yürüyüş (3B, eğik) ve Araç (2B). Kayıtlı "normal" ayarı Araç'a
   dönüyor.
+  - **CI #36 bulgusu:** Araç modu ilk sürümde mevcut yakınlığı koruyordu. Yürüyüşten (17,2)
+    geçince harita 160 m genişlikte kalıyor, 200–300 m ötedeki arkadaşlar ve buluşma iğneleri
+    ekran dışına düşüyordu. Artık yürüyüşten gelince eski Araç görünümüne (14,5) dönüyor; kişinin
+    kendi seçtiği yakınlık (≤ 15,5) korunuyor (`drivingZoom`, birim testi var).
 - **Ölçüm (OpenFreeMap, 22.11.2026 karoları, z14):** OSM'de yükseklik/kat bilgisi olmayan binaya
   OpenMapTiles `render_height = 5` yazıyor. Merkezlerde bunların oranı:
 
@@ -806,6 +810,9 @@ onay → silme → çıkış.
   ekranına eklendi. Eski sürümü onaylamış herkes yeni metni bir kez görüp onaylıyor.
 - **Yan bulgu:** telefon genişliğinde (≈ 430 dp) gelen istek kartındaki Kabul/Reddet satırı
   taşıyordu. `Row` yerine `Wrap` kullanıldı.
+- **CI #36 bulgusu (yalnız test):** uçtan uca test, alt sayfa yukarı kayarken çiplere dokunuyordu.
+  Düğmeler o anda ekranın altında kaldığı için dokunuş boşa gidiyordu. Test artık düğme ekrana
+  tam girene kadar bekliyor (`onScreen`). Uygulamada bir hata yoktu.
 
 ### D54 — Bina yükseklikleri 2. aşama: uydu verisiyle hücre ortalaması (yürüyüş modu)
 - **Sorun (D50):** büyük şehir merkezlerinde binaların %75–99'unun OSM'de yüksekliği yok. 12 m
