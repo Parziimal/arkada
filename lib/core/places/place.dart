@@ -70,3 +70,41 @@ String placeEmoji(String? category) => switch (category) {
       'house' || 'residential' || 'apartments' || 'building' || 'address' => '🏠',
       _ => '📍',
     };
+
+/// Yazmadan "yakındaki bütün kafeler" gibi aramalar için kısayollar (D56).
+/// [osm]: Photon'un `include` filtresindeki OSM etiketleri (`anahtar.değer`).
+/// Dar tutuldu: `leisure.garden` kilise/saray bahçelerini, `amenity.theatre`
+/// "Sinema"da tiyatroları getiriyordu (gerçek Photon denemesi, D56).
+/// [osmValues]: sonucun türü (Place.category) bu kümedeyse kategoriye uyar.
+enum PlaceCategory {
+  cafe('☕', ['amenity.cafe'], 'cafe'),
+  food('🍔', ['amenity.restaurant', 'amenity.fast_food', 'amenity.food_court'], 'restaurant'),
+  dessert(
+    '🧁',
+    ['amenity.ice_cream', 'shop.bakery', 'shop.pastry', 'shop.confectionery'],
+    'dessert',
+  ),
+  bar('🍻', ['amenity.bar', 'amenity.pub', 'amenity.biergarten'], 'bar'),
+  park('🌳', ['leisure.park'], 'park'),
+  cinema('🎬', ['amenity.cinema'], 'cinema');
+
+  const PlaceCategory(this.emoji, this.osm, this.keyword);
+
+  final String emoji;
+  final List<String> osm;
+
+  /// Kategori filtresi olmayan servislerde (ORS yedeği) aranacak kelime.
+  final String keyword;
+
+  /// Bu kategoriye giren OSM değerleri (`cafe`, `fast_food`, `park`...).
+  Set<String> get osmValues => {for (final t in osm) t.split('.').last};
+
+  bool matches(Place p) => osmValues.contains(p.category);
+
+  static PlaceCategory? byName(String? name) {
+    for (final c in PlaceCategory.values) {
+      if (c.name == name) return c;
+    }
+    return null;
+  }
+}

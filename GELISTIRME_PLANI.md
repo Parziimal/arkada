@@ -677,8 +677,11 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 - Photon (OSM, anahtarsız) + ORS yedeği, yakına göre sıralı; yer kartından yol tarifi, buluşma,
   Google Maps.
 - ✅ Son aramalar (yalnız cihazda, en çok 6).
-- Sonra (P2 · S): kategori kısayolları (☕ kafe, 🍔 yemek, 🌳 park; Overpass ile "yakındaki
-  bütün kafeler"), "Buraya ara" (haritayı kaydırınca o bölgede arama).
+- ✅ Kategori kısayolları (☕ kafe, 🍔 yemek, 🧁 tatlı, 🍻 bar, 🌳 park, 🎬 sinema), Photon'un
+  kategori filtresiyle; Overpass gerekmedi (D56).
+- ✅ "Haritadaki bölgede": harita başka semtteyse arama orada (D56).
+- Sonra (P3 · S): açık/kapalı saatleri (OSM `opening_hours`, Photon döndürmüyor; ayrı sorgu
+  gerekir), kategoriye göre haritada çoklu iğne.
 - Ölçek (P2 · ☁️): Photon adil kullanım sınırına yaklaşınca kendi Photon sunucusu (Türkiye verisi,
   ~2 GB) ya da ücretli bir sağlayıcı.
 

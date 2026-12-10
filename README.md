@@ -350,7 +350,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Arkadaş ekleme | Arkadaşlar → Arkadaş ekle → `burak@arkada.app` veya `+905550000008` → istek gönder → Burak ~4 sn sonra kabul eder |
 | Yanına git | Haritada avatara dokun → **Yanına git** → uygulama içi rota, kalan mesafe/ETA. Arkadaş hareket ettikçe hedef güncellenir, rota ~30 sn'de bir ve hedef 50 m kayınca yeniden hesaplanır |
 | 2D / 3D | Üstteki **Yürüyüş / Araç** seçimi. Yürüyüşte 60° eğik kamera ve kat yüksekliğine göre yükseltilmiş binalar; Araç'ta 2B kuş bakışı |
-| Yer arama | Üstteki arama çubuğu → `mcdonalds` yaz → en yakını en üstte → dokun → haritada iğne + kart → **Yol tarifi** (yürüyüş/araç, rota seçenekleri, adımlar, 🚇 toplu taşıma Google Maps'te) ya da **Burada buluşma ayarla** |
+| Yer arama | Üstteki arama çubuğu → `mcdonalds` yaz (ya da yazmadan ☕ **Kafe** çipine dokun) → en yakını en üstte → dokun → haritada iğne + kart → **Yol tarifi** (yürüyüş/araç, rota seçenekleri, adımlar, 🚇 toplu taşıma Google Maps'te) ya da **Burada buluşma ayarla** |
 | Durum | Arama çubuğunun sağındaki kendi avatarına dokun → ör. **🙋 Müsaitim, gelin!** + 1 saat → Paylaş. Zeynep 📖, Mehmet 🙋, Ayşe ☕ durumlarını haritada avatar rozetinde ve kartlarında görürsün |
 | Hayalet mod | Sağ üstteki 🙂 / 👻 düğmesi. Açıkken konum hiç gönderilmez, sunucudaki konum silinir |
 | Konumumu kimler görüyor | Ayarlar → Konumumu kimler görüyor → kişi bazında aç/kapat |
@@ -371,7 +371,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - Pil dostu güncelleme: hareketsizken 5 dk'da bir, hareketliyken ~15 sn, araçta ~10 sn
 - Konumumu kimler görüyor ekranı (kişi bazında kapatma)
 - Uygulama içi navigasyon: canlı hedef, periyodik/sapma/hedef kayması ile yeniden hesaplama, kalan mesafe ve ETA
-- **Yer arama** (D51): üstteki arama çubuğuna "mcdonalds" yaz → yakındakiler mesafesiyle listelenir.
+- **Yer arama** (D51, D56): üstteki arama çubuğuna "mcdonalds" yaz → yakındakiler mesafesiyle
+  listelenir. Yazmadan ☕ Kafe, 🍔 Yemek, 🌳 Park… çiplerine de dokunabilirsin. Harita başka
+  semtteyse arama orada yapılır ("Haritadaki bölgede").
   Seçilen yer haritada iğneyle gösterilir; kartından **Yol tarifi**, **Burada buluşma ayarla**,
   **Google Maps'te aç**
 - **Yol tarifi** (D52): yürüyüş ve araç için en çok 3 rota seçeneği (en hızlısı ⚡), adım adım
@@ -399,7 +401,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 135 Dart testi, 47 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 142 Dart testi, 47 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, durum, yer arama → yer kartı → yol tarifi, arka planda paylaşım, arka plandan

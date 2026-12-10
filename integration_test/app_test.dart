@@ -1417,6 +1417,27 @@ void main() {
             timeout: const Duration(seconds: 5),
           ),
         );
+        // Kategori kısayolu (D56): yazmadan yakındaki kafeler.
+        final cafeChip = find.byKey(const Key('category-cafe'));
+        if (await waitUntil(tester, () => cafeChip.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 3))) {
+          await tester.tap(cafeChip);
+          final cafes = await waitUntil(
+            tester,
+            () => find.text('Starbucks').evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 10),
+          );
+          checks.check(
+            'yer arama: ☕ Kafe kısayolu yazmadan yakındaki kafeleri listeledi',
+            cafes &&
+                find.text('Kahve Dünyası').evaluate().isNotEmpty &&
+                find.text("McDonald's").evaluate().isEmpty,
+            'Starbucks=$cafes',
+          );
+          await checkpoint(tester, '12c0_place_category');
+        } else {
+          checks.check('yer arama: kategori çipleri görünüyor', false, 'category-cafe yok');
+        }
         await tester.enterText(
           find.byKey(const Key('place-search-field')),
           "mcdonald's",

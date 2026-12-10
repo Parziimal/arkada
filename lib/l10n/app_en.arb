@@ -310,7 +310,7 @@
   "clipboardNoLink": "No sign-in link on the clipboard. Copy the link from the email first.",
   "searchPlaces": "Search places",
   "searchPlacesHint": "Café, park, McDonald's, address…",
-  "searchPlacesIntro": "Find places nearby: start typing. Closest results come first.",
+  "searchPlacesIntro": "Find places nearby: type, or pick a kind above. Closest results come first.",
   "noPlacesFound": "No results. Try another word.",
   "placeSearchFailed": "Search failed. Check your internet connection.",
   "placeSearchAttribution": "Search: Photon · © OpenStreetMap contributors",
@@ -364,5 +364,13 @@
   "statusAlone": "Want some me-time",
   "setStatus": "Share status",
   "recentSearches": "Recent searches",
-  "clearRecent": "Clear"
+  "clearRecent": "Clear",
+  "placeCategoryCafe": "Cafés",
+  "placeCategoryFood": "Food",
+  "placeCategoryDessert": "Dessert",
+  "placeCategoryBar": "Bars",
+  "placeCategoryPark": "Parks",
+  "placeCategoryCinema": "Cinema",
+  "searchScopeNearMe": "Near me",
+  "searchScopeMapArea": "In map area"
 }

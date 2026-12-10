@@ -312,12 +312,35 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   /// Yer arama → seçilen yeri haritada göster → yer kartı → işlem (D51).
   Future<void> openPlaceSearch() async {
     if (_sheetOpen) return;
-    final near = ref.read(locationTrackerProvider).point ??
-        (_controller?.cameraPosition?.target == null
-            ? null
-            : toGeo(_controller!.cameraPosition!.target));
+    final target = _controller?.cameraPosition?.target;
+    final mapCenter = target == null ? null : toGeo(target);
+    final near = ref.read(locationTrackerProvider).point ?? mapCenter;
+    // Haritanın gösterdiği bölge: başka bir semtte buluşma ararken o
+    // bölgedeki kafeler/parklar listelensin (D56). Alınamazsa yalnız merkez.
+    GeoBounds? mapArea;
+    try {
+      final r = await _controller
+          ?.getVisibleRegion()
+          .timeout(const Duration(milliseconds: 800));
+      if (r != null) {
+        final visible = GeoBounds(
+          r.southwest.latitude,
+          r.southwest.longitude,
+          r.northeast.latitude,
+          r.northeast.longitude,
+        );
+        mapArea = mapCenter == null ? visible : visible.focusedOn(mapCenter);
+      }
+    } catch (_) {}
+    if (!mounted) return;
     final place = await Navigator.of(context).push<Place>(
-      MaterialPageRoute(builder: (_) => PlaceSearchScreen(near: near)),
+      MaterialPageRoute(
+        builder: (_) => PlaceSearchScreen(
+          near: near,
+          mapCenter: mapCenter,
+          mapArea: mapArea,
+        ),
+      ),
     );
     if (place == null || !mounted) return;
     await showPlace(place);

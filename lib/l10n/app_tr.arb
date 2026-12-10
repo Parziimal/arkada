@@ -195,7 +195,7 @@
   "clipboardNoLink": "Panoda giriş bağlantısı yok. Önce e-postadaki bağlantıyı kopyala.",
   "searchPlaces": "Yer ara",
   "searchPlacesHint": "Kafe, park, McDonald's, adres…",
-  "searchPlacesIntro": "Yakındaki yerleri bul: yazmaya başla. Sonuçlar yakından uzağa sıralanır.",
+  "searchPlacesIntro": "Yakındaki yerleri bul: yaz ya da yukarıdan bir tür seç. Sonuçlar yakından uzağa sıralanır.",
   "noPlacesFound": "Sonuç bulunamadı. Başka bir kelime dene.",
   "placeSearchFailed": "Arama yapılamadı. İnternet bağlantını kontrol et.",
   "placeSearchAttribution": "Arama: Photon · © OpenStreetMap katkıcıları",
@@ -228,5 +228,13 @@
   "statusAlone": "Biraz yalnız kalmak istiyorum",
   "setStatus": "Durum paylaş",
   "recentSearches": "Son aramalar",
-  "clearRecent": "Temizle"
+  "clearRecent": "Temizle",
+  "placeCategoryCafe": "Kafe",
+  "placeCategoryFood": "Yemek",
+  "placeCategoryDessert": "Tatlı",
+  "placeCategoryBar": "Bar",
+  "placeCategoryPark": "Park",
+  "placeCategoryCinema": "Sinema",
+  "searchScopeNearMe": "Yakınımda",
+  "searchScopeMapArea": "Haritadaki bölgede"
 }

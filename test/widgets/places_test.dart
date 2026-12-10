@@ -20,7 +20,44 @@ class _Failing implements PlaceSearchService {
     calls++;
     throw PlaceSearchException('offline');
   }
+
+  @override
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  }) async {
+    calls++;
+    throw PlaceSearchException('offline');
+  }
 }
+
+/// Hangi merkez ve bölgeyle arandığını kaydeden demo servisi.
+class _Recording extends DemoPlaceSearch {
+  final calls = <(String, GeoPoint?, GeoBounds?)>[];
+
+  @override
+  Future<List<Place>> search(String query, {GeoPoint? near, int limit = 15}) {
+    calls.add((query, near, null));
+    return super.search(query, near: near, limit: limit);
+  }
+
+  @override
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  }) {
+    calls.add((category.name, near, area));
+    return super.nearby(category, near: near, area: area, limit: limit);
+  }
+}
+
+/// Beşiktaş: Kadıköy'deki konumdan ≈ 5 km; başka semtte buluşma planı.
+const besiktas = GeoPoint(41.0430, 29.0050);
+final besiktasArea = GeoBounds.around(besiktas, 1200);
 
 /// PlaceSearchScreen'i açan ve dönen sonucu tutan basit sayfa.
 class _Host<T> extends StatefulWidget {
@@ -63,8 +100,10 @@ void main() {
     )));
     await tester.tap(find.byKey(const Key('host-open')));
     await tester.pumpAndSettle();
-    expect(find.text('Find places nearby: start typing. Closest results come first.'),
+    expect(find.text('Find places nearby: type, or pick a kind above. Closest results come first.'),
         findsOneWidget);
+    // Konum ve harita merkezi aynı yerdeyse "Yakınımda/Haritada" seçimi yok.
+    expect(find.byKey(const Key('scope-map')), findsNothing);
 
     await tester.enterText(find.byKey(const Key('place-search-field')), "mcdonald's");
     await tester.pump(const Duration(milliseconds: 50));
@@ -175,5 +214,100 @@ void main() {
     await tester.tap(find.byKey(const Key('place-directions')));
     await tester.pumpAndSettle();
     expect(find.text('result: PlaceAction.directions'), findsOneWidget);
+  });
+
+  testWidgets('kategori: ☕ Kafe yazmadan yakındaki kafeleri listeler; '
+      'tekrar dokununca kapanır, yazınca kategori bırakılır', (tester) async {
+    final env = await TestEnv.create();
+    final svc = _Recording();
+    await tester.pumpWidget(env.wrap(
+      const _Host<Place>(
+        page: PlaceSearchScreen(near: near, debounce: Duration(milliseconds: 10)),
+      ),
+      overrides: [placeSearchProvider.overrideWithValue(svc)],
+    ));
+    await tester.tap(find.byKey(const Key('host-open')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('category-cafe')));
+    await tester.pumpAndSettle();
+    expect(svc.calls.single, ('cafe', near, null));
+    expect(find.text('Starbucks'), findsOneWidget);
+    expect(find.text('Kahve Dünyası'), findsOneWidget);
+    expect(find.text("McDonald's"), findsNothing);
+    final first = find.byKey(const Key('place-result-0'));
+    expect(find.descendant(of: first, matching: find.text('☕')), findsOneWidget);
+
+    // Başka kategori: önceki sonuçların yerine.
+    await tester.tap(find.byKey(const Key('category-bar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Arka Oda'), findsOneWidget);
+    expect(find.text('Starbucks'), findsNothing);
+    // Aynı çipe tekrar: kapanır, giriş metni geri gelir.
+    await tester.tap(find.byKey(const Key('category-bar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Arka Oda'), findsNothing);
+    expect(find.textContaining('pick a kind above'), findsOneWidget);
+
+    // Kategori seçiliyken yazmak kategoriyi bırakır, metinle arar.
+    await tester.tap(find.byKey(const Key('category-park')));
+    await tester.pumpAndSettle();
+    expect(find.text('Moda Parkı'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('place-search-field')), 'sinema');
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(svc.calls.last.$1, 'sinema');
+    expect(find.text('Sinema Rexx'), findsOneWidget);
+    expect(find.text('Moda Parkı'), findsNothing);
+    final park = tester.widget<FilterChip>(find.byKey(const Key('category-park')));
+    expect(park.selected, isFalse);
+
+    // Kategori sonucundan seçmek "son aramalar"a kategori adı yazmaz.
+    await tester.tap(find.byKey(const Key('category-cafe')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('place-result-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('result: Place(Starbucks'), findsOneWidget);
+    expect(env.prefs.getStringList('recentPlaceSearches'), isNull);
+  });
+
+  testWidgets('harita başka semtteyse arama orada yapılır; "Yakınımda" ile '
+      'konumuma döner, sonuç aynı seçimle tekrarlanır', (tester) async {
+    final env = await TestEnv.create();
+    final svc = _Recording();
+    await tester.pumpWidget(env.wrap(
+      _Host<Place>(
+        page: PlaceSearchScreen(
+          near: near,
+          mapCenter: besiktas,
+          mapArea: besiktasArea,
+          debounce: const Duration(milliseconds: 10),
+        ),
+      ),
+      overrides: [placeSearchProvider.overrideWithValue(svc)],
+    ));
+    await tester.tap(find.byKey(const Key('host-open')));
+    await tester.pumpAndSettle();
+    expect(find.text('In map area'), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(find.byKey(const Key('scope-map'))).selected, isTrue);
+
+    await tester.tap(find.byKey(const Key('category-cafe')));
+    await tester.pumpAndSettle();
+    expect(svc.calls.last, ('cafe', besiktas, besiktasArea));
+    // Demo kafeleri Beşiktaş'ta; mesafe yine benden (≈ 5-6 km) yazılır.
+    expect(find.textContaining(RegExp(r'^\d+(\.\d)? km$')), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('scope-near')));
+    await tester.pumpAndSettle();
+    expect(svc.calls.last, ('cafe', near, null));
+    expect(find.textContaining(RegExp(r'^\d+ m$')), findsWidgets);
+
+    // Metin aramasında da seçili merkez kullanılır.
+    await tester.tap(find.byKey(const Key('scope-map')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('place-search-field')), 'starbucks');
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(svc.calls.last, ('starbucks', besiktas, null));
   });
 }

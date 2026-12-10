@@ -123,3 +123,90 @@ GeoPoint offsetMeters(GeoPoint center, double east, double north) {
   final dLng = east / (r * math.cos(center.lat * math.pi / 180)) * 180 / math.pi;
   return GeoPoint(center.lat + dLat, center.lng + dLng);
 }
+
+/// Bir dikdörtgen bölge (güney-batı / kuzey-doğu köşeleri, derece).
+class GeoBounds {
+  const GeoBounds(this.south, this.west, this.north, this.east);
+
+  /// [center] çevresinde, her yöne [meters] uzanan kare.
+  factory GeoBounds.around(GeoPoint center, double meters) {
+    final sw = offsetMeters(center, -meters, -meters);
+    final ne = offsetMeters(center, meters, meters);
+    return GeoBounds(sw.lat, sw.lng, ne.lat, ne.lng);
+  }
+
+  final double south;
+  final double west;
+  final double north;
+  final double east;
+
+  GeoPoint get center => GeoPoint((south + north) / 2, (west + east) / 2);
+
+  bool contains(GeoPoint p) =>
+      p.lat >= south && p.lat <= north && p.lng >= west && p.lng <= east;
+
+  /// [focus] çevresinde, en yakın kenara kadar uzanan kare. Eğik haritada
+  /// görünen bölge ufka doğru uzar ve ortası kameranın baktığı yerden
+  /// kayar; arama kullanıcının asıl baktığı yerde kalsın diye (D56).
+  GeoBounds focusedOn(GeoPoint focus, {double minMeters = 750, double maxMeters = 6000}) {
+    final c = contains(focus) ? focus : center;
+    final edges = [
+      haversineMeters(c, GeoPoint(south, c.lng)),
+      haversineMeters(c, GeoPoint(north, c.lng)),
+      haversineMeters(c, GeoPoint(c.lat, west)),
+      haversineMeters(c, GeoPoint(c.lat, east)),
+    ];
+    final r = edges.reduce(math.min).clamp(minMeters, maxMeters).toDouble();
+    return GeoBounds.around(c, r);
+  }
+
+  /// Kenar uzunlukları en az [minMeters], en çok [maxMeters] olacak biçimde
+  /// merkez korunarak daraltılır/genişletilir (uzaktan bakılan haritada
+  /// bütün şehri, çok yakından bakılanda tek sokağı aramamak için).
+  GeoBounds clampSize({double minMeters = 1500, double maxMeters = 12000}) {
+    final c = center;
+    final h = haversineMeters(GeoPoint(south, c.lng), GeoPoint(north, c.lng));
+    final w = haversineMeters(GeoPoint(c.lat, west), GeoPoint(c.lat, east));
+    if (h >= minMeters && h <= maxMeters && w >= minMeters && w <= maxMeters) {
+      return this;
+    }
+    final hh = h.clamp(minMeters, maxMeters) / 2;
+    final hw = w.clamp(minMeters, maxMeters) / 2;
+    final sw = offsetMeters(c, -hw, -hh);
+    final ne = offsetMeters(c, hw, hh);
+    return GeoBounds(sw.lat, sw.lng, ne.lat, ne.lng);
+  }
+
+  /// Dışarıya doğru [decimals] ondalığa yuvarlanmış hali (servise giden
+  /// bölge tam ekran sınırını değil, biraz daha geniş kaba bir alanı söyler).
+  GeoBounds coarse({int decimals = 3}) {
+    final f = math.pow(10, decimals).toDouble();
+    return GeoBounds(
+      (south * f).floorToDouble() / f,
+      (west * f).floorToDouble() / f,
+      (north * f).ceilToDouble() / f,
+      (east * f).ceilToDouble() / f,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GeoBounds &&
+      other.south == south &&
+      other.west == west &&
+      other.north == north &&
+      other.east == east;
+
+  @override
+  int get hashCode => Object.hash(south, west, north, east);
+
+  @override
+  String toString() => 'GeoBounds($south, $west, $north, $east)';
+}
+
+/// Bir noktayı dış servise göndermeden önce kabalaştırır: 2 ondalık ≈ 1,1 km.
+/// Sonuçları yakından uzağa sıralamak telefonda, tam konumla yapılır (D51).
+GeoPoint coarsePoint(GeoPoint p, {int decimals = 2}) {
+  final f = math.pow(10, decimals).toDouble();
+  return GeoPoint((p.lat * f).roundToDouble() / f, (p.lng * f).roundToDouble() / f);
+}

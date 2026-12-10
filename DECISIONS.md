@@ -754,6 +754,8 @@ onay → silme → çıkış.
   (3 McDonald's dahil). Sonuç ağdaki bir servise bağlı olmasın diye.
 - Gizlilik: aranan metin ve yaklaşık bölge Photon'a gidiyor, kimlik gitmiyor. Gizlilik metni ve
   rıza metni buna göre güncellendi (rıza sürümü 2, D53 sonu).
+- **Sonradan düzeltildi (D56):** kutu doğruydu ama odak noktası 5 ondalıkla (≈ 1 m) gidiyordu.
+  Artık ~1 km'ye yuvarlanıyor; demo verisi artık 12 yer.
 
 ### D52 — Yol tarifi: her yere, rota seçenekleri, adımlar; toplu taşıma Google Maps'te
 - Navigasyon artık arkadaşa ve buluşmaya ek olarak aranan her yere açılıyor.
@@ -913,3 +915,38 @@ onay → silme → çıkış.
   - iOS işi yalnız `[ios]` ile ya da elle çalışıyor.
 - **Kota gelince yapılacak:** Actions → CI → **Run workflow** (dal: `ccr-08a1e7d4-np27ef`). Son
   commit'i doğrulayıp sürümü yayınlar.
+
+### D56 — Yer aramada kategori kısayolları ve "Haritadaki bölgede"
+- **İstek:** uzakta bir buluşma planlarken haritayı uzun uzun kaydırmamak. Yazmadan da "yakında
+  kafe var mı" diye bakabilmek.
+- **Kategori çipleri:** arama ekranının üstünde ☕ Kafe, 🍔 Yemek, 🧁 Tatlı, 🍻 Bar, 🌳 Park,
+  🎬 Sinema.
+  - Dokununca yazmadan o türdeki yakın yerler listeleniyor. Tekrar dokununca kapanıyor;
+    yazmaya başlayınca bırakılıyor.
+  - Photon'un kategori filtresi kullanılıyor (`include=osm.amenity.cafe`, sorgu metni yok). Yeni
+    bir servis ya da anahtar eklenmedi.
+  - Önce ~1,5 km'lik kare, 3'ten az sonuç çıkarsa ~5 km. Adsız yerler atlanıyor.
+  - Gerçek Photon'la Kadıköy'de denendi: her kategoride 14–20 sonuç, en yakını 30–110 m.
+  - Etiketler dar tutuldu: `leisure.garden` kilise ve saray bahçelerini, `amenity.theatre` de
+    "Sinema"da tiyatroları getiriyordu. AVM eklenmedi; OSM'de pasajlar da AVM olarak etiketli.
+- **"Yakınımda / Haritadaki bölgede":** harita merkezi konumumdan 1 km'den uzaksa ikisi de
+  gösteriliyor.
+  - Varsayılan "Haritadaki bölgede": haritayı başka semte kaydırıp aramayı açan kişi büyük
+    olasılıkla orada yer arıyor.
+  - Metin aramasında da seçili merkez kullanılıyor. Mesafe her zaman benden yazılıyor.
+  - Bölge, haritanın gösterdiği alandan alınıyor: kameranın baktığı nokta çevresinde, en yakın
+    ekran kenarına kadar, 750 m–6 km. Eğik haritada (yürüyüş, 60°) görünen alan ufka doğru
+    kilometrelerce uzadığı için tüm görünen alan kullanılmıyor.
+- **Gizlilik düzeltmesi:**
+  - Photon'a ve ORS'ye giden odak noktası 5 ondalıkla (≈ 1 m) gidiyordu. Metin ise "yaklaşık
+    bölge" diyordu.
+  - Artık 2 ondalığa (≈ 1,1 km) yuvarlanıyor; arama kutusu da bu noktadan hesaplanıyor.
+  - Harita bölgesi 3 ondalığa dışarı doğru yuvarlanıyor.
+  - Sıralama telefonda tam konumla yapılıyor; sonuç kalitesi değişmiyor.
+  - Gizlilik metni (TR/EN) buna göre yazıldı. Rıza sürümü 2 henüz hiçbir yayınlanmış APK'da
+    olmadığı için (CI #35'ten sonra yayın yok, D55) sürüm artırılmadı.
+- **Testler:**
+  - Servis: istek parametreleri, genişleme, adsızları atlama, harita bölgesi, ORS ve yedek, demo.
+  - Coğrafya: bölge boyutu, kabalaştırma, eğik harita odağı.
+  - Ekran: çip seçme/kapama, yazınca bırakma, bölge seçimi, son aramalara karışmama.
+  - Uçtan uca: ☕ Kafe çipi.

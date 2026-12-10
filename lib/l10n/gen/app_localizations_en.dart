@@ -682,7 +682,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchPlacesIntro =>
-      'Find places nearby: start typing. Closest results come first.';
+      'Find places nearby: type, or pick a kind above. Closest results come first.';
 
   @override
   String get noPlacesFound => 'No results. Try another word.';
@@ -792,4 +792,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearRecent => 'Clear';
+
+  @override
+  String get placeCategoryCafe => 'Cafés';
+
+  @override
+  String get placeCategoryFood => 'Food';
+
+  @override
+  String get placeCategoryDessert => 'Dessert';
+
+  @override
+  String get placeCategoryBar => 'Bars';
+
+  @override
+  String get placeCategoryPark => 'Parks';
+
+  @override
+  String get placeCategoryCinema => 'Cinema';
+
+  @override
+  String get searchScopeNearMe => 'Near me';
+
+  @override
+  String get searchScopeMapArea => 'In map area';
 }

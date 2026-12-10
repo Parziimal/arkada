@@ -1271,7 +1271,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchPlacesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Find places nearby: start typing. Closest results come first.'**
+  /// **'Find places nearby: type, or pick a kind above. Closest results come first.'**
   String get searchPlacesIntro;
 
   /// No description provided for @noPlacesFound.
@@ -1471,6 +1471,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get clearRecent;
+
+  /// No description provided for @placeCategoryCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Cafés'**
+  String get placeCategoryCafe;
+
+  /// No description provided for @placeCategoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get placeCategoryFood;
+
+  /// No description provided for @placeCategoryDessert.
+  ///
+  /// In en, this message translates to:
+  /// **'Dessert'**
+  String get placeCategoryDessert;
+
+  /// No description provided for @placeCategoryBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars'**
+  String get placeCategoryBar;
+
+  /// No description provided for @placeCategoryPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Parks'**
+  String get placeCategoryPark;
+
+  /// No description provided for @placeCategoryCinema.
+  ///
+  /// In en, this message translates to:
+  /// **'Cinema'**
+  String get placeCategoryCinema;
+
+  /// No description provided for @searchScopeNearMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Near me'**
+  String get searchScopeNearMe;
+
+  /// No description provided for @searchScopeMapArea.
+  ///
+  /// In en, this message translates to:
+  /// **'In map area'**
+  String get searchScopeMapArea;
 }
 
 class _AppLocalizationsDelegate

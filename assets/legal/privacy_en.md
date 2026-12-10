@@ -42,7 +42,7 @@ We use no advertising, analytics or tracking tools. We don't sell your data or s
 - **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in and database. Data is stored and processed on Google servers outside Turkey.
 - **OpenFreeMap:** map images. When your phone downloads map tiles, this service sees your IP address. Your location is not sent; only the map area being viewed is known.
 - **OpenRouteService** (HeiGIT gGmbH, Germany): when you ask for directions, the start and end points are sent to this service. As a fallback for place search, the search text and an approximate area may also be sent.
-- **Photon** (komoot GmbH, Germany): when you search for a place on the map, the search text and an approximate area (about 30 km across, to sort results by distance) are sent to this service. Your identity is not sent.
+- **Photon** (komoot GmbH, Germany): when you search for a place on the map, the search text (or the kind you picked, e.g. cafés) and the approximate area to search are sent to this service. The area is your location rounded to about 1 km, or the map area you're looking at if you search somewhere else. Your exact location and identity are not sent; results are sorted by distance on your phone.
 - **Google Maps:** only when you tap "Open in Google Maps" or "Public transport", the coordinates of the chosen place and (for public transport) your current position are passed to the Google Maps app or website. From then on Google's privacy policy applies.
 
 These transfers rely on your explicit consent under KVKK art. 9. Without it you can't use the app, because location sharing doesn't work without these services.

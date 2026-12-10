@@ -6,16 +6,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app.dart';
 import '../../core/geo/geo.dart';
 import '../../core/places/place.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
 
-/// Yer arama ekranı: yazdıkça (kısa bir beklemeyle) arar, sonuçları yakından
-/// uzağa listeler. Seçilen yeri [Navigator.pop] ile döner. DECISIONS D51.
-class PlaceSearchScreen extends ConsumerStatefulWidget {
-  const PlaceSearchScreen({super.key, this.near, this.debounce});
+String placeCategoryLabel(AppLocalizations l, PlaceCategory c) => switch (c) {
+      PlaceCategory.cafe => l.placeCategoryCafe,
+      PlaceCategory.food => l.placeCategoryFood,
+      PlaceCategory.dessert => l.placeCategoryDessert,
+      PlaceCategory.bar => l.placeCategoryBar,
+      PlaceCategory.park => l.placeCategoryPark,
+      PlaceCategory.cinema => l.placeCategoryCinema,
+    };
 
-  /// Sonuçlar bu noktaya yakınlığa göre sıralanır (konumum ya da harita merkezi).
+/// Yer arama ekranı: yazdıkça (kısa bir beklemeyle) arar, sonuçları yakından
+/// uzağa listeler; yazmadan kategoriyle de arar (☕ kafe, 🌳 park…). Seçilen
+/// yeri [Navigator.pop] ile döner. DECISIONS D51, D56.
+class PlaceSearchScreen extends ConsumerStatefulWidget {
+  const PlaceSearchScreen({
+    super.key,
+    this.near,
+    this.mapCenter,
+    this.mapArea,
+    this.debounce,
+  });
+
+  /// Konumum (yoksa harita merkezi). Mesafeler buna göre yazılır.
   final GeoPoint? near;
+
+  /// Haritanın o an gösterdiği yer. Konumumdan uzaksa (başka semtte buluşma
+  /// planlarken) arama varsayılan olarak orada yapılır; kullanıcı
+  /// "Yakınımda" ile değiştirebilir.
+  final GeoPoint? mapCenter;
+  final GeoBounds? mapArea;
+
+  /// Harita merkezi konumumdan bu kadar uzaksa iki seçenek gösterilir.
+  static const scopeMinDistanceM = 1000.0;
 
   /// Yazma ile arama arasındaki bekleme (testlerde kısaltılır).
   final Duration? debounce;
@@ -32,6 +58,8 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
   bool _failed = false;
   String _searched = '';
   List<Place> _results = const [];
+  PlaceCategory? _category;
+  late bool _inMapArea;
 
   /// Son aramalar yalnız bu telefonda tutulur (D51).
   static const recentKey = 'recentPlaceSearches';
@@ -42,6 +70,80 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
   void initState() {
     super.initState();
     _recent = ref.read(sharedPrefsProvider).getStringList(recentKey) ?? const [];
+    _inMapArea = widget.mapCenter != null &&
+        (widget.near == null || _showScope);
+  }
+
+  /// "Yakınımda / Haritadaki bölgede" seçimi yalnız ikisi gerçekten farklıysa.
+  bool get _showScope {
+    final me = widget.near, map = widget.mapCenter;
+    return me != null &&
+        map != null &&
+        haversineMeters(me, map) > PlaceSearchScreen.scopeMinDistanceM;
+  }
+
+  /// Aramanın merkezi: harita bölgesi seçiliyse harita merkezi, değilse ben.
+  GeoPoint? get _anchor =>
+      _inMapArea ? (widget.mapCenter ?? widget.near) : (widget.near ?? widget.mapCenter);
+
+  void _setScope(bool inMap) {
+    if (inMap == _inMapArea) return;
+    setState(() => _inMapArea = inMap);
+    final c = _category;
+    if (c != null) {
+      _searchCategory(c);
+    } else if (_ctrl.text.trim().length >= 2) {
+      _search(_ctrl.text);
+    }
+  }
+
+  void _toggleCategory(PlaceCategory c) {
+    _timer?.cancel();
+    if (_category == c) {
+      setState(() {
+        _seq++;
+        _category = null;
+        _results = const [];
+        _searched = '';
+        _loading = false;
+        _failed = false;
+      });
+      return;
+    }
+    _ctrl.clear();
+    _searchCategory(c);
+  }
+
+  Future<void> _searchCategory(PlaceCategory c) async {
+    final anchor = _anchor;
+    if (anchor == null) return;
+    final my = ++_seq;
+    setState(() {
+      _category = c;
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final r = await ref.read(placeSearchProvider).nearby(
+            c,
+            near: anchor,
+            area: _inMapArea ? widget.mapArea : null,
+          );
+      if (!mounted || my != _seq) return;
+      setState(() {
+        _results = r;
+        _searched = c.name;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted || my != _seq) return;
+      setState(() {
+        _results = const [];
+        _searched = c.name;
+        _loading = false;
+        _failed = true;
+      });
+    }
   }
 
   Future<void> _remember(String query) async {
@@ -77,6 +179,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
 
   void _onChanged(String q) {
     _timer?.cancel();
+    if (q.isNotEmpty && _category != null) setState(() => _category = null);
     if (q.trim().length < 2) {
       setState(() {
         _seq++;
@@ -99,13 +202,14 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
     if (query.isEmpty) return;
     final my = ++_seq;
     setState(() {
+      _category = null;
       _loading = true;
       _failed = false;
     });
     try {
       final r = await ref
           .read(placeSearchProvider)
-          .search(query, near: widget.near);
+          .search(query, near: _anchor);
       if (!mounted || my != _seq) return;
       setState(() {
         _results = r;
@@ -132,13 +236,19 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       body = _Message(
         text: l.placeSearchFailed,
         action: TextButton(
-          onPressed: () => _search(_ctrl.text),
+          onPressed: () {
+            final c = _category;
+            c != null ? _searchCategory(c) : _search(_ctrl.text);
+          },
           child: Text(l.retry),
         ),
       );
     } else if (_results.isEmpty && _searched.isNotEmpty && !_loading) {
       body = _Message(text: l.noPlacesFound);
-    } else if (_results.isEmpty && _recent.isNotEmpty && _ctrl.text.trim().length < 2) {
+    } else if (_results.isEmpty &&
+        _recent.isNotEmpty &&
+        _category == null &&
+        _ctrl.text.trim().length < 2) {
       body = ListView(
         children: [
           ListTile(
@@ -174,7 +284,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
         separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
         itemBuilder: (context, i) {
           final p = _results[i];
-          final near = widget.near;
+          final near = widget.near ?? _anchor;
           return ListTile(
             key: Key('place-result-$i'),
             leading: CircleAvatar(
@@ -192,7 +302,9 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
             onTap: () {
-              unawaited(_remember(_searched.isNotEmpty ? _searched : _ctrl.text));
+              if (_category == null) {
+                unawaited(_remember(_searched.isNotEmpty ? _searched : _ctrl.text));
+              }
               Navigator.of(context).pop(p);
             },
           );
@@ -236,6 +348,52 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       ),
       body: Column(
         children: [
+          SizedBox(
+            height: 52,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              children: [
+                for (final c in PlaceCategory.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      key: Key('category-${c.name}'),
+                      avatar: Text(c.emoji),
+                      label: Text(placeCategoryLabel(l, c)),
+                      selected: _category == c,
+                      showCheckmark: false,
+                      onSelected: _anchor == null ? null : (_) => _toggleCategory(c),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (_showScope)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    key: const Key('scope-near'),
+                    avatar: const Icon(Icons.near_me_rounded, size: 18),
+                    label: Text(l.searchScopeNearMe),
+                    selected: !_inMapArea,
+                    showCheckmark: false,
+                    onSelected: (_) => _setScope(false),
+                  ),
+                  ChoiceChip(
+                    key: const Key('scope-map'),
+                    avatar: const Icon(Icons.map_outlined, size: 18),
+                    label: Text(l.searchScopeMapArea),
+                    selected: _inMapArea,
+                    showCheckmark: false,
+                    onSelected: (_) => _setScope(true),
+                  ),
+                ],
+              ),
+            ),
           Expanded(child: body),
           SafeArea(
             top: false,

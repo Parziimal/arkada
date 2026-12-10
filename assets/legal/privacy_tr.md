@@ -42,7 +42,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve rek
 - **Google Firebase** (Google Ireland Ltd. / Google LLC): giriş ve veritabanı. Veriler Google'ın Türkiye dışındaki sunucularında saklanır ve işlenir.
 - **OpenFreeMap:** harita görüntüleri. Telefonun harita parçalarını indirirken bu hizmet IP adresini görür. Konumun gönderilmez; yalnızca bakılan harita bölgesi bellidir.
 - **OpenRouteService** (HeiGIT gGmbH, Almanya): yol tarifi istediğinde başlangıç ve varış noktası bu hizmete gönderilir. Yer aramasında yedek olarak aranan metin ve yaklaşık bölge de gönderilebilir.
-- **Photon** (komoot GmbH, Almanya): haritada yer aradığında aranan metin ve sonuçların yakınlığa göre sıralanması için yaklaşık bölge (yaklaşık 30 km'lik bir alan) bu hizmete gönderilir. Kimliğin gönderilmez.
+- **Photon** (komoot GmbH, Almanya): haritada yer aradığında aranan metin (ya da seçtiğin tür, ör. kafe) ve aramanın yapılacağı yaklaşık bölge bu hizmete gönderilir. Bölge, konumunun yaklaşık 1 km'ye yuvarlanmış hali ya da haritada başka bir yerde arıyorsan haritanın gösterdiği alandır. Tam konumun ve kimliğin gönderilmez; sonuçlar yakınlığa göre telefonunda sıralanır.
 - **Google Maps:** yalnızca "Google Maps'te aç" ya da "Toplu taşıma" düğmesine dokunduğunda, seçtiğin yerin ve (toplu taşımada) bulunduğun noktanın koordinatları Google Maps uygulamasına ya da web sitesine aktarılır. Oradan sonrası Google'ın gizlilik politikasına tabidir.
 
 Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezsen uygulamayı kullanamazsın, çünkü konum paylaşımı bu hizmetler olmadan çalışmaz.

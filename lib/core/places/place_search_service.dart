@@ -12,7 +12,28 @@ abstract class PlaceSearchService {
 
   /// [near] verilirse sonuçlar ona yakın olanlardan başlar (mesafeye göre).
   Future<List<Place>> search(String query, {GeoPoint? near, int limit = 15});
+
+  /// Yazmadan kategoriyle arama, ör. yakındaki bütün kafeler (D56).
+  /// [area] verilirse yalnız o bölgede (haritanın gösterdiği yer), yoksa
+  /// [near] çevresinde önce ~1,5 km, az sonuç çıkarsa ~5 km aranır.
+  /// Sonuçlar [near]'a yakınlığa göre sıralı.
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  });
 }
+
+/// Kategori aramasında bakılacak bölgeler, dardan genişe.
+List<GeoBounds> nearbyAreas(GeoPoint near, GeoBounds? area) => area != null
+    ? [area.clampSize().coarse()]
+    : [
+        GeoBounds.around(coarsePoint(near), 1500).coarse(),
+        GeoBounds.around(coarsePoint(near), 5000).coarse(),
+      ];
+
+String _bbox(GeoBounds b) => [b.west, b.south, b.east, b.north].join(',');
 
 class PlaceSearchException implements Exception {
   PlaceSearchException(this.message);
@@ -54,7 +75,8 @@ List<Place> sortAndDedupe(List<Place> places, GeoPoint? near, int limit) {
 
 /// Photon (komoot, OpenStreetMap verisi). Anahtar gerekmez; adil kullanım.
 /// Önce kullanıcının çevresinde (yaklaşık 25-30 km) arar; az sonuç çıkarsa
-/// sınırsız ama yakına ağırlık vererek tekrar dener.
+/// sınırsız ama yakına ağırlık vererek tekrar dener. Servise giden nokta
+/// ~1 km'ye kabalaştırılır; asıl sıralama telefonda tam konumla yapılır.
 class PhotonPlaceSearch implements PlaceSearchService {
   PhotonPlaceSearch({
     http.Client? client,
@@ -89,25 +111,54 @@ class PhotonPlaceSearch implements PlaceSearchService {
     return sortAndDedupe(found, near, limit);
   }
 
+  @override
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  }) async {
+    var found = <Place>[];
+    for (final box in nearbyAreas(near, area)) {
+      final c = coarsePoint(box.center);
+      found = await _get({
+        'include': category.osm.map((t) => 'osm.$t').join(','),
+        'limit': '${limit * 2}',
+        'lat': '${c.lat}',
+        'lon': '${c.lng}',
+        'bbox': _bbox(box),
+      }, requireName: true);
+      if (found.length >= 3) break;
+    }
+    return sortAndDedupe(found, near, limit);
+  }
+
   Future<List<Place>> _call(
     String q, {
     required GeoPoint? near,
     required int limit,
     required bool bounded,
-  }) async {
-    final params = <String, String>{
+  }) {
+    final c = near == null ? null : coarsePoint(near);
+    return _get({
       'q': q,
       'limit': '${limit * 2}',
-      if (near != null) 'lat': near.lat.toStringAsFixed(5),
-      if (near != null) 'lon': near.lng.toStringAsFixed(5),
-      if (near != null && bounded)
+      if (c != null) 'lat': '${c.lat}',
+      if (c != null) 'lon': '${c.lng}',
+      if (c != null && bounded)
         'bbox': [
-          (near.lng - 0.35).toStringAsFixed(4),
-          (near.lat - 0.25).toStringAsFixed(4),
-          (near.lng + 0.35).toStringAsFixed(4),
-          (near.lat + 0.25).toStringAsFixed(4),
+          (c.lng - 0.35).toStringAsFixed(2),
+          (c.lat - 0.25).toStringAsFixed(2),
+          (c.lng + 0.35).toStringAsFixed(2),
+          (c.lat + 0.25).toStringAsFixed(2),
         ].join(','),
-    };
+    });
+  }
+
+  Future<List<Place>> _get(
+    Map<String, String> params, {
+    bool requireName = false,
+  }) async {
     final uri = Uri.parse('$baseUrl/api/').replace(queryParameters: params);
     final http.Response res;
     try {
@@ -120,11 +171,15 @@ class PhotonPlaceSearch implements PlaceSearchService {
     if (res.statusCode != 200) {
       throw PlaceSearchException('Photon HTTP ${res.statusCode}');
     }
-    return parse(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+    return parse(
+      jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+      requireName: requireName,
+    );
   }
 
   /// Photon GeoJSON yanıtını ayrıştırır (testlerde doğrudan kullanılır).
-  static List<Place> parse(Map<String, dynamic> json) {
+  /// [requireName]: adsız yerler (yalnız adresi olan) atlanır.
+  static List<Place> parse(Map<String, dynamic> json, {bool requireName = false}) {
     final out = <Place>[];
     for (final f in (json['features'] as List<dynamic>? ?? const [])) {
       final m = f as Map<String, dynamic>;
@@ -136,6 +191,7 @@ class PhotonPlaceSearch implements PlaceSearchService {
           .join(' ')
           .trim();
       final name = (p['name'] as String?)?.trim();
+      if (requireName && (name == null || name.isEmpty)) continue;
       final title = (name != null && name.isNotEmpty)
           ? name
           : (street.isNotEmpty ? street : (p['city'] as String?));
@@ -194,11 +250,12 @@ class OrsPlaceSearch implements PlaceSearchService {
   }) async {
     final q = query.trim();
     if (q.isEmpty) return const [];
+    final c = near == null ? null : coarsePoint(near);
     final params = <String, String>{
       'text': q,
       'size': '${limit * 2}',
-      if (near != null) 'focus.point.lat': near.lat.toStringAsFixed(5),
-      if (near != null) 'focus.point.lon': near.lng.toStringAsFixed(5),
+      if (c != null) 'focus.point.lat': '${c.lat}',
+      if (c != null) 'focus.point.lon': '${c.lng}',
     };
     Object? lastError;
     for (final base in [?_working, ...baseUrls.where((b) => b != _working)]) {
@@ -228,6 +285,20 @@ class OrsPlaceSearch implements PlaceSearchService {
       }
     }
     throw PlaceSearchException('ORS arama başarısız: $lastError');
+  }
+
+  /// ORS'nin arama servisinde OSM kategori filtresi yok: kategorinin
+  /// kelimesiyle arar, bölge verilmişse içindekileri tercih eder.
+  @override
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  }) async {
+    final r = await search(category.keyword, near: area?.center ?? near, limit: limit);
+    final inside = area == null ? r : r.where((p) => area.contains(p.point)).toList();
+    return sortAndDedupe(inside.isEmpty ? r : inside, near, limit);
   }
 
   /// Pelias GeoJSON yanıtını ayrıştırır.
@@ -279,6 +350,20 @@ class FallbackPlaceSearch implements PlaceSearchService {
     } catch (_) {}
     return fallback.search(query, near: near, limit: limit);
   }
+
+  @override
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  }) async {
+    try {
+      final r = await primary.nearby(category, near: near, area: area, limit: limit);
+      if (r.isNotEmpty) return r;
+    } catch (_) {}
+    return fallback.nearby(category, near: near, area: area, limit: limit);
+  }
 }
 
 /// Çevrimdışı demo araması: testlerde ve `PLACE_SEARCH=demo` derlemesinde.
@@ -299,6 +384,8 @@ class DemoPlaceSearch implements PlaceSearchService {
     ('Kadıköy İskelesi', 'ferry_terminal', 'Rıhtım', -1100, 500),
     ('Halk Kütüphanesi', 'library', 'Kadıköy', 250, 600),
     ('Sinema Rexx', 'cinema', 'Bahariye Cd. 25', 420, 80),
+    ('Moda Dondurmacısı', 'ice_cream', 'Moda Cd. 120', 450, -500),
+    ('Arka Oda', 'bar', 'Kadife Sk. 18', 520, -150),
   ];
 
   @override
@@ -324,5 +411,27 @@ class DemoPlaceSearch implements PlaceSearchService {
           ),
     ];
     return sortAndDedupe(found, center, limit);
+  }
+
+  /// Demo yerleri [area]'nın (yoksa [near]'ın) çevresine dizilir.
+  @override
+  Future<List<Place>> nearby(
+    PlaceCategory category, {
+    required GeoPoint near,
+    GeoBounds? area,
+    int limit = 20,
+  }) async {
+    final center = area?.center ?? near;
+    final found = [
+      for (final (name, cat, addr, dx, dy) in places)
+        if (category.osmValues.contains(cat))
+          Place(
+            name: name,
+            point: offsetMeters(center, dx, dy),
+            category: cat,
+            address: addr,
+          ),
+    ];
+    return sortAndDedupe(found, near, limit);
   }
 }

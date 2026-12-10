@@ -679,7 +679,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchPlacesIntro =>
-      'Yakındaki yerleri bul: yazmaya başla. Sonuçlar yakından uzağa sıralanır.';
+      'Yakındaki yerleri bul: yaz ya da yukarıdan bir tür seç. Sonuçlar yakından uzağa sıralanır.';
 
   @override
   String get noPlacesFound => 'Sonuç bulunamadı. Başka bir kelime dene.';
@@ -789,4 +789,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clearRecent => 'Temizle';
+
+  @override
+  String get placeCategoryCafe => 'Kafe';
+
+  @override
+  String get placeCategoryFood => 'Yemek';
+
+  @override
+  String get placeCategoryDessert => 'Tatlı';
+
+  @override
+  String get placeCategoryBar => 'Bar';
+
+  @override
+  String get placeCategoryPark => 'Park';
+
+  @override
+  String get placeCategoryCinema => 'Sinema';
+
+  @override
+  String get searchScopeNearMe => 'Yakınımda';
+
+  @override
+  String get searchScopeMapArea => 'Haritadaki bölgede';
 }
