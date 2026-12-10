@@ -299,14 +299,29 @@ dump_now
 
 # --------------------------------------------------------------------------- B
 section "B) Gerçek ilk açılış: izin diyalogları, ön plan servisi, arka planda paylaşım"
-start_geo 0.0001
-python3 scripts/ci/system_dialogs.py "$OUT" > "$OUT/system_dialogs_stdout.txt" 2>&1 &
-DLG=$!
-run_flutter_test "perm_" "$APP_PKG" "$OUT/permissions.log" \
-  integration_test/permissions_test.dart -d "$DEVICE" --no-pub
-PT=$?
-kill "$DLG" 2>/dev/null; DLG=""
-stop_geo
+run_perm_test() {
+  start_geo 0.0001
+  python3 scripts/ci/system_dialogs.py "$OUT" > "$OUT/system_dialogs_stdout.txt" 2>&1 &
+  DLG=$!
+  run_flutter_test "perm_" "$APP_PKG" "$OUT/permissions.log" \
+    integration_test/permissions_test.dart -d "$DEVICE" --no-pub
+  PT=$?
+  kill "$DLG" 2>/dev/null; DLG=""
+  stop_geo
+}
+run_perm_test
+# Test bir doğrulama yapmadan yarıda koptuysa ("did not complete", hiç E2E_FAIL yok)
+# uygulama bağlantısı kopmuştur (CI #32: emülatör, rıza ekranında bağlantıyı
+# düşürdü; uygulama çökmedi). Bu altyapı hatası: temiz kurulumla bir kez daha dene.
+if [ "$PT" -ne 0 ] && grep -q "did not complete" "$OUT/permissions.log" \
+    && ! grep -q "E2E_FAIL" "$OUT/permissions.log"; then
+  say "⚠️ İzin akışı testi yarıda koptu (uygulama bağlantısı, altyapı). Temiz kurulumla bir kez daha deneniyor."
+  cp "$OUT/permissions.log" "$OUT/permissions_try1.log"
+  [ -f "$OUT/system_dialogs.txt" ] && mv "$OUT/system_dialogs.txt" "$OUT/system_dialogs_try1.txt"
+  adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
+  wait_system
+  run_perm_test
+fi
 report_it "$OUT/permissions.log" ""
 taps() { grep -c "SYSTEM_TAP $1" "$OUT/system_dialogs.txt" 2>/dev/null || true; }
 say "Sistem pencereleri: konum diyaloğu $(taps location_while_in_use) kez, \"Allow all the time\" sayfası $(taps location_allow_all_the_time) kez, bildirim diyaloğu $(taps notifications_allow) kez açıldı"

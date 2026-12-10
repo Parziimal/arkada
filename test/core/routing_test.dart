@@ -77,7 +77,8 @@ void main() {
     });
     final svc = OrsRouteService(apiKey: 'KEY', client: client);
     final r = await svc.route(a, b, TravelMode.walking);
-    expect(captured.url.path, '/v2/directions/foot-walking/geojson');
+    expect(captured.url.host, 'api.heigit.org');
+    expect(captured.url.path, '/openrouteservice/v2/directions/foot-walking/geojson');
     expect(captured.headers['Authorization'], 'KEY');
     final body = jsonDecode(captured.body) as Map<String, dynamic>;
     expect(body['coordinates'], [
@@ -85,6 +86,21 @@ void main() {
       [b.lng, b.lat],
     ]);
     expect(r.provider, 'ors');
+  });
+
+  test('ORS adresi sondaki / ile verilse de yol doğru kurulur', () async {
+    late Uri url;
+    final client = MockClient((req) async {
+      url = req.url;
+      return http.Response.bytes(utf8.encode(jsonEncode(orsBody)), 200);
+    });
+    final svc = OrsRouteService(
+      apiKey: 'K',
+      client: client,
+      baseUrl: 'https://ors.example.com/ors/',
+    );
+    await svc.route(a, b, TravelMode.driving);
+    expect(url.toString(), 'https://ors.example.com/ors/v2/directions/driving-car/geojson');
   });
 
   test('ORS hata verirse fallback düz çizgiye düşer', () async {

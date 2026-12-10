@@ -658,4 +658,29 @@ onay → silme → çıkış.
     kullanıcıda.
 - CI'ı elle başlatmak ("Run workflow") artık iOS işini çalıştırmıyor; bunun için "ios" kutusu
   işaretlenmeli (macOS dakikası 10 kat sayılıyor).
+- **Üçüncü bulgu (CI #32):** izin akışı testi rıza ekranında "did not complete" ile koptu.
+  - Uygulama çökmemişti, sistem penceresi betiği de hiçbir şeye dokunmamıştı. Emülatörle
+    bağlantı kopmuştu.
+  - Aynı test #29, #30 ve #33'te geçti.
+  - Böyle yarıda kopma ("did not complete" var, hiç E2E_FAIL yok) artık temiz kurulumla bir kez
+    yeniden deneniyor. İlk denemenin logu `permissions_try1.log` olarak saklanıyor.
+  - Gerçek bir doğrulama hatası yeniden denenmiyor.
+
+### D49 — Yol tarifi: yeni ORS adresi, demo APK'da gizli değişkenden anahtar
+- OpenRouteService eski `api.openrouteservice.org` adresini 2026'da kaldırdı (Nisan'da kullanımdan
+  kalktı, Ağustos'ta kota %10'a indi, Eylül sonunda kapatıldı).
+  - Varsayılan adres artık `https://api.heigit.org/openrouteservice`; yol değişmedi
+    (`/v2/directions/...`).
+  - Adres sondaki `/` ile verilse de doğru birleşiyor. Birim testi var.
+- Anahtar `account.heigit.org` → API Key → **Basic Key** (ücretsiz: günde 2.000 tarif, dakikada 40).
+- **Demo APK:** GitHub gizli değişkeni `ORS_API_KEY` varsa derlemeye `--dart-define` ile giriyor.
+  - Repoya hiçbir zaman girmiyor. Kopyalarken gelen boşluk/satır sonu temizleniyor.
+  - Derlemeden önce tek bir deneme isteği (İstanbul'da 700 m yürüyüş) atılıyor. Sonuç sürüm
+    notundaki **Yol tarifi:** satırında yazıyor: çalışıyor / HTTP kodu / tanımlı değil.
+  - Anahtar çalışmasa da derleme durmuyor: uygulama zaten düz çizgi + tahmini süreye düşüyor
+    (`FallbackRouteService`).
+- Uçtan uca testler anahtarsız derleniyor (düz çizgi). Sonuçlar ağdaki bir servise bağlı olmasın
+  diye bilerek böyle.
+- Anahtar APK'dan çıkarılabilir (BLOCKERS §7). Demo için kabul edilebilir. Mağaza sürümü için ara
+  sunucu ya da kendi OSRM sunucu yol haritasında.
 

@@ -260,11 +260,21 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ## 6. Yol tarifi: OpenRouteService anahtarı
 
-1. <https://openrouteservice.org/dev/#/signup> adresinden ücretsiz hesap aç ve API anahtarı oluştur.
-2. `.env` → `ORS_API_KEY=...`
-3. Anahtar yoksa ya da ORS hata verirse uygulama **düz çizgi + mesafe + tahmini süre** gösterir.
+1. <https://account.heigit.org> adresinden ücretsiz hesap aç. **API Key** sekmesindeki **Basic Key**
+   ücretsiz anahtardır (günde 2.000 yol tarifi, dakikada 40). Yanındaki kopyala simgesiyle kopyala.
+2. **Demo APK (CI) için:** GitHub → repo → **Settings → Secrets and variables → Actions → New
+   repository secret** → ad `ORS_API_KEY`, değer kopyaladığın anahtar.
+   - Sonraki derlemeden itibaren demo APK gerçek yollarla tarif verir.
+   - Sürüm notunda **Yol tarifi:** satırı anahtarın çalışıp çalışmadığını yazar. CI, derlemeden
+     önce bir deneme isteği atıyor.
+3. Kendi bilgisayarında derlerken: `.env` → `ORS_API_KEY=...` (`.env` repoya girmez).
+   - Anahtar APK'nın içine gömülür ve APK'dan çıkarılabilir (BLOCKERS §7). Demo için sorun değil.
+   - Mağaza sürümünde bir ara sunucu (proxy) ya da kendi OSRM sunucun önerilir.
+   - Adres `https://api.heigit.org/openrouteservice`. Eski `api.openrouteservice.org` 2026'da
+     kapatıldı (D49).
+4. Anahtar yoksa ya da ORS hata verirse uygulama **düz çizgi + mesafe + tahmini süre** gösterir.
    Navigasyon ekranında "yaklaşık" etiketi ve kesikli çizgi çıkar.
-4. Kendi OSRM sunucuna geçmek için: `ROUTING_PROVIDER=osrm`, `OSRM_BASE_URL=https://osrm.senin-sunucun.com`.
+5. Kendi OSRM sunucuna geçmek için: `ROUTING_PROVIDER=osrm`, `OSRM_BASE_URL=https://osrm.senin-sunucun.com`.
    Rota servisi soyut bir katman (`lib/core/routing/route_service.dart`). Yeni bir servis eklemek tek bir sınıf yazmak demek.
 
 ## 7. Testler

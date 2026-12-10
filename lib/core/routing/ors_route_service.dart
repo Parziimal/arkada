@@ -5,14 +5,19 @@ import 'package:http/http.dart' as http;
 import '../geo/geo.dart';
 import 'route_service.dart';
 
-/// OpenRouteService (https://openrouteservice.org) — ücretsiz plan, API anahtarı gerekir.
+/// OpenRouteService (https://openrouteservice.org) — ücretsiz plan, API anahtarı gerekir
+/// (account.heigit.org). Eski `api.openrouteservice.org` adresi 2026'da kapatıldı;
+/// yeni adres `api.heigit.org/openrouteservice` (DECISIONS D49).
 class OrsRouteService implements RouteService {
   OrsRouteService({
     required this.apiKey,
     http.Client? client,
-    this.baseUrl = 'https://api.openrouteservice.org',
+    String baseUrl = defaultBaseUrl,
     this.language = 'tr',
-  }) : _client = client ?? http.Client();
+  })  : baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), ''),
+        _client = client ?? http.Client();
+
+  static const defaultBaseUrl = 'https://api.heigit.org/openrouteservice';
 
   final String apiKey;
   final String baseUrl;

@@ -90,13 +90,41 @@ jobs:
       # çalıştırmada artan sürüm kodu → her zaman kurulabilir/güncellenebilir.
       - name: Android NDK (bozuk indirmede yeniden dene)
         run: bash scripts/ci/ensure_ndk.sh
+      # Yol tarifi anahtarı (README §6, D49): gizli değişken varsa APK'ya gömülür.
+      # Önce tek bir deneme isteğiyle çalışıyor mu bakılır; sonuç sürüm notuna
+      # yazılır. Anahtar çalışmasa da uygulama düz çizgiye düşer, derleme durmaz.
+      - name: Check OpenRouteService key
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          mkdir -p dist
+          if [ -z "$ORS_API_KEY" ]; then
+            echo none > dist/ors-status.txt
+            echo "ORS_API_KEY tanımlı değil: demo APK düz çizgi yol tarifi kullanacak."
+            exit 0
+          fi
+          KEY=$(printf '%s' "$ORS_API_KEY" | tr -d ' \t\r\n')
+          code=$(curl -s -o "$RUNNER_TEMP/ors.json" -w '%{http_code}' --max-time 20 \
+            -X POST "https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson" \
+            -H "Authorization: $KEY" -H 'Content-Type: application/json' \
+            -d '{"coordinates":[[28.9784,41.0082],[28.9850,41.0130]]}' || echo 000)
+          rm -f "$RUNNER_TEMP/ors.json"
+          if [ "$code" = 200 ]; then
+            echo ok > dist/ors-status.txt
+            echo "ORS anahtarı çalışıyor (HTTP 200)."
+          else
+            echo "http-$code" > dist/ors-status.txt
+            echo "::warning title=Yol tarifi anahtarı çalışmadı::ORS deneme isteği HTTP $code döndü. Anahtarı account.heigit.org'dan yeniden kopyalayıp ORS_API_KEY gizli değişkenine yapıştır."
+          fi
       - name: Build demo APK
         env:
           ARKADA_DEMO_APP: 'true'
-        run: >
-          flutter build apk --release
-          --build-number=${{ github.run_number }}
-          --build-name=0.1.${{ github.run_number }}
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          flutter build apk --release \
+            --build-number=${{ github.run_number }} \
+            --build-name=0.1.${{ github.run_number }} \
+            --dart-define=ORS_API_KEY="$(printf '%s' "$ORS_API_KEY" | tr -d ' \t\r\n')"
       - name: APK identity (package, version, signature)
         id: apk
         run: |
@@ -122,6 +150,7 @@ jobs:
           path: |
             dist/*.apk
             dist/signing-kind.txt
+            dist/ors-status.txt
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
@@ -382,6 +411,11 @@ jobs:
             *)
               KIND_TEXT="CI önbelleğindeki anahtar (önbellek silinirse değişebilir; kalıcı anahtar için README)" ;;
           esac
+          case "$(cat apk/ors-status.txt 2>/dev/null)" in
+            ok)   ROUTE_TEXT="OpenRouteService, gerçek yollar (anahtar derlemede denendi, çalışıyor)." ;;
+            http-*) ROUTE_TEXT="⚠️ OpenRouteService anahtarı çalışmadı ($(cat apk/ors-status.txt)); uygulama düz çizgi + tahmini süre gösterir. Anahtarı yeniden kopyala (README §6)." ;;
+            *)    ROUTE_TEXT="düz çizgi + tahmini süre (ORS_API_KEY tanımlı değil; README §6)." ;;
+          esac
           EXISTS=""; KEY_NOTE=""
           if gh release view demo -R "$REPO" >/dev/null 2>&1; then
             EXISTS=1
@@ -409,6 +443,8 @@ jobs:
           3. Telefondaki eski **Arkada** uygulamasıyla çakışmaz; istersen eskisini silebilirsin.
           4. "Uygulama yüklenmedi" derse: telefondaki **Arkada Demo**'yu silip tekrar kur
              (imza anahtarı değişmiş olabilir).
+
+          Yol tarifi: $ROUTE_TEXT
 
           İmza: $KIND_TEXT. Sertifika (SHA-256): \`${NEW_CERT:-?}\`
           NOTES
