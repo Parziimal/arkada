@@ -703,7 +703,7 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 
 | İş | Öncelik | Ayrıntı |
 |---|---|---|
-| Ekran okuyucu için harita alternatifi | P1 · M | Harita bir platform görünümü; TalkBack/VoiceOver avatarları okuyamaz. Harita ekranına "Liste görünümü" düğmesi: arkadaşlar uzaklığa göre sıralı, "Ayşe, 1,2 km kuzeydoğu, 3 dk önce". Her satırdan "Yanına git". |
+| Ekran okuyucu için harita alternatifi | ✅ D58 / P2 | Arkadaş listesi yakından uzağa, "Ayşe, 1,2 km kuzeydoğuda, 3 dk önce"; karttan "Yanına git". Kalan (P2): haritadan listeye tek dokunuşla geçiş düğmesi, buluşmalar için aynı satır. |
 | Anlamlı etiketler | ✅ D57 | Bütün düğmelerin ekran okuyucu etiketi var; `accessibility_test.dart` her ekranda denetliyor. |
 | Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
 | Kontrast | ✅ uygulama / P2 harita | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Kalan: yüksek kontrast harita teması (§4.5 #4). |

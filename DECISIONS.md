@@ -989,3 +989,18 @@ onay → silme → çıkış.
   - Hareket azaltma.
   - Renk körlüğü için şekil + renk.
 
+### D58 — Arkadaş listesi yakından uzağa, uzaklık ve yönle
+- **Neden:** harita bir platform görünümü. Ekran okuyucu avatarları okuyamıyor (GELISTIRME_PLANI
+  §6, P1). Ayrıca "kim yakınımda" sorusunun en hızlı cevabı bir liste.
+- **Ne değişti:** Arkadaşlar ekranı.
+  - Sıralama: yakından uzağa. Konumu görünmeyenler (hayalet, paylaşmıyor) sonda, ada göre.
+    Kendi konumum bilinmiyorsa hepsi ada göre.
+  - Satırda uzaklık ve 8 yönlü pusula yönü: "1,2 km kuzeydoğuda · 3 dk önce güncellendi"
+    ("1.2 km northeast · Updated 3 min ago").
+  - Kişiye dokununca kart açılıyor, karttan "Yanına git".
+  - Ekran okuyucu satırı ad, durum, uzaklık, yön ve güncellik olarak okuyor.
+- **Veri:** yeni bir şey okunmuyor ya da gönderilmiyor. Uzaklık telefonda, zaten görünen
+  konumlardan hesaplanıyor.
+- **Testler:** pusula yönleri ve sınırlar, sıralama (konumum var/yok), ekranda satırların
+  yakından uzağa dizildiği.
+

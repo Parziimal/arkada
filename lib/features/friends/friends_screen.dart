@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/geo/geo.dart';
 import '../../data/models/app_user.dart';
 import '../../data/models/friendship.dart';
 import '../../data/repositories/friend_repository.dart';
+import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
@@ -11,13 +13,30 @@ import '../safety/safety_actions.dart';
 import '../status/status_sheet.dart';
 import 'friend_sheet.dart';
 
+/// Arkadaşlar yakından uzağa; konumu görünmeyenler sonda, ada göre. Liste,
+/// ekran okuyucu kullananlar için haritanın yerini de tutar (D58).
+@visibleForTesting
+List<FriendView> sortByDistance(List<FriendView> friends, GeoPoint? me) {
+  double? dist(FriendView f) =>
+      (me == null || f.location == null) ? null : haversineMeters(me, f.location!.point);
+  String name(FriendView f) => (f.user?.displayName ?? '').toLowerCase();
+  return [...friends]..sort((a, b) {
+      final da = dist(a), db = dist(b);
+      if (da != null && db != null) return da.compareTo(db);
+      if (da != null) return -1;
+      if (db != null) return 1;
+      return name(a).compareTo(name(b));
+    });
+}
+
 class FriendsScreen extends ConsumerWidget {
   const FriendsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final friends = ref.watch(friendViewsProvider);
+    final me = ref.watch(locationTrackerProvider.select((s) => s.point));
+    final friends = sortByDistance(ref.watch(friendViewsProvider), me);
     final incoming = ref.watch(incomingRequestsProvider).value ?? const [];
     final outgoing = ref.watch(outgoingRequestsProvider).value ?? const [];
     return Scaffold(
@@ -74,9 +93,22 @@ class FriendsScreen extends ConsumerWidget {
                     if (f.status != null)
                       StatusLine(status: f.status!, showUntil: false),
                     Text(
+                      key: Key('friend-where-${f.uid}'),
                       f.location == null
                           ? l.locationHidden
-                          : l.updatedAgo(timeAgo(context, f.location!.updatedAt)),
+                          : [
+                              if (me != null)
+                                l.distanceDirection(
+                                  formatDistance(
+                                    haversineMeters(me, f.location!.point),
+                                    locale: context.lang,
+                                  ),
+                                  l.compassDir(
+                                    compassPoint(bearingDegrees(me, f.location!.point)),
+                                  ),
+                                ),
+                              l.updatedAgo(timeAgo(context, f.location!.updatedAt)),
+                            ].join(' · '),
                     ),
                   ],
                 ),

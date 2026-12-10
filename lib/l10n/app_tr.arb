@@ -237,5 +237,7 @@
   "placeCategoryCinema": "Sinema",
   "searchScopeNearMe": "Yakınımda",
   "searchScopeMapArea": "Haritadaki bölgede",
-  "showWholeRoute": "Tüm rotayı göster"
+  "showWholeRoute": "Tüm rotayı göster",
+  "compassDir": "{dir, select, n{kuzeyde} ne{kuzeydoğuda} e{doğuda} se{güneydoğuda} s{güneyde} sw{güneybatıda} w{batıda} nw{kuzeybatıda} other{}}",
+  "distanceDirection": "{distance} {direction}"
 }

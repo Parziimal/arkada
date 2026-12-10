@@ -816,4 +816,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get showWholeRoute => 'Tüm rotayı göster';
+
+  @override
+  String compassDir(String dir) {
+    String _temp0 = intl.Intl.selectLogic(dir, {
+      'n': 'kuzeyde',
+      'ne': 'kuzeydoğuda',
+      'e': 'doğuda',
+      'se': 'güneydoğuda',
+      's': 'güneyde',
+      'sw': 'güneybatıda',
+      'w': 'batıda',
+      'nw': 'kuzeybatıda',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String distanceDirection(Object distance, Object direction) {
+    return '$distance $direction';
+  }
 }

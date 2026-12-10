@@ -819,4 +819,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showWholeRoute => 'Show whole route';
+
+  @override
+  String compassDir(String dir) {
+    String _temp0 = intl.Intl.selectLogic(dir, {
+      'n': 'north',
+      'ne': 'northeast',
+      'e': 'east',
+      'se': 'southeast',
+      's': 'south',
+      'sw': 'southwest',
+      'w': 'west',
+      'nw': 'northwest',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String distanceDirection(Object distance, Object direction) {
+    return '$distance $direction';
+  }
 }

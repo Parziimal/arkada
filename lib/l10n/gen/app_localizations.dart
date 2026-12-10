@@ -1525,6 +1525,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show whole route'**
   String get showWholeRoute;
+
+  /// No description provided for @compassDir.
+  ///
+  /// In en, this message translates to:
+  /// **'{dir, select, n{north} ne{northeast} e{east} se{southeast} s{south} sw{southwest} w{west} nw{northwest} other{}}'**
+  String compassDir(String dir);
+
+  /// No description provided for @distanceDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} {direction}'**
+  String distanceDirection(Object distance, Object direction);
 }
 
 class _AppLocalizationsDelegate

@@ -52,6 +52,13 @@ double bearingDegrees(GeoPoint a, GeoPoint b) {
   return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
 }
 
+/// Kerterizin 8 yönlü pusula karşılığı: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`,
+/// `nw` (çeviri dosyasındaki `compassDir` seçimine verilir).
+String compassPoint(double bearingDeg) {
+  const points = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
+  return points[(((bearingDeg % 360) + 360 + 22.5) % 360 ~/ 45)];
+}
+
 /// Belirli bir noktadan, kerteriz yönünde [meters] kadar ilerlenmiş nokta.
 GeoPoint offsetPoint(GeoPoint origin, double bearingDeg, double meters) {
   final d = meters / _earthRadiusM;

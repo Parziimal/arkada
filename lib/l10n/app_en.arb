@@ -373,5 +373,20 @@
   "placeCategoryCinema": "Cinema",
   "searchScopeNearMe": "Near me",
   "searchScopeMapArea": "In map area",
-  "showWholeRoute": "Show whole route"
+  "showWholeRoute": "Show whole route",
+  "compassDir": "{dir, select, n{north} ne{northeast} e{east} se{southeast} s{south} sw{southwest} w{west} nw{northwest} other{}}",
+  "@compassDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceDirection": "{distance} {direction}",
+  "@distanceDirection": {
+    "placeholders": {
+      "distance": {},
+      "direction": {}
+    }
+  }
 }
