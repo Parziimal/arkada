@@ -10,6 +10,7 @@ import 'package:arkada_takip/data/repositories/consent_repository.dart';
 import 'package:arkada_takip/data/repositories/friend_repository.dart';
 import 'package:arkada_takip/data/repositories/location_repository.dart';
 import 'package:arkada_takip/data/repositories/meetup_repository.dart';
+import 'package:arkada_takip/data/repositories/safety_repository.dart';
 import 'package:arkada_takip/data/repositories/user_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +103,9 @@ void main() {
 
     await ConsentRepository(db).accept('a', locale: 'tr');
     await ConsentRepository(db).accept('b', locale: 'tr');
+    await SafetyRepository(db).block('a', 'x');
+    await SafetyRepository(db).report(from: 'a', target: 'x', reason: ReportReason.spam);
+    await SafetyRepository(db).report(from: 'b', target: 'a', reason: ReportReason.other);
 
     const me = AuthUser(
         uid: 'a', email: 'ali@x.com', phone: '+905551112233', emailVerified: true);
@@ -113,6 +117,7 @@ void main() {
       'lookup/${emailLookupKey('ali@x.com')}',
       'lookup/${phoneLookupKey('+905551112233')}',
       'users/a/private/consent',
+      'users/a/blocked/x',
     ]) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }
@@ -123,9 +128,54 @@ void main() {
     // Başkalarına ait olanlar yerinde.
     expect((await db.doc('users/b').get()).exists, isTrue);
     expect((await db.doc('users/b/private/consent').get()).exists, isTrue);
+    final reports = (await db.collection('reports').get()).docs.map((d) => d['from']);
+    expect(reports, ['b']);
     expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);
     expect((await users.search('banu@x.com')).single.uid, 'b');
     expect(await users.search('ali@x.com'), isEmpty);
+  });
+
+  test('engelle: arkadaşlık ve iki yöndeki istekler silinir; engel kalkar (D43)', () async {
+    final safety = SafetyRepository(db);
+    await users.saveProfile(const AppUser(uid: 'c', displayName: 'Cem'));
+    await friends.sendRequest(from: 'a', to: 'b', fromName: 'Ali');
+    await friends.accept((await friends.watchIncoming('b').first).single);
+    await friends.sendRequest(from: 'b', to: 'c', fromName: 'Banu');
+    await friends.sendRequest(from: 'c', to: 'a', fromName: 'Cem');
+
+    await safety.block('a', 'b');
+    await safety.block('a', 'c');
+    expect(await safety.watchBlocked('a').first, {'b', 'c'});
+    for (final p in ['users/a/friends/b', 'users/b/friends/a', 'friendRequests/c_a']) {
+      expect((await db.doc(p).get()).exists, isFalse, reason: p);
+    }
+    // Başkaları arasındaki istek kalır.
+    expect((await db.doc('friendRequests/b_c').get()).exists, isTrue);
+
+    await safety.unblock('a', 'c');
+    expect(await safety.watchBlocked('a').first, {'b'});
+  });
+
+  test('şikâyet: neden, kısaltılmış not, gönderen (D43)', () async {
+    final safety = SafetyRepository(db);
+    await safety.report(
+        from: 'a', target: 'b', reason: ReportReason.harassment, note: 'x' * 600);
+    await safety.report(from: 'a', target: 'b', reason: ReportReason.spam, note: '  ');
+    final all = (await db.collection('reports').get()).docs.map((d) => d.data()).toList();
+    expect(all, hasLength(2));
+    final h = all.firstWhere((d) => d['reason'] == 'harassment');
+    expect(h['from'], 'a');
+    expect(h['target'], 'b');
+    expect((h['note'] as String).length, SafetyRepository.maxNoteLength);
+    expect(all.firstWhere((d) => d['reason'] == 'spam').containsKey('note'), isFalse);
+  });
+
+  test('istek gönderirken ters istek sorguyla bulunur ve kabul edilir', () async {
+    await friends.sendRequest(from: 'b', to: 'a', fromName: 'Banu');
+    final r = await friends.sendRequest(from: 'a', to: 'b', fromName: 'Ali');
+    expect(r, FriendRequestResult.accepted);
+    expect((await db.doc('users/a/friends/b').get()).exists, isTrue);
+    expect((await db.collection('friendRequests').get()).docs, isEmpty);
   });
 
   test('açık rıza kaydı: sürüm, dil, 13+ (D42)', () async {

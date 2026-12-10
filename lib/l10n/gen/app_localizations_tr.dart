@@ -569,4 +569,65 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get privacyContactFallback =>
       'uygulamanın mağaza sayfasındaki geliştirici iletişim adresi';
+
+  @override
+  String get block => 'Engelle';
+
+  @override
+  String blockConfirmTitle(Object name) {
+    return '$name engellensin mi?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Arkadaşlığınız ve aranızdaki istekler silinir. Sana istek gönderemez, konumunu göremez; buluşma davetleri gizlenir. Engeli Ayarlar → Engellenenler\'den kaldırabilirsin.';
+
+  @override
+  String blocked(Object name) {
+    return '$name engellendi.';
+  }
+
+  @override
+  String get report => 'Şikâyet et';
+
+  @override
+  String reportTitle(Object name) {
+    return '$name adlı kişiyi şikâyet et';
+  }
+
+  @override
+  String get reportReasonSpam => 'Spam ya da sahte hesap';
+
+  @override
+  String get reportReasonInappropriate => 'Uygunsuz isim ya da fotoğraf';
+
+  @override
+  String get reportReasonHarassment => 'Taciz ya da rahatsız etme';
+
+  @override
+  String get reportReasonOther => 'Başka bir şey';
+
+  @override
+  String get reportNote => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get reportAlsoBlock => 'Bu kişiyi de engelle';
+
+  @override
+  String get reportSend => 'Gönder';
+
+  @override
+  String get reportSent => 'Şikâyetin alındı, inceleyeceğiz. Teşekkürler.';
+
+  @override
+  String get blockedUsers => 'Engellenenler';
+
+  @override
+  String get noBlockedUsers => 'Kimseyi engellemedin.';
+
+  @override
+  String get unblock => 'Engeli kaldır';
+
+  @override
+  String get blockedLabel => 'Engellendi';
 }

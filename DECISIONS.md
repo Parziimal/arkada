@@ -440,3 +440,26 @@ onay → silme → çıkış.
   Boşsa metin "mağaza sayfasındaki geliştirici iletişim adresi" diyor.
 - **Hukuki not:** Metin taslaktır. Yayından önce bir avukata gösterilmeli (BLOCKERS §7).
 
+### D43 — Engelleme ve şikâyet; istek gönderirken ters istek sorguyla aranıyor
+- **Neden:** Google Play'in kullanıcı içeriği politikası, kişilerin birbirinin adını ve
+  fotoğrafını gördüğü uygulamalarda şikâyet ve engelleme yolu istiyor. Tanımadığın biri e-posta
+  adresini bilip sürekli istek gönderebiliyordu.
+- **Engelle:** `users/{uid}/blocked/{other}` (yalnız sahibi görür). Engellerken sırayla: engel
+  kaydı → arkadaşlık iki taraftan → aradaki istekler. Kural: engellenen kişi engelleyene istek
+  gönderemez, engelleyen de engellediğine gönderemez. Arkadaşlık silindiği için konum anında
+  görünmez olur. Engellediğim birinin buluşmaları bende gizleniyor (kurallar davetli listesinde
+  döngü kuramadığı için bu istemci tarafında).
+- **Şikâyet et:** `reports/{id}` = `{from, target, reason (spam | inappropriate | harassment |
+  other), note? (≤ 500), createdAt}`. Şikâyet edilen ve başkaları okuyamaz. Geliştirici Firebase
+  konsolundan bakar. Şikâyet penceresinde "Bu kişiyi de engelle" varsayılan olarak işaretli.
+- **Nerede:** arkadaş listesinde "⋮" menüsü, haritadaki arkadaş kartı, gelen istek kartı.
+  Ayarlar → Engellenenler'den engel kaldırılıyor.
+- **Hesap silme:** engel listem ve gönderdiğim şikâyetler siliniyor. Başkalarının benim hakkımdaki
+  şikâyetleri inceleme için kalıyor; politika metninde yazıyor.
+- **Bulunan hata:** `sendRequest`, ters isteği (`friendRequests/{to}_{from}`) belge kimliğiyle
+  okuyordu. Belge yoksa okuma kuralı `resource.data`'ya bakamadığı için **reddediyor**. Gerçek
+  Firebase'de arkadaş eklemek hata verirdi (mock'ta kural olmadığı için görünmüyordu, uçtan uca
+  test de istek göndermiyordu). Artık `where(from == to).where(to == ben)` sorgusu kullanılıyor;
+  kural testi bu akışı birebir deniyor. Engellerken istekler de aynı yolla bulunuyor.
+- **Yapılmayan:** hız sınırı (istek/şikâyet seli). Plan: GELISTIRME_PLANI §2.4 (`getAfter` ile).
+

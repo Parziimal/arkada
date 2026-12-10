@@ -7,6 +7,7 @@ import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
+import '../safety/safety_actions.dart';
 
 /// Haritada avatara dokununca açılan kart: "Yanına git".
 class FriendSheet extends ConsumerWidget {
@@ -64,6 +65,41 @@ class FriendSheet extends ConsumerWidget {
                 icon: const Icon(Icons.navigation_rounded),
                 label: Text(l.goToFriend),
               ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextButton.icon(
+                  key: const Key('sheet-report'),
+                  onPressed: () => showReportDialog(
+                    context,
+                    ref,
+                    uid: uid,
+                    name: user?.displayName ?? '',
+                  ),
+                  icon: const Icon(Icons.flag_outlined, size: 18),
+                  label: Text(l.report),
+                ),
+                TextButton.icon(
+                  key: const Key('sheet-block'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final done = await confirmAndBlock(
+                      context,
+                      ref,
+                      uid: uid,
+                      name: user?.displayName ?? '',
+                    );
+                    if (done) navigator.pop();
+                  },
+                  icon: const Icon(Icons.block, size: 18),
+                  label: Text(l.block),
+                ),
+              ],
             ),
           ],
         ),

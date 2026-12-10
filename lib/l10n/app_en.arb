@@ -259,5 +259,38 @@
   "consentDecline": "I don't agree, sign out",
   "privacyPolicy": "Privacy policy",
   "readPrivacyPolicy": "Read the full privacy policy",
-  "privacyContactFallback": "the developer contact address on the app's store page"
+  "privacyContactFallback": "the developer contact address on the app's store page",
+  "block": "Block",
+  "blockConfirmTitle": "Block {name}?",
+  "@blockConfirmTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "blockConfirmBody": "Your friendship and any requests between you are removed. They can't send you requests or see your location, and their meetup invites are hidden. You can undo this in Settings → Blocked people.",
+  "blocked": "{name} blocked.",
+  "@blocked": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "report": "Report",
+  "reportTitle": "Report {name}",
+  "@reportTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reportReasonSpam": "Spam or fake account",
+  "reportReasonInappropriate": "Inappropriate name or photo",
+  "reportReasonHarassment": "Harassment or bothering me",
+  "reportReasonOther": "Something else",
+  "reportNote": "Details (optional)",
+  "reportAlsoBlock": "Also block this person",
+  "reportSend": "Send",
+  "reportSent": "Thanks, your report was sent. We'll review it.",
+  "blockedUsers": "Blocked people",
+  "noBlockedUsers": "You haven't blocked anyone.",
+  "unblock": "Unblock",
+  "blockedLabel": "Blocked"
 }

@@ -285,6 +285,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Konumumu kimler görüyor | Ayarlar → Konumumu kimler görüyor → kişi bazında aç/kapat |
 | Buluşma | Ayşe'nin "Kahve ☕" davetini Buluşmalar'dan kabul et → pin haritada belirir → katılımcı mesafe/ETA listesi → Yol tarifi al |
 | Buluşma oluşturma | Haritaya **uzun bas** → başlık, süre, davetliler → Oluştur. Süre dolunca ya da "Buluşmayı bitir" ile pin kaybolur |
+| Engelle / şikâyet et | Arkadaşlar → bir arkadaşın yanındaki ⋮ → Engelle ya da Şikâyet et. Gelen istekte de ⋮ var. Geri almak için Ayarlar → Engellenenler |
 | Dil | Giriş ekranı veya Ayarlar → TR / EN |
 
 ## 9. Ne çalışıyor, ne eksik?
@@ -312,7 +313,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   - Şifremi unuttum; kayıtta en az 8 karakter + harf + rakam (D41).
   - **Açık rıza ekranı** (KVKK): girişten sonra, profil ve konumdan önce; 13+ beyanı; kayıt
     sunucuda. Uygulama içinde ve web'de **gizlilik politikası** (TR/EN) ve hesap silme sayfası (D42).
-- `flutter analyze` temiz, 56 Dart testi, 38 kural testi, Android APK derleniyor
+  - **Engelle / şikâyet et** (arkadaş listesi, arkadaş kartı, gelen istek); Ayarlar →
+    Engellenenler (D43).
+- `flutter analyze` temiz, 61 Dart testi, 43 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında

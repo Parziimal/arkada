@@ -16,6 +16,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Location:** while sharing is on, **only your latest location**: latitude, longitude, accuracy, heading, speed and time. No location history is kept on the server; each new location overwrites the previous one.
 - **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
 - **Meetups:** title, meeting point, end time, invitees, their answers, and the remaining distance and estimated arrival time.
+- **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
 - **Settings on your device:** language, map view and background sharing preference stay on your phone. Whether ghost mode is on is also stored in your profile, so your friends know they can't see you.
 
@@ -26,7 +27,7 @@ We use no advertising, analytics or tracking tools. We don't sell your data or s
 - Creating your account and identifying you: performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b)).
 - Sharing your location only with friends you choose, meetups and directions: **your explicit consent** (KVKK art. 5/1, GDPR art. 6(1)(a)).
 - Processing on servers outside Turkey: **your explicit consent** (KVKK art. 9).
-- Security and abuse prevention: legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f)).
+- Security, abuse prevention, handling blocks and reports: legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f)).
 
 ## 4. Who can see what
 
@@ -45,7 +46,8 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 ## 6. Retention
 
 - **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account.
-- **Profile, friends, meetups, requests and consent record:** kept while your account exists and deleted when you delete it. Expired meetups are hidden in the app.
+- **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
+- **Reports about you:** kept until the review of possible abuse is finished. Expired meetups are hidden in the app.
 - **Settings on your device:** removed when you uninstall the app.
 - App data is not included in your phone's cloud backup.
 

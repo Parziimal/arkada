@@ -48,9 +48,16 @@ class FriendRepository {
     if (from == to) return FriendRequestResult.self;
     final existing = await friendsOf(from).doc(to).get();
     if (existing.exists) return FriendRequestResult.alreadyFriends;
-    final reverse = await _requests.doc(FriendRequest.idFor(to, from)).get();
-    if (reverse.exists) {
-      await accept(FriendRequest.fromDoc(reverse));
+    // Karşı taraf bana zaten istek gönderdi mi? Belgeyi kimliğiyle okumak
+    // olmaz: yoksa kurallar okumayı reddeder (resource == null). Sorgu
+    // kısıtları ise kuralı karşılıyor (to == ben).
+    final reverse = await _requests
+        .where('from', isEqualTo: to)
+        .where('to', isEqualTo: from)
+        .limit(1)
+        .get();
+    if (reverse.docs.isNotEmpty) {
+      await accept(FriendRequest.fromDoc(reverse.docs.first));
       return FriendRequestResult.accepted;
     }
     await _requests.doc(FriendRequest.idFor(from, to)).set(

@@ -21,11 +21,11 @@ Bize {{contact}} üzerinden yaz: hesabındaki e-posta adresinden yaz ya da telef
 - Son konumun (konum geçmişi zaten tutulmaz)
 - Arkadaşlıkların (iki tarafta da) ve arkadaşlık isteklerin
 - Sahibi olduğun buluşmalar; davetli olduğun buluşmalardan çıkarılırsın
-- Arkadaş bulma kaydın ve açık rıza kaydın
+- Arkadaş bulma kaydın, açık rıza kaydın, engel listen ve gönderdiğin şikâyetler
 
 ## Neler kalır
 
-Arkada'da hiçbir kişisel verin kalmaz ve ayrıca yedek tutulmaz. Google Firebase'in kendi teknik kayıtları Google'ın saklama sürelerine göre silinir.
+Arkada'da hiçbir kişisel verin kalmaz ve ayrıca yedek tutulmaz. Yalnızca başkalarının senin hakkında yaptığı şikâyetler, inceleme bitene kadar saklanır. Google Firebase'in kendi teknik kayıtları Google'ın saklama sürelerine göre silinir.
 
 ---
 
@@ -50,8 +50,8 @@ Contact us via {{contact}}: write from your account's email address or include y
 - Your latest location (no location history is kept anyway)
 - Your friendships (on both sides) and friend requests
 - Meetups you own; you are removed from meetups you were invited to
-- Your friend lookup record and consent record
+- Your friend lookup record, consent record, block list and the reports you sent
 
 ## What is kept
 
-No personal data of yours remains in Arkada, and no separate backups are kept. Google Firebase's own technical logs are deleted according to Google's retention periods.
+No personal data of yours remains in Arkada, and no separate backups are kept. Only reports other people made about you are kept until their review is finished. Google Firebase's own technical logs are deleted according to Google's retention periods.

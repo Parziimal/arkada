@@ -8,6 +8,7 @@ import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/time_format.dart';
 import '../legal/privacy_policy_screen.dart';
+import '../safety/blocked_users_screen.dart';
 import '../sharing/permission_flow.dart';
 import 'account_actions.dart';
 import 'language_toggle.dart';
@@ -182,6 +183,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              key: const Key('blocked-users'),
+              leading: const Icon(Icons.block),
+              title: Text(l.blockedUsers),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BlockedUsersScreen()),
+              ),
             ),
           ),
           const SizedBox(height: 12),

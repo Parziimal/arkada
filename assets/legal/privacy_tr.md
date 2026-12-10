@@ -16,6 +16,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Konum:** paylaşım açıkken **yalnızca son konumun**: enlem, boylam, doğruluk, yön, hız ve zaman. Konum geçmişi sunucuda tutulmaz; her yeni konum bir öncekinin üzerine yazılır.
 - **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları ve buluşmaya kalan mesafe ile tahmini varış süresi.
+- **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
 - **Rıza kaydı:** bu metni hangi sürümde, ne zaman ve hangi dilde onayladığın ve en az 13 yaşında olduğunu beyan ettiğin.
 - **Cihazdaki ayarlar:** dil, harita görünümü ve arka planda paylaşım tercihi yalnızca telefonunda saklanır. Hayalet modun açık olup olmadığı profilinde de tutulur, böylece arkadaşların seni göremeyeceklerini bilir.
 
@@ -26,7 +27,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve rek
 - Hesabını oluşturmak ve seni tanımak: sözleşmenin kurulması ve ifası (KVKK md. 5/2-c, GDPR md. 6/1-b).
 - Konumunu yalnızca seçtiğin arkadaşlarınla paylaşmak, buluşma ve yol tarifi sunmak: **açık rızan** (KVKK md. 5/1, GDPR md. 6/1-a).
 - Verilerinin yurt dışındaki sunucularda işlenmesi: **açık rızan** (KVKK md. 9).
-- Güvenliği sağlamak ve kötüye kullanımı önlemek: meşru menfaat (KVKK md. 5/2-f, GDPR md. 6/1-f).
+- Güvenliği sağlamak, kötüye kullanımı önlemek, engelleme ve şikâyetleri işlemek: meşru menfaat (KVKK md. 5/2-f, GDPR md. 6/1-f).
 
 ## 4. Kimler görür?
 
@@ -45,7 +46,8 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 ## 6. Saklama süreleri
 
 - **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir.
-- **Profil, arkadaşlıklar, buluşmalar, istekler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir. Süresi dolan buluşmalar uygulamada gösterilmez.
+- **Profil, arkadaşlıklar, buluşmalar, istekler, engel listesi, gönderdiğin şikâyetler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir.
+- **Senin hakkında yapılan şikâyetler:** kötüye kullanımı incelemek için, inceleme bitene kadar saklanır. Süresi dolan buluşmalar uygulamada gösterilmez.
 - **Cihazdaki ayarlar:** uygulamayı silince silinir.
 - Uygulama verileri telefonun bulut yedeğine alınmaz.
 

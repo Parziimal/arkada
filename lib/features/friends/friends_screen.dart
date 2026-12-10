@@ -7,6 +7,7 @@ import '../../data/repositories/friend_repository.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
+import '../safety/safety_actions.dart';
 import 'friend_sheet.dart';
 
 class FriendsScreen extends ConsumerWidget {
@@ -75,7 +76,19 @@ class FriendsScreen extends ConsumerWidget {
                   builder: (_) => FriendSheet(uid: f.uid),
                 ),
                 trailing: PopupMenuButton<String>(
+                  key: Key('friend-menu-${f.uid}'),
                   onSelected: (v) async {
+                    final name = f.user?.displayName ?? '';
+                    if (v == 'block' || v == 'report') {
+                      await runSafetyAction(
+                        context,
+                        ref,
+                        v == 'block' ? SafetyAction.block : SafetyAction.report,
+                        uid: f.uid,
+                        name: name,
+                      );
+                      return;
+                    }
                     if (v != 'remove') return;
                     final ok = await showDialog<bool>(
                       context: context,
@@ -102,6 +115,16 @@ class FriendsScreen extends ConsumerWidget {
                   },
                   itemBuilder: (_) => [
                     PopupMenuItem(value: 'remove', child: Text(l.removeFriend)),
+                    PopupMenuItem(
+                      key: const Key('menu-report'),
+                      value: 'report',
+                      child: Text(l.report),
+                    ),
+                    PopupMenuItem(
+                      key: const Key('menu-block'),
+                      value: 'block',
+                      child: Text(l.block),
+                    ),
                   ],
                 ),
               ),
@@ -155,6 +178,21 @@ class _IncomingTile extends ConsumerWidget {
               onPressed: () => ref.read(friendRepoProvider).deleteRequest(request),
               child: Text(l.decline),
             ),
+          ],
+        ),
+        // Tanımadığım biri istek atıyorsa: şikâyet et / engelle (D43).
+        trailing: PopupMenuButton<SafetyAction>(
+          key: Key('request-menu-${request.from}'),
+          onSelected: (a) => runSafetyAction(
+            context,
+            ref,
+            a,
+            uid: request.from,
+            name: user?.displayName ?? request.fromName,
+          ),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: SafetyAction.report, child: Text(l.report)),
+            PopupMenuItem(value: SafetyAction.block, child: Text(l.block)),
           ],
         ),
       ),
@@ -224,6 +262,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final blocked = ref.watch(blockedUidsProvider).value ?? const <String>{};
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -269,11 +308,13 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               leading: UserAvatar(user: u),
               title: Text(u.displayName),
               subtitle: Text(_query.text.trim()),
-              trailing: FilledButton(
-                key: Key('send-${u.uid}'),
-                onPressed: () => _send(u),
-                child: Text(l.sendRequest),
-              ),
+              trailing: blocked.contains(u.uid)
+                  ? Text(l.blockedLabel)
+                  : FilledButton(
+                      key: Key('send-${u.uid}'),
+                      onPressed: () => _send(u),
+                      child: Text(l.sendRequest),
+                    ),
             ),
         ],
       ),

@@ -286,6 +286,67 @@ describe('açık rıza kaydı', () => {
   });
 });
 
+describe('engelleme ve şikâyet', () => {
+  const req = (from, to) => setDoc(doc(db(from), `friendRequests/${from}_${to}`), {
+    from, to, fromName: from, createdAt: serverTimestamp(),
+  });
+
+  test('engel listesi yalnız sahibine açık', async () => {
+    await assertSucceeds(setDoc(doc(db('ali'), 'users/ali/blocked/cem'), { createdAt: serverTimestamp() }));
+    await assertSucceeds(getDocs(collection(db('ali'), 'users/ali/blocked')));
+    await assertFails(getDoc(doc(db('cem'), 'users/ali/blocked/cem')));
+    await assertFails(setDoc(doc(db('cem'), 'users/ali/blocked/banu'), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/blocked/ali'), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/blocked/banu'), { createdAt: serverTimestamp(), not: 'x' }));
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'users/ali/blocked/cem')));
+  });
+
+  test('engellenen kişi istek gönderemez; engelleyen de gönderemez', async () => {
+    await seed((f) => setDoc(doc(f, 'users/ali/blocked/cem'), { createdAt: Timestamp.now() }));
+    await assertFails(req('cem', 'ali'));
+    await assertFails(req('ali', 'cem'));
+    await assertSucceeds(req('banu', 'ali'));
+  });
+
+  test('engellerken arkadaşlık ve istekler silinebilir (uygulamadaki sırayla)', async () => {
+    await makeFriends('ali', 'cem');
+    await seed((f) => setDoc(doc(f, 'friendRequests/cem_ali'), { from: 'cem', to: 'ali', fromName: 'Cem' }));
+    const f = db('ali');
+    await assertSucceeds(setDoc(doc(f, 'users/ali/blocked/cem'), { createdAt: serverTimestamp() }));
+    const b = writeBatch(f);
+    b.delete(doc(f, 'users/ali/friends/cem'));
+    b.delete(doc(f, 'users/cem/friends/ali'));
+    await assertSucceeds(b.commit());
+    for (const [from, to] of [['ali', 'cem'], ['cem', 'ali']]) {
+      const q = await assertSucceeds(getDocs(query(collection(f, 'friendRequests'),
+        where('from', '==', from), where('to', '==', to))));
+      for (const d of q.docs) await assertSucceeds(deleteDoc(d.ref));
+    }
+    // Artık konumumu göremez.
+    await seed((x) => setDoc(doc(x, 'locations/ali'), loc()));
+    await assertFails(getDoc(doc(db('cem'), 'locations/ali')));
+  });
+
+  test('şikâyet: alanlar denetlenir; şikâyet edilen ve başkası okuyamaz', async () => {
+    const r = (extra = {}) => ({
+      from: 'ali', target: 'cem', reason: 'spam', createdAt: serverTimestamp(), ...extra,
+    });
+    await assertFails(setDoc(doc(db('ali'), 'reports/r0'), r({ from: 'banu' })));
+    await assertFails(setDoc(doc(db('ali'), 'reports/r0'), r({ target: 'ali' })));
+    await assertFails(setDoc(doc(db('ali'), 'reports/r0'), r({ reason: 'kötü' })));
+    await assertFails(setDoc(doc(db('ali'), 'reports/r0'), r({ note: 'x'.repeat(501) })));
+    await assertFails(setDoc(doc(db('ali'), 'reports/r0'), r({ createdAt: Timestamp.fromMillis(0) })));
+    await assertSucceeds(setDoc(doc(db('ali'), 'reports/r1'), r({ note: 'sahte hesap' })));
+    await assertFails(getDoc(doc(db('cem'), 'reports/r1')));
+    await assertFails(getDocs(collection(db('banu'), 'reports')));
+    await assertFails(updateDoc(doc(db('ali'), 'reports/r1'), { reason: 'other' }));
+    // Gönderen kendi şikâyetlerini bulup silebilir (hesabı silme).
+    const mine = await assertSucceeds(getDocs(query(collection(db('ali'), 'reports'), where('from', '==', 'ali'))));
+    assert.equal(mine.size, 1);
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'reports/r1')));
+  });
+});
+
 describe('arkadaş bulma (lookup)', () => {
   const aliMail = { email: 'ali@x.com', email_verified: true };
 
@@ -347,6 +408,17 @@ describe('istek doğrulamaları', () => {
     await assertSucceeds(setDoc(doc(db('ali'), 'friendRequests/ali_banu'), {
       from: 'ali', to: 'banu', fromName: 'Ali', toName: 'Banu', createdAt: serverTimestamp(),
     }));
+  });
+
+  test('uygulamanın istek akışı: ters isteği sorguyla arar, belgeyle değil', async () => {
+    // Var olmayan isteği kimliğiyle okumak reddedilir (resource == null)...
+    await assertFails(getDoc(doc(db('ali'), 'friendRequests/banu_ali')));
+    // ...ama "bana gelen, banu'dan" sorgusu izinli.
+    const q = query(collection(db('ali'), 'friendRequests'),
+      where('from', '==', 'banu'), where('to', '==', 'ali'));
+    assert.equal((await assertSucceeds(getDocs(q))).size, 0);
+    await seed((f) => setDoc(doc(f, 'friendRequests/banu_ali'), { from: 'banu', to: 'ali', fromName: 'Banu' }));
+    assert.equal((await assertSucceeds(getDocs(q))).size, 1);
   });
 
   test('konum: ek alanların türü denetlenir', async () => {
@@ -437,6 +509,9 @@ describe('hesabı silme', () => {
       await setDoc(doc(f, 'meetups/inv'), meetup('cem', ['cem', 'banu']));
       await setDoc(doc(f, `lookup/${phoneKey('+905551112233')}`), { uid: 'banu' });
       await setDoc(doc(f, 'users/banu/private/consent'), { version: 1, locale: 'tr', ageConfirmed: true });
+      await setDoc(doc(f, 'users/banu/blocked/x'), { createdAt: Timestamp.now() });
+      await setDoc(doc(f, 'reports/rb'), { from: 'banu', target: 'x', reason: 'spam' });
+      await setDoc(doc(f, 'reports/rx'), { from: 'x', target: 'banu', reason: 'spam' });
     });
     const f = db('banu', banu);
     // 1) konum
@@ -466,15 +541,21 @@ describe('hesabı silme', () => {
     // 5) arama kaydı, rıza kaydı ve profil
     await assertSucceeds(deleteDoc(doc(f, `lookup/${phoneKey('+905551112233')}`)));
     await assertSucceeds(deleteDoc(doc(f, 'users/banu/private/consent')));
+    const blocked = await assertSucceeds(getDocs(collection(f, 'users/banu/blocked')));
+    for (const d of blocked.docs) await assertSucceeds(deleteDoc(d.ref));
+    const reports = await assertSucceeds(getDocs(query(collection(f, 'reports'), where('from', '==', 'banu'))));
+    for (const d of reports.docs) await assertSucceeds(deleteDoc(d.ref));
     await assertSucceeds(deleteDoc(doc(f, 'users/banu')));
 
     await env.withSecurityRulesDisabled(async (ctx) => {
       const a = ctx.firestore();
       for (const p of ['users/banu', 'locations/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
         'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`,
-        'users/banu/private/consent']) {
+        'users/banu/private/consent', 'users/banu/blocked/x', 'reports/rb']) {
         assert.equal((await getDoc(doc(a, p))).exists(), false, p);
       }
+      // Başkasının şikâyeti (hakkında olsa da) kalır: kötüye kullanım incelemesi.
+      assert.equal((await getDoc(doc(a, 'reports/rx'))).exists(), true);
       const inv = (await getDoc(doc(a, 'meetups/inv'))).data();
       assert.deepEqual(inv.invitees, ['cem']);
       assert.equal('banu' in inv.participants, false);

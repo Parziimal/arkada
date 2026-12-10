@@ -18,6 +18,7 @@ import '../data/repositories/consent_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../data/repositories/meetup_repository.dart';
+import '../data/repositories/safety_repository.dart';
 import '../data/repositories/user_repository.dart';
 import 'settings_controller.dart';
 
@@ -57,6 +58,16 @@ final meetupRepoProvider =
     Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
 final accountRepoProvider =
     Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
+final safetyRepoProvider =
+    Provider((ref) => SafetyRepository(ref.watch(backendProvider).db));
+
+/// Engellediğim kişilerin uid'leri (D43).
+final blockedUidsProvider = StreamProvider<Set<String>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(const {});
+  return ref.watch(safetyRepoProvider).watchBlocked(uid);
+});
+
 final consentRepoProvider =
     Provider((ref) => ConsentRepository(ref.watch(backendProvider).db));
 
@@ -151,7 +162,11 @@ final liveMeetupsProvider = Provider<List<Meetup>>((ref) {
   ref.watch(minuteTickerProvider);
   final now = DateTime.now();
   final list = ref.watch(meetupsProvider).value ?? const [];
-  return list.where((m) => m.isLive(now)).toList()
+  // Engellediğim birinin buluşma davetleri görünmez (D43).
+  final blocked = ref.watch(blockedUidsProvider).value ?? const <String>{};
+  return list
+      .where((m) => m.isLive(now) && !blocked.contains(m.ownerId))
+      .toList()
     ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
 });
 

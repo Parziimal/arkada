@@ -68,12 +68,14 @@ Denetimde bakılanlar:
 | 8 | CI jetonunun yetkisi gereğinden genişti | 🟡 Düşük | `permissions: contents: read` | ✅ D40 |
 | 9 | Şifre sıfırlama yoktu; kayıtta 6 karakterlik şifre yetiyordu; isim/başlık sınırı yalnız kuralda vardı | 🟡 Düşük | "Şifremi unuttum", 8 karakter + harf + rakam, alan sınırları ekranda | ✅ D41 |
 | 10 | KVKK açık rızası, yaş beyanı ve gizlilik politikası yoktu (mağazalar reddeder) | 🔴 Kritik (yasal) | Rıza ekranı + 13+ beyanı (sunucuda kayıt), uygulama içi politika, web'de politika ve hesap silme sayfası | ✅ D42 |
+| 11 | Gerçek Firebase'de arkadaş isteği gönderilemiyordu (ters istek okuması kurala takılıyordu; mock'ta görünmüyordu) | 🟠 Orta (hata) | Sorguyla arama; kural testi akışı birebir deniyor | ✅ D43 |
+| 12 | Engelleme ve şikâyet yoktu (Play kullanıcı içeriği politikası) | 🟠 Orta | Engelle / şikâyet et, engellenenler listesi; kurallarla zorunlu | ✅ D43 |
 | — | Git geçmişinde anahtar/şifre var mı? | — | Yok: `.env`, keystore, `google-services` hiç commit edilmemiş; `.gitignore` doğru | ✅ kontrol |
 | — | Günlüklere konum/kişisel veri yazılıyor mu? | — | Hayır: yalnız harita hata kodları | ✅ kontrol |
 
 Doğrulama:
-- 38 Firestore kural testi (öncesi 20)
-- 50 Dart testi (öncesi 45): hesap silme ekran testi dahil
+- 43 Firestore kural testi (öncesi 20)
+- 61 Dart testi (öncesi 45): hesap silme, rıza, engelleme ve şikâyet ekran testleri dahil
 - Gerçek Auth emulator jetonlarıyla ayrı bir istemci betiği
 - Yerel release APK derlemesi
 - CI'da emülatörde uçtan uca test (mock + Firebase emulator modu)
@@ -126,7 +128,7 @@ Bu, anahtar çalınsa bile başka uygulamadan ya da başka API'ye kullanılması
 | Google / Apple ile giriş | P2 · M | Google girişi eklenirse App Store kuralı gereği **Apple ile giriş** de eklenmeli. |
 | İki adımlı doğrulama (MFA) | P3 · M ☁️ | Identity Platform'a yükseltme gerekir. Konum uygulaması için iyi bir isteğe bağlı seçenek. |
 
-### 2.4 Kötüye kullanımı sınırlama ve engelleme: P1 · M
+### 2.4 Kötüye kullanımı sınırlama ve engelleme: P1 · M (engelleme + şikâyet ✅ D43; hız sınırı kaldı)
 Spark'ta sunucu kodu yok, ama kurallarla da hız sınırı konabilir.
 
 **Teknik:** her kullanıcının `rate/{uid}` belgesinde `lastRequestAt` alanı tutulur. İstek
@@ -312,7 +314,7 @@ dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve
 | **Data safety** formu | Toplanan: kesin konum, isim, e-posta, telefon, fotoğraf, kullanıcı kimliği. Üçüncü tarafla paylaşım: yok. Aktarımda şifreli: evet. Silme isteği: evet. |
 | Hedef SDK | Flutter'ın `targetSdk` değeri her yıl Play şartına göre yükseltilmeli (Ağustos sonu). |
 | **Yeni kişisel hesaplarda kapalı test** | En az **12 test kullanıcısı, 14 gün** kapalı testte kalmadan üretime çıkılamıyor. Arkadaş grubunla erkenden başla. |
-| Kullanıcı içeriği politikası | Şikâyet ve engelleme (§2.4) |
+| Kullanıcı içeriği politikası | ✅ Şikâyet ve engelleme (D43) |
 
 ### 3.6 App Store şartları: P1 · 🧑
 - Konum izin metinleri (`NSLocationWhenInUseUsageDescription`,
@@ -706,7 +708,7 @@ Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
 ## 9. Test ve kalite
 
 **Bugün:**
-- 56 Dart birim/ekran testi, 38 kural testi.
+- 61 Dart birim/ekran testi, 43 kural testi.
 - Android emülatöründe iki modda uçtan uca test (piksel kontrollü).
 - İzin akışı testi, release APK duman testi.
 - İsteğe bağlı iOS simülatör işi.

@@ -569,4 +569,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyContactFallback =>
       'the developer contact address on the app\'s store page';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String blockConfirmTitle(Object name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Your friendship and any requests between you are removed. They can\'t send you requests or see your location, and their meetup invites are hidden. You can undo this in Settings → Blocked people.';
+
+  @override
+  String blocked(Object name) {
+    return '$name blocked.';
+  }
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String reportTitle(Object name) {
+    return 'Report $name';
+  }
+
+  @override
+  String get reportReasonSpam => 'Spam or fake account';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate name or photo';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or bothering me';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportNote => 'Details (optional)';
+
+  @override
+  String get reportAlsoBlock => 'Also block this person';
+
+  @override
+  String get reportSend => 'Send';
+
+  @override
+  String get reportSent => 'Thanks, your report was sent. We\'ll review it.';
+
+  @override
+  String get blockedUsers => 'Blocked people';
+
+  @override
+  String get noBlockedUsers => 'You haven\'t blocked anyone.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get blockedLabel => 'Blocked';
 }

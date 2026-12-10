@@ -107,6 +107,17 @@ service cloud.firestore {
           && request.resource.data.ageConfirmed == true;
       }
 
+      // ------------- Engellediklerim (D43) -------------
+      // users/{uid}/blocked/{other}: yalnız sahibi görür. Engellenen kişi
+      // sahibine istek gönderemez (istek kuralı bu belgeye bakar).
+      match /blocked/{other} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create: if signedIn() && me() == uid && other != uid
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+      }
+
       // ------------- Arkadaşlıklar -------------
       // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu.
       match /friends/{fid} {
@@ -167,7 +178,10 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         // Var olmayan hesaba istek gönderilmez.
         && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
-        && !exists(friendDoc(me(), request.resource.data.to));
+        && !exists(friendDoc(me(), request.resource.data.to))
+        // Engellenmişsem ya da ben engellediysem istek yok (D43).
+        && !exists(/databases/$(database)/documents/users/$(request.resource.data.to)/blocked/$(me()))
+        && !exists(/databases/$(database)/documents/users/$(me())/blocked/$(request.resource.data.to));
 
       // Reddet / geri çek / kabul sonrası temizle
       allow delete: if signedIn()
@@ -190,6 +204,24 @@ service cloud.firestore {
 
       // Hayalet mod / çıkış / hesabı silme: konum belgesi silinir.
       allow delete: if signedIn() && me() == uid;
+    }
+
+    // ---------------- Şikâyetler (D43) ----------------
+    // Yalnız oluşturulur; şikâyet edilen ve başkaları okuyamaz. Geliştirici
+    // Firebase konsolundan inceler. Gönderen kendi şikâyetlerini hesabını
+    // silerken bulup silebilir.
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'target', 'reason', 'note', 'createdAt'])
+        && request.resource.data.from == me()
+        && request.resource.data.target is string
+        && request.resource.data.target != me()
+        && shortString(request.resource.data.target, 128)
+        && request.resource.data.reason in ['spam', 'inappropriate', 'harassment', 'other']
+        && (!('note' in request.resource.data) || shortString(request.resource.data.note, 500))
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if signedIn() && resource.data.from == me();
+      allow update: if false;
     }
 
     // ---------------- Buluşmalar ----------------

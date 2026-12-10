@@ -49,6 +49,8 @@ düz çizgi + mesafe + tahmini süre), `FallbackRouteService` (önce birincil, h
 |---|---|---|---|
 | `users/{uid}` | Herkese açık profil: displayName, photo(base64), emoji, color, ghost. **E-posta/telefon yok** (D37) | giriş yapmış herkes uid ile (`get`); listeleme kapalı | sadece sahibi; sahibi silebilir |
 | `users/{uid}/private/consent` | Açık rıza kaydı: version, acceptedAt (sunucu zamanı), locale, ageConfirmed (D42) | yalnız sahibi | yalnız sahibi; sahibi silebilir |
+| `users/{uid}/blocked/{other}` | Engellediklerim: createdAt (D43) | yalnız sahibi | yalnız sahibi |
+| `reports/{id}` | Şikâyet: from, target, reason, note?, createdAt (D43) | yalnız gönderen (hesap silmek için); şikâyet edilen göremez | gönderen oluşturur; değiştirilemez |
 | `lookup/{e_sha256 \| p_sha256}` | `{uid}`: doğrulanmış e-posta/telefon özetinden kişiye (D37) | tam anahtarı bilen (`get`); listeleme kapalı | yalnız o e-postanın/telefonun Auth'taki sahibi |
 | `friendRequests/{from_to}` | Bekleyen istek: from, to, fromName, createdAt | from veya to | from oluşturur; from/to siler |
 | `users/{uid}/friends/{fid}` | Arkadaşlık: since, shareLocation (uid'in konumunu fid görsün mü) | uid veya fid | kabul eden (istek varken) oluşturur; uid shareLocation'ı değiştirir; iki taraf da silebilir |
@@ -87,6 +89,7 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
     yetki (D40). Uzun vadeli yol haritası: GELISTIRME_PLANI.md. ✅
 16. **Mağaza temeli (gizlilik/yasal)**: şifremi unuttum, güçlü şifre kuralı, alan sınırları
     (D41); KVKK açık rıza ekranı + 13+ beyanı, uygulama içi gizlilik politikası, Firebase
-    Hosting'de gizlilik ve hesap silme sayfaları (D42). ✅
+    Hosting'de gizlilik ve hesap silme sayfaları (D42); engelleme ve şikâyet, gerçek kurallarda
+    istek gönderme hatası düzeltildi (D43). ✅
 
 Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.
