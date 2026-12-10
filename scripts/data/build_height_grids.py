@@ -42,6 +42,9 @@ from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject, transform_bounds
 
 BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/"
+# Yedek kaynak: DLR World Settlement Footprint 3D (90 m, ortalama bina
+# yüksekliği, CC BY 4.0). JRC'ye ulaşılamazsa kullanılır.
+DLR = "https://download.geoservice.dlr.de/WSF3D/files/"
 UA = "Arkada-data/1.0 (+https://github.com/Parziimal)"
 
 # Hücre: 3 açı saniyesi (≈ 90 m × 70 m İstanbul'da).
@@ -81,14 +84,14 @@ class _Links(html.parser.HTMLParser):
                     self.links.append(v)
 
 
-def fetch(url: str, tries: int = 5) -> bytes:
+def fetch(url: str, tries: int = 3) -> bytes:
     """JRC sunucusu zaman zaman çok yavaş: uzun zaman aşımı + yeniden deneme."""
     last: Exception | None = None
     for i in range(tries):
         t0 = time.time()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 data = r.read()
             log(f"  GET {url} → {len(data)} bayt, {time.time() - t0:.1f} sn")
             return data
@@ -96,7 +99,7 @@ def fetch(url: str, tries: int = 5) -> bytes:
             last = e
             log(f"  GET {url} denemesi {i + 1}/{tries} başarısız ({time.time() - t0:.0f} sn): {e}")
             time.sleep(10 * (i + 1))
-    raise SystemExit(f"{url} indirilemedi: {last}")
+    raise RuntimeError(f"{url} indirilemedi: {last}")
 
 
 def listing(url: str) -> list[str]:
@@ -143,6 +146,41 @@ def tile_sources(product: str) -> tuple[list[str], str | None]:
         tiles = [v + "tiles/" + n for n in tnames if n.endswith(".zip")]
         log(f"tiles/: {len(tiles)} zip, ör. {[os.path.basename(t) for t in tiles[:5]]}")
     return tiles, whole
+
+
+def dlr_sources() -> tuple[dict[str, list[str]], str]:
+    """WSF3D yükseklik dosyaları: bir VRT varsa o (GDAL gereken pencereyi
+    okur), yoksa adlarındaki boylam/enlemden şehri kapsayan GeoTIFF'ler."""
+    names = listing(DLR)
+    log("WSF3D files/:", names[:40], f"(toplam {len(names)})")
+    dirs = [n for n in names if n.endswith("/") and re.search("height", n, re.I)]
+    files = [DLR + n for n in names if not n.endswith("/")]
+    for d in dirs:
+        sub = listing(DLR + d)
+        log(f"WSF3D {d}:", sub[:40], f"(toplam {len(sub)})")
+        files += [DLR + d + n for n in sub if not n.endswith("/")]
+    hfiles = [f for f in files if re.search("height", os.path.basename(f), re.I)]
+    vrt = [f for f in hfiles if f.endswith(".vrt")]
+    if vrt:
+        log("WSF3D VRT:", vrt[0])
+        return {c: [f"/vsicurl/{vrt[0]}"] for c in CITIES}, "WSF3D"
+    tifs = [f for f in hfiles if f.endswith((".tif", ".tiff"))]
+    log(f"WSF3D yükseklik GeoTIFF: {len(tifs)}, ör. {[os.path.basename(t) for t in tifs[:5]]}")
+    if len(tifs) == 1:
+        return {c: [f"/vsicurl/{tifs[0]}"] for c in CITIES}, "WSF3D"
+    out: dict[str, list[str]] = {c: [] for c in CITIES}
+    for t in tifs:
+        # Adda geçen iki işaretli sayı: (boylam, enlem) köşe ya da (enlem, boylam).
+        nums = [int(x) for x in re.findall(r"[-+]?\d+", os.path.basename(t))]
+        for city, (w, so, e, n) in CITIES.items():
+            for i in range(len(nums) - 1):
+                a, b = nums[i], nums[i + 1]
+                if (w - 2 <= a <= e + 1 and so - 2 <= b <= n + 1) or (so - 2 <= a <= n + 1 and w - 2 <= b <= e + 1):
+                    if f"/vsicurl/{t}" not in out[city]:
+                        out[city].append(f"/vsicurl/{t}")
+    for city, srcs in out.items():
+        log(f"WSF3D {city}: {[os.path.basename(x) for x in srcs]}")
+    return out, "WSF3D"
 
 
 RC = re.compile(r"_R(\d+)_C(\d+)\.zip$")
@@ -248,6 +286,7 @@ def probe(grids: dict[str, np.ndarray]) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="assets/heights")
+    ap.add_argument("--source", choices=["auto", "ghsl", "dlr"], default="auto")
     args = ap.parse_args()
     os.environ.setdefault("GDAL_HTTP_USERAGENT", UA)
     os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".zip,.tif")
@@ -257,22 +296,36 @@ def main() -> None:
     os.environ.setdefault("GDAL_HTTP_RETRY_DELAY", "10")
     os.makedirs(args.out, exist_ok=True)
 
-    product, kind = find_product()
-    log("ürün:", product, kind)
-    tiles, whole = tile_sources(product)
-    per_city = pick_tiles(tiles) if tiles else {}
+    per_city: dict[str, list[str]] = {}
+    whole = None
+    source_name = ""
+    attribution = ""
+    if args.source in ("auto", "ghsl"):
+        try:
+            product, kind = find_product()
+            log("ürün:", product, kind)
+            tiles, whole = tile_sources(product)
+            per_city = {c: [vsi(t) for t in ts] for c, ts in (pick_tiles(tiles) if tiles else {}).items()}
+            if whole and not any(per_city.values()):
+                per_city = {c: [vsi(whole)] for c in CITIES}
+            source_name = os.path.basename(product.rstrip("/"))
+            attribution = "GHS-BUILT-H R2023A © European Union, 1995-2023 (JRC), CC BY 4.0"
+        except Exception as e:
+            log(f"GHSL kullanılamadı: {e}")
+            per_city = {}
+    if not any(per_city.values()) and args.source in ("auto", "dlr"):
+        per_city, source_name = dlr_sources()
+        attribution = "WSF 3D © DLR (German Aerospace Center), CC BY 4.0"
     grids: dict[str, np.ndarray] = {}
     index = {
         "format": "AGH1",
-        "source": os.path.basename(product.rstrip("/")),
-        "attribution": "GHS-BUILT-H R2023A © European Union, 1995-2023 (JRC), CC BY 4.0",
+        "source": source_name,
+        "attribution": attribution,
         "generated": dt.date.today().isoformat(),
         "cities": {},
     }
     for city in CITIES:
-        sources = [vsi(t) for t in per_city.get(city, [])]
-        if not sources and whole:
-            sources = [vsi(whole)]
+        sources = per_city.get(city, [])
         if not sources:
             log(f"{city}: kaynak yok, atlanıyor")
             continue
