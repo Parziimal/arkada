@@ -264,7 +264,8 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    ücretsiz anahtardır (günde 2.000 yol tarifi, dakikada 40). Yanındaki kopyala simgesiyle kopyala.
 2. **Demo APK (CI) için:** GitHub → repo → **Settings → Secrets and variables → Actions → New
    repository secret** → ad `ORS_API_KEY`, değer kopyaladığın anahtar.
-   - Sonraki derlemeden itibaren demo APK gerçek yollarla tarif verir.
+   - Sonraki derlemeden itibaren demo APK gerçek yollarla tarif verir. Hemen yeni APK için:
+     Actions → **CI** → **Run workflow** (kod değişmeden derler, testler geçince yayımlar).
    - Sürüm notunda **Yol tarifi:** satırı anahtarın çalışıp çalışmadığını yazar. CI, derlemeden
      önce bir deneme isteği atıyor.
 3. Kendi bilgisayarında derlerken: `.env` → `ORS_API_KEY=...` (`.env` repoya girmez).

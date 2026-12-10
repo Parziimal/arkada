@@ -371,7 +371,9 @@ jobs:
   release:
     name: Publish verified demo APK
     needs: [flutter, e2e]
-    if: github.event_name == 'push'
+    # Elle başlatma da yayımlar: gizli değişken (imza / ORS anahtarı) değişince
+    # kod değişmeden yeni APK almak için Actions → CI → Run workflow.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
