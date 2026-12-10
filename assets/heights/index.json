@@ -1,7 +1,88 @@
 {
   "format": "AGH1",
-  "source": "",
+  "source": "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_4326_3ss",
   "attribution": "GHS-BUILT-H R2023A © European Union, 1995-2023 (JRC), CC BY 4.0",
-  "generated": "",
-  "cities": {}
+  "generated": "2026-12-10",
+  "cities": {
+    "istanbul": {
+      "bbox": [
+        28.5,
+        40.8,
+        29.45,
+        41.25
+      ],
+      "file": "istanbul.bin",
+      "cells": 615600,
+      "builtCells": 219688,
+      "p50": 8,
+      "p90": 16,
+      "p99": 24,
+      "max": 52,
+      "bytes": 89838
+    },
+    "ankara": {
+      "bbox": [
+        32.55,
+        39.75,
+        33.05,
+        40.05
+      ],
+      "file": "ankara.bin",
+      "cells": 216000,
+      "builtCells": 95312,
+      "p50": 6,
+      "p90": 14,
+      "p99": 19,
+      "max": 36,
+      "bytes": 35107
+    },
+    "izmir": {
+      "bbox": [
+        26.95,
+        38.3,
+        27.3,
+        38.55
+      ],
+      "file": "izmir.bin",
+      "cells": 126000,
+      "builtCells": 52577,
+      "p50": 7,
+      "p90": 14,
+      "p99": 18,
+      "max": 31,
+      "bytes": 20673
+    },
+    "bursa": {
+      "bbox": [
+        28.85,
+        40.15,
+        29.2,
+        40.28
+      ],
+      "file": "bursa.bin",
+      "cells": 65520,
+      "builtCells": 38079,
+      "p50": 6,
+      "p90": 11,
+      "p99": 14,
+      "max": 29,
+      "bytes": 12793
+    },
+    "antalya": {
+      "bbox": [
+        30.55,
+        36.83,
+        30.85,
+        36.97
+      ],
+      "file": "antalya.bin",
+      "cells": 60480,
+      "builtCells": 36920,
+      "p50": 7,
+      "p90": 14,
+      "p99": 20,
+      "max": 39,
+      "bytes": 12377
+    }
+  }
 }
