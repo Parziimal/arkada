@@ -397,8 +397,9 @@ jobs:
           1. Aşağıdaki **Arkada-Demo.apk** dosyasına telefondan dokun, indir, aç → **Yükle**.
              ("Bilinmeyen uygulamaları yükle" izni istenirse ver; Play Protect sorarsa
              "Yine de yükle".)
-          2. Uygulamanın adı **Arkada Demo**. Giriş ekranında **Demo** çipine dokun
-             (şifre gerekirse **demo1234**).
+          2. Uygulamanın adı **Arkada Demo**. Giriş ekranında **Demo** çipine dokun; şifre yok.
+             Kendi e-postanı/numaranı da yazabilirsin: gerçek e-posta/SMS gitmez, ekrandaki
+             **Demo** düğmesi kodu doldurur ya da bağlantıyı açar.
           3. Telefondaki eski **Arkada** uygulamasıyla çakışmaz; istersen eskisini silebilirsin.
           4. "Uygulama yüklenmedi" derse: telefondaki **Arkada Demo**'yu silip tekrar kur
              (imza anahtarı değişmiş olabilir).
