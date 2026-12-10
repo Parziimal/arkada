@@ -88,7 +88,8 @@ GitHub → repo → **Settings → Secrets and variables → Actions → New rep
 `ARKADA_KEYSTORE_BASE64` (yukarıdaki çıktı), `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`
 (`arkada`), `ARKADA_KEY_PASSWORD`. Bundan sonra CI bu anahtarla imzalar. (Anahtar değişeceği
 için ilk seferde telefondaki Arkada Demo'yu bir kez kaldırıp kurman gerekir.) `arkada.jks`
-dosyasını güvenli bir yerde sakla, repoya koyma.
+dosyasını güvenli bir yerde sakla, repoya koyma. Sürüm notlarındaki **İmza:** satırı hangi
+anahtarın kullanıldığını yazar: "kalıcı anahtar" görüyorsan gizli değişkenler doğru girilmiştir.
 
 ## 2. Geliştirme ortamı
 
