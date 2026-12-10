@@ -139,6 +139,27 @@ check_pins() {
   fi
 }
 
+# Emülatörün Android sistemi (system_server) çöktüyse rapora altyapı hatası
+# olarak yaz: uygulamanın değil emülatörün sorunu, yeniden çalıştırmak yeter.
+note_system_death() {
+  if grep -q "DeadSystemException" "$1" 2>/dev/null; then
+    say "⚠️ ALTYAPI: emülatörün Android sistemi çöktü (DeadSystemException). Uygulama hatası değil; işi yeniden çalıştır."
+  fi
+}
+
+# Sistem yeniden ayağa kalkana kadar bekle (en çok 2 dk).
+wait_system() {
+  local i
+  for i in $(seq 1 24); do
+    if [ "$(adb shell getprop sys.boot_completed < /dev/null 2>/dev/null | tr -d '\r')" = 1 ] &&
+       adb shell service check activity < /dev/null 2>/dev/null | grep -q ": found"; then
+      return 0
+    fi
+    sleep 5
+  done
+  say "⚠️ ALTYAPI: emülatör sistemi 2 dk içinde ayağa kalkmadı."
+}
+
 # `flutter test` (entegrasyon testi) çalıştırır ve çıktısındaki işaretleri izler:
 #  E2E_CHECKPOINT:<ad> → ekran görüntüsü, E2E_PROBE:<ad> → dumpsys kaydı,
 #  E2E_ACTION:home → background_trip, E2E_ACTION:resume → resume_trip,
@@ -149,10 +170,14 @@ check_pins() {
 # varsayılan "github" raporlayıcısı çıktıyı test bitene kadar tuttuğu için
 # --reporter expanded şart (yoksa ekran görüntüleri yanlış anda alınır).
 # Kullanım: run_flutter_test <önek> <paket> <log> <flutter test argümanları...>
+# Süre sınırı: emülatörün Android sistemi çökünce ("The system died", CI #27)
+# test bir saat takılıp işin tamamını zaman aşımına düşürüyordu. Normal süre
+# 5–10 dk; sınır E2E_TEST_TIMEOUT saniye (varsayılan 25 dk). Aşılırsa çıkış 124.
 run_flutter_test() {
   local prefix="$1" pkg="$2" log="$3"; shift 3
   : > "$log"
-  flutter test --reporter expanded "$@" 2>&1 | while IFS= read -r line; do
+  timeout -k 30 "${E2E_TEST_TIMEOUT:-1500}" \
+    flutter test --reporter expanded "$@" 2>&1 | while IFS= read -r line; do
     printf '%s\n' "$line"
     printf '%s\n' "$line" >> "$log"
     case "$line" in
@@ -305,6 +330,8 @@ if [ -f "$OUT/probe_ghost_services.txt" ]; then
 fi
 if [ "$PT" -eq 0 ]; then pass "İzin akışı testi geçti"; else fail "İzin akışı testi başarısız (çıkış $PT)"; fi
 adb logcat -d > "$OUT/logcat_permissions.txt" 2>/dev/null || true
+note_system_death "$OUT/logcat_permissions.txt"
+wait_system
 
 dump_now
 
@@ -319,7 +346,10 @@ report_it "$OUT/integration.log" ""
 # (Yalnız bu işte: firebase işinin yazılım GPU'su haritaya sembol çizmiyor.)
 check_pins "$OUT/integration.log" "it_" "Mock mod" "11_meetup_pins"
 if [ "$IT" -eq 0 ]; then pass "Akış testi (mock) geçti"; else fail "Akış testi (mock) başarısız (çıkış $IT)"; fi
+[ "$IT" -eq 124 ] && say "⏱️ Akış testi süre sınırını aştı (${E2E_TEST_TIMEOUT:-1500} sn)"
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true
+note_system_death "$OUT/logcat_integration.txt"
+wait_system
 adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
 # Testin ölçtüğü düğme konumları (fiziksel piksel) → release duman testinde dokunmak için.
 grep -o "E2E_COORD:[a-z_]*:[0-9]*:[0-9]*:[0-9]*:[0-9]*" "$OUT/integration.log" | awk '!s[$0]++' > "$OUT/coords.txt" || true

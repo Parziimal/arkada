@@ -536,3 +536,11 @@ onay → silme → çıkış.
   - Bu sağlayıcılar artık her zaman dinleniyor. Yeniden yüklenirken (uid değişti) açılış
     ekranı gösteriliyor: yeni kişiye bir kare bile önceki kişinin rızası/profili kullanılmıyor.
   - Widget testi var.
+- **CI #27, emülatör altyapı hatası:** izin testinde emülatörün Android sistemi çöktü
+  (`DeadSystemException`). Ardından akış testi bir saat takılı kaldı ve iş 80 dk sınırında iptal
+  edildi. Düzeltme:
+  - Her `flutter test` çağrısı 25 dk süre sınırıyla çalışıyor.
+  - Logcat'te sistem çökmesi görülürse rapora "altyapı hatası, yeniden çalıştır" notu düşülüyor.
+  - Sonraki bölümden önce sistemin ayağa kalkması bekleniyor.
+- Eşitleme sırası her harita katmanı nesnesine (her stil yüklemesine) ayrı. Eski haritada yanıtı
+  gelmeyen bir çağrı, yeni haritanın eşitlemesini kilitleyemez.
