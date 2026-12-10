@@ -86,7 +86,12 @@ class Backend {
     return Backend(
       config: config,
       db: db,
-      auth: FirebaseAuthService(FirebaseAuth.instance, isEmulator: true),
+      auth: FirebaseAuthService(
+        FirebaseAuth.instance,
+        isEmulator: true,
+        emulatorHost: host,
+        projectId: _demoOptions.projectId,
+      ),
       seed: await loadSeed(),
     );
   }
@@ -114,7 +119,12 @@ class Backend {
     return Backend(
       config: config,
       db: FirebaseFirestore.instance,
-      auth: FirebaseAuthService(FirebaseAuth.instance),
+      auth: FirebaseAuthService(
+        FirebaseAuth.instance,
+        projectId: config.firebaseProjectId,
+        authDomain: config.firebaseAuthDomain,
+        iosBundleId: config.firebaseIosBundleId,
+      ),
     );
   }
 }

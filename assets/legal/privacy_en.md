@@ -10,7 +10,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 
 ## 2. What we process
 
-- **Account:** your email address or phone number and your password. These are kept only in Google Firebase Authentication for sign-in. We can't see your password.
+- **Account:** your email address or phone number, kept only in Google Firebase Authentication for sign-in. There is no password: when you sign in we text you a code or email you a one-time sign-in link. Google sends the SMS and the email, so your number or address goes to Google and to the carriers that deliver the SMS.
 - **Profile:** your display name, optional profile photo, emoji and color. People who know your user ID (your friends, people who send you a request, people in the same meetup) can see them.
 - **Friend lookup record:** a one-way hash (SHA-256) of your verified email and phone. Only someone who knows your exact address or number can find you. The user list is not open to anyone.
 - **Location:** while sharing is on, **only your latest location**: latitude, longitude, accuracy, heading, speed and time. No location history is kept on the server; each new location overwrites the previous one.

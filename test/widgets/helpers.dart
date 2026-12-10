@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:arkada_takip/app.dart';
@@ -5,6 +6,7 @@ import 'package:arkada_takip/core/auth/mock_auth_service.dart';
 import 'package:arkada_takip/core/backend/backend.dart';
 import 'package:arkada_takip/core/config/app_config.dart';
 import 'package:arkada_takip/demo/demo_world.dart';
+import 'package:arkada_takip/features/auth/sign_in_flow.dart';
 import 'package:arkada_takip/demo/seed_data.dart';
 import 'package:arkada_takip/l10n/gen/app_localizations.dart';
 import 'package:arkada_takip/state/providers.dart';
@@ -22,6 +24,9 @@ class TestEnv {
   final SharedPreferences prefs;
   final MockAuthService auth;
   final FakeFirebaseFirestore db;
+
+  /// Uygulamaya "gelen" bağlantılar (e-postadaki bağlantıya dokunmak gibi).
+  final links = FakeLinkSource();
 
   static Future<TestEnv> create({String locale = 'en'}) async {
     SharedPreferences.setMockInitialValues({'locale': locale});
@@ -60,6 +65,7 @@ class TestEnv {
         overrides: [
           backendProvider.overrideWithValue(backend),
           sharedPrefsProvider.overrideWithValue(prefs),
+          linkSourceProvider.overrideWithValue(links),
           ...overrides,
         ],
         child: Consumer(
@@ -77,4 +83,25 @@ class TestEnv {
           ),
         ),
       );
+}
+
+/// Şifresiz kayıt/giriş (D47): e-posta bağlantısıyla yeni ya da var olan hesap.
+Future<void> signInByLink(MockAuthService auth, String email) async {
+  await auth.sendSignInLink(email);
+  await auth.signInWithLink(email, (await auth.demoInbox(email))!);
+}
+
+class FakeLinkSource implements LinkSource {
+  FakeLinkSource({this.initialLink});
+
+  Uri? initialLink;
+  final _c = StreamController<Uri>.broadcast();
+
+  void open(String link) => _c.add(Uri.parse(link));
+
+  @override
+  Future<Uri?> initial() async => initialLink;
+
+  @override
+  Stream<Uri> get links => _c.stream;
 }

@@ -19,7 +19,7 @@ class MockAuthService implements AuthService {
     required String uid,
     String? email,
     String? phone,
-    String password = 'demo1234',
+    String? password,
   }) {
     final acc = _Account(uid: uid, email: email, phone: phone, password: password);
     if (email != null) _accounts[email.toLowerCase()] = acc;
@@ -43,7 +43,7 @@ class MockAuthService implements AuthService {
   @override
   Future<AuthUser> signInWithEmail(String email, String password) async {
     final acc = _accounts[email.trim().toLowerCase()];
-    if (acc == null || acc.password != password) {
+    if (acc == null || acc.password == null || acc.password != password) {
       throw AuthFailure('invalid-credentials');
     }
     final u = _user(acc);
@@ -58,19 +58,6 @@ class MockAuthService implements AuthService {
         phone: phone ?? acc.phone,
         emailVerified: acc.email != null,
       );
-
-  @override
-  Future<AuthUser> registerWithEmail(String email, String password) async {
-    final key = email.trim().toLowerCase();
-    if (!key.contains('@')) throw AuthFailure('invalid-credentials');
-    if (_accounts.containsKey(key)) throw AuthFailure('email-in-use');
-    if (!isStrongEnoughPassword(password)) throw AuthFailure('weak-password');
-    final uid = 'local-${_nextId++}';
-    addAccount(uid: uid, email: key, password: password);
-    final u = _user(_accounts[key]!);
-    _set(u);
-    return u;
-  }
 
   @override
   Future<PhoneVerification> startPhoneSignIn(
@@ -99,10 +86,49 @@ class MockAuthService implements AuthService {
   @override
   Future<void> signOut() async => _set(null);
 
-  /// Demo: e-posta gönderilmez; biçim yanlışsa hata.
+  /// Demo: e-posta gönderilmez; bağlantı bellekte durur ve [demoInbox] ile
+  /// "açılır". Her bağlantı tek kullanımlık.
+  final _links = <String, String>{}; // bağlantı → e-posta
+  static const linkPrefix = 'https://arkada.demo/giris';
+
   @override
-  Future<void> sendPasswordReset(String email) async {
-    if (!email.contains('@')) throw AuthFailure('invalid-credentials');
+  Future<void> sendSignInLink(String email) async {
+    final key = email.trim().toLowerCase();
+    if (!key.contains('@')) throw AuthFailure('invalid-email');
+    final link = '$linkPrefix?mode=signIn&oobCode=demo${_nextLink++}';
+    _links[link] = key;
+  }
+
+  var _nextLink = 1;
+
+  @override
+  bool isSignInLink(String link) => _links.containsKey(link) || link.startsWith(linkPrefix);
+
+  @override
+  Future<AuthUser> signInWithLink(String email, String link) async {
+    final sentTo = _links[link];
+    if (sentTo == null) throw AuthFailure('link-invalid');
+    if (sentTo != email.trim().toLowerCase()) throw AuthFailure('link-email-mismatch');
+    _links.remove(link);
+    var acc = _accounts[sentTo];
+    if (acc == null) {
+      addAccount(uid: 'local-${_nextId++}', email: sentTo);
+      acc = _accounts[sentTo]!;
+    }
+    final u = _user(acc);
+    _set(u);
+    return u;
+  }
+
+  @override
+  Future<String?> demoInbox(String emailOrPhone) async {
+    if (!emailOrPhone.contains('@')) return demoSmsCode;
+    final key = emailOrPhone.trim().toLowerCase();
+    String? last;
+    _links.forEach((link, to) {
+      if (to == key) last = link;
+    });
+    return last;
   }
 
   @override
@@ -124,10 +150,11 @@ class MockAuthService implements AuthService {
 }
 
 class _Account {
-  _Account({required this.uid, this.email, this.phone, required this.password});
+  _Account({required this.uid, this.email, this.phone, this.password});
 
   final String uid;
   final String? email;
   final String? phone;
-  final String password;
+  /// Yalnız tohum (demo) hesaplarında; gerçek kullanıcıların şifresi yok.
+  final String? password;
 }

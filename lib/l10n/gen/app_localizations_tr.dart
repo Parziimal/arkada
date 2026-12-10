@@ -12,65 +12,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'Arkada';
 
   @override
-  String get signIn => 'Giriş yap';
-
-  @override
-  String get signUp => 'Kayıt ol';
-
-  @override
   String get email => 'E-posta';
-
-  @override
-  String get password => 'Şifre';
-
-  @override
-  String get phone => 'Telefon numarası';
 
   @override
   String get smsCode => 'SMS kodu';
 
   @override
-  String get sendCode => 'Kod gönder';
-
-  @override
   String get verify => 'Doğrula';
-
-  @override
-  String get noAccount => 'Hesabın yok mu? Kayıt ol';
-
-  @override
-  String get haveAccount => 'Zaten hesabın var mı? Giriş yap';
-
-  @override
-  String get tabEmail => 'E-posta';
-
-  @override
-  String get tabPhone => 'Telefon';
 
   @override
   String get demoAccounts => 'Demo hesaplar (giriş için dokun)';
 
   @override
-  String demoPassword(Object password) {
-    return 'Demo şifresi: $password';
-  }
-
-  @override
-  String get errorInvalidCredentials => 'E-posta veya şifre hatalı.';
-
-  @override
-  String get errorEmailInUse => 'Bu e-posta zaten kayıtlı.';
-
-  @override
-  String get errorWeakPassword =>
-      'Şifre en az 8 karakter olmalı, içinde harf ve rakam bulunmalı.';
+  String get errorInvalidCredentials => 'Demo hesabına girilemedi.';
 
   @override
   String get errorInvalidCode => 'Kod hatalı.';
 
   @override
-  String get errorInvalidPhone =>
-      'Geçersiz telefon numarası. +90 5xx xxx xx xx biçimini kullan';
+  String get errorInvalidPhone => 'Geçersiz telefon numarası.';
 
   @override
   String errorUnknown(Object message) {
@@ -514,17 +474,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noConnection => 'internet bağlantısı yok';
 
   @override
-  String get forgotPassword => 'Şifremi unuttum';
-
-  @override
-  String resetSent(Object email) {
-    return '$email için bir hesap varsa şifre sıfırlama bağlantısı gönderildi.';
-  }
-
-  @override
-  String get enterEmailFirst => 'Önce e-posta adresini yaz.';
-
-  @override
   String get consentTitle => 'Başlamadan önce';
 
   @override
@@ -630,4 +579,98 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get blockedLabel => 'Engellendi';
+
+  @override
+  String get signInIntro =>
+      'Telefon numaranı ya da e-postanı yaz. Şifre yok: telefonuna bir kod, e-postana bir giriş bağlantısı gönderiyoruz.';
+
+  @override
+  String get phoneOrEmail => 'Telefon numarası veya e-posta';
+
+  @override
+  String get phoneOrEmailHint => '0532 123 45 67 ya da ad@ornek.com';
+
+  @override
+  String get continueAction => 'Devam';
+
+  @override
+  String get newAccountNote => 'Hesabın yoksa ilk girişte açılır.';
+
+  @override
+  String codeSentTo(Object phone) {
+    return '$phone numarasına 6 haneli bir kod gönderdik.';
+  }
+
+  @override
+  String get resendCode => 'Kodu tekrar gönder';
+
+  @override
+  String get resendLink => 'Bağlantıyı tekrar gönder';
+
+  @override
+  String resendIn(Object seconds) {
+    return 'Tekrar gönder ($seconds sn)';
+  }
+
+  @override
+  String get changeNumber => 'Numarayı değiştir';
+
+  @override
+  String get changeEmail => 'E-postayı değiştir';
+
+  @override
+  String linkSentTo(Object email) {
+    return '$email adresine bir giriş bağlantısı gönderdik.';
+  }
+
+  @override
+  String get linkInstructions =>
+      'E-postayı bu telefonda aç ve bağlantıya dokun: uygulama açılır ve giriş yapılır. Birkaç dakikada gelmezse gereksiz (spam) klasörüne bak.';
+
+  @override
+  String get pasteLink => 'Kopyaladığım bağlantıyı kullan';
+
+  @override
+  String get pasteLinkHelp =>
+      'Bağlantı uygulama yerine tarayıcıda açılırsa bağlantıyı kopyala, sonra bu düğmeye dokun.';
+
+  @override
+  String get linkEmailQuestion =>
+      'Bu giriş bağlantısı hangi e-posta adresine gönderilmişti?';
+
+  @override
+  String get demoFillCode => 'Demo: kodu doldur';
+
+  @override
+  String get demoOpenLink => 'Demo: e-postadaki bağlantıyı aç';
+
+  @override
+  String get errorInvalidIdentifier =>
+      'Geçerli bir telefon numarası (0532 123 45 67) ya da e-posta yaz.';
+
+  @override
+  String get errorInvalidEmail => 'E-posta adresi geçersiz.';
+
+  @override
+  String get errorCodeExpired => 'Kodun süresi doldu. Yeni kod iste.';
+
+  @override
+  String get errorLinkInvalid =>
+      'Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bağlantı iste.';
+
+  @override
+  String get errorLinkEmailMismatch =>
+      'Bu bağlantı başka bir e-posta adresine gönderilmiş.';
+
+  @override
+  String get errorPhoneUnavailable =>
+      'Telefonla giriş şu an kullanılamıyor. E-postanla dene.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Çok fazla deneme oldu. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get clipboardNoLink =>
+      'Panoda giriş bağlantısı yok. Önce e-postadaki bağlantıyı kopyala.';
 }

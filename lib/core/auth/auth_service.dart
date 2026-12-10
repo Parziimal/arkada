@@ -18,22 +18,13 @@ class AuthUser {
   final bool emailVerified;
 }
 
-/// Kayıtta istenen en kısa şifre. Firebase konsolundaki şifre politikası da
-/// aynı ayarlanmalı (BLOCKERS §7); istemci kontrolü tek başına yetmez.
-const minPasswordLength = 8;
-
-/// Kayıt için şifre yeterince güçlü mü: en az [minPasswordLength] karakter,
-/// en az bir harf ve bir rakam.
-bool isStrongEnoughPassword(String p) =>
-    p.length >= minPasswordLength &&
-    RegExp(r'[0-9]').hasMatch(p) &&
-    RegExp(r'\p{L}', unicode: true).hasMatch(p);
-
 class AuthFailure implements Exception {
   AuthFailure(this.code, [this.message]);
 
-  /// `invalid-credentials`, `email-in-use`, `weak-password`, `invalid-code`,
-  /// `invalid-phone`, `requires-recent-login`, `unknown` ...
+  /// `invalid-credentials`, `invalid-code`, `code-expired`, `invalid-phone`,
+  /// `invalid-email`, `link-invalid`, `link-email-mismatch`,
+  /// `phone-unavailable`, `too-many-requests`, `requires-recent-login`,
+  /// `unknown` ...
   final String code;
   final String? message;
 
@@ -60,22 +51,35 @@ abstract class AuthService {
 
   AuthUser? get currentUser;
 
+  /// Şifreyle giriş: YALNIZ demo/emulator tohum hesapları için ("Demo"
+  /// çipleri). Gerçek kullanıcıların şifresi yok; telefon kodu ya da e-posta
+  /// bağlantısıyla girerler (D47).
   Future<AuthUser> signInWithEmail(String email, String password);
 
-  Future<AuthUser> registerWithEmail(String email, String password);
-
   /// SMS kodu gönderir. Android'de otomatik doğrulama olursa doğrudan
-  /// [onAutoVerified] çağrılır.
+  /// [onAutoVerified] çağrılır. [phone] E.164 biçiminde (`+905…`).
   Future<PhoneVerification> startPhoneSignIn(
     String phone, {
     void Function(AuthUser user)? onAutoVerified,
   });
 
-  Future<void> signOut();
+  /// E-postaya tek kullanımlık giriş bağlantısı gönderir (şifresiz giriş).
+  /// Hesap yoksa bağlantıyla girildiğinde oluşur; "bu e-posta kayıtlı mı"
+  /// bilgisi dışarı sızmaz.
+  Future<void> sendSignInLink(String email);
 
-  /// Şifre sıfırlama bağlantısı gönderir. Hesap yoksa da hata vermez:
-  /// "bu e-posta kayıtlı mı" sorusu dışarıdan yanıtlanamasın.
-  Future<void> sendPasswordReset(String email);
+  /// [link] bir e-posta giriş bağlantısı mı?
+  bool isSignInLink(String link);
+
+  /// E-postadaki bağlantıyla giriş. [email], bağlantının gönderildiği adres
+  /// olmalı (başkasının bağlantıyı yakalayıp kullanmasına karşı).
+  Future<AuthUser> signInWithLink(String email, String link);
+
+  /// Demo ve emulator modunda "gelen kutusu": son gönderilen giriş
+  /// bağlantısı (e-posta) ya da SMS kodu (telefon). Gerçek Firebase'de null.
+  Future<String?> demoInbox(String emailOrPhone);
+
+  Future<void> signOut();
 
   /// Doğrulama e-postası gönderir (sadece e-postayla girişte anlamlı).
   Future<void> sendEmailVerification();

@@ -10,7 +10,7 @@ Flutter (Android + iOS) uygulaması. İlk sürüm: yakın çevreyle test edilece
 │  UI (screens/, widgets/)  ── Riverpod provider'ları ──  Servisler/Repolar   │
 │                                                                             │
 │  features/                                                                  │
-│    auth/        giriş, kayıt (e-posta/şifre, telefon)                       │
+│    auth/        şifresiz giriş (SMS kodu, e-posta bağlantısı)               │
 │    map/         ana harita, avatarlar, 2D/3D modlar, arkadaş kartı          │
 │    friends/     arkadaş listesi, istek gönder/kabul/ret                      │
 │    sharing/     konum paylaşımı, hayalet mod, "konumumu kimler görüyor"     │

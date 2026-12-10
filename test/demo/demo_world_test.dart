@@ -78,28 +78,38 @@ void main() {
     expect(haversineMeters(p, ankara), lessThan(3000));
   });
 
-  test('mock auth: seed hesabıyla giriş, kayıt, telefon kodu', () async {
+  test('mock auth: seed hesabı, e-posta bağlantısı, telefon kodu', () async {
     final auth = MockAuthService();
     DemoWorld(FakeFirebaseFirestore(), seed).registerAccounts(auth);
     final u = await auth.signInWithEmail('ayse@arkada.app', seed.password);
     expect(u.uid, 'u_ayse');
     await expectLater(auth.signInWithEmail('ayse@arkada.app', 'yanlis'), throwsA(anything));
+
+    // Şifresiz: bağlantıyla yeni hesap (D47).
+    await auth.sendSignInLink('Yeni@X.com');
+    final link = (await auth.demoInbox('yeni@x.com'))!;
+    expect(auth.isSignInLink(link), isTrue);
     await expectLater(
-      auth.registerWithEmail('yeni@x.com', '123456'),
-      throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'weak-password')),
+      auth.signInWithLink('baska@x.com', link),
+      throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'link-email-mismatch')),
     );
-    final n = await auth.registerWithEmail('yeni@x.com', 'gizli123');
+    final n = await auth.signInWithLink('yeni@x.com', link);
     expect(n.uid, startsWith('local-'));
+    expect(n.emailVerified, isTrue);
+    // Bağlantı tek kullanımlık.
+    await expectLater(
+      auth.signInWithLink('yeni@x.com', link),
+      throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'link-invalid')),
+    );
+    // Aynı adrese yeni bağlantı → aynı hesap.
+    await auth.sendSignInLink('yeni@x.com');
+    final again = await auth.signInWithLink('yeni@x.com', (await auth.demoInbox('yeni@x.com'))!);
+    expect(again.uid, n.uid);
+    // Şifresiz hesap şifreyle açılamaz.
+    await expectLater(auth.signInWithEmail('yeni@x.com', ''), throwsA(anything));
+
     final v = await auth.startPhoneSignIn('+905550000002');
     await expectLater(v.confirm('000000'), throwsA(anything));
     expect((await v.confirm(MockAuthService.demoSmsCode)).uid, 'u_mehmet');
-  });
-
-  test('şifre kuralı: en az 8 karakter, harf ve rakam', () {
-    expect(isStrongEnoughPassword('demo1234'), isTrue);
-    expect(isStrongEnoughPassword('şifre2026'), isTrue);
-    expect(isStrongEnoughPassword('abc123'), isFalse);
-    expect(isStrongEnoughPassword('12345678'), isFalse);
-    expect(isStrongEnoughPassword('abcdefgh'), isFalse);
   });
 }

@@ -399,6 +399,9 @@ onay → silme → çıkış.
 
 
 ### D41 — Şifremi unuttum; alan sınırları ekranda da var
+> Şifreyle kayıt ve "Şifremi unuttum" D47 ile kaldırıldı (şifresiz giriş). Alan sınırları ve
+> hata yerleşimi geçerli.
+
 - Giriş ekranında e-posta sekmesinde "Şifremi unuttum" var. Firebase `sendPasswordResetEmail`
   kullanılıyor. Hesap yoksa (`user-not-found`) de aynı "bir hesap varsa bağlantı gönderildi"
   mesajı gösteriliyor, böylece ekran "bu e-posta kayıtlı mı" sorusunu yanıtlamıyor (D37 ile
@@ -544,3 +547,72 @@ onay → silme → çıkış.
   - Sonraki bölümden önce sistemin ayağa kalkması bekleniyor.
 - Eşitleme sırası her harita katmanı nesnesine (her stil yüklemesine) ayrı. Eski haritada yanıtı
   gelmeyen bir çağrı, yeni haritanın eşitlemesini kilitleyemez.
+
+### D47 — Şifresiz giriş: telefona SMS kodu, e-postaya giriş bağlantısı
+- **İstek:** kullanıcı adı/şifre yok. Kullanıcı telefon numarasını ya da e-postasını yazıyor,
+  doğrulama gidiyor, onunla giriyor. "Şifremi unuttum" derdi kalmıyor. Hesap yoksa ilk girişte
+  açılıyor (ayrı "kayıt ol" ekranı yok).
+- **Tek alan:** `LoginIdentifier.parse` (`lib/core/auth/login_identifier.dart`) girdinin e-posta mı
+  telefon mu olduğuna karar veriyor.
+  - Türkiye biçimleri (`0532…`, `532…`, `90532…`, `0090…`, `+90…`, boşluklu/tireli) `+90XXXXXXXXXX`
+    biçimine çevriliyor.
+  - Başka ülke numarası `+` ile yazılırsa (8–15 hane) olduğu gibi kabul ediliyor.
+  - E-posta küçük harfe çevriliyor. 25 birim testi var.
+- **Telefon → SMS kodu (Firebase Phone Auth).**
+  - Firebase SMS'i yalnız **Blaze** (kullandıkça öde) planında gönderiyor. Türkiye için yaklaşık
+    **0,03 $/SMS**. Spark'ta konsoldaki test numaraları SMS göndermeden çalışıyor.
+  - Plan yükseltilmemişse Firebase'in hatası (`billing-not-enabled`, `operation-not-allowed`,
+    `quota-exceeded`) "SMS ile giriş şu an açık değil, e-postanı dene" mesajına çevriliyor.
+  - SMS pompalama dolandırıcılığına karşı: konsolda SMS bölge politikası yalnız +90, bütçe
+    uyarısı (README §5, GELISTIRME_PLANI §2.3).
+  - Kod 6 haneye ulaşınca kendiliğinden onaylanıyor. Yeniden gönderme 60 sn bekletiyor.
+- **E-posta → tek kullanımlık giriş bağlantısı (Firebase "Email link").**
+  - Firebase ücretsiz planda e-postaya **kod** gönderemiyor, yalnız bağlantı gönderebiliyor. Kod
+    göndermek kendi e-posta servisimizi ve Cloud Functions'ı (Blaze) gerektirirdi. Bağlantı Spark'ta
+    ücretsiz, bu yüzden seçildi.
+  - Bağlantı, projenin Hosting alan adına (`<proje>.firebaseapp.com/__/auth/links…`) gidiyor.
+    Firebase Dynamic Links Ağustos 2025'te kapandığı için yol bu.
+  - Android'de bu adres uygulamayı açıyor:
+    - Manifestte `https` + `<proje>.firebaseapp.com` / `<proje>.web.app` + `/__/auth/` için
+      `autoVerify` intent filtresi var.
+    - Alan adları derleme sırasında `--dart-define`'dan geliyor (`build.gradle.kts`).
+    - Doğrulama için Hosting'de `.well-known/assetlinks.json` gerekiyor. `build-site.mjs`,
+      `.env`'deki `ANDROID_CERT_SHA256` doluysa bu dosyayı üretiyor.
+  - `app_links` paketi hem soğuk açılıştaki hem çalışırken gelen bağlantıyı dinliyor.
+    Flutter'ın kendi derin bağlantı yönlendirmesi kapatıldı (Android meta-data, iOS Info.plist).
+  - Bağlantı başka cihazda/tarayıcıda açılırsa (iOS'ta Universal Links henüz yok, assetlinks
+    yoksa Android'de de) yedek yol var:
+    - `giris.html` sayfası "bu bağlantıyı kopyala, uygulamada *Bağlantıyı yapıştır*'a bas" diyor.
+    - Uygulama panodan okuyup girişi tamamlıyor.
+  - E-posta adresi bağlantı istenirken cihazda (SharedPreferences `signInEmail`) tutuluyor.
+    Bağlantı başka cihazda açılırsa veya uygulama silinip kurulduysa e-posta yeniden soruluyor:
+    Firebase'in önerdiği, bağlantıyı yakalayan birinin başka adrese giriş yapmasını önleyen kontrol.
+    Uymazsa `link-email-mismatch`.
+  - Sarmalanmış bağlantılar (`…/__/auth/links?link=…`, `deep_link_id`) açılıyor. Oturum zaten
+    açıksa gelen bağlantı yok sayılıyor. Kullanılmış/süresi geçmiş bağlantı "geçersiz" diyor.
+- **Mock ve emülatör:**
+  - Gerçek SMS/e-posta yok. Kod/bağlantı ekranında **Demo: kodu doldur / bağlantıyı aç** düğmesi var
+    (yalnız `mock` ve `emulator` modunda).
+  - Mock'ta SMS kodu her zaman `123456`. Bağlantılar tek kullanımlık.
+  - Emülatörde düğme, Auth emülatörünün REST ucundan (`/emulator/v1/projects/<id>/oobCodes` ve
+    `verificationCodes`) gerçek kodu/bağlantıyı çekiyor. Bu sayede CI'daki Firebase emülatör E2E
+    testi gerçek Firebase akışını (gönder → bağlantı → giriş → yeni hesap → rıza) baştan sona
+    deniyor.
+  - Demo hesap çipleri hâlâ arka planda `demo1234` şifresiyle giriyor (yalnız tohum hesaplar için).
+    Kullanıcıya şifre gösterilmiyor ve sorulmuyor.
+- **Kaldırılanlar:** şifreyle kayıt, şifre kuralı (`isStrongEnoughPassword`) ve "Şifremi unuttum"
+  (D41). `signInWithEmail` yalnız demo/tohum hesaplar için duruyor.
+- **Gizlilik:** politika metinleri güncellendi. Şifre tutulmuyor. Numara/adres doğrulama için
+  Google'a, SMS için operatörlere gidiyor.
+- **Testler:**
+  - 25 tanımlayıcı birim testi ve 9 giriş ekranı widget testi:
+    - yanlış kod, numarayı değiştirme;
+    - bağlantıyla yeni hesap → rıza ekranı;
+    - soğuk açılışta e-posta sorma;
+    - panodan yapıştırma, kullanılmış bağlantı, yeniden gönderme bekleme süresi.
+  - E2E'de yeni bölüm (mock + Firebase emülatör): e-posta yaz → bağlantı gönderildi → demo gelen
+    kutusu → yeni hesap → rıza ekranı → reddet → giriş ekranı.
+- **Sonraki adımlar (GELISTIRME_PLANI §2.3):**
+  - iOS Universal Links (`apple-app-site-association` + Associated Domains);
+  - Google ile giriş (+ App Store kuralı gereği Apple ile giriş);
+  - hesaba ikinci yöntem bağlama (telefon + e-posta).

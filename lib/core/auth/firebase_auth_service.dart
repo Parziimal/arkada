@@ -1,14 +1,38 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
 
 import 'auth_service.dart';
 
 class FirebaseAuthService implements AuthService {
-  FirebaseAuthService(this._auth, {this.isEmulator = false});
+  FirebaseAuthService(
+    this._auth, {
+    this.isEmulator = false,
+    this.emulatorHost = '',
+    this.projectId = '',
+    this.authDomain = '',
+    this.androidPackageName = 'com.arkadatakip.app',
+    this.iosBundleId = '',
+    http.Client? client,
+  }) : _http = client ?? http.Client();
 
   final FirebaseAuth _auth;
   final bool isEmulator;
+
+  /// Emulator modunda Auth emülatörünün adresi ("gelen kutusu" için).
+  final String emulatorHost;
+  final String projectId;
+
+  /// Giriş bağlantısının döneceği alan adı. Boşsa projenin varsayılan
+  /// Hosting alanı (`<proje>.firebaseapp.com`): Firebase'in yetkili alan
+  /// listesinde hazır bulunur, uygulama da bu alanın bağlantılarını açar
+  /// (AndroidManifest, D47).
+  final String authDomain;
+  final String androidPackageName;
+  final String iosBundleId;
+  final http.Client _http;
 
   AuthUser? _map(User? u) => u == null
       ? null
@@ -35,22 +59,6 @@ class FirebaseAuthService implements AuthService {
         email: email.trim(),
         password: password,
       );
-      return _map(c.user)!;
-    } on FirebaseAuthException catch (e) {
-      throw _convert(e);
-    }
-  }
-
-  @override
-  Future<AuthUser> registerWithEmail(String email, String password) async {
-    if (!isStrongEnoughPassword(password)) throw AuthFailure('weak-password');
-    try {
-      final c = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-      // Doğrulanana kadar arkadaşlar bu e-postayla bulamaz (D37).
-      unawaited(c.user?.sendEmailVerification().catchError((Object _) {}));
       return _map(c.user)!;
     } on FirebaseAuthException catch (e) {
       throw _convert(e);
@@ -89,9 +97,7 @@ class FirebaseAuthService implements AuthService {
               throw _convert(e);
             }
           },
-          hint: isEmulator
-              ? 'Emulator: kod Emulator UI > Authentication sayfasında / terminal logunda'
-              : null,
+          hint: isEmulator ? 'Emulator: Emulator UI > Authentication > kodlar' : null,
         ));
       },
       codeAutoRetrievalTimeout: (_) {},
@@ -102,15 +108,69 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  /// Bağlantı açılınca dönülecek adres (Firebase'in yetkili alanlarında olmalı).
+  String get continueUrl {
+    final host = authDomain.isNotEmpty ? authDomain : '$projectId.firebaseapp.com';
+    return 'https://$host/giris';
+  }
+
   @override
-  Future<void> sendPasswordReset(String email) async {
+  Future<void> sendSignInLink(String email) async {
     try {
-      await _auth.sendPasswordResetEmail(email: email.trim());
+      await _auth.sendSignInLinkToEmail(
+        email: email.trim(),
+        actionCodeSettings: ActionCodeSettings(
+          url: continueUrl,
+          handleCodeInApp: true,
+          androidPackageName: androidPackageName,
+          iOSBundleId: iosBundleId.isEmpty ? null : iosBundleId,
+        ),
+      );
     } on FirebaseAuthException catch (e) {
-      // Hesap yok bilgisini sızdırma (e-posta numaralandırma koruması).
-      if (e.code == 'user-not-found') return;
       throw _convert(e);
     }
+  }
+
+  @override
+  bool isSignInLink(String link) => _auth.isSignInWithEmailLink(link);
+
+  @override
+  Future<AuthUser> signInWithLink(String email, String link) async {
+    try {
+      final c = await _auth.signInWithEmailLink(email: email.trim(), emailLink: link);
+      return _map(c.user)!;
+    } on FirebaseAuthException catch (e) {
+      // Bağlantı başka bir adrese gönderilmişse Firebase "invalid-email" der.
+      if (e.code == 'invalid-email') throw AuthFailure('link-email-mismatch', e.message);
+      throw _convert(e);
+    }
+  }
+
+  /// Emulator: Auth emülatörü e-posta/SMS göndermez, son bağlantıyı ve kodu
+  /// kendi REST ucunda tutar. Gerçek Firebase'de gelen kutusu yok (null).
+  @override
+  Future<String?> demoInbox(String emailOrPhone) async {
+    if (!isEmulator || emulatorHost.isEmpty || projectId.isEmpty) return null;
+    final isEmail = emailOrPhone.contains('@');
+    final what = isEmail ? 'oobCodes' : 'verificationCodes';
+    try {
+      final r = await _http
+          .get(Uri.parse('http://$emulatorHost:9099/emulator/v1/projects/$projectId/$what'))
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode != 200) return null;
+      final list = (jsonDecode(r.body) as Map<String, dynamic>)[what] as List? ?? const [];
+      for (final x in list.reversed.whereType<Map<String, dynamic>>()) {
+        if (isEmail) {
+          if (x['requestType'] == 'EMAIL_SIGNIN' &&
+              '${x['email']}'.toLowerCase() == emailOrPhone.toLowerCase()) {
+            return x['oobLink'] as String?;
+          }
+        } else if (x['phoneNumber'] == emailOrPhone) {
+          return x['code'] as String?;
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   @override
@@ -154,13 +214,20 @@ class FirebaseAuthService implements AuthService {
         switch (e.code) {
           'wrong-password' ||
           'user-not-found' ||
-          'invalid-credential' ||
-          'invalid-email' =>
+          'invalid-credential' =>
             'invalid-credentials',
-          'email-already-in-use' => 'email-in-use',
-          'weak-password' => 'weak-password',
+          'invalid-email' => 'invalid-email',
           'invalid-verification-code' => 'invalid-code',
+          'session-expired' || 'code-expired' => 'code-expired',
           'invalid-phone-number' => 'invalid-phone',
+          'invalid-action-code' || 'expired-action-code' => 'link-invalid',
+          // Spark planında SMS gönderilemez (Blaze gerekir) ya da sağlayıcı
+          // kapalı: e-postayla girişe yönlendir.
+          'billing-not-enabled' ||
+          'operation-not-allowed' ||
+          'quota-exceeded' =>
+            'phone-unavailable',
+          'too-many-requests' => 'too-many-requests',
           'requires-recent-login' => 'requires-recent-login',
           _ => 'unknown',
         },

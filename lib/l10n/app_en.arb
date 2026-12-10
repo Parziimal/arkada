@@ -1,30 +1,13 @@
 {
   "@@locale": "en",
   "appTitle": "Arkada",
-  "signIn": "Sign in",
-  "signUp": "Sign up",
   "email": "Email",
-  "password": "Password",
-  "phone": "Phone number",
   "smsCode": "SMS code",
-  "sendCode": "Send code",
   "verify": "Verify",
-  "noAccount": "Don't have an account? Sign up",
-  "haveAccount": "Already have an account? Sign in",
-  "tabEmail": "Email",
-  "tabPhone": "Phone",
   "demoAccounts": "Demo accounts (tap to sign in)",
-  "demoPassword": "Demo password: {password}",
-  "@demoPassword": {
-    "placeholders": {
-      "password": {}
-    }
-  },
-  "errorInvalidCredentials": "Email or password is wrong.",
-  "errorEmailInUse": "This email is already registered.",
-  "errorWeakPassword": "Password must be at least 8 characters and contain a letter and a digit.",
+  "errorInvalidCredentials": "Couldn't sign in to the demo account.",
   "errorInvalidCode": "The code is wrong.",
-  "errorInvalidPhone": "Invalid phone number. Use +90 5xx xxx xx xx",
+  "errorInvalidPhone": "Invalid phone number.",
   "errorUnknown": "Something went wrong: {message}",
   "@errorUnknown": {
     "placeholders": {
@@ -239,14 +222,6 @@
   "stillNotVerified": "Not verified yet. Tap the link in the email first.",
   "searchPrivacyNote": "Only people who know your exact email or phone number can find you.",
   "noConnection": "no internet connection",
-  "forgotPassword": "Forgot password?",
-  "resetSent": "If an account exists for {email}, a password reset link has been sent.",
-  "@resetSent": {
-    "placeholders": {
-      "email": {}
-    }
-  },
-  "enterEmailFirst": "Enter your email address first.",
   "consentTitle": "Before you start",
   "consentIntro": "Arkada shares your location only with friends you choose. In short:",
   "consentLocation": "While sharing is on, your friends see your latest location. No location history is kept.",
@@ -292,5 +267,46 @@
   "blockedUsers": "Blocked people",
   "noBlockedUsers": "You haven't blocked anyone.",
   "unblock": "Unblock",
-  "blockedLabel": "Blocked"
+  "blockedLabel": "Blocked",
+  "signInIntro": "Enter your phone number or email. No password: we text you a code or email you a sign-in link.",
+  "phoneOrEmail": "Phone number or email",
+  "phoneOrEmailHint": "0532 123 45 67 or name@example.com",
+  "continueAction": "Continue",
+  "newAccountNote": "No account yet? One is created when you first sign in.",
+  "codeSentTo": "We sent a 6-digit code to {phone}.",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "resendCode": "Resend code",
+  "resendLink": "Resend link",
+  "resendIn": "Resend ({seconds}s)",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "changeNumber": "Change number",
+  "changeEmail": "Change email",
+  "linkSentTo": "We emailed a sign-in link to {email}.",
+  "@linkSentTo": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "linkInstructions": "Open the email on this phone and tap the link: the app opens and signs you in. If it doesn't arrive within a few minutes, check your spam folder.",
+  "pasteLink": "Use the link I copied",
+  "pasteLinkHelp": "If the link opens in the browser instead of the app, copy it and tap this button.",
+  "linkEmailQuestion": "Which email address was this sign-in link sent to?",
+  "demoFillCode": "Demo: fill in the code",
+  "demoOpenLink": "Demo: open the link from the email",
+  "errorInvalidIdentifier": "Enter a valid phone number (0532 123 45 67) or email.",
+  "errorInvalidEmail": "Invalid email address.",
+  "errorCodeExpired": "The code has expired. Request a new one.",
+  "errorLinkInvalid": "This link is invalid or has expired. Request a new one.",
+  "errorLinkEmailMismatch": "This link was sent to a different email address.",
+  "errorPhoneUnavailable": "Phone sign-in is unavailable right now. Try your email.",
+  "errorTooManyRequests": "Too many attempts. Wait a bit and try again.",
+  "clipboardNoLink": "No sign-in link on the clipboard. Copy the link from the email first."
 }

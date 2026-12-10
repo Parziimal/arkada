@@ -568,6 +568,58 @@ void main() {
       );
       await checkpoint(tester, '01_login');
       reportCoord(tester, 'demo', demoChip);
+
+      // ------------------------------------------- şifresiz giriş (D47)
+      // E-postaya bağlantı → (demo/emulator gelen kutusu) bağlantıyı aç →
+      // yeni hesap → açık rıza → reddet = çıkış → giriş ekranına dönüş.
+      // Firebase emulator kolunda gerçek Firebase Auth e-posta bağlantısı akışı.
+      final linkEmail = 'e2e-${DateTime.now().millisecondsSinceEpoch}@arkada.test';
+      await tester.enterText(find.byKey(const Key('login-id')), linkEmail);
+      await tester.tap(find.byKey(const Key('login-continue')));
+      checks.check(
+        'şifresiz giriş: e-postaya giriş bağlantısı gönderildi',
+        await waitUntil(
+          tester,
+          () => find.byKey(const Key('link-sent')).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 30),
+        ),
+        find.byKey(const Key('login-error')).evaluate().isEmpty
+            ? ''
+            : (tester.widget<Text>(find.descendant(
+                of: find.byKey(const Key('login-error')),
+                matching: find.byType(Text),
+              )).data ?? ''),
+      );
+      await checkpoint(tester, '01a_link_sent');
+      final inbox = find.byKey(const Key('demo-inbox'));
+      if (inbox.evaluate().isNotEmpty) {
+        await tester.ensureVisible(inbox);
+        await tester.tap(inbox);
+        await pumpFor(tester, const Duration(seconds: 1));
+      }
+      checks.check(
+        'şifresiz giriş: bağlantıyla yeni hesap açıldı → önce açık rıza',
+        await waitUntil(
+          tester,
+          () => find.byType(ConsentScreen).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 30),
+        ),
+      );
+      final decline = find.byKey(const Key('consent-decline'));
+      if (decline.evaluate().isNotEmpty) {
+        await tester.ensureVisible(decline);
+        await tester.tap(decline);
+        await pumpFor(tester, const Duration(seconds: 1));
+      }
+      checks.check(
+        'rızayı reddetmek oturumu kapatır → giriş ekranı',
+        await waitUntil(
+          tester,
+          () => demoChip.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 30),
+        ),
+      );
+
       await tester.scrollUntilVisible(
         demoChip,
         200,

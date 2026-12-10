@@ -12,64 +12,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Arkada';
 
   @override
-  String get signIn => 'Sign in';
-
-  @override
-  String get signUp => 'Sign up';
-
-  @override
   String get email => 'Email';
-
-  @override
-  String get password => 'Password';
-
-  @override
-  String get phone => 'Phone number';
 
   @override
   String get smsCode => 'SMS code';
 
   @override
-  String get sendCode => 'Send code';
-
-  @override
   String get verify => 'Verify';
-
-  @override
-  String get noAccount => 'Don\'t have an account? Sign up';
-
-  @override
-  String get haveAccount => 'Already have an account? Sign in';
-
-  @override
-  String get tabEmail => 'Email';
-
-  @override
-  String get tabPhone => 'Phone';
 
   @override
   String get demoAccounts => 'Demo accounts (tap to sign in)';
 
   @override
-  String demoPassword(Object password) {
-    return 'Demo password: $password';
-  }
-
-  @override
-  String get errorInvalidCredentials => 'Email or password is wrong.';
-
-  @override
-  String get errorEmailInUse => 'This email is already registered.';
-
-  @override
-  String get errorWeakPassword =>
-      'Password must be at least 8 characters and contain a letter and a digit.';
+  String get errorInvalidCredentials =>
+      'Couldn\'t sign in to the demo account.';
 
   @override
   String get errorInvalidCode => 'The code is wrong.';
 
   @override
-  String get errorInvalidPhone => 'Invalid phone number. Use +90 5xx xxx xx xx';
+  String get errorInvalidPhone => 'Invalid phone number.';
 
   @override
   String errorUnknown(Object message) {
@@ -514,17 +476,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noConnection => 'no internet connection';
 
   @override
-  String get forgotPassword => 'Forgot password?';
-
-  @override
-  String resetSent(Object email) {
-    return 'If an account exists for $email, a password reset link has been sent.';
-  }
-
-  @override
-  String get enterEmailFirst => 'Enter your email address first.';
-
-  @override
   String get consentTitle => 'Before you start';
 
   @override
@@ -630,4 +581,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockedLabel => 'Blocked';
+
+  @override
+  String get signInIntro =>
+      'Enter your phone number or email. No password: we text you a code or email you a sign-in link.';
+
+  @override
+  String get phoneOrEmail => 'Phone number or email';
+
+  @override
+  String get phoneOrEmailHint => '0532 123 45 67 or name@example.com';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get newAccountNote =>
+      'No account yet? One is created when you first sign in.';
+
+  @override
+  String codeSentTo(Object phone) {
+    return 'We sent a 6-digit code to $phone.';
+  }
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get resendLink => 'Resend link';
+
+  @override
+  String resendIn(Object seconds) {
+    return 'Resend (${seconds}s)';
+  }
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String linkSentTo(Object email) {
+    return 'We emailed a sign-in link to $email.';
+  }
+
+  @override
+  String get linkInstructions =>
+      'Open the email on this phone and tap the link: the app opens and signs you in. If it doesn\'t arrive within a few minutes, check your spam folder.';
+
+  @override
+  String get pasteLink => 'Use the link I copied';
+
+  @override
+  String get pasteLinkHelp =>
+      'If the link opens in the browser instead of the app, copy it and tap this button.';
+
+  @override
+  String get linkEmailQuestion =>
+      'Which email address was this sign-in link sent to?';
+
+  @override
+  String get demoFillCode => 'Demo: fill in the code';
+
+  @override
+  String get demoOpenLink => 'Demo: open the link from the email';
+
+  @override
+  String get errorInvalidIdentifier =>
+      'Enter a valid phone number (0532 123 45 67) or email.';
+
+  @override
+  String get errorInvalidEmail => 'Invalid email address.';
+
+  @override
+  String get errorCodeExpired => 'The code has expired. Request a new one.';
+
+  @override
+  String get errorLinkInvalid =>
+      'This link is invalid or has expired. Request a new one.';
+
+  @override
+  String get errorLinkEmailMismatch =>
+      'This link was sent to a different email address.';
+
+  @override
+  String get errorPhoneUnavailable =>
+      'Phone sign-in is unavailable right now. Try your email.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many attempts. Wait a bit and try again.';
+
+  @override
+  String get clipboardNoLink =>
+      'No sign-in link on the clipboard. Copy the link from the email first.';
 }

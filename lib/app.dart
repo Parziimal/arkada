@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/repositories/consent_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/profile_setup_screen.dart';
+import 'features/auth/sign_in_flow.dart';
 import 'features/legal/consent_screen.dart';
 import 'features/map/home_map_screen.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -95,6 +96,8 @@ class AuthGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authStateProvider);
+    // E-postadaki giriş bağlantısı uygulamayı açtığında yakala (D47).
+    ref.watch(incomingLinkHandlerProvider);
     // Oturum kapalıyken de dinlenir: yeniden girişte duraklatılmış sağlayıcı
     // build sırasında uyanıp hata vermez. Hesap değişince (uid) yeniden
     // yüklenirken önceki kişinin rızası/profili bir kare bile kullanılmaz:

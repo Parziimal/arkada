@@ -119,14 +119,16 @@ Bu, anahtar çalınsa bile başka uygulamadan ya da başka API'ye kullanılması
 ### 2.3 Kimlik doğrulama sertleştirmesi: P0/P1
 | İş | Öncelik | Not |
 |---|---|---|
-| E-posta doğrulaması | ✅ | Doğrulanmadan e-postayla bulunamaz (D37) |
-| Şifre politikası | ✅ / P0 · 🧑 | Uygulama kayıtta en az 8 karakter + harf + rakam istiyor (D41). Kalan: konsol → Authentication → Settings → Password policy'yi aynı ayarla (sunucu tarafı). |
+| E-posta doğrulaması | ✅ | Doğrulanmadan e-postayla bulunamaz (D37). E-posta bağlantısıyla girenin adresi kendiliğinden doğrulanmış sayılır (D47). |
+| Şifre politikası | ✅ (gereksiz) | Şifre yok: giriş SMS kodu ya da e-posta bağlantısıyla (D47). Konsolda yalnız demo/tohum hesapları için e-posta/şifre sağlayıcısı açık kalabilir; gerçek projede kapatılabilir. |
 | E-posta numaralandırma koruması | P0 · 🧑 | Açık kalsın (yeni projelerde varsayılan): "bu e-posta kayıtlı mı" sorusu dışarıdan yanıtlanamaz. |
 | **SMS pompalama (toll fraud) koruması** | P0 · S · 🧑 ☁️ | Telefon girişi açılırsa: Authentication → Settings → **SMS region policy** → yalnız Türkiye (+90) ve gerçekten gereken ülkeler. Saldırganlar pahalı ülkelere SMS gönderterek fatura şişirir. Blaze'de **bütçe uyarısı** şart. |
-| Şifre sıfırlama ekranı | ✅ | Giriş ekranında "Şifremi unuttum" (D41). Hesap olsun olmasın aynı mesaj. |
-| Hassas işlemde yeniden giriş | ✅ / P1 | Hesap silmede var (D38). E-posta/şifre değişikliğine de eklenecek. |
-| Oturum iptali | P2 · S ☁️ | Şifre değişince diğer cihazlardaki oturumları kapat (`revokeRefreshTokens`, Admin SDK). |
-| Google / Apple ile giriş | P2 · M | Google girişi eklenirse App Store kuralı gereği **Apple ile giriş** de eklenmeli. |
+| Şifresiz giriş | ✅ | Telefona SMS kodu (Blaze, ~0,03 $/SMS) ya da e-postaya tek kullanımlık bağlantı (Spark, ücretsiz). Hesap ilk girişte açılıyor; "Şifremi unuttum" kaldırıldı (D47). |
+| iOS Universal Links | P1 · S · 🧑 | E-posta bağlantısı iOS'ta bugün tarayıcıda açılıyor; kullanıcı "Bağlantıyı yapıştır" ile tamamlıyor. `apple-app-site-association` (Hosting) + Associated Domains (Xcode, Apple Team ID) ile doğrudan uygulamada açılır. |
+| Android bağlantı doğrulaması | P1 · S · 🧑 | `.env`'e yayın anahtarının SHA-256'sını `ANDROID_CERT_SHA256` olarak yaz → `npm run deploy:hosting`. Yoksa bağlantı tarayıcıda açılır, yapıştırma yolu çalışır. |
+| Hassas işlemde yeniden giriş | ✅ / P1 | Hesap silmede var (D38): "çıkış yap, tekrar gir" istiyor; şifresiz girişte bu yeni bir SMS kodu/bağlantı demek, yani şifresiz hesaplarda da çalışıyor (D47). Kalan: çıkmadan, aynı ekranda yeni kod isteyen akış; numara/e-posta değiştirmeye de eklenecek. |
+| Oturum iptali | P2 · S ☁️ | Numara/e-posta değişince veya "tüm cihazlardan çık" denince diğer cihazlardaki oturumları kapat (`revokeRefreshTokens`, Admin SDK). |
+| Google / Apple ile giriş | P2 · M | Şifresiz girişe tek dokunuşla ek. Google girişi eklenirse App Store kuralı gereği **Apple ile giriş** de eklenmeli. Aynı kişinin telefon + e-posta yöntemlerini tek hesaba bağlamak (`linkWithCredential`) da burada. |
 | İki adımlı doğrulama (MFA) | P3 · M ☁️ | Identity Platform'a yükseltme gerekir. Konum uygulaması için iyi bir isteğe bağlı seçenek. |
 
 ### 2.4 Kötüye kullanımı sınırlama ve engelleme: P1 · M (engelleme + şikâyet ✅ D43; hız sınırı kaldı)
@@ -726,7 +728,7 @@ Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
 ## 9. Test ve kalite
 
 **Bugün:**
-- 66 Dart birim/ekran testi, 44 kural testi.
+- 97 Dart birim/ekran testi, 44 kural testi.
 - Android emülatöründe iki modda uçtan uca test (piksel kontrollü).
 - İzin akışı testi, release APK duman testi.
 - İsteğe bağlı iOS simülatör işi.

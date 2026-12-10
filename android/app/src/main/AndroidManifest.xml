@@ -42,6 +42,21 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Şifresiz giriş (D47): e-postadaki giriş bağlantısı uygulamayı açar.
+                 Alan adı derlemede .env'deki Firebase projesinden gelir
+                 (build.gradle.kts). Tarayıcı yerine doğrudan açılması için
+                 Hosting'de /.well-known/assetlinks.json gerekir (README). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${authLinkHost}" />
+                <data android:host="${authLinkHost2}" />
+                <data android:pathPrefix="/__/auth/" />
+            </intent-filter>
+            <!-- Bağlantıları Flutter'ın yönlendiricisi değil app_links işler. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

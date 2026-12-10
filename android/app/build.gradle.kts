@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -14,6 +16,22 @@ val demoBuild = (System.getenv("ARKADA_DEMO_APP") ?: "").lowercase() == "true"
 // asla girmez. Yoksa debug anahtarıyla imzalanır (CI bunu önbellekte sabit tutar).
 val keystorePath: String? = System.getenv("ARKADA_KEYSTORE_PATH")
 
+// --dart-define(-from-file=.env) değerleri Gradle'a base64 olarak gelir.
+// Şifresiz giriş (D47): e-postadaki giriş bağlantısı Firebase projesinin
+// Hosting alanında üretilir; uygulama o alanın /__/auth/ bağlantılarını açar.
+val dartDefines: Map<String, String> = ((project.findProperty("dart-defines") as String?) ?: "")
+    .split(",")
+    .filter { it.isNotBlank() }
+    .mapNotNull { runCatching { String(Base64.getDecoder().decode(it)) }.getOrNull() }
+    .mapNotNull { e -> e.indexOf('=').takeIf { it > 0 }?.let { e.substring(0, it) to e.substring(it + 1) } }
+    .toMap()
+val firebaseProjectId = dartDefines["FIREBASE_PROJECT_ID"].orEmpty().trim()
+val authLinkHost: String = dartDefines["FIREBASE_AUTH_DOMAIN"].orEmpty().trim().ifEmpty {
+    if (firebaseProjectId.isNotEmpty()) "$firebaseProjectId.firebaseapp.com" else "giris.arkada.invalid"
+}
+val authLinkHost2: String =
+    if (firebaseProjectId.isNotEmpty()) "$firebaseProjectId.web.app" else "giris2.arkada.invalid"
+
 android {
     namespace = "com.arkadatakip.app"
     compileSdk = flutter.compileSdkVersion
@@ -29,6 +47,8 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = if (demoBuild) "com.arkadatakip.app.demo" else "com.arkadatakip.app"
         manifestPlaceholders["appLabel"] = if (demoBuild) "Arkada Demo" else "Arkada"
+        manifestPlaceholders["authLinkHost"] = authLinkHost
+        manifestPlaceholders["authLinkHost2"] = authLinkHost2
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

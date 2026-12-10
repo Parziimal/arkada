@@ -28,12 +28,24 @@ geçici çözüm (varsa) yazıyor.
   Arka planda paylaşırken iOS'un konum güncellemelerini kendiliğinden durdurması kapatıldı
   (DECISIONS D35): paylaşım donmaz ama pil tüketimi gerçek iPhone'da ölçülmedi.
 
-## 3. Telefonla giriş (SMS) gerçek Firebase'de ek kurulum istiyor
-- **mock modu:** Kod her zaman `123456`.
-- **emulator modu:** SMS gönderilmez; kod emulator terminalinde ve Emulator UI > Authentication'da görünür.
-- **gerçek Firebase:** Android için SHA-1/SHA-256 parmak izlerinin Firebase konsoluna eklenmesi
-  (Play Integrity / reCAPTCHA), iOS için APNs anahtarı gerekir. Spark planında SMS kotası düşük;
-  test numaraları tanımlamak önerilir (README).
+## 3. Şifresiz giriş (D47): SMS için Blaze, bağlantı için tek seferlik kurulum
+- **mock modu:** SMS kodu her zaman `123456`. E-posta bağlantısı bellekte tutulur ve "Demo"
+  düğmesiyle açılır.
+- **emulator modu:** SMS ya da e-posta gitmez. Kod ve bağlantı emülatörde tutulur; "Demo"
+  düğmeleri bunları emülatörün REST ucundan alır. CI'daki Firebase emulator testi e-posta
+  bağlantısıyla gerçek bir hesap açıyor.
+- **gerçek Firebase:**
+  - **E-posta bağlantısı** Spark'ta ücretsiz. Konsolda "Email link" açılmalı (README §5).
+  - Bağlantının uygulamayı doğrudan açması için hosting'e `assetlinks.json` yüklenmeli
+    (`ANDROID_CERT_SHA256`). Yoksa bağlantı tarayıcıda açılır ve kopyala-yapıştır gerekir.
+    Bu yol test edildi; App Links doğrulaması gerçek projede test edilmedi.
+  - **SMS kodu** Blaze planı ister (Türkiye'de SMS başına yaklaşık 0,03 $). Ayrıca:
+    - Android'de SHA-1/SHA-256 eklenmeli (Play Integrity).
+    - iOS'ta APNs anahtarı gerekir.
+    - SMS region policy yalnız +90'a izin vermeli, bütçe uyarısı kurulmalı.
+    - Spark'ta uygulama "Telefonla giriş şu an kullanılamıyor, e-postanla dene" der.
+  - **iOS:** e-posta bağlantısının uygulamayı açması için Universal Links (Associated Domains
+    ve Apple geliştirici hesabı) gerekir. O zamana kadar iOS'ta kopyala-yapıştır.
 
 ## 4. Uygulama tamamen kapatılınca paylaşım durur
 - Android'de ön plan servisi + bildirim, iOS'ta arka plan konum modu ile uygulama **arka plandayken**
@@ -55,11 +67,13 @@ geçici çözüm (varsa) yazıyor.
   HTTP yalnız emulator adreslerine; yedekleme kapalı.
 - Gerçek Firebase projesinde (konsolda, bir kez):
   - Authentication → Settings → **E-posta numaralandırma koruması** açık kalsın (varsayılan).
-  - Authentication → Templates → doğrulama ve **şifre sıfırlama** e-postalarının dilini Türkçe
-    yap (D37: arkadaşların seni e-postayla bulabilmesi için e-posta doğrulanmalı; D41).
-  - Authentication → Settings → **Password policy**: en az 8 karakter, küçük harf ve rakam
-    zorunlu, "Require enforcement". Uygulama kayıtta zaten aynı kuralı uyguluyor (D41); sunucu
-    tarafı da ayarlanınca sahte istemci zayıf şifreyle hesap açamaz.
+  - Authentication → Templates → e-posta dilini Türkçe yap (giriş bağlantısı e-postası).
+  - Giriş şifresiz (D47). Firebase'de "Email link" seçeneği Email/Password sağlayıcısının içinde
+    olduğu için şifreyle giriş API'si de açık kalır. Uygulama şifre sormuyor.
+    - Bu API'yi kullanmak isteyen biri kendi yazdığı istemciyle doğrulanmamış e-postayla hesap
+      açabilir; bu, D37 öncesinde de mümkündü.
+    - Böyle hesaplar arkadaş aramasında bulunamaz (doğrulanmış e-posta şartı).
+    - **Password policy**'yi yine de en az 8 karakter + harf + rakam yap.
   - Kuralları ve indeksleri birlikte yükle: `npx firebase deploy --only firestore` (README §5,
     D37–D44 kuralları).
     Bu, `locations`, `meetups`, `friendRequests` için **TTL politikalarını da açar** (D44,

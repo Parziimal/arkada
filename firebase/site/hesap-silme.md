@@ -16,7 +16,7 @@ Bize {{contact}} üzerinden yaz: hesabındaki e-posta adresinden yaz ya da telef
 
 ## Neler silinir
 
-- Giriş hesabın (e-posta ya da telefon ve şifre)
+- Giriş hesabın (e-posta adresin ya da telefon numaran)
 - Profilin: ad, fotoğraf, emoji, renk
 - Son konumun (konum geçmişi zaten tutulmaz)
 - Arkadaşlıkların (iki tarafta da) ve arkadaşlık isteklerin
@@ -45,7 +45,7 @@ Contact us via {{contact}}: write from your account's email address or include y
 
 ## What is deleted
 
-- Your sign-in account (email or phone and password)
+- Your sign-in account (your email address or phone number)
 - Your profile: name, photo, emoji, color
 - Your latest location (no location history is kept anyway)
 - Your friendships (on both sides) and friend requests

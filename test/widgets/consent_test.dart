@@ -14,7 +14,7 @@ FilledButton _continueButton(WidgetTester tester) =>
 void main() {
   testWidgets('açık rıza: iki kutu da işaretlenmeden devam edilemez; onay kaydedilir', (tester) async {
     final env = await TestEnv.create();
-    await env.auth.registerWithEmail('yeni@x.com', 'gizli123');
+    await signInByLink(env.auth, 'yeni@x.com');
     final uid = env.auth.currentUser!.uid;
     await tester.pumpWidget(env.wrap(const AuthGate()));
     await tester.pumpAndSettle();
@@ -61,7 +61,7 @@ void main() {
   testWidgets('hesap değişince önceki kişinin onayı yeni kişiye geçmez', (tester) async {
     final env = await TestEnv.create();
     // A onaylıyor (profili yok → profil kurulumu).
-    await env.auth.registerWithEmail('a@x.com', 'gizli123');
+    await signInByLink(env.auth, 'a@x.com');
     final a = env.auth.currentUser!.uid;
     await env.db.doc('users/$a/private/consent').set({'version': 1});
     await tester.pumpWidget(env.wrap(const AuthGate()));
@@ -71,7 +71,7 @@ void main() {
     // A çıkıyor, B giriyor: B hiç onaylamadı.
     await env.auth.signOut();
     await tester.pumpAndSettle();
-    await env.auth.registerWithEmail('b@x.com', 'gizli123');
+    await signInByLink(env.auth, 'b@x.com');
     // İlk karede bile B'ye profil/harita gösterilmemeli.
     for (var i = 0; i < 5; i++) {
       await tester.pump();

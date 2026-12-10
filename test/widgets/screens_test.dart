@@ -42,7 +42,7 @@ void main() {
     final env = await TestEnv.create();
     await tester.pumpWidget(env.wrap(const LoginScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in'), findsWidgets);
+    expect(find.byKey(const Key('login-continue')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const Key('demo-u_demo')),
       200,
@@ -51,34 +51,6 @@ void main() {
     await tester.tap(find.byKey(const Key('demo-u_demo')));
     await tester.pumpAndSettle();
     expect(env.auth.currentUser?.uid, 'u_demo');
-  });
-
-  testWidgets('giriş ekranı: yanlış şifre hata gösterir', (tester) async {
-    final env = await TestEnv.create();
-    await tester.pumpWidget(env.wrap(const LoginScreen()));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), 'demo@arkada.app');
-    await tester.enterText(find.byType(TextField).at(1), 'yanlis');
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
-    expect(find.text('Email or password is wrong.'), findsOneWidget);
-  });
-
-  testWidgets('giriş ekranı: şifremi unuttum', (tester) async {
-    final env = await TestEnv.create();
-    await tester.pumpWidget(env.wrap(const LoginScreen()));
-    await tester.pumpAndSettle();
-    final forgot = find.byKey(const Key('forgot-password'));
-    await tester.ensureVisible(forgot);
-    await tester.tap(forgot);
-    await tester.pumpAndSettle();
-    expect(find.text('Enter your email address first.'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField).at(0), 'demo@arkada.app');
-    await tester.ensureVisible(forgot);
-    await tester.tap(forgot);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('password reset link'), findsOneWidget);
   });
 
   testWidgets('dil TR ↔ EN değişir', (tester) async {

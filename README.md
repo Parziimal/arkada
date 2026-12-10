@@ -37,7 +37,8 @@ Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır
 2. **Arkada-Demo.apk**'ya dokun → indir → aç → **Yükle** ("bilinmeyen uygulamaları yükleme"
    izni istenirse ver; Play Protect sorarsa **Yine de yükle**). Zip açmaya gerek yok.
 3. Uygulamanın adı **Arkada Demo**. Giriş ekranındaki **Demo hesaplar** çiplerinden birine dokun
-   (ör. *Demo*). Şifre her hesap için `demo1234`.
+   (ör. *Demo*); şifre gerekmez. İstersen kendi e-postanı/numaranı yaz: gerçek e-posta/SMS
+   gitmez, ekrandaki **Demo** düğmesi kodu doldurur ya da bağlantıyı açar.
 
 Releases'taki dosya yalnızca Android emülatöründeki testlerin **hepsi** geçince güncellenir; yani
 orada her zaman doğrulanmış son sürüm durur. İstersen her çalıştırmanın APK'sı da
@@ -155,7 +156,9 @@ flutter run --dart-define-from-file=.env
 - Telefon ve bilgisayar aynı Wi-Fi ağında olmalı. `firebase.json` emülatörleri `0.0.0.0` adresinde
   dinletir. Bilgisayarın güvenlik duvarı 8080 ve 9099 portlarına izin vermeli.
 - Emulator UI: <http://localhost:4000>. Firestore verisini ve kullanıcıları buradan izleyebilirsin.
-- Telefonla girişte SMS gönderilmez. Doğrulama kodu emulator terminalinde ve Emulator UI'da görünür.
+- Giriş şifresiz (D47). Emulator SMS ya da e-posta göndermez. Kod ve e-posta bağlantısı Emulator
+  UI > Authentication'da görünür; uygulamadaki **Demo: kodu doldur** ve **Demo: e-postadaki
+  bağlantıyı aç** düğmeleri bunları emülatörden kendisi alır.
 - Simülatör botları kendilerine gelen arkadaşlık isteklerini ~4 sn sonra, buluşma davetlerini
   ~5 sn sonra kabul eder.
 
@@ -164,7 +167,15 @@ flutter run --dart-define-from-file=.env
 Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 1. <https://console.firebase.google.com> adresinde **proje oluştur** (Analytics gerekmez). Plan: **Spark (ücretsiz)**.
-2. **Authentication → Sign-in method**: *Email/Password* ve (istersen) *Phone* sağlayıcılarını aç.
+2. **Authentication → Sign-in method** (giriş şifresiz, D47):
+   - *Email/Password* sağlayıcısını aç ve içindeki **Email link (passwordless sign-in)**
+     seçeneğini de aç. Kullanıcıya e-postayla giriş bağlantısı gider; şifre hiç sorulmaz.
+   - *Phone*: telefona SMS kodu. **SMS göndermek Blaze (kullandıkça öde) planı ister**
+     (Türkiye'de SMS başına yaklaşık 0,03 $). Spark'ta kalırsan telefonla giriş "kullanılamıyor"
+     der ve kullanıcı e-postayla girer.
+     - Blaze'e geçersen bir **bütçe uyarısı** kur.
+     - Authentication → Settings → **SMS region policy** ile yalnız Türkiye'ye (+90) izin ver.
+       Bu, sahte numaralara toplu SMS dolandırıcılığına karşı korur.
 3. **Firestore Database → Create database** (production mode, sana yakın bir bölge, ör. `europe-west`).
 4. **Kuralları ve indeksi yükle:**
    ```bash
@@ -184,11 +195,18 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
      sonra `npx firebase deploy --only hosting --config ../firebase.json`. Adresler:
      `https://<proje-id>.web.app/gizlilik`, `/privacy`, `/hesap-silme`. Sayfalar uygulamadaki
      metinden (`assets/legal/`) kendiliğinden üretilir.
+   - **E-postadaki giriş bağlantısı uygulamayı doğrudan açsın** (Android App Links, D47):
+     `.env`'e `ANDROID_CERT_SHA256=<imza sertifikanın SHA-256'sı>` yaz ve hosting'i yeniden
+     yükle. Değeri `cd android && ./gradlew signingReport` verir; Play App Signing kullanıyorsan
+     Play Console'daki "uygulama imzalama" SHA-256'sını da virgülle ekle. Site
+     `/.well-known/assetlinks.json` dosyasını üretir. Bu yapılmazsa bağlantı tarayıcıda açılır;
+     kullanıcı bağlantıyı kopyalayıp uygulamadaki **Kopyaladığım bağlantıyı kullan** düğmesine
+     dokunur.
 5. **Proje ayarları → Uygulamalarınız → Android uygulaması ekle**
    - Paket adı: `com.arkadatakip.app`
    - `google-services.json` indirmen **gerekmez**. Ekrandaki değerleri `.env`'e yazacaksın.
-   - Telefonla giriş kullanacaksan SHA-1 / SHA-256 ekle:
-     `cd android && ./gradlew signingReport`
+   - Telefonla giriş için SHA-1 ve SHA-256 ekle (`cd android && ./gradlew signingReport`).
+     SMS'ten önce Play Integrity ile uygulama doğrulanır.
 6. (iOS için) **iOS uygulaması ekle**, bundle id: `com.arkadatakip.app`.
 7. `.env` dosyasını doldur (değerler: Proje ayarları → Genel → Uygulamalarınız → SDK yapılandırması):
    ```dotenv
@@ -205,7 +223,8 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 > **Spark plan sınırları:** günde 50.000 okuma / 20.000 yazma. Pil dostu yükleme politikası
 > (hareket varken ~15 sn, dururken 5 dk) ile 10-20 kişilik bir test grubu rahatça sığar.
-> Telefonla girişte günlük SMS kotası düşüktür. Test için Authentication → Phone → *test numaraları* tanımla.
+> Telefonla giriş için SMS Blaze planı ister. Test için Authentication → Phone → *test numaraları*
+> tanımla: bunlara SMS gitmez, sabit kod kullanılır ve ücret yoktur.
 
 ## 6. Yol tarifi: OpenRouteService anahtarı
 
@@ -298,7 +317,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 ## 9. Ne çalışıyor, ne eksik?
 
 ### ✅ Çalışıyor (kodda var, testlerle doğrulandı)
-- E-posta/şifre ve telefon (SMS) ile kayıt/giriş, profil (isim + fotoğraf)
+- Şifresiz giriş: telefona SMS kodu ya da e-postaya tek kullanımlık bağlantı (hesap ilk girişte
+  açılır), profil (isim + fotoğraf)
 - Arkadaşlık isteği → **kabul edilmeden konum görünmez** (hem uygulama mantığı hem Firestore kuralı)
 - Onaylı arkadaşların canlı konumu, fotoğraflı/emoji'li yuvarlak avatarlar, eski konum soluk gösterilir
 - Hayalet mod, arka planda paylaşım (Android ön plan servisi + bildirim, iOS arka plan konum modu)

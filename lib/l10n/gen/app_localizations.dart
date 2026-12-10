@@ -104,35 +104,11 @@ abstract class AppLocalizations {
   /// **'Arkada'**
   String get appTitle;
 
-  /// No description provided for @signIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get signIn;
-
-  /// No description provided for @signUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up'**
-  String get signUp;
-
   /// No description provided for @email.
   ///
   /// In en, this message translates to:
   /// **'Email'**
   String get email;
-
-  /// No description provided for @password.
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get password;
-
-  /// No description provided for @phone.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number'**
-  String get phone;
 
   /// No description provided for @smsCode.
   ///
@@ -140,41 +116,11 @@ abstract class AppLocalizations {
   /// **'SMS code'**
   String get smsCode;
 
-  /// No description provided for @sendCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Send code'**
-  String get sendCode;
-
   /// No description provided for @verify.
   ///
   /// In en, this message translates to:
   /// **'Verify'**
   String get verify;
-
-  /// No description provided for @noAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t have an account? Sign up'**
-  String get noAccount;
-
-  /// No description provided for @haveAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Already have an account? Sign in'**
-  String get haveAccount;
-
-  /// No description provided for @tabEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get tabEmail;
-
-  /// No description provided for @tabPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone'**
-  String get tabPhone;
 
   /// No description provided for @demoAccounts.
   ///
@@ -182,29 +128,11 @@ abstract class AppLocalizations {
   /// **'Demo accounts (tap to sign in)'**
   String get demoAccounts;
 
-  /// No description provided for @demoPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo password: {password}'**
-  String demoPassword(Object password);
-
   /// No description provided for @errorInvalidCredentials.
   ///
   /// In en, this message translates to:
-  /// **'Email or password is wrong.'**
+  /// **'Couldn\'t sign in to the demo account.'**
   String get errorInvalidCredentials;
-
-  /// No description provided for @errorEmailInUse.
-  ///
-  /// In en, this message translates to:
-  /// **'This email is already registered.'**
-  String get errorEmailInUse;
-
-  /// No description provided for @errorWeakPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters and contain a letter and a digit.'**
-  String get errorWeakPassword;
 
   /// No description provided for @errorInvalidCode.
   ///
@@ -215,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorInvalidPhone.
   ///
   /// In en, this message translates to:
-  /// **'Invalid phone number. Use +90 5xx xxx xx xx'**
+  /// **'Invalid phone number.'**
   String get errorInvalidPhone;
 
   /// No description provided for @errorUnknown.
@@ -992,24 +920,6 @@ abstract class AppLocalizations {
   /// **'no internet connection'**
   String get noConnection;
 
-  /// No description provided for @forgotPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot password?'**
-  String get forgotPassword;
-
-  /// No description provided for @resetSent.
-  ///
-  /// In en, this message translates to:
-  /// **'If an account exists for {email}, a password reset link has been sent.'**
-  String resetSent(Object email);
-
-  /// No description provided for @enterEmailFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your email address first.'**
-  String get enterEmailFirst;
-
   /// No description provided for @consentTitle.
   ///
   /// In en, this message translates to:
@@ -1195,6 +1105,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blocked'**
   String get blockedLabel;
+
+  /// No description provided for @signInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number or email. No password: we text you a code or email you a sign-in link.'**
+  String get signInIntro;
+
+  /// No description provided for @phoneOrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number or email'**
+  String get phoneOrEmail;
+
+  /// No description provided for @phoneOrEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0532 123 45 67 or name@example.com'**
+  String get phoneOrEmailHint;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @newAccountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? One is created when you first sign in.'**
+  String get newAccountNote;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {phone}.'**
+  String codeSentTo(Object phone);
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCode;
+
+  /// No description provided for @resendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend link'**
+  String get resendLink;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend ({seconds}s)'**
+  String resendIn(Object seconds);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @linkSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed a sign-in link to {email}.'**
+  String linkSentTo(Object email);
+
+  /// No description provided for @linkInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the email on this phone and tap the link: the app opens and signs you in. If it doesn\'t arrive within a few minutes, check your spam folder.'**
+  String get linkInstructions;
+
+  /// No description provided for @pasteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the link I copied'**
+  String get pasteLink;
+
+  /// No description provided for @pasteLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If the link opens in the browser instead of the app, copy it and tap this button.'**
+  String get pasteLinkHelp;
+
+  /// No description provided for @linkEmailQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which email address was this sign-in link sent to?'**
+  String get linkEmailQuestion;
+
+  /// No description provided for @demoFillCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: fill in the code'**
+  String get demoFillCode;
+
+  /// No description provided for @demoOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: open the link from the email'**
+  String get demoOpenLink;
+
+  /// No description provided for @errorInvalidIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number (0532 123 45 67) or email.'**
+  String get errorInvalidIdentifier;
+
+  /// No description provided for @errorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email address.'**
+  String get errorInvalidEmail;
+
+  /// No description provided for @errorCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has expired. Request a new one.'**
+  String get errorCodeExpired;
+
+  /// No description provided for @errorLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid or has expired. Request a new one.'**
+  String get errorLinkInvalid;
+
+  /// No description provided for @errorLinkEmailMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This link was sent to a different email address.'**
+  String get errorLinkEmailMismatch;
+
+  /// No description provided for @errorPhoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone sign-in is unavailable right now. Try your email.'**
+  String get errorPhoneUnavailable;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a bit and try again.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @clipboardNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in link on the clipboard. Copy the link from the email first.'**
+  String get clipboardNoLink;
 }
 
 class _AppLocalizationsDelegate

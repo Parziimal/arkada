@@ -10,7 +10,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 
 ## 2. Hangi verileri işliyoruz?
 
-- **Hesap bilgileri:** e-posta adresin ya da telefon numaran ve şifren. Bunlar yalnızca giriş için Google Firebase Authentication'da tutulur. Şifreni biz göremeyiz.
+- **Hesap bilgileri:** e-posta adresin ya da telefon numaran. Yalnızca giriş için Google Firebase Authentication'da tutulur. Şifre yok: girişte telefonuna SMS kodu ya da e-postana tek kullanımlık giriş bağlantısı gönderilir. SMS'i ve e-postayı Google gönderir; bunun için numaran ya da adresin Google'a ve SMS'i ileten operatörlere iletilir.
 - **Profil:** görünen adın, isteğe bağlı profil fotoğrafın, emojin ve renk seçimin. Kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler) bunları görebilir.
 - **Arkadaş bulma kaydı:** doğrulanmış e-postanın ve telefonunun geri çevrilemez özeti (SHA-256). Yalnızca adresini ya da numaranı tam olarak bilen biri seni bulabilir. Kullanıcı listesi kimseye açık değildir.
 - **Konum:** paylaşım açıkken **yalnızca son konumun**: enlem, boylam, doğruluk, yön, hız ve zaman. Konum geçmişi sunucuda tutulmaz; her yeni konum bir öncekinin üzerine yazılır.
