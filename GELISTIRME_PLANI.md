@@ -70,12 +70,13 @@ Denetimde bakılanlar:
 | 10 | KVKK açık rızası, yaş beyanı ve gizlilik politikası yoktu (mağazalar reddeder) | 🔴 Kritik (yasal) | Rıza ekranı + 13+ beyanı (sunucuda kayıt), uygulama içi politika, web'de politika ve hesap silme sayfası | ✅ D42 |
 | 11 | Gerçek Firebase'de arkadaş isteği gönderilemiyordu (ters istek okuması kurala takılıyordu; mock'ta görünmüyordu) | 🟠 Orta (hata) | Sorguyla arama; kural testi akışı birebir deniyor | ✅ D43 |
 | 12 | Engelleme ve şikâyet yoktu (Play kullanıcı içeriği politikası) | 🟠 Orta | Engelle / şikâyet et, engellenenler listesi; kurallarla zorunlu | ✅ D43 |
+| 13 | Uygulamayı bırakanın son konumu, biten buluşmalar ve yanıtsız istekler sonsuza dek kalıyordu | 🟡 Düşük | `expireAt` alanları (konum 7 gün, buluşma +1 gün, istek 30 gün); konsolda TTL açılınca silinir | ✅ D44 |
 | — | Git geçmişinde anahtar/şifre var mı? | — | Yok: `.env`, keystore, `google-services` hiç commit edilmemiş; `.gitignore` doğru | ✅ kontrol |
 | — | Günlüklere konum/kişisel veri yazılıyor mu? | — | Hayır: yalnız harita hata kodları | ✅ kontrol |
 
 Doğrulama:
-- 43 Firestore kural testi (öncesi 20)
-- 61 Dart testi (öncesi 45): hesap silme, rıza, engelleme ve şikâyet ekran testleri dahil
+- 44 Firestore kural testi (öncesi 20)
+- 62 Dart testi (öncesi 45): hesap silme, rıza, engelleme ve şikâyet ekran testleri dahil
 - Gerçek Auth emulator jetonlarıyla ayrı bir istemci betiği
 - Yerel release APK derlemesi
 - CI'da emülatörde uçtan uca test (mock + Firebase emulator modu)
@@ -287,7 +288,7 @@ Ayarlar → Hakkında → "Gizlilik politikası" bağlantısı ve kayıt ekranı
 - Mevcut izin akışı (önce "kullanırken", sonra "her zaman", her adım açıklamalı) Google'ın
   "belirgin açıklama" şartıyla zaten uyumlu.
 
-### 3.3 Saklama süreleri ve otomatik silme (TTL): P1 · S · 🧑
+### 3.3 Saklama süreleri ve otomatik silme (TTL): ✅ kod (D44) · 🧑 konsolda TTL politikalarını aç
 Firestore **TTL politikaları**, belgedeki bir zaman damgası geçince belgeyi kendiliğinden siler.
 Silmeler kotadan sayılır; Spark'ta kullanılabilirliği konsolda kontrol edilmeli.
 
@@ -708,7 +709,7 @@ Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
 ## 9. Test ve kalite
 
 **Bugün:**
-- 61 Dart birim/ekran testi, 43 kural testi.
+- 62 Dart birim/ekran testi, 44 kural testi.
 - Android emülatöründe iki modda uçtan uca test (piksel kontrollü).
 - İzin akışı testi, release APK duman testi.
 - İsteğe bağlı iOS simülatör işi.
@@ -855,9 +856,9 @@ Firestore (tek bölge, yaklaşık):
 | Sprint | Süre | İçerik | Sonuç |
 |---|---|---|---|
 | **0** ✅ | bu gece | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
-| **1: Mağaza temeli** | 1–2 hafta | Gizlilik politikası + açık rıza (§3.1–3.2) · yaş onayı (§3.7) · App Check + API anahtarı kısıtlama (§2.1–2.2) · şifre sıfırlama + politika (§2.3) · demo kodunu ayırma (§12.2) · simge + açılış ekranı (§4.8) · Crashlytics (§2.10) · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
+| **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check + API anahtarı kısıtlama (§2.1–2.2) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · demo kodunu ayırma (§12.2) · simge + açılış ekranı (§4.8) · Crashlytics (§2.10) · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
 | **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2) · koyu mod (§4.3) · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
-| **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · engelle/şikâyet + hız sınırı (§2.4) · ORS vekil (§2.5) · TTL (§3.3) · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
+| **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
 
@@ -870,6 +871,7 @@ Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
 1. **Firebase projesi** (`europe-west` bölgesiyle):
    - README §5 adımları.
    - Kuralları yükle (`npx firebase deploy --only firestore:rules`).
+   - Firestore TTL politikaları: `locations`, `meetups`, `friendRequests` → `expireAt` (§3.3, D44).
    - Şifre politikası, SMS bölge politikası (§2.3).
    - App Check kaydı, API anahtarı kısıtlaması (§2.1–2.2).
 2. **Gizlilik politikası metni** için son okuma ve bir avukata gösterme. Taslak hazır

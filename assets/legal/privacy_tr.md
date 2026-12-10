@@ -45,9 +45,9 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 
 ## 6. Saklama süreleri
 
-- **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir.
+- **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir. 7 gün boyunca güncellenmezse kendiliğinden silinir.
 - **Profil, arkadaşlıklar, buluşmalar, istekler, engel listesi, gönderdiğin şikâyetler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir.
-- **Senin hakkında yapılan şikâyetler:** kötüye kullanımı incelemek için, inceleme bitene kadar saklanır. Süresi dolan buluşmalar uygulamada gösterilmez.
+- **Senin hakkında yapılan şikâyetler:** kötüye kullanımı incelemek için, inceleme bitene kadar saklanır. Buluşmalar bitişlerinden 1 gün sonra, yanıtlanmayan arkadaşlık istekleri 30 gün sonra kendiliğinden silinir.
 - **Cihazdaki ayarlar:** uygulamayı silince silinir.
 - Uygulama verileri telefonun bulut yedeğine alınmaz.
 

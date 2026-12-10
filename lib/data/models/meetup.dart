@@ -47,6 +47,9 @@ class Meetup {
   /// firestore.rules ile aynı sınır (title 1–80).
   static const maxTitleLength = 80;
 
+  /// Bitmiş buluşma bu süre sonra kendiliğinden silinir (TTL, D44).
+  static const ttlAfterEnd = Duration(days: 1);
+
   const Meetup({
     required this.id,
     required this.ownerId,

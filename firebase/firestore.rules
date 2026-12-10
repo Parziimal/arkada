@@ -49,6 +49,12 @@ service cloud.firestore {
       return s is string && s.size() <= max;
     }
 
+    // Kendiliğinden silme (Firestore TTL) alanı, isteğe bağlı (D44). Yalnız tür
+    // denetlenir: saati yanlış bir telefonun yazımı reddedilmesin.
+    function optionalExpireAt(d) {
+      return !('expireAt' in d) || d.expireAt is timestamp;
+    }
+
     // ---- Arkadaş bulma anahtarları (uygulamadaki contact_lookup.dart ile aynı) ----
     // e_<sha256(küçük harf e-posta)> — sadece doğrulanmış e-posta
     function emailLookupKey() {
@@ -168,7 +174,8 @@ service cloud.firestore {
         && (resource.data.from == me() || resource.data.to == me());
 
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'createdAt', 'expireAt'])
+        && optionalExpireAt(request.resource.data)
         && request.resource.data.from == me()
         && request.resource.data.to is string
         && request.resource.data.to != me()
@@ -195,7 +202,8 @@ service cloud.firestore {
         && (me() == uid || sharesLocationWith(uid, me()));
 
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt'])
+        && optionalExpireAt(request.resource.data)
         && validLatLng(request.resource.data)
         && optionalNumber(request.resource.data, 'accuracy')
         && optionalNumber(request.resource.data, 'heading')
@@ -231,8 +239,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
           'ownerId', 'ownerName', 'title', 'lat', 'lng', 'createdAt', 'expiresAt',
-          'active', 'invitees', 'participants', 'progress'
+          'active', 'invitees', 'participants', 'progress', 'expireAt'
         ])
+        && optionalExpireAt(request.resource.data)
         && request.resource.data.ownerId == me()
         && shortString(request.resource.data.ownerName, 60)
         && request.resource.data.title is string
@@ -261,7 +270,8 @@ service cloud.firestore {
         // Sahibi: bitirebilir / başlık-süre değiştirebilir
         (me() == resource.data.ownerId
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['active', 'title', 'expiresAt', 'progress'])
+              .hasOnly(['active', 'title', 'expiresAt', 'progress', 'expireAt'])
+          && optionalExpireAt(request.resource.data)
           && request.resource.data.active is bool
           && request.resource.data.title is string
           && request.resource.data.title.size() > 0

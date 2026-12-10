@@ -50,6 +50,9 @@ class FriendRequest {
 
   static String idFor(String from, String to) => '${from}_$to';
 
+  /// Yanıtlanmayan istek bu süre sonra kendiliğinden silinir (TTL, D44).
+  static const ttl = Duration(days: 30);
+
   factory FriendRequest.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? const {};
     return FriendRequest(
@@ -67,5 +70,6 @@ class FriendRequest {
         'fromName': fromName,
         if (toName != null) 'toName': toName,
         'createdAt': FieldValue.serverTimestamp(),
+        'expireAt': Timestamp.fromDate(DateTime.now().add(ttl)),
       };
 }

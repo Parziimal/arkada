@@ -52,9 +52,9 @@ düz çizgi + mesafe + tahmini süre), `FallbackRouteService` (önce birincil, h
 | `users/{uid}/blocked/{other}` | Engellediklerim: createdAt (D43) | yalnız sahibi | yalnız sahibi |
 | `reports/{id}` | Şikâyet: from, target, reason, note?, createdAt (D43) | yalnız gönderen (hesap silmek için); şikâyet edilen göremez | gönderen oluşturur; değiştirilemez |
 | `lookup/{e_sha256 \| p_sha256}` | `{uid}`: doğrulanmış e-posta/telefon özetinden kişiye (D37) | tam anahtarı bilen (`get`); listeleme kapalı | yalnız o e-postanın/telefonun Auth'taki sahibi |
-| `friendRequests/{from_to}` | Bekleyen istek: from, to, fromName, createdAt | from veya to | from oluşturur; from/to siler |
+| `friendRequests/{from_to}` | Bekleyen istek: from, to, fromName, toName?, createdAt, expireAt (TTL: +30 gün) | from veya to | from oluşturur; from/to siler |
 | `users/{uid}/friends/{fid}` | Arkadaşlık: since, shareLocation (uid'in konumunu fid görsün mü) | uid veya fid | kabul eden (istek varken) oluşturur; uid shareLocation'ı değiştirir; iki taraf da silebilir |
-| `locations/{uid}` | lat, lng, accuracy, heading, speed, updatedAt | sahibi + `users/{uid}/friends/{okuyan}` var VE shareLocation==true | sadece sahibi |
+| `locations/{uid}` | lat, lng, accuracy, heading, speed, updatedAt, expireAt (TTL: +7 gün, D44) | sahibi + `users/{uid}/friends/{okuyan}` var VE shareLocation==true | sadece sahibi |
 | `meetups/{id}` | owner, title, lat, lng, invitees[], participants{uid:status}, progress{uid:{distanceM,etaS}}, active, expiresAt | owner + davetliler | owner oluşturur/bitirir/siler; davetli sadece kendi durum/progress anahtarını yazar ya da kendini buluşmadan çıkarır (D38) |
 
 Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
@@ -90,6 +90,6 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
 16. **Mağaza temeli (gizlilik/yasal)**: şifremi unuttum, güçlü şifre kuralı, alan sınırları
     (D41); KVKK açık rıza ekranı + 13+ beyanı, uygulama içi gizlilik politikası, Firebase
     Hosting'de gizlilik ve hesap silme sayfaları (D42); engelleme ve şikâyet, gerçek kurallarda
-    istek gönderme hatası düzeltildi (D43). ✅
+    istek gönderme hatası düzeltildi (D43); eski verilerin kendiliğinden silinmesi (TTL, D44). ✅
 
 Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.

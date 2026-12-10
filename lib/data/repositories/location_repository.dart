@@ -12,8 +12,15 @@ class LocationRepository {
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
       _db.collection('locations').doc(uid);
 
-  Future<void> publish(UserLocation location) =>
-      _doc(location.uid).set(location.toMap());
+  /// Bu süre boyunca güncellenmeyen son konum kendiliğinden silinir
+  /// (Firestore TTL politikası `locations.expireAt`, DECISIONS D44). Uygulamayı
+  /// çıkış yapmadan bırakan birinin konumu sonsuza dek kalmasın.
+  static const ttl = Duration(days: 7);
+
+  Future<void> publish(UserLocation location) => _doc(location.uid).set({
+        ...location.toMap(),
+        'expireAt': Timestamp.fromDate(location.updatedAt.add(ttl)),
+      });
 
   /// Hayalet mod: konum belgesi tamamen silinir.
   Future<void> clear(String uid) => _doc(uid).delete();

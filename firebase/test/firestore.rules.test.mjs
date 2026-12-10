@@ -286,6 +286,25 @@ describe('açık rıza kaydı', () => {
   });
 });
 
+describe('kendiliğinden silme alanı (TTL, D44)', () => {
+  const later = () => Timestamp.fromMillis(Date.now() + 7 * 86400e3);
+  test('konum, istek ve buluşmada expireAt zaman damgası olabilir; başka tür olamaz', async () => {
+    await makeFriends('ali', 'banu');
+    await assertSucceeds(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), expireAt: later() }));
+    await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), expireAt: 'yarın' }));
+    // Saati geride kalmış telefon: geçmiş tarih de reddedilmez (yalnız tür denetimi).
+    await assertSucceeds(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), expireAt: Timestamp.fromMillis(0) }));
+    await assertSucceeds(setDoc(doc(db('ali'), 'friendRequests/ali_cem'), {
+      from: 'ali', to: 'cem', fromName: 'Ali', createdAt: serverTimestamp(), expireAt: later(),
+    }));
+    await assertFails(setDoc(doc(db('cem'), 'friendRequests/cem_banu'), {
+      from: 'cem', to: 'banu', fromName: 'Cem', createdAt: serverTimestamp(), expireAt: 5,
+    }));
+    await assertSucceeds(setDoc(doc(db('ali'), 'meetups/t1'), { ...meetup('ali', ['ali', 'banu']), expireAt: later() }));
+    await assertFails(setDoc(doc(db('ali'), 'meetups/t2'), { ...meetup('ali', ['ali', 'banu']), expireAt: true }));
+  });
+});
+
 describe('engelleme ve şikâyet', () => {
   const req = (from, to) => setDoc(doc(db(from), `friendRequests/${from}_${to}`), {
     from, to, fromName: from, createdAt: serverTimestamp(),

@@ -61,6 +61,8 @@ geçici çözüm (varsa) yazıyor.
     zorunlu, "Require enforcement". Uygulama kayıtta zaten aynı kuralı uyguluyor (D41); sunucu
     tarafı da ayarlanınca sahte istemci zayıf şifreyle hesap açamaz.
   - Kuralları yeniden yükle: `npx firebase deploy --only firestore:rules` (D37–D42 kuralları).
+  - Firestore → **TTL policies** → üç politika: `locations` / `expireAt`, `meetups` / `expireAt`,
+    `friendRequests` / `expireAt` (D44). Gizlilik politikası bu otomatik silmeleri yazıyor.
   - Gizlilik politikası ve hesap silme sayfasını yayınla: `.env`'e `PRIVACY_CONTACT` yaz,
     `npx firebase deploy --only hosting` (README §5, D42). Play Console'da bu iki adresi gir.
 - Gizlilik politikası ve rıza metni (D42) **taslak**: yayından önce bir avukata gösterilmeli.

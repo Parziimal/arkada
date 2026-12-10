@@ -12,6 +12,7 @@ import 'package:arkada_takip/data/repositories/location_repository.dart';
 import 'package:arkada_takip/data/repositories/meetup_repository.dart';
 import 'package:arkada_takip/data/repositories/safety_repository.dart';
 import 'package:arkada_takip/data/repositories/user_repository.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -176,6 +177,30 @@ void main() {
     expect(r, FriendRequestResult.accepted);
     expect((await db.doc('users/a/friends/b').get()).exists, isTrue);
     expect((await db.collection('friendRequests').get()).docs, isEmpty);
+  });
+
+  test('kendiliğinden silme alanları: konum 7 gün, buluşma bitiş + 1 gün, istek 30 gün (D44)',
+      () async {
+    final t = DateTime(2026, 12, 10, 12);
+    await LocationRepository(db).publish(
+        UserLocation(uid: 'a', point: const GeoPoint(41, 29), updatedAt: t));
+    final loc = (await db.doc('locations/a').get()).data()!;
+    expect((loc['expireAt'] as Timestamp).toDate(), t.add(const Duration(days: 7)));
+
+    final id = await MeetupRepository(db).create(
+        ownerId: 'a', ownerName: 'Ali', title: 'Kahve',
+        point: const GeoPoint(41, 29), inviteeUids: ['b'],
+        duration: const Duration(hours: 2));
+    final m = (await db.doc('meetups/$id').get()).data()!;
+    expect(
+      (m['expireAt'] as Timestamp).toDate().difference((m['expiresAt'] as Timestamp).toDate()),
+      const Duration(days: 1),
+    );
+
+    await friends.sendRequest(from: 'a', to: 'b', fromName: 'Ali');
+    final r = (await db.doc('friendRequests/a_b').get()).data()!;
+    final left = (r['expireAt'] as Timestamp).toDate().difference(DateTime.now());
+    expect(left.inDays, inInclusiveRange(29, 30));
   });
 
   test('açık rıza kaydı: sürüm, dil, 13+ (D42)', () async {

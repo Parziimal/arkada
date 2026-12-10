@@ -463,3 +463,19 @@ onay → silme → çıkış.
   kural testi bu akışı birebir deniyor. Engellerken istekler de aynı yolla bulunuyor.
 - **Yapılmayan:** hız sınırı (istek/şikâyet seli). Plan: GELISTIRME_PLANI §2.4 (`getAfter` ile).
 
+### D44 — Eski veriler kendiliğinden silinsin (Firestore TTL alanları)
+- **Neden:** Çıkış yapmadan uygulamayı silen birinin son konumu sonsuza dek kalıyor ve
+  arkadaşlarına (soluk da olsa) görünüyordu. Biten buluşmalar ve yanıtsız istekler de birikiyordu.
+  KVKK'nın "gerektiği kadar saklama" ilkesine aykırı.
+- **Ne:** Yazımlara `expireAt` alanı eklendi:
+  - `locations`: son güncelleme + 7 gün (her yeni konumda ileri kayar).
+  - `meetups`: bitiş + 1 gün.
+  - `friendRequests`: oluşturma + 30 gün.
+- **Silen kim:** Firestore'un **TTL politikası**. Konsoldan bir kez açılır (BLOCKERS §7); sunucu
+  kodu gerekmez. Silmeler günlük silme kotasından sayılır, genelde süre dolduktan sonraki
+  24 saat içinde olur.
+- **Kural:** `expireAt` isteğe bağlı ve yalnız türü (zaman damgası) denetleniyor. Saati yanlış bir
+  telefonun konum yazımı reddedilmesin diye aralık denetimi bilinçli olarak yok. Kötüye
+  kullanılırsa yalnız kişinin kendi belgesinin silinme zamanı değişir.
+- Gizlilik politikası bu süreleri yazıyor: **yayından önce TTL politikaları açılmalı.**
+

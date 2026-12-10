@@ -34,6 +34,7 @@ class MeetupRepository {
   }) async {
     final doc = _meetups.doc();
     final invitees = {ownerId, ...inviteeUids}.toList();
+    final expiresAt = DateTime.now().add(duration);
     await doc.set({
       'ownerId': ownerId,
       'ownerName': ownerName,
@@ -41,7 +42,10 @@ class MeetupRepository {
       'lat': point.lat,
       'lng': point.lng,
       'createdAt': FieldValue.serverTimestamp(),
-      'expiresAt': Timestamp.fromDate(DateTime.now().add(duration)),
+      'expiresAt': Timestamp.fromDate(expiresAt),
+      // Bitişten bir gün sonra kendiliğinden silinir (TTL, D44). Bitiş
+      // değiştirilirse (ileride "uzat") bu alan da güncellenmeli.
+      'expireAt': Timestamp.fromDate(expiresAt.add(Meetup.ttlAfterEnd)),
       'active': true,
       'invitees': invitees,
       'participants': {

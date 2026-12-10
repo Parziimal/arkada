@@ -172,6 +172,8 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    - E-postayla kayıt olanlara doğrulama e-postası gider. Doğrulanana kadar arkadaşları onu
      e-postayla bulamaz.
    - Authentication → Templates bölümünden e-posta dilini Türkçe yapabilirsin.
+   - **Eski veriler kendiliğinden silinsin** (D44): Firestore → TTL policies → `locations`,
+     `meetups` ve `friendRequests` koleksiyonları için `expireAt` alanı.
    - **Gizlilik politikası ve hesap silme sayfası** (Play Store bu iki adresi ister, ücretsiz
      Firebase Hosting'de yayınlanır, DECISIONS D42): `.env`'e `PRIVACY_CONTACT=destek@...` yaz,
      sonra `npx firebase deploy --only hosting --config ../firebase.json`. Adresler:
@@ -315,7 +317,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     sunucuda. Uygulama içinde ve web'de **gizlilik politikası** (TR/EN) ve hesap silme sayfası (D42).
   - **Engelle / şikâyet et** (arkadaş listesi, arkadaş kartı, gelen istek); Ayarlar →
     Engellenenler (D43).
-- `flutter analyze` temiz, 61 Dart testi, 43 kural testi, Android APK derleniyor
+  - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
+- `flutter analyze` temiz, 62 Dart testi, 44 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, arka planda paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında

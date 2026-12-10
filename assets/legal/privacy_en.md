@@ -45,9 +45,9 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 
 ## 6. Retention
 
-- **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account.
+- **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account. Deleted automatically if not updated for 7 days.
 - **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
-- **Reports about you:** kept until the review of possible abuse is finished. Expired meetups are hidden in the app.
+- **Reports about you:** kept until the review of possible abuse is finished. Meetups are deleted automatically 1 day after they end, and unanswered friend requests after 30 days.
 - **Settings on your device:** removed when you uninstall the app.
 - App data is not included in your phone's cloud backup.
 
