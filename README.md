@@ -77,11 +77,39 @@ CI, imza anahtarını kendi önbelleğinde tutar (repoya asla girmez). GitHub 7 
 önbelleği siler; bunu önlemek için [keystore-keepalive](.github/workflows/keystore-keepalive.yml)
 iş akışı anahtarı 2 günde bir okur. Yine de önbellek silinirse bir sonraki APK eskisinin üstüne
 kurulamaz. Örneğin önbellek 10 GB'ı aşarsa GitHub eskileri siler; 10 Aralık'ta bu oldu (D46).
-O zaman sürüm notlarının başında uyarı çıkar. Tamamen kalıcı çözüm:
+O zaman sürüm notlarının başında uyarı çıkar. Tamamen kalıcı çözüm, bilgisayarına bir şey
+kurmadan:
+
+1. GitHub → repo → **Actions** → soldan **Kalıcı imza anahtarı üret** → **Run workflow** →
+   yeşil **Run workflow**.
+2. Bir dakika sonra çalıştırmaya tıkla. Sayfanın altındaki **Artifacts** bölümünden
+   **arkada-imza-anahtari**'nı indir ve zip'i aç.
+3. **Settings → Secrets and variables → Actions**: dört gizli değişkenin her birine aynı adlı
+   dosyanın içeriğini yapıştır. Var olanlarda kalem simgesi, yoksa **New repository secret**.
+   - `1-ARKADA_KEYSTORE_BASE64.txt` → `ARKADA_KEYSTORE_BASE64` (tek, çok uzun satır; tamamı)
+   - `2-ARKADA_KEYSTORE_PASSWORD.txt` → `ARKADA_KEYSTORE_PASSWORD`
+   - `3-ARKADA_KEY_ALIAS.txt` → `ARKADA_KEY_ALIAS`
+   - `4-ARKADA_KEY_PASSWORD.txt` → `ARKADA_KEY_PASSWORD`
+4. Klasörü güvenli bir yerde sakla (ör. şifre yöneticisi), repoya koyma. GitHub'daki indirme
+   1 gün sonra kendiliğinden silinir.
+5. Sonraki derlemenin sürüm notunda **İmza: kalıcı anahtar** yazar. Telefondaki Arkada Demo'yu
+   o sürümden önce **son bir kez** sil.
+
+Notlar:
+- Bir değer yanlışsa derleme durmaz: APK önceki gibi CI anahtarıyla imzalanır. Sürüm notunun
+  başında ve CI özetinde **hangi değerin** yanlış olduğu yazar (D48).
+- CI yaygın yapıştırma hatalarını kendisi düzeltir: satır sonları, boşluk, Windows satır sonu,
+  `certutil -encode` başlıkları, eksik `=`, tek anahtarlı dosyada yanlış takma ad.
+- `OKU-BENI.txt` Firebase için gereken SHA-1/SHA-256 parmak izlerini de yazar.
+
+<details><summary>Anahtarı kendi bilgisayarında üretmek istersen (Java gerekir)</summary>
+
+Komutları terminalde **çalıştır** ve gizli değişkene ikinci komutun **çıktısını** yapıştır
+(komutun kendisini değil):
 
 ```bash
 keytool -genkeypair -keystore arkada.jks -alias arkada -keyalg RSA -keysize 2048 -validity 10000
-base64 -w0 arkada.jks        # çıktıyı kopyala (macOS: base64 -i arkada.jks)
+base64 -w0 arkada.jks        # macOS: base64 -i arkada.jks
 ```
 
 Windows (PowerShell), çıktıyı doğrudan panoya kopyalar:
@@ -90,20 +118,9 @@ Windows (PowerShell), çıktıyı doğrudan panoya kopyalar:
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("arkada.jks")) | Set-Clipboard
 ```
 
-GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
-`ARKADA_KEYSTORE_BASE64` (yukarıdaki çıktı), `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`
-(`arkada`), `ARKADA_KEY_PASSWORD`. Bundan sonra CI bu anahtarla imzalar. (Anahtar değişeceği
-için ilk seferde telefondaki Arkada Demo'yu bir kez kaldırıp kurman gerekir.) `arkada.jks`
-dosyasını güvenli bir yerde sakla, repoya koyma.
-
-- `keytool` bugün varsayılan olarak PKCS12 üretir: anahtar şifresi depo şifresiyle aynıdır.
-  `ARKADA_KEY_PASSWORD`'e de aynısını yaz.
-- Sürüm notlarındaki **İmza:** satırı hangi anahtarın kullanıldığını yazar. "kalıcı anahtar"
-  görüyorsan gizli değişkenler doğru girilmiştir.
-- Bir değer yanlışsa derleme durmaz: APK önceki gibi CI anahtarıyla imzalanır. Sürüm notunun
-  başında ve CI özetinde **hangi değerin** yanlış olduğu yazar (D48).
-- CI yaygın yapıştırma hatalarını kendisi düzeltir: satır sonları, boşluk, Windows satır sonu,
-  `certutil -encode` başlıkları, eksik `=`, tek anahtarlı dosyada yanlış takma ad.
+`keytool` bugün PKCS12 üretir: `ARKADA_KEY_PASSWORD` depo şifresiyle aynıdır. `ARKADA_KEY_ALIAS`
+= `arkada`.
+</details>
 
 ## 2. Geliştirme ortamı
 

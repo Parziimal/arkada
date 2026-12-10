@@ -643,4 +643,19 @@ onay → silme → çıkış.
   CRLF, certutil, dolgusuz, tırnaklı, takma ad boş/yanlış, PKCS12/JKS şifreleri, dosya yolu
   yapıştırılmış, eksik kopya, yanlış/boş şifre, anahtar deposu olmayan veri). CI her
   derlemede çalıştırıyor.
+- **İkinci teşhis (CI #32):** gizli değişkene README'deki iki komutun metni yapıştırılmıştı,
+  komutların çıktısı değil. 173 karakter ve 15 geçersiz karakter iki satırla birebir tutuyor.
+  - Bu hata artık ayrıca tanınıyor ve ne yapılacağı yazılıyor.
+  - Komutları çalıştırmak bilgisayarda Java gerektirdiği için yeni iş akışı eklendi:
+    `.github/workflows/signing-key.yml` ("Kalıcı imza anahtarı üret", elle başlatılır).
+    - GitHub sunucusunda rastgele 24 karakterlik şifreyle PKCS12 anahtar üretiyor.
+    - Değerler CI'daki seçimden geçirilerek doğrulanıyor.
+    - Dört gizli değişkenin değeri ayrı dosyalarda, `OKU-BENI.txt` talimatlarla birlikte (SHA-1/256
+      parmak izleri dahil) yalnız repoya erişimi olanların indirebileceği, 1 gün sonra silinen bir
+      artifact olarak veriliyor.
+    - Değerler loglara yazılmıyor (maskeleniyor) ve repoya girmiyor.
+  - Gizli değişkenleri iş akışının kendisi yazamıyor (GITHUB_TOKEN'ın yetkisi yok), o adım
+    kullanıcıda.
+- CI'ı elle başlatmak ("Run workflow") artık iOS işini çalıştırmıyor; bunun için "ios" kutusu
+  işaretlenmeli (macOS dakikası 10 kat sayılıyor).
 

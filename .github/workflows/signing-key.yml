@@ -1,0 +1,103 @@
+name: Kalıcı imza anahtarı üret
+
+# Bilgisayarında Java/keytool olmadan kalıcı imza anahtarı üretir (DECISIONS D48).
+# Actions → "Kalıcı imza anahtarı üret" → Run workflow. Bitince çalıştırmanın
+# sayfasındaki Artifacts bölümünden "arkada-imza-anahtari"nı indir; içindeki
+# dört dosyanın içeriğini aynı adlı gizli değişkenlere yapıştır (OKU-BENI.txt).
+#
+# Anahtar repoya girmez ve loglara yazılmaz. Dosya yalnızca repoya erişimi
+# olanlara görünür ve 1 gün sonra kendiliğinden silinir.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Generate signing key
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate keystore
+        run: |
+          set -euo pipefail
+          umask 077
+          OUT="$RUNNER_TEMP/arkada-imza-anahtari"
+          mkdir -p "$OUT"
+          PASS=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 24)
+          echo "::add-mask::$PASS"
+          keytool -genkeypair -keystore "$OUT/arkada.jks" -storetype PKCS12 \
+            -storepass "$PASS" -keypass "$PASS" -alias arkada \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Arkada,O=Arkada,C=TR" >/dev/null 2>&1
+          B64=$(base64 -w0 "$OUT/arkada.jks")
+          echo "::add-mask::$B64"
+          printf '%s' "$B64"  > "$OUT/1-ARKADA_KEYSTORE_BASE64.txt"
+          printf '%s' "$PASS" > "$OUT/2-ARKADA_KEYSTORE_PASSWORD.txt"
+          printf '%s' arkada  > "$OUT/3-ARKADA_KEY_ALIAS.txt"
+          printf '%s' "$PASS" > "$OUT/4-ARKADA_KEY_PASSWORD.txt"
+
+          # Üretilen değerler CI'daki seçimden geçiyor mu? (Geçmezse dosya verilmez.)
+          ENVF=$(mktemp)
+          KS_B64="$B64" KS_PASS="$PASS" KS_ALIAS=arkada KS_KEYPASS="$PASS" \
+            OUT_DIR="$(mktemp -d)" GITHUB_ENV="$ENVF" GITHUB_ACTIONS= \
+            CI_KS_DIR=/nonexistent bash scripts/ci/choose_signing_key.sh >/dev/null 2>&1 || true
+          KIND=$(grep '^ARKADA_SIGNING_KIND=' "$ENVF" | cut -d= -f2-)
+          rm -f "$ENVF"
+          [ "$KIND" = permanent ] || { echo "::error::Üretilen anahtar doğrulanamadı"; exit 1; }
+
+          LIST=$(keytool -list -v -keystore "$OUT/arkada.jks" -storepass "$PASS" -alias arkada)
+          SHA1=$(echo "$LIST" | grep -m1 "SHA1:" | awk '{print $2}')
+          SHA256=$(echo "$LIST" | grep -m1 "SHA256:" | awk '{print $2}')
+          cat > "$OUT/OKU-BENI.txt" <<EOF
+          Arkada — kalıcı imza anahtarı
+          ==============================
+
+          GitHub → bu repo → Settings → Secrets and variables → Actions.
+          Aşağıdaki DÖRT gizli değişkenin her birinde kalem simgesine (ya da
+          "New repository secret") bas, değeri aynı numaralı dosyadan kopyala:
+
+            1-ARKADA_KEYSTORE_BASE64.txt   → ARKADA_KEYSTORE_BASE64
+            2-ARKADA_KEYSTORE_PASSWORD.txt → ARKADA_KEYSTORE_PASSWORD
+            3-ARKADA_KEY_ALIAS.txt         → ARKADA_KEY_ALIAS
+            4-ARKADA_KEY_PASSWORD.txt      → ARKADA_KEY_PASSWORD
+
+          Dosyayı aç → tümünü seç (Ctrl+A / Cmd+A) → kopyala → yapıştır.
+          1 numaralı değer tek ve çok uzun bir satırdır; tamamı kopyalanmalı.
+
+          Sonra bir derleme çalışınca sürüm notunda "İmza: kalıcı anahtar" yazar.
+          Telefondaki Arkada Demo'yu o sürümden önce SON BİR KEZ sil.
+
+          Bu klasörü (özellikle arkada.jks ve 2 numaralı şifreyi) güvenli bir yerde,
+          örneğin şifre yöneticinde sakla. Repoya koyma, kimseyle paylaşma.
+          GitHub'daki indirme 1 gün sonra kendiliğinden silinir; istersen hemen
+          çalıştırma sayfasındaki çöp kutusu simgesiyle sil.
+
+          Firebase konsolu → Proje ayarları → Android uygulaması → "SHA certificate
+          fingerprints" için (gerçek uygulama bu anahtarla imzalanırsa):
+            SHA-1:   $SHA1
+            SHA-256: $SHA256
+          .env dosyasındaki ANDROID_CERT_SHA256 için de SHA-256 kullanılır.
+          EOF
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          {
+            echo "### Kalıcı imza anahtarı üretildi"
+            echo
+            echo "Bu sayfanın altındaki **Artifacts** bölümünden **arkada-imza-anahtari**'nı indir ve"
+            echo "içindeki **OKU-BENI.txt**'yi izle (4 gizli değişken). İndirme 1 gün sonra silinir."
+            echo
+            echo "Sertifika SHA-256 (gizli değil): \`$SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arkada-imza-anahtari
+          path: ${{ env.OUT }}
+          retention-days: 1
+          if-no-files-found: error

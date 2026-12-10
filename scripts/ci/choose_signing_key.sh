@@ -55,6 +55,11 @@ if [ -z "${KS_B64:-}" ]; then
   exit 0
 fi
 
+# README'deki komutların kendisi yapıştırılmışsa (çıktısı yerine) bunu açıkça söyle.
+if printf '%s' "$KS_B64" | grep -qiE 'keytool|base64 -|\.jks|\.p12'; then
+  problem "ARKADA_KEYSTORE_BASE64'e komut ya da dosya adı yapıştırılmış, anahtar dosyasının içeriği değil. En kolayı: Actions → \"Kalıcı imza anahtarı üret\" → Run workflow; çıkan dosyadaki 4 değeri gir."
+fi
+
 # Yaygın yapıştırma hataları: satır sonları, boşluk, Windows CR, tırnak,
 # Windows `certutil -encode` çıktısındaki -----BEGIN/END----- satırları,
 # URL-güvenli base64 (- _) ve eksik '=' dolgusu.
@@ -62,7 +67,7 @@ clean=$(printf '%s\n' "$KS_B64" | grep -v -e '-----' | tr -d " \t\r\n\"'" | tr -
 other=$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | wc -c | tr -d ' ')
 echo "ARKADA_KEYSTORE_BASE64: ${#KS_B64} karakter girilmiş; temizlenince ${#clean}, base64 dışı karakter: $other"
 if [ "$other" -gt 0 ]; then
-  problem "ARKADA_KEYSTORE_BASE64 base64 metni değil ($other geçersiz karakter). arkada.jks dosyasının base64 çıktısını yapıştır (Linux: base64 -w0 arkada.jks, macOS: base64 -i arkada.jks); dosya yolunu ya da şifreyi değil."
+  problem "ARKADA_KEYSTORE_BASE64 base64 metni değil ($other geçersiz karakter). Actions → \"Kalıcı imza anahtarı üret\" ile üretilen 1 numaralı dosyanın içeriğini yapıştır."
 fi
 if [ "${#clean}" -lt 1000 ]; then
   problem "ARKADA_KEYSTORE_BASE64 çok kısa (${#clean} karakter; bir anahtar dosyası ~3.000-4.000 karakter olur). Dosyanın base64 çıktısının tamamı yapıştırılmamış olabilir."

@@ -69,6 +69,7 @@ case_ "takma ad yanlış (tek anahtar)"       permanent   arkada    "$P12_ONE"  
 case_ "PKCS12, anahtar şifresi farklı"      permanent   arkada    "$P12_ONE"      storepass1  arkada    baskabir1
 case_ "JKS, ayrı anahtar şifresi"           permanent   arkada    "$OLD_ONE"      storepass1  ARKADA    keypass22
 case_ "JKS, anahtar şifresi yanlış"         ci-fallback -         "$OLD_ONE"      storepass1  arkada    yanlis123
+case_ "README komutları yapıştırılmış"     ci-fallback -         "$(printf 'keytool -genkeypair -keystore arkada.jks -alias arkada -keyalg RSA -keysize 2048 -validity 10000\nbase64 -w0 arkada.jks        # çıktıyı kopyala (macOS: base64 -i arkada.jks)')" storepass1 arkada storepass1
 case_ "base64 değil (dosya yolu)"           ci-fallback -         "/Users/me/arkada.jks" storepass1 arkada storepass1
 case_ "eksik kopyalanmış"                   ci-fallback -         "${P12_ONE:0:600}" storepass1 arkada storepass1
 case_ "depo şifresi yanlış"                 ci-fallback -         "$P12_ONE"      yanlis123   arkada    storepass1

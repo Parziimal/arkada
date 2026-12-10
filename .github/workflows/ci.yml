@@ -6,6 +6,11 @@ on:
       - '**.md'
   pull_request:
   workflow_dispatch:
+    inputs:
+      ios:
+        description: iOS simülatör işini de çalıştır (macOS dakikası 10 kat sayılır)
+        type: boolean
+        default: false
 
 # En az yetki (DECISIONS D40): işler varsayılan olarak repoyu sadece okur;
 # daha fazlasına ihtiyaç duyan iş (release: contents write) kendi bloğunda ister.
@@ -420,10 +425,10 @@ jobs:
           gh release view demo -R "$REPO" --json url,assets --jq '.url, (.assets[].name)'  || true
 
   # iOS: macOS dakikaları pahalı (10x) olduğu için sadece commit mesajında [ios]
-  # varsa ya da elle başlatılınca çalışır.
+  # varsa ya da elle başlatırken "ios" kutusu işaretlenince çalışır.
   ios:
     name: iOS simulator (build + E2E)
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]')
+    if: (github.event_name == 'workflow_dispatch' && inputs.ios) || contains(github.event.head_commit.message, '[ios]')
     runs-on: macos-15
     timeout-minutes: 90
     steps:
