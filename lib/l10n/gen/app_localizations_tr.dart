@@ -403,7 +403,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mapAttribution =>
-      'Harita: OpenFreeMap © OpenMapTiles, veri © OpenStreetMap katkıcıları';
+      'Harita: OpenFreeMap © OpenMapTiles, veri © OpenStreetMap katkıcıları. Bina yükseklikleri: GHSL © AB/JRC (CC BY 4.0). Yer arama: Photon (komoot)';
 
   @override
   String get deleteAccount => 'Hesabımı sil';

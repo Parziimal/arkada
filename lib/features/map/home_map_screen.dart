@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../app.dart';
 import '../../core/async/coalescing_runner.dart';
 import '../../core/geo/geo.dart';
+import '../../core/map_style/height_grid.dart';
+import '../../core/map_style/map_style.dart';
 import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
 import '../../data/models/user_status.dart';
@@ -41,6 +45,14 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   MapLayers? _layers;
   bool _centeredOnMe = false;
   Timer? _syncDebounce;
+  Timer? _heightsDebounce;
+  final _heightGrids = HeightGridStore(rootBundle);
+  int _heightsSeq = 0;
+  int _tallerCount = 0;
+
+  /// Son GHSL güncellemesinde yükseltilen bina sayısı (testler için).
+  @visibleForTesting
+  int get debugTallerBuildings => _tallerCount;
 
   /// Entegrasyon testleri haritanın gerçekten çizildiğini buradan doğrular.
   @visibleForTesting
@@ -65,6 +77,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @override
   void dispose() {
     _syncDebounce?.cancel();
+    _heightsDebounce?.cancel();
     _layers?.dispose();
     super.dispose();
   }
@@ -90,9 +103,53 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final layers = _layers = MapLayers(c);
     await layers.init();
     if (!mounted) return;
+    _tallerCount = 0;
     await _applyMode(ref.read(settingsProvider).mapMode, animate: false);
     if (!mounted) return;
     await _sync();
+  }
+
+  void _onCameraIdle() {
+    _heightsDebounce?.cancel();
+    _heightsDebounce = Timer(const Duration(milliseconds: 400), refreshBuildingHeights);
+  }
+
+  /// Yürüyüş (3B) modunda ekrandaki yüksekliği bilinmeyen binalara GHSL
+  /// ızgarasından hücre ortalamasını verir (D54). Izgarası olmayan yerde ya da
+  /// bir hata olursa hiçbir şey değişmez (12 m varsayılanı kalır).
+  @visibleForTesting
+  Future<void> refreshBuildingHeights() async {
+    final layers = _layers;
+    final c = _controller;
+    if (layers == null || c == null || !layers.ready || !mounted) return;
+    if (ref.read(settingsProvider).mapMode != MapMode.walking) return;
+    final cam = c.cameraPosition;
+    if (cam == null || cam.zoom < 15) return;
+    final seq = ++_heightsSeq;
+    final grid = await _heightGrids.gridFor(toGeo(cam.target));
+    if (!mounted || seq != _heightsSeq) return;
+    if (grid == null) {
+      if (_tallerCount > 0) {
+        _tallerCount = 0;
+        await layers.setTallerBuildings(const []);
+      }
+      return;
+    }
+    // Android'de harita koordinatları fiziksel piksel, iOS'ta mantıksal nokta.
+    final size = MediaQuery.sizeOf(context);
+    final k = Platform.isAndroid ? MediaQuery.devicePixelRatioOf(context) : 1.0;
+    final features = await layers.unknownHeightBuildings(
+      Rect.fromLTWH(0, 0, size.width * k, size.height * k),
+    );
+    if (!mounted || seq != _heightsSeq) return;
+    final taller = await enrichBuildingsAsync(
+      features,
+      grid,
+      defaultHeightM: MapStyleBuilder.unknownBuildingHeightM,
+    );
+    if (!mounted || seq != _heightsSeq) return;
+    _tallerCount = taller.length;
+    await layers.setTallerBuildings(taller);
   }
 
   void _scheduleSync() {
@@ -376,6 +433,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             ),
             onMapCreated: _onMapCreated,
             onStyleLoadedCallback: _onStyleLoaded,
+            onCameraIdle: _onCameraIdle,
             onMapClick: _onMapClick,
             onMapLongClick: _onLongPress,
             trackCameraPosition: true,

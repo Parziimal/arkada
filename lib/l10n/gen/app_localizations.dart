@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapAttribution.
   ///
   /// In en, this message translates to:
-  /// **'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors'**
+  /// **'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. Building heights: GHSL © EU/JRC (CC BY 4.0). Place search: Photon (komoot)'**
   String get mapAttribution;
 
   /// No description provided for @deleteAccount.

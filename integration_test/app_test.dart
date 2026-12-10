@@ -20,6 +20,7 @@ import 'package:arkada_takip/core/backend/backend.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/core/location/location_source.dart';
 import 'package:arkada_takip/core/location/upload_policy.dart';
+import 'package:arkada_takip/core/map_style/height_grid.dart';
 import 'package:arkada_takip/core/map_style/map_style.dart';
 import 'package:arkada_takip/data/models/app_user.dart';
 import 'package:arkada_takip/features/friends/friend_sheet.dart';
@@ -40,6 +41,7 @@ import 'package:arkada_takip/state/providers.dart';
 import 'package:arkada_takip/widgets/avatar_renderer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -888,6 +890,31 @@ void main() {
           (c.cameraPosition?.tilt ?? 0) > 30,
           'tilt=${c.cameraPosition?.tilt}',
         );
+        // GHSL yükseklikleri (D54): bu şehrin ızgarası uygulamadaysa, bilgisi
+        // olmayan binaların bir kısmı hücre ortalamasıyla yükseltilmiş olmalı.
+        final idx = HeightGridIndex.parse(
+          await rootBundle.loadString('assets/heights/index.json'),
+        );
+        final target = c.cameraPosition?.target;
+        if (target != null && idx.cityFor(toGeo(target)) != null) {
+          var tall = 0;
+          checks.check(
+            'yürüyüş modunda GHSL ile yükseltilen binalar çizildi',
+            await waitUntil(
+              tester,
+              () async {
+                await home.refreshBuildingHeights();
+                tall = await count(tester, c, [MapStyleBuilder.buildingGhslLayer]);
+                return home.debugTallerBuildings > 0 && tall > 0;
+              },
+              timeout: const Duration(seconds: 40),
+              step: const Duration(seconds: 3),
+            ),
+            'yükseltilen=${home.debugTallerBuildings} çizilen=$tall',
+          );
+        } else {
+          debugPrint('E2E_INFO: bu konum için GHSL ızgarası yok, yükseltme denetimi atlandı');
+        }
         await checkpoint(tester, '03_walking_3d');
 
         // ------------------------------------------------------ araç = 2B

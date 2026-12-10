@@ -411,8 +411,34 @@ class MapLayers {
   /// 2D ↔ 3D bina görünümü.
   Future<void> setBuildings3d(bool on) => _run('setBuildings3d', () async {
         await controller.setLayerVisibility(MapStyleBuilder.building3dLayer, on);
+        await controller.setLayerVisibility(MapStyleBuilder.buildingGhslLayer, on);
         await controller.setLayerVisibility(MapStyleBuilder.building2dLayer, !on);
       });
+
+  /// GHSL ile yükseltilmiş binalar (D54). Boş liste katmanı temizler.
+  Future<void> setTallerBuildings(List<Map<String, dynamic>> features) =>
+      _run('setTallerBuildings', () async {
+        if (!_ready) return;
+        await controller.setGeoJsonSource(MapStyleBuilder.buildingGhslSource, {
+          'type': 'FeatureCollection',
+          'features': features,
+        });
+      });
+
+  /// Ekranın [rect] bölümünde çizilen, yüksekliği bilinmeyen binalar.
+  Future<List<dynamic>> unknownHeightBuildings(Rect rect) async {
+    if (!ready) return const [];
+    try {
+      return await controller.queryRenderedFeaturesInRect(
+        rect,
+        [MapStyleBuilder.building3dLayer],
+        jsonEncode(MapStyleBuilder.unknownHeightFilter),
+      );
+    } on PlatformException catch (e) {
+      debugPrint('MapLayers.unknownHeightBuildings: ${e.code} ${e.message}');
+      return const [];
+    }
+  }
 
   /// Tıklanan noktadaki kişi/buluşmayı bulur.
   Future<({String? uid, String? meetupId})> hitTest(

@@ -117,7 +117,7 @@
   "lastUploaded": "Son paylaşım {time}",
   "backgroundActive": "Arka plan paylaşımı aktif",
   "about": "Hakkında",
-  "mapAttribution": "Harita: OpenFreeMap © OpenMapTiles, veri © OpenStreetMap katkıcıları",
+  "mapAttribution": "Harita: OpenFreeMap © OpenMapTiles, veri © OpenStreetMap katkıcıları. Bina yükseklikleri: GHSL © AB/JRC (CC BY 4.0). Yer arama: Photon (komoot)",
   "deleteAccount": "Hesabımı sil",
   "deleteAccountDesc": "Profilin, konumun, arkadaşlıkların ve buluşmaların kalıcı olarak silinir.",
   "deleteAccountConfirmTitle": "Hesabın silinsin mi?",

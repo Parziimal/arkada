@@ -406,7 +406,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapAttribution =>
-      'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors';
+      'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. Building heights: GHSL © EU/JRC (CC BY 4.0). Place search: Photon (komoot)';
 
   @override
   String get deleteAccount => 'Delete my account';

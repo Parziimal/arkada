@@ -27,6 +27,25 @@ void main() {
     expect(layers.any((l) => l['id'] == MapStyleBuilder.building2dLayer), isTrue);
   });
 
+  test('GHSL ile yükseltilen binalar: boş GeoJSON kaynağı, 3B katmanın hemen üstünde (D54)', () {
+    final style = const MapStyleBuilder().build();
+    final src = style['sources'][MapStyleBuilder.buildingGhslSource] as Map;
+    expect(src['type'], 'geojson');
+    expect((src['data'] as Map)['features'], isEmpty);
+    expect(src['attribution'], contains('GHSL'));
+    final ids = [for (final l in style['layers'] as List) (l as Map)['id']];
+    final i3d = ids.indexOf(MapStyleBuilder.building3dLayer);
+    expect(ids[i3d + 1], MapStyleBuilder.buildingGhslLayer);
+    final l = (style['layers'] as List)[i3d + 1] as Map;
+    expect(l['type'], 'fill-extrusion');
+    expect(l['layout']['visibility'], 'none');
+    expect(l['paint']['fill-extrusion-height'], ['get', 'h']);
+    // Sorgu süzgeci stildeki "bilgisi yok" koşuluyla aynı.
+    final b3d = (style['layers'] as List).cast<Map>()[i3d];
+    final h = b3d['paint']['fill-extrusion-height'] as List;
+    expect(jsonEncode(MapStyleBuilder.unknownHeightFilter), jsonEncode(h[1]));
+  });
+
   test('TILE_SOURCE: pmtiles ve özel URL', () {
     expect(TileSource.fromConfig('').url, 'https://tiles.openfreemap.org/planet');
     expect(TileSource.fromConfig('pmtiles://file:///x/turkey.pmtiles').url,

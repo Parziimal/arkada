@@ -88,6 +88,19 @@ class MapStyleBuilder {
   static const building2dLayer = 'building-2d';
   static const building3dLayer = 'building-3d';
 
+  /// Yüksekliği bilinmeyen binaların GHSL'den yükseltilmiş kopyaları (D54).
+  /// Uygulama ekrandaki binaları sorgulayıp bu GeoJSON kaynağına yazar; boşken
+  /// hiçbir şey değişmez.
+  static const buildingGhslSource = 'buildings-ghsl';
+  static const buildingGhslLayer = 'building-3d-ghsl';
+
+  /// Yüksekliği bilinmeyen binaları seçen süzgeç (sorgu için).
+  static const List<Object> unknownHeightFilter = [
+    'all',
+    ['==', ['coalesce', ['get', 'render_height'], omtUnknownHeightM], omtUnknownHeightM],
+    ['==', ['coalesce', ['get', 'render_min_height'], 0], 0],
+  ];
+
   /// OpenMapTiles, OSM'de yükseklik ve kat bilgisi olmayan binaya
   /// `render_height = 5` yazar (tek kat). Türkiye'de şehir merkezlerindeki
   /// binaların %75–99'u böyle; hepsi tek katlı görünüyordu (DECISIONS D50).
@@ -109,6 +122,12 @@ class MapStyleBuilder {
           'type': 'vector',
           'url': source.url,
           'attribution': source.attribution,
+        },
+        buildingGhslSource: {
+          'type': 'geojson',
+          'data': {'type': 'FeatureCollection', 'features': <Object>[]},
+          'attribution': '<a href="https://human-settlement.emergency.copernicus.eu/">'
+              'GHSL</a> © EU/JRC',
         },
       },
       'layers': [
@@ -213,6 +232,30 @@ class MapStyleBuilder {
               ['get', 'render_min_height'],
               0,
             ],
+            'fill-extrusion-opacity': 0.92,
+            'fill-extrusion-vertical-gradient': true,
+          },
+        },
+        // Aynı binanın GHSL yüksekliğiyle kopyası (D54): 12 m'lik çizimin
+        // üstüne, aynı taban üzerinde daha uzun bir kutu. 3B katmanlar aynı
+        // derinlik tamponunu paylaştığı için önde/arkada doğru görünür.
+        {
+          'id': buildingGhslLayer,
+          'type': 'fill-extrusion',
+          'source': buildingGhslSource,
+          'minzoom': 14,
+          'layout': {'visibility': 'none'},
+          'paint': {
+            'fill-extrusion-color': [
+              'interpolate',
+              ['linear'],
+              ['get', 'h'],
+              0, PastelPalette.buildingLow,
+              10, PastelPalette.building,
+              40, PastelPalette.buildingHigh,
+            ],
+            'fill-extrusion-height': ['get', 'h'],
+            'fill-extrusion-base': 0,
             'fill-extrusion-opacity': 0.92,
             'fill-extrusion-vertical-gradient': true,
           },
