@@ -4,10 +4,35 @@
       "collectionGroup": "meetups",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "invitees", "arrayConfig": "CONTAINS" },
-        { "fieldPath": "active", "order": "ASCENDING" }
+        {
+          "fieldPath": "invitees",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "active",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "locations",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "meetups",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "friendRequests",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    }
+  ]
 }

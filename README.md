@@ -169,15 +169,15 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    ```bash
    cd firebase && npx firebase login
    npx firebase use --add            # projeni seç
-   npx firebase deploy --only firestore:rules,firestore:indexes --config ../firebase.json
+   npx firebase deploy --only firestore --config ../firebase.json
    ```
    Kurallar her güncellemede yeniden yüklenmeli. Arkadaş bulma artık `lookup/` özetleriyle
    çalışıyor ve kullanıcı listesi kapalı (DECISIONS D37).
    - E-postayla kayıt olanlara doğrulama e-postası gider. Doğrulanana kadar arkadaşları onu
      e-postayla bulamaz.
    - Authentication → Templates bölümünden e-posta dilini Türkçe yapabilirsin.
-   - **Eski veriler kendiliğinden silinsin** (D44): Firestore → TTL policies → `locations`,
-     `meetups` ve `friendRequests` koleksiyonları için `expireAt` alanı.
+   - Bu komut, eski verileri kendiliğinden silen **TTL politikalarını** da açar (D44): 7 gün
+     güncellenmeyen konum, bitişten 1 gün sonra buluşma, 30 günlük istek.
    - **Gizlilik politikası ve hesap silme sayfası** (Play Store bu iki adresi ister, ücretsiz
      Firebase Hosting'de yayınlanır, DECISIONS D42): `.env`'e `PRIVACY_CONTACT=destek@...` yaz,
      sonra `npx firebase deploy --only hosting --config ../firebase.json`. Adresler:

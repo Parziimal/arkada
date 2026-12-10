@@ -471,8 +471,10 @@ onay → silme → çıkış.
   - `locations`: son güncelleme + 7 gün (her yeni konumda ileri kayar).
   - `meetups`: bitiş + 1 gün.
   - `friendRequests`: oluşturma + 30 gün.
-- **Silen kim:** Firestore'un **TTL politikası**. Konsoldan bir kez açılır (BLOCKERS §7); sunucu
-  kodu gerekmez. Silmeler günlük silme kotasından sayılır, genelde süre dolduktan sonraki
+- **Silen kim:** Firestore'un **TTL politikası**. `firestore.indexes.json`'daki `fieldOverrides`
+  (`"ttl": true`) sayesinde `npx firebase deploy --only firestore` ile kendiliğinden açılır;
+  konsolda elle bir şey yapmak ya da sunucu kodu gerekmez. Alan indekslenmiyor (Firestore'un
+  TTL alanları için önerisi). firebase-tools'un doğrulayıcısıyla denetlendi. Silmeler günlük silme kotasından sayılır, genelde süre dolduktan sonraki
   24 saat içinde olur.
 - **Kural:** `expireAt` isteğe bağlı ve yalnız türü (zaman damgası) denetleniyor. Saati yanlış bir
   telefonun konum yazımı reddedilmesin diye aralık denetimi bilinçli olarak yok. Kötüye

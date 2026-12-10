@@ -291,7 +291,7 @@ Ayarlar → Hakkında → "Gizlilik politikası" bağlantısı ve kayıt ekranı
 - Mevcut izin akışı (önce "kullanırken", sonra "her zaman", her adım açıklamalı) Google'ın
   "belirgin açıklama" şartıyla zaten uyumlu.
 
-### 3.3 Saklama süreleri ve otomatik silme (TTL): ✅ kod (D44) · 🧑 konsolda TTL politikalarını aç
+### 3.3 Saklama süreleri ve otomatik silme (TTL): ✅ D44 (`deploy --only firestore` ile açılır)
 Firestore **TTL politikaları**, belgedeki bir zaman damgası geçince belgeyi kendiliğinden siler.
 Silmeler kotadan sayılır; Spark'ta kullanılabilirliği konsolda kontrol edilmeli.
 
@@ -873,8 +873,8 @@ Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
 
 1. **Firebase projesi** (`europe-west` bölgesiyle):
    - README §5 adımları.
-   - Kuralları yükle (`npx firebase deploy --only firestore:rules`).
-   - Firestore TTL politikaları: `locations`, `meetups`, `friendRequests` → `expireAt` (§3.3, D44).
+   - Kuralları ve indeksleri yükle (`npx firebase deploy --only firestore`).
+   - TTL politikaları aynı komutla açılır (`npx firebase deploy --only firestore`, §3.3, D44).
    - Şifre politikası, SMS bölge politikası (§2.3).
    - App Check kaydı, API anahtarı kısıtlaması (§2.1–2.2).
 2. **Gizlilik politikası metni** için son okuma ve bir avukata gösterme. Taslak hazır

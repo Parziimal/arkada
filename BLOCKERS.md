@@ -60,16 +60,17 @@ geçici çözüm (varsa) yazıyor.
   - Authentication → Settings → **Password policy**: en az 8 karakter, küçük harf ve rakam
     zorunlu, "Require enforcement". Uygulama kayıtta zaten aynı kuralı uyguluyor (D41); sunucu
     tarafı da ayarlanınca sahte istemci zayıf şifreyle hesap açamaz.
-  - Kuralları yeniden yükle: `npx firebase deploy --only firestore:rules` (D37–D42 kuralları).
-  - Firestore → **TTL policies** → üç politika: `locations` / `expireAt`, `meetups` / `expireAt`,
-    `friendRequests` / `expireAt` (D44). Gizlilik politikası bu otomatik silmeleri yazıyor.
+  - Kuralları ve indeksleri birlikte yükle: `npx firebase deploy --only firestore` (README §5,
+    D37–D44 kuralları).
+    Bu, `locations`, `meetups`, `friendRequests` için **TTL politikalarını da açar** (D44,
+    `firestore.indexes.json`). Gizlilik politikası bu otomatik silmeleri yazıyor.
   - Gizlilik politikası ve hesap silme sayfasını yayınla: `.env`'e `PRIVACY_CONTACT` yaz,
     `npx firebase deploy --only hosting` (README §5, D42). Play Console'da bu iki adresi gir.
-- Gizlilik politikası ve rıza metni (D42) **taslak**: yayından önce bir avukata gösterilmeli.
-  İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
   - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
     çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.
-    Plan: GELISTIRME_PLANI.md §1.
+    Plan: GELISTIRME_PLANI.md §2.1.
+- Gizlilik politikası ve rıza metni (D42) **taslak**: yayından önce bir avukata gösterilmeli.
+  İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
 - Hesap silmede başkasının tarafında kalmış tek yönlü arkadaşlık belgesi (normalde oluşmaz)
   silinemiyor. Tam temizlik için Cloud Function gerekir (Blaze planı) (D38).
 - Demo APK, CI önbelleğinde tutulan sabit bir CI anahtarıyla imzalı (repoya girmez, 2 günde bir
