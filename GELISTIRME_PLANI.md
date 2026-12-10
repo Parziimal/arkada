@@ -144,7 +144,21 @@ anda yazıldığını ve önceki değerin en az 10 sn önce olduğunu denetler:
          < request.time - duration.value(10, 's'))
 ```
 
-**Engelleme:**
+**Bu gece denendi, bilinçli olarak ertelendi. Tasarım tuzakları:**
+- *Gün sınırı ve telefon saati:* Kural yalnız sunucu saatini (`request.time`) bilir. Uygulama
+  "bugün" ya da "pencere doldu mu" kararını telefonun saatiyle verirse, saati yanlış bir telefon
+  hiç istek gönderemeyebilir. Çözüm: sayaca `at: serverTimestamp()` yazmak. Kural reddederse
+  diğer dalla (sayaç sıfırla / artır) bir kez yeniden denemek.
+- *Toplu yazımla aşma:* Tek bir sayaç artışıyla aynı toplu yazıma 500 istek konabilir. Çözüm:
+  sayaç belgesine o anki istek kimliğini (`last = rid`) yazmak; kural
+  `getAfter(rate).data.last == rid` diye denetler. Böylece toplu yazım başına tek istek geçer.
+- *Sıfırlama hilesi:* Sayaç belgesini silip yeniden oluşturmak. Çözüm: aynı gün içinde sayaç
+  azalamaz; silme yalnız profil silindikten sonra (hesap silme).
+- *Asıl savunma:* App Check (§2.1). O olmadan saldırgan yeni hesaplar açıp sınırı aşar. Sıra:
+  önce App Check, sonra (Blaze varsa) Cloud Function ile sunucu tarafı sayaç; kurallarla sınır
+  ancak bunlar yoksa.
+
+**Engelleme:** ✅ D43
 - `users/{uid}/blocked/{otherUid}` belgeleri.
 - Kurallar:
   - Engellediğim kişi bana istek gönderemez (`!exists(.../users/$(to)/blocked/$(me()))`).
@@ -153,7 +167,7 @@ anda yazıldığını ve önceki değerin en az 10 sn önce olduğunu denetler:
   - Engellenince arkadaşlık iki taraftan silinir.
 - Arayüz: arkadaş kartında "Engelle". Ayarlar → Engellenenler.
 
-**Şikâyet:** `reports/{id}` (yalnız oluşturma, kimse okuyamaz; Firebase konsolundan bakılır).
+**Şikâyet:** ✅ D43. `reports/{id}` (yalnız oluşturma, kimse okuyamaz; Firebase konsolundan bakılır).
 Play politikası, kullanıcı içeriği (isim, fotoğraf, buluşma başlığı) olan uygulamalarda şikâyet
 yolu ister.
 
