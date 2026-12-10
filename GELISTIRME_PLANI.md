@@ -740,7 +740,7 @@ Bugünkü politika: hareketsizken 5 dk, hareketliyken ~15 sn, araçta ~10 sn.
 | CI dakika bütçesi | sürekli | Ayda 2000 dakika. Bir tam çalıştırma ~70 dakika. Belge değişiklikleri CI'ı tetiklemiyor; `[skip ci]`; iOS işi yalnız `[ios]` ile. Gerekirse e2e'yi yalnız `main` dalında ve elle tetiklemeye almak. |
 | Sürüm notları | P2 · S | Her release'te TR/EN kısa notlar (GitHub Release gövdesi). |
 | CI önbellek bütçesi | P1 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta imza anahtarı da gitti (D46). Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak, haftalık eski önbellek temizliği (Actions'ın `gh cache delete` adımı). Asıl çözüm kalıcı imza anahtarı (README). |
-| Harita performansı | P1 · S | Eşitlemeler artık birleşiyor (D46). Sıradaki adım: çok arkadaşta yalnız değişen avatarları yeniden çizmek (bugün imza karşılaştırmasıyla yapılıyor), konum güncellemelerini 1 sn'de bire indirmek, yavaş cihazda 3B binaları kapatmak. |
+| Harita performansı | P1 · S | Eşitlemeler artık birleşiyor (D46). CI emülatöründe (yazılım GPU) yeni buluşma iğnesi hâlâ ~15 sn sonra sorgulanabiliyor (test sınırı 20 sn): gerçek telefonda ölçülmeli. Ölçmek için testte "veri geldi → çizildi" süresini ayrı ayrı yazdır. Sıradaki adım: çok arkadaşta yalnız değişen avatarları yeniden çizmek (bugün imza karşılaştırmasıyla yapılıyor), konum güncellemelerini 1 sn'de bire indirmek, yavaş cihazda 3B binaları kapatmak. |
 
 ---
 
