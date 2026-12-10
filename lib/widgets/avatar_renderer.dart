@@ -47,11 +47,14 @@ class AvatarRenderer {
 
   static bool get _nativeAvailable => useNative && !kIsWeb && Platform.isAndroid;
 
+  /// [badge]: sağ üstte beyaz daire içinde küçük emoji (durum, D53).
   static Future<Uint8List> render(
     AppUser user, {
     bool faded = false,
     bool highlight = false,
+    String? badge,
   }) async {
+    final b = (badge?.isNotEmpty ?? false) ? badge : null;
     if (_nativeAvailable) {
       try {
         final photo = (user.photoBase64?.isNotEmpty ?? false)
@@ -66,20 +69,27 @@ class AvatarRenderer {
           'photo': photo,
           'highlight': highlight,
           'faded': faded,
+          'badge': b,
         });
         if (png != null && png.isNotEmpty) return png;
       } catch (_) {
         // Yerel çizim yoksa Dart'a düş.
       }
     }
-    return renderInDart(user, faded: faded, highlight: highlight);
+    return renderInDart(user, faded: faded, highlight: highlight, badge: b);
   }
+
+  /// Rozet dairesinin merkezi ve yarıçapı (128'lik tuval). Yerel çizim
+  /// (AvatarPainter.kt) aynı ölçüleri kullanır.
+  static const badgeCenter = Offset(104, 22);
+  static const badgeRadius = 21.0;
 
   /// Dart (Flutter Canvas) ile çizim: iOS, testler ve yedek yol.
   static Future<Uint8List> renderInDart(
     AppUser user, {
     bool faded = false,
     bool highlight = false,
+    String? badge,
   }) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -172,6 +182,23 @@ class AvatarRenderer {
         radius + 6,
         Paint()..color = Colors.white.withValues(alpha: 0.45),
       );
+    }
+
+    if (badge != null && badge.isNotEmpty) {
+      canvas.drawCircle(
+        badgeCenter.translate(0, 2),
+        badgeRadius,
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.18)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+      canvas.drawCircle(badgeCenter, badgeRadius, Paint()..color = Colors.white);
+      final tp = TextPainter(
+        text: TextSpan(text: badge, style: const TextStyle(fontSize: 24)),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout(maxWidth: badgeRadius * 2);
+      tp.paint(canvas, badgeCenter - Offset(tp.width / 2, tp.height / 2));
     }
 
     final picture = recorder.endRecording();

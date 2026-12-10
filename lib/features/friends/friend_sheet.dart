@@ -8,6 +8,7 @@ import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
 import '../safety/safety_actions.dart';
+import '../status/status_sheet.dart';
 
 /// Haritada avatara dokununca açılan kart: "Yanına git".
 class FriendSheet extends ConsumerWidget {
@@ -38,6 +39,20 @@ class FriendSheet extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
             ),
+            if (view?.status != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF0F4),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: StatusLine(
+                  status: view!.status!,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ],
             const SizedBox(height: 4),
             if (loc == null)
               Text(l.locationHidden)

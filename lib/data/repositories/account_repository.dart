@@ -48,6 +48,7 @@ class AccountRepository {
     // 1) Konum: arkadaşlar beni hemen görmez olur.
     final location = _db.collection('locations').doc(uid);
     await location.delete();
+    await _db.collection('statuses').doc(uid).delete();
 
     // 2) Arkadaşlıklar (iki taraf).
     await _deleteAll([

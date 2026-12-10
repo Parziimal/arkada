@@ -89,6 +89,21 @@ async function main() {
       progress: {},
     });
   }
+  // "Ne yapıyorum" durumları (D53). Emojiler lib/data/models/user_status.dart ile aynı.
+  const presetEmoji = {
+    reading: '📖', studying: '📚', eating: '🍔', coffee: '☕',
+    working: '💼', sport: '🏃', available: '🙋', alone: '🎧',
+  };
+  for (const st of seed.statuses ?? []) {
+    batch.set(db.doc(`statuses/${st.uid}`), {
+      emoji: presetEmoji[st.preset] ?? '💬',
+      ...(st.preset ? { preset: st.preset } : {}),
+      ...(st.text ? { text: st.text } : {}),
+      hours: st.hours ?? 1,
+      updatedAt: Timestamp.now(),
+      expireAt: Timestamp.fromMillis(Date.now() + ((st.hours ?? 1) + 1) * 3600e3),
+    });
+  }
   for (const u of seed.users) {
     if (u.uid === seed.me || u.ghost) continue;
     const mv = movementAt(u.movement, 0);

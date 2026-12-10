@@ -354,7 +354,8 @@ dump_now
 section "C) Bütün akışlar — mock mod (harita, 3B, avatar, yol tarifi, buluşma, hayalet, dil)"
 adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
 run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
-  integration_test/app_test.dart -d "$DEVICE" --no-pub --dart-define=E2E_GPU="${E2E_GPU:-}"
+  integration_test/app_test.dart -d "$DEVICE" --no-pub --dart-define=E2E_GPU="${E2E_GPU:-}" \
+  --dart-define=PLACE_SEARCH=demo
 IT=$?
 report_it "$OUT/integration.log" ""
 [ -f "$OUT/shots/it_17_after_resume.png" ] && check_resume_map "$OUT/shots/it_17_after_resume.png" "Mock mod"
@@ -496,7 +497,7 @@ if [ -d firebase/node_modules ]; then
     run_flutter_test "fb_" "$APP_PKG" "$OUT/integration_emulator.log" \
       integration_test/app_test.dart -d "$DEVICE" --no-pub \
       --dart-define=BACKEND=emulator --dart-define=EMULATOR_HOST=10.0.2.2 \
-      --dart-define=E2E_GPU="${E2E_GPU:-}"
+      --dart-define=E2E_GPU="${E2E_GPU:-}" --dart-define=PLACE_SEARCH=demo
     IT2=$?
     kill "$SIM" 2>/dev/null || true
     report_it "$OUT/integration_emulator.log" "[Firebase emulator] "

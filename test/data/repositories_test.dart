@@ -11,6 +11,7 @@ import 'package:arkada_takip/data/repositories/friend_repository.dart';
 import 'package:arkada_takip/data/repositories/location_repository.dart';
 import 'package:arkada_takip/data/repositories/meetup_repository.dart';
 import 'package:arkada_takip/data/repositories/safety_repository.dart';
+import 'package:arkada_takip/data/repositories/status_repository.dart';
 import 'package:arkada_takip/data/repositories/user_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -102,6 +103,8 @@ void main() {
     await meetups.publishProgress(invited, 'a', MeetupProgress(
         distanceM: 10, etaS: 5, updatedAt: DateTime.now(), arrived: false));
 
+    await StatusRepository(db).set('a', emoji: '💬', text: 'Kahve', hours: 1);
+    await StatusRepository(db).set('b', emoji: '💬', text: 'Ders', hours: 1);
     await ConsentRepository(db).accept('a', locale: 'tr');
     await ConsentRepository(db).accept('b', locale: 'tr');
     await SafetyRepository(db).block('a', 'x');
@@ -113,7 +116,7 @@ void main() {
     await AccountRepository(db).deleteAllData(me);
 
     for (final path in [
-      'users/a', 'locations/a', 'users/a/friends/b', 'users/b/friends/a',
+      'users/a', 'locations/a', 'statuses/a', 'users/a/friends/b', 'users/b/friends/a',
       'friendRequests/a_c', 'meetups/$own',
       'lookup/${emailLookupKey('ali@x.com')}',
       'lookup/${phoneLookupKey('+905551112233')}',
@@ -129,6 +132,7 @@ void main() {
     // Başkalarına ait olanlar yerinde.
     expect((await db.doc('users/b').get()).exists, isTrue);
     expect((await db.doc('users/b/private/consent').get()).exists, isTrue);
+    expect((await db.doc('statuses/b').get()).exists, isTrue);
     final reports = (await db.collection('reports').get()).docs.map((d) => d['from']);
     expect(reports, ['b']);
     expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);

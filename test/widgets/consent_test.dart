@@ -1,4 +1,5 @@
 import 'package:arkada_takip/app.dart';
+import 'package:arkada_takip/data/repositories/consent_repository.dart';
 import 'package:arkada_takip/features/auth/login_screen.dart';
 import 'package:arkada_takip/features/auth/profile_setup_screen.dart';
 import 'package:arkada_takip/features/legal/consent_screen.dart';
@@ -36,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final d = (await env.db.doc('users/$uid/private/consent').get()).data()!;
-    expect(d['version'], 1);
+    expect(d['version'], ConsentRepository.currentVersion);
     expect(d['ageConfirmed'], isTrue);
     expect(d['locale'], 'en');
     expect(find.byType(ConsentScreen), findsNothing);
@@ -63,7 +64,9 @@ void main() {
     // A onaylıyor (profili yok → profil kurulumu).
     await signInByLink(env.auth, 'a@x.com');
     final a = env.auth.currentUser!.uid;
-    await env.db.doc('users/$a/private/consent').set({'version': 1});
+    await env.db
+        .doc('users/$a/private/consent')
+        .set({'version': ConsentRepository.currentVersion});
     await tester.pumpWidget(env.wrap(const AuthGate()));
     await tester.pumpAndSettle();
     expect(find.byType(ProfileSetupScreen), findsOneWidget);
@@ -79,6 +82,19 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.byType(ConsentScreen), findsOneWidget);
+  });
+
+  testWidgets('metin değişince (eski sürüm onayı) rıza yeniden istenir', (tester) async {
+    final env = await TestEnv.create();
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    await env.db
+        .doc('users/u_demo/private/consent')
+        .set({'version': ConsentRepository.currentVersion - 1});
+    await tester.pumpWidget(env.wrap(const AuthGate()));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConsentScreen), findsOneWidget);
+    // Yeni metin yer aramanın Photon'a gittiğini söylüyor.
+    expect(find.textContaining('Photon'), findsOneWidget);
   });
 
   testWidgets('gizlilik politikası uygulamada açılır; iletişim yer tutucusu dolar', (tester) async {

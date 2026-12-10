@@ -715,7 +715,7 @@ onay → silme → çıkış.
     ABD/Batı Avrupa'da.
   - Overture: yükseklikler OSM, Esri ve Microsoft'tan; Türkiye'de ek yarar beklenmiyor.
   - Google Open Buildings 2.5D: Türkiye kapsamda değil.
-- **Sonraki aşama (GELISTIRME_PLANI §6, P2):** JRC GHSL GHS-BUILT-H (2018, 100 m hücre başına
+- **Sonraki aşama (GELISTIRME_PLANI §4.11, P2):** JRC GHSL GHS-BUILT-H (2018, 100 m hücre başına
   ortalama bina yüksekliği; uydu + yükseklik modeli; CC BY 4.0, küresel).
   - Bilgisi olmayan binaya bulunduğu hücrenin ortalaması veriliyor.
   - İki yol var:
@@ -726,3 +726,81 @@ onay → silme → çıkış.
 - **Kalıcı çözüm OSM'de:** eksik `height` / `building:levels` etiketleri eklenince OpenFreeMap'in
   haftalık güncellemesiyle herkes için düzelir.
 
+
+### D51 — Haritada yer arama ("mcdonalds" → yakındakiler)
+- Haritanın üstünde arama çubuğu var. Yazınca 450 ms bekleyip arıyor. Sonuçlar mesafeye göre
+  sıralı: en yakın en üstte, mesafesi yazıyor.
+- **Servis: Photon** (komoot, OpenStreetMap verisi, anahtarsız, adil kullanım koşuluyla ücretsiz).
+  - Önce konumun çevresinde arıyor (±0,35° boylam, ±0,25° enlem ≈ 30 × 28 km kutu).
+  - 3'ten az sonuç gelirse sınırsız tekrar arıyor. Başka şehirdeki bir yer de bulunuyor.
+  - İsteklerde kendi `User-Agent`'ımız var, 8 sn zaman aşımı.
+- **Yedek: ORS Pelias** (aynı ORS anahtarı, günde 1.000 arama). Photon hata verirse devreye
+  giriyor.
+  - Eski `api.openrouteservice.org` kapandı ve yeni geocode adresi belgelerde kesin değil.
+    Üç aday adres sırayla deneniyor: 404 gelirse sonrakine geçiyor, çalışan hatırlanıyor.
+  - `PLACE_SEARCH=ors` ile ORS önce, Photon yedek.
+- Aynı adlı ve 40 m'den yakın tekrarlar tekleşiyor. Büyük/küçük harf, Türkçe harf ve noktalama
+  farkı yok sayılıyor (`mcdonalds` = `McDonald's`).
+- Sonuca dokununca haritada mor iğne çıkıyor ve yer kartı açılıyor. Karttaki seçenekler:
+  **Yol tarifi** (D52), **Burada buluşma ayarla** (başlık yerin adıyla dolu gelir),
+  **Google Maps'te aç**.
+- Testlerde ve uçtan uca testte `PLACE_SEARCH=demo` kullanılıyor: ağsız, konuma göre sabit 10 yer
+  (3 McDonald's dahil). Sonuç ağdaki bir servise bağlı olmasın diye.
+- Gizlilik: aranan metin ve yaklaşık bölge Photon'a gidiyor, kimlik gitmiyor. Gizlilik metni ve
+  rıza metni buna göre güncellendi (rıza sürümü 2, D53 sonu).
+
+### D52 — Yol tarifi: her yere, rota seçenekleri, adımlar; toplu taşıma Google Maps'te
+- Navigasyon artık arkadaşa ve buluşmaya ek olarak aranan her yere açılıyor.
+- **Rota seçenekleri:** ORS'den en çok 3 alternatif isteniyor (`alternative_routes`).
+  - Yalnız 90 km altında isteniyor; ORS'nin sınırı 100 km. Alternatif isteği hata verirse tek
+    rotaya düşülüyor.
+  - Seçenekler çip olarak görünüyor; en hızlısının başında ⚡ var.
+  - Seçilen rota sabit kalıyor: 30 sn'lik yeniden hesaplama seçimi bozmuyor. Rotadan sapınca
+    yeniden hesaplanıp seçim sıfırlanıyor.
+- Yürüyüş/araç değişince seçenekler yeniden hesaplanıyor.
+- **Adımlar:** ORS talimatları liste halinde. Anahtar yoksa ya da rota düz çizgiyse "adım yok"
+  yazıyor.
+- **Toplu taşıma uygulama içinde yapılmadı:**
+  - Google'ın rota verisi Google haritası dışında gösterilemez (Maps Platform şartları) ve
+    ücretli.
+  - Açık veriyle çalışan Transitous (MOTIS) İstanbul'da yalnız İETT otobüslerini biliyor. Metro,
+    Marmaray ve vapur yok (Kadıköy → Taksim denemesi yalnız otobüs önerdi). Eksik bir tarif,
+    hiç tarif vermemekten kötü.
+  - Bu yüzden **"🚇 Toplu taşıma · Google Maps"** düğmesi Google Maps'i toplu taşıma tarifiyle
+    açıyor (`google.com/maps/dir/?api=1&travelmode=transit`). Maps yüklü değilse tarayıcıda
+    açılıyor.
+  - Android 11+ için manifestte `https` VIEW `<queries>` kaydı var.
+- Sonraki adım: İBB'nin GTFS açık verisi ile kendi MOTIS/OpenTripPlanner sunucumuz
+  (GELISTIRME_PLANI §5.13). Bu sunucu gerektiriyor; Spark'ta olmaz.
+
+### D53 — Durum: "ne yapıyorum" (Kitap okuyorum, Müsaitim, Yalnız kalmak istiyorum…)
+- **Nereden:** arama çubuğunun sağındaki kendi avatarım, haritada kendi avatarıma dokunmak ya da
+  üstteki durum çipi. Hepsi "Şu an ne yapıyorsun?" kartını açıyor.
+- **Seçenekler:**
+  - 8 hazır durum: 📖 kitap, 📚 ders, 🍔 yemek, ☕ kahve, 💼 iş, 🏃 spor, 🙋 müsaitim/gelin,
+    🎧 yalnız kalmak istiyorum.
+  - İsteğe bağlı kendi metni (en çok 80 karakter).
+  - Süre 1/3/8 saat. Kural 1–24 saate izin veriyor.
+- **Arkadaşlar nerede görüyor:**
+  - Haritada avatarın sağ üstünde emoji rozeti. Rozet Android'de yerel Canvas'ta, diğerlerinde
+    Dart'ta çiziliyor (AvatarPainter.kt / avatar_renderer.dart, aynı ölçüler).
+  - Kişi kartında "📖 Kitap okuyorum · 18:30 saatine kadar".
+  - Arkadaş listesinde de görünüyor.
+- **Veri:** `statuses/{uid}`, alanlar `emoji`, `preset`, `text`, `hours`, `updatedAt`, `expireAt`.
+  - Belgede hazır durumun kimliği saklanıyor, metni değil. Böylece her arkadaş kendi dilinde
+    görüyor.
+  - Bitiş sunucu saatinden hesaplanıyor: `updatedAt == request.time`, bitiş = updatedAt + hours.
+    Telefonun saati yanlışsa bile süre doğru.
+  - `expireAt` (bitiş + 1 saat) yalnız Firestore TTL içindir.
+- **Kim görüyor:** konumumu görebilen arkadaşlar. `sharesLocationWith` kuralı konumla aynı; bir
+  kişiye konumu kapatınca durumu da göremiyor.
+  - Hayalet mod durumu gizlemiyor. "🎧 Yalnız kalmak istiyorum" tam da o zaman işe yarıyor.
+- **Silinme:** süresi dolunca görünmez olur, TTL sunucudan siler. Kaldırınca, çıkışta ve hesap
+  silmede hemen silinir.
+- **Kurallar:** alan listesi, hazır durum listesi, emoji 1–16, metin 1–80, süre tam sayı 1–24,
+  sunucu zamanı. Kural testleri: okuma, yazma, alanlar ve hesap silme.
+- **Demo:** Zeynep 📖, Mehmet 🙋, Ayşe ☕ "Moda'da kahve, gelen olur mu?".
+- **Rıza sürümü 2:** yer arama (Photon), Google Maps'e aktarım ve durum gizlilik metnine ve rıza
+  ekranına eklendi. Eski sürümü onaylamış herkes yeni metni bir kez görüp onaylıyor.
+- **Yan bulgu:** telefon genişliğinde (≈ 430 dp) gelen istek kartındaki Kabul/Reddet satırı
+  taşıyordu. `Row` yerine `Wrap` kullanıldı.

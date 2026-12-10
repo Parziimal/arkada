@@ -14,6 +14,7 @@ class SeedData {
     required this.hidden,
     required this.requests,
     required this.meetups,
+    this.statuses = const [],
   });
 
   final GeoPoint center;
@@ -24,6 +25,7 @@ class SeedData {
   final List<(String, String)> hidden;
   final List<(String, String)> requests;
   final List<SeedMeetup> meetups;
+  final List<SeedStatus> statuses;
 
   SeedUser user(String uid) => users.firstWhere((u) => u.uid == uid);
 
@@ -45,8 +47,28 @@ class SeedData {
       meetups: (j['meetups'] as List<dynamic>? ?? const [])
           .map((m) => SeedMeetup.fromJson(m as Map<String, dynamic>))
           .toList(),
+      statuses: (j['statuses'] as List<dynamic>? ?? const [])
+          .map((m) => SeedStatus.fromJson(m as Map<String, dynamic>))
+          .toList(),
     );
   }
+}
+
+/// Botun "ne yapıyorum" durumu (D53).
+class SeedStatus {
+  const SeedStatus({required this.uid, this.preset, this.text = '', this.hours = 1});
+
+  final String uid;
+  final String? preset;
+  final String text;
+  final int hours;
+
+  factory SeedStatus.fromJson(Map<String, dynamic> j) => SeedStatus(
+        uid: j['uid'] as String,
+        preset: j['preset'] as String?,
+        text: j['text'] as String? ?? '',
+        hours: (j['hours'] as num?)?.toInt() ?? 1,
+      );
 }
 
 class SeedUser {

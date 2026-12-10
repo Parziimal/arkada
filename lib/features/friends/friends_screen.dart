@@ -8,6 +8,7 @@ import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../safety/safety_actions.dart';
+import '../status/status_sheet.dart';
 import 'friend_sheet.dart';
 
 class FriendsScreen extends ConsumerWidget {
@@ -66,10 +67,18 @@ class FriendsScreen extends ConsumerWidget {
               child: ListTile(
                 leading: UserAvatar(user: f.user),
                 title: Text(f.user?.displayName ?? '…'),
-                subtitle: Text(
-                  f.location == null
-                      ? l.locationHidden
-                      : l.updatedAgo(timeAgo(context, f.location!.updatedAt)),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (f.status != null)
+                      StatusLine(status: f.status!, showUntil: false),
+                    Text(
+                      f.location == null
+                          ? l.locationHidden
+                          : l.updatedAgo(timeAgo(context, f.location!.updatedAt)),
+                    ),
+                  ],
                 ),
                 onTap: () => showModalBottomSheet<void>(
                   context: context,
@@ -166,14 +175,17 @@ class _IncomingTile extends ConsumerWidget {
       child: ListTile(
         leading: UserAvatar(user: user),
         title: Text(user?.displayName ?? request.fromName),
-        subtitle: Row(
+        // Wrap: dar telefonlarda (≈ 360-430 dp) iki düğme yan yana sığmazsa
+        // alt satıra geçer (Row taşıyordu).
+        subtitle: Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             FilledButton(
               key: Key('accept-${request.from}'),
               onPressed: () => ref.read(friendRepoProvider).accept(request),
               child: Text(l.accept),
             ),
-            const SizedBox(width: 8),
             TextButton(
               onPressed: () => ref.read(friendRepoProvider).deleteRequest(request),
               child: Text(l.decline),

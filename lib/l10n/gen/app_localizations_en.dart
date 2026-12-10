@@ -489,7 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentAbroad =>
-      'Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService.';
+      'Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService; for place search, the search text and an approximate area are sent to Photon (komoot).';
 
   @override
   String get consentDelete =>
@@ -731,7 +731,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusHint =>
-      'Friends see it on your avatar and card. It clears itself when time is up.';
+      'Friends who can see your location see it on your avatar and card. It clears itself when time is up.';
 
   @override
   String get statusCustomHint => 'Write your own…';

@@ -33,6 +33,7 @@ class MainActivity : FlutterActivity() {
                                 photo = call.argument<ByteArray>("photo"),
                                 highlight = call.argument<Boolean>("highlight") ?: false,
                                 faded = call.argument<Boolean>("faded") ?: false,
+                                badge = call.argument<String>("badge"),
                             ),
                         )
                         "pin" -> result.success(AvatarPainter.pin(call.argument<Int>("size") ?: 128))

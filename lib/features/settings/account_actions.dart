@@ -8,8 +8,8 @@ import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
 
-/// Çıkış: takibi durdurur, son konumumu siler (arkadaşlar beni eski bir
-/// konumda "donmuş" görmesin, DECISIONS D38) ve oturumu kapatır.
+/// Çıkış: takibi durdurur, son konumumu ve durumumu siler (arkadaşlar beni
+/// eski bir konumda "donmuş" görmesin, DECISIONS D38, D53) ve oturumu kapatır.
 Future<void> signOutAndForgetLocation(WidgetRef ref) async {
   final uid = ref.read(currentUidProvider);
   await ref.read(locationTrackerProvider.notifier).stop();
@@ -17,10 +17,10 @@ Future<void> signOutAndForgetLocation(WidgetRef ref) async {
     try {
       // Çevrimdışıyken silme sunucu onayını sonsuza dek bekleyebilir; çıkışı
       // bekletme (yazım kuyrukta kalır, aynı hesap tekrar girince gönderilir).
-      await ref
-          .read(locationRepoProvider)
-          .clear(uid)
-          .timeout(const Duration(seconds: 3));
+      await Future.wait([
+        ref.read(locationRepoProvider).clear(uid),
+        ref.read(statusRepoProvider).clear(uid),
+      ]).timeout(const Duration(seconds: 3));
     } catch (_) {}
   }
   await ref.read(authServiceProvider).signOut();

@@ -30,8 +30,11 @@ import 'package:arkada_takip/features/map/map_layers.dart';
 import 'package:arkada_takip/features/meetups/meetups_screen.dart';
 import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada_takip/features/navigation/navigation_screen.dart';
+import 'package:arkada_takip/features/places/place_search_screen.dart';
+import 'package:arkada_takip/features/places/place_sheet.dart';
 import 'package:arkada_takip/features/settings/settings_screen.dart';
 import 'package:arkada_takip/features/settings/visibility_screen.dart';
+import 'package:arkada_takip/features/status/status_sheet.dart';
 import 'package:arkada_takip/main.dart' as app;
 import 'package:arkada_takip/state/providers.dart';
 import 'package:arkada_takip/widgets/avatar_renderer.dart';
@@ -784,6 +787,23 @@ void main() {
         );
         final stale = await AvatarRenderer.render(flower, faded: true);
         dumpPng('avatar_faded', stale);
+        // Durum rozeti (D53): sağ üstte beyaz daire, ortasında emoji.
+        final badged = await AvatarRenderer.render(flower, badge: '📖');
+        dumpPng('avatar_badge', badged);
+        final bimg = decodePng(badged);
+        final bRing = bimg.at(104 - 18, 22);
+        var bGlyph = false;
+        for (var dx = -6; dx <= 6 && !bGlyph; dx += 2) {
+          for (var dy = -6; dy <= 6 && !bGlyph; dy += 2) {
+            final px = bimg.at(104 + dx, 22 + dy);
+            bGlyph = px[3] > 200 && (px[0] < 200 || px[1] < 200 || px[2] < 200);
+          }
+        }
+        checks.check(
+          'avatar: durum rozeti (beyaz daire + emoji)',
+          bRing[3] > 235 && bRing[0] > 235 && bRing[1] > 235 && bRing[2] > 235 && bGlyph,
+          'kenar=${_rgba(bRing)} emoji=$bGlyph',
+        );
         final pin = await AvatarRenderer.renderMeetupPin();
         dumpPng('meetup_pin', pin);
         final pimg = decodePng(pin);
@@ -963,6 +983,17 @@ void main() {
             timeout: const Duration(seconds: 5),
           );
         }
+        checks.check(
+          'kişi kartında arkadaşın durumu görünüyor (☕ Ayşe)',
+          await waitUntil(
+            tester,
+            () => find
+                .byKey(const Key('status-line-u_ayse'))
+                .evaluate()
+                .isNotEmpty,
+            timeout: const Duration(seconds: 8),
+          ),
+        );
         await checkpoint(tester, '05_friend_sheet');
 
         // ------------------------------------------------- yanına git (navigasyon)
@@ -1255,6 +1286,154 @@ void main() {
             timeout: const Duration(seconds: 15),
           ),
         );
+      });
+
+      await section(tester, checks, 'durum', () async {
+        // ------------------------------------- "ne yapıyorum" durumu (D53)
+        await toHome(tester);
+        await tester.tap(find.byKey(const Key('status-button')));
+        final opened = await waitUntil(
+          tester,
+          () => find.byType(StatusSheet).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        checks.check('“Durumun” düğmesi durum kartını açtı', opened);
+        if (!opened) return;
+        await tester.tap(find.byKey(const Key('status-preset-available')));
+        await tester.tap(find.byKey(const Key('status-hours-1')));
+        await pumpFor(tester, const Duration(milliseconds: 400));
+        await checkpoint(tester, '12a_status_sheet');
+        final share = find.byKey(const Key('status-share'));
+        await tester.ensureVisible(share);
+        await tester.tap(share);
+        checks.check(
+          'durum paylaşıldı: sunucuda kayıt + haritada “Müsaitim” çipi',
+          await waitUntil(
+            tester,
+            () async {
+              final d = await backend.db.doc('statuses/u_demo').get();
+              return d.data()?['preset'] == 'available' &&
+                  find.byKey(const Key('my-status-pill')).evaluate().isNotEmpty;
+            },
+            timeout: const Duration(seconds: 15),
+          ),
+        );
+        await pumpFor(tester, const Duration(seconds: 2));
+        await checkpoint(tester, '12b_status_on_map');
+        // Kendi avatarıma dokunmak da aynı kartı açar; burada çipten açıp kaldır.
+        await tester.tap(find.byKey(const Key('my-status-pill')));
+        await waitUntil(
+          tester,
+          () => find.byKey(const Key('status-clear')).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        final clear = find.byKey(const Key('status-clear'));
+        if (clear.evaluate().isNotEmpty) {
+          await tester.ensureVisible(clear);
+          await tester.tap(clear);
+        }
+        checks.check(
+          'durum kaldırıldı',
+          await waitUntil(
+            tester,
+            () async =>
+                !(await backend.db.doc('statuses/u_demo').get()).exists &&
+                find.byKey(const Key('my-status-pill')).evaluate().isEmpty,
+            timeout: const Duration(seconds: 15),
+          ),
+        );
+        await toHome(tester);
+      });
+
+      await section(tester, checks, 'yer arama', () async {
+        // ----------- arama çubuğu → "mcdonald's" → yer kartı → yol tarifi (D51-52)
+        await toHome(tester);
+        await tester.tap(find.byKey(const Key('map-search')));
+        checks.check(
+          'arama çubuğu yer arama ekranını açtı',
+          await waitUntil(
+            tester,
+            () => find.byType(PlaceSearchScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
+        );
+        await tester.enterText(
+          find.byKey(const Key('place-search-field')),
+          "mcdonald's",
+        );
+        final first = find.byKey(const Key('place-result-0'));
+        final listed = await waitUntil(
+          tester,
+          () => first.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 15),
+        );
+        final n = find.text("McDonald's").evaluate().length;
+        checks.check(
+          'yer arama: yakındaki McDonald\'s şubeleri listelendi',
+          listed && n >= 3,
+          'sonuç=$n',
+        );
+        await checkpoint(tester, '12c_place_search');
+        if (!listed) {
+          await toHome(tester);
+          return;
+        }
+        await tester.tap(first);
+        checks.check(
+          'sonuca dokununca haritada yer kartı açıldı',
+          await waitUntil(
+            tester,
+            () => find.byType(PlaceSheet).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 8),
+          ),
+        );
+        var placePins = 0;
+        checks.check(
+          'seçilen yer haritada iğneyle gösterildi',
+          await waitUntil(tester, () async {
+            placePins = await count(tester, c, [MapLayers.placeLayer]);
+            return placePins > 0;
+          }, timeout: const Duration(seconds: 15)),
+          'pins=$placePins',
+        );
+        await checkpoint(tester, '12d_place_sheet');
+        final directions = find.byKey(const Key('place-directions'));
+        if (directions.evaluate().isEmpty) {
+          checks.check('yer kartında “Yol tarifi” düğmesi', false);
+          await toHome(tester);
+          return;
+        }
+        await tester.tap(directions);
+        final navFinder = find.byType(NavigationScreen);
+        checks.check(
+          '“Yol tarifi” yere navigasyonu açtı',
+          await waitUntil(
+            tester,
+            () => navFinder.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 8),
+          ),
+        );
+        if (navFinder.evaluate().isNotEmpty) {
+          final nav = tester.state<NavigationScreenState>(navFinder);
+          checks.check(
+            'yere navigasyon: rota + kalan mesafe hesaplandı',
+            await waitUntil(
+              tester,
+              () =>
+                  nav.debugLayers?.ready == true &&
+                  nav.debugSnapshot.remainingM != null,
+              timeout: const Duration(seconds: 60),
+            ),
+            'remaining=${nav.debugSnapshot.remainingM?.round()} m',
+          );
+          checks.check(
+            'toplu taşıma (Google Maps) ve adımlar düğmeleri görünüyor',
+            find.byKey(const Key('nav-transit')).evaluate().isNotEmpty &&
+                find.byKey(const Key('nav-steps')).evaluate().isNotEmpty,
+          );
+          await checkpoint(tester, '12e_place_navigation');
+        }
+        await toHome(tester);
       });
 
       await section(tester, checks, 'arkadaşlık isteği', () async {

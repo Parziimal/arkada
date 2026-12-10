@@ -14,12 +14,14 @@ import '../data/models/app_user.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
+import '../data/models/user_status.dart';
 import '../data/repositories/account_repository.dart';
 import '../data/repositories/consent_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../data/repositories/meetup_repository.dart';
 import '../data/repositories/safety_repository.dart';
+import '../data/repositories/status_repository.dart';
 import '../data/repositories/user_repository.dart';
 import 'settings_controller.dart';
 
@@ -61,6 +63,8 @@ final accountRepoProvider =
     Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
 final safetyRepoProvider =
     Provider((ref) => SafetyRepository(ref.watch(backendProvider).db));
+final statusRepoProvider =
+    Provider((ref) => StatusRepository(ref.watch(backendProvider).db));
 
 /// Engellediğim kişilerin uid'leri (D43).
 final blockedUidsProvider = StreamProvider<Set<String>>((ref) {
@@ -145,6 +149,30 @@ final friendLocationProvider = StreamProvider.family<UserLocation?, String>((ref
   return ref.watch(locationRepoProvider).watch(uid);
 });
 
+/// Bir kişinin "ne yapıyorum" durumu (D53), süresi dolmuşsa null. Kendi
+/// durumum her zaman dinlenir; arkadaşınki yalnız konumunu benimle
+/// paylaşıyorsa (kurallar da aynı koşulla okumaya izin verir).
+final statusProvider = StreamProvider.family<UserStatus?, String>((ref, uid) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(null);
+  if (uid != me) {
+    final shares = ref.watch(friendSharesWithMeProvider(uid)).value ?? false;
+    if (!shares) return Stream.value(null);
+  }
+  return ref.watch(statusRepoProvider).watch(uid);
+});
+
+final liveStatusProvider = Provider.family<UserStatus?, String>((ref, uid) {
+  ref.watch(minuteTickerProvider);
+  final s = ref.watch(statusProvider(uid)).value;
+  return s != null && s.isActive(DateTime.now()) ? s : null;
+});
+
+final myStatusProvider = Provider<UserStatus?>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  return uid == null ? null : ref.watch(liveStatusProvider(uid));
+});
+
 final incomingRequestsProvider = StreamProvider<List<FriendRequest>>((ref) {
   final uid = ref.watch(currentUidProvider);
   if (uid == null) return Stream.value(const []);
@@ -202,13 +230,16 @@ final pendingInvitesCountProvider = Provider<int>((ref) {
 
 /// Bir arkadaşın profil + konum + arkadaşlık bilgisi.
 class FriendView {
-  const FriendView({required this.link, this.user, this.location});
+  const FriendView({required this.link, this.user, this.location, this.status});
 
   final Friendship link;
   final AppUser? user;
 
   /// null: konum yok (hayalet mod / benimle paylaşmıyor / henüz yok).
   final UserLocation? location;
+
+  /// Süresi dolmamış durumu (D53).
+  final UserStatus? status;
 
   String get uid => link.friendUid;
 
@@ -225,6 +256,7 @@ final friendViewsProvider = Provider<List<FriendView>>((ref) {
         link: f,
         user: ref.watch(userProfileProvider(f.friendUid)).value,
         location: ref.watch(friendLocationProvider(f.friendUid)).value,
+        status: ref.watch(liveStatusProvider(f.friendUid)),
       ),
   ]..sort((a, b) => (a.user?.displayName ?? '').compareTo(b.user?.displayName ?? ''));
 });

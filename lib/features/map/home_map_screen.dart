@@ -10,9 +10,11 @@ import '../../core/async/coalescing_runner.dart';
 import '../../core/geo/geo.dart';
 import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
+import '../../data/models/user_status.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
+import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../friends/friend_sheet.dart';
 import '../friends/friends_screen.dart';
@@ -24,6 +26,7 @@ import '../places/place_search_screen.dart';
 import '../places/place_sheet.dart';
 import '../settings/settings_screen.dart';
 import '../sharing/permission_flow.dart';
+import '../status/status_sheet.dart';
 import 'map_layers.dart';
 
 class HomeMapScreen extends ConsumerStatefulWidget {
@@ -128,9 +131,15 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             user: f.user!,
             point: f.location!.point,
             stale: f.isStale(now),
+            statusEmoji: f.status?.emoji,
           ),
       if (me != null && myProfile != null)
-        PersonMarker(user: myProfile, point: me, isMe: true),
+        PersonMarker(
+          user: myProfile,
+          point: me,
+          isMe: true,
+          statusEmoji: ref.read(myStatusProvider)?.emoji,
+        ),
     ];
     final meetups = [
       for (final m in ref.read(acceptedMeetupsProvider))
@@ -202,11 +211,27 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   bool _sheetOpen = false;
 
   void _openPerson(String uid) {
-    if (_sheetOpen || uid == ref.read(currentUidProvider)) return;
+    if (_sheetOpen) return;
+    if (uid == ref.read(currentUidProvider)) {
+      openStatus();
+      return;
+    }
     _sheetOpen = true;
     showModalBottomSheet<void>(
       context: context,
       builder: (_) => FriendSheet(uid: uid),
+    ).whenComplete(() => _sheetOpen = false);
+  }
+
+  /// Kendi avatarıma ya da "Durumun" düğmesine dokununca (D53).
+  @visibleForTesting
+  Future<void> openStatus() async {
+    if (_sheetOpen) return;
+    _sheetOpen = true;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const StatusSheet(),
     ).whenComplete(() => _sheetOpen = false);
   }
 
@@ -316,11 +341,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final style = ref.watch(mapStyleProvider);
     final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
     final invites = ref.watch(pendingInvitesCountProvider);
+    final myStatus = ref.watch(myStatusProvider);
 
     // Veri değiştikçe haritayı güncelle.
     ref.listen(friendViewsProvider, (_, _) => _scheduleSync());
     ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
     ref.listen(myProfileProvider, (_, _) => _scheduleSync());
+    ref.listen(myStatusProvider, (_, _) => _scheduleSync());
     ref.listen(locationTrackerProvider.select((s) => s.point), (prev, next) {
       _scheduleSync();
       if (!_centeredOnMe && next != null && _controller != null) {
@@ -362,7 +389,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
               padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
-                  _SearchBar(onTap: openPlaceSearch),
+                  Row(
+                    children: [
+                      Expanded(child: _SearchBar(onTap: openPlaceSearch)),
+                      const SizedBox(width: 8),
+                      _MyStatusButton(status: myStatus, onTap: openStatus),
+                    ],
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -377,6 +410,18 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                       child: _Pill(
                         color: const Color(0xFFEDE7F6),
                         child: Text('👻 ${l.ghostModeOn}'),
+                      ),
+                    ),
+                  if (myStatus != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: GestureDetector(
+                        key: const Key('my-status-pill'),
+                        onTap: openStatus,
+                        child: _Pill(
+                          color: const Color(0xFFFFF0F4),
+                          child: StatusLine(status: myStatus),
+                        ),
                       ),
                     ),
                   const Spacer(),
@@ -541,6 +586,61 @@ class _RoundButton extends StatelessWidget {
               child: Text(label, style: const TextStyle(fontSize: 11)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Arama çubuğunun sağında kendi avatarım (Google Maps'teki profil simgesi
+/// gibi): dokununca "Şu an ne yapıyorsun?" kartı açılır. Durum varsa emojisi
+/// sağ üstte rozet olarak görünür, yoksa küçük bir 💬 (D53).
+class _MyStatusButton extends ConsumerWidget {
+  const _MyStatusButton({required this.status, required this.onTap});
+
+  final UserStatus? status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(myProfileProvider).value;
+    return Tooltip(
+      message: context.l10n.setStatus,
+      child: Material(
+        color: Colors.white,
+        shape: const CircleBorder(),
+        elevation: 2,
+        child: InkWell(
+          key: const Key('status-button'),
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                UserAvatar(user: me, radius: 20),
+                Positioned(
+                  right: -6,
+                  top: -6,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 2)],
+                    ),
+                    child: Text(
+                      status?.emoji ?? '💬',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

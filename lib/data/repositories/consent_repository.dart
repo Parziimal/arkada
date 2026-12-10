@@ -7,7 +7,8 @@ class ConsentRepository {
 
   /// Rıza metni ya da gizlilik politikası esaslı biçimde değişince artır:
   /// herkes yeni metni bir kez daha görüp onaylar.
-  static const currentVersion = 1;
+  /// 2: yer arama (Photon), Google Maps'e aktarım ve durum eklendi (D51-D53).
+  static const currentVersion = 2;
 
   final FirebaseFirestore _db;
 

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 1 · December 2026
+Version 2 · December 2026
 
 This policy explains which personal data the Arkada app processes, why and how, under the Turkish Personal Data Protection Law No. 6698 (KVKK) and the EU General Data Protection Regulation (GDPR).
 
@@ -15,6 +15,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Friend lookup record:** a one-way hash (SHA-256) of your verified email and phone. Only someone who knows your exact address or number can find you. The user list is not open to anyone.
 - **Location:** while sharing is on, **only your latest location**: latitude, longitude, accuracy, heading, speed and time. No location history is kept on the server; each new location overwrites the previous one.
 - **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
+- **Status:** your optional "what I'm doing" status (for example "Reading", "Free, come join!" or your own text of up to 80 characters), its emoji and duration.
 - **Meetups:** title, meeting point, end time, invitees, their answers, and the remaining distance and estimated arrival time.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
@@ -32,6 +33,7 @@ We use no advertising, analytics or tracking tools. We don't sell your data or s
 ## 4. Who can see what
 
 - **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen.
+- **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either).
 - **Your profile:** users who know your user ID (friends, people who sent you a request, people in the same meetup).
 - **Nobody** can see your email address or phone number in the app.
 
@@ -39,13 +41,16 @@ We use no advertising, analytics or tracking tools. We don't sell your data or s
 
 - **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in and database. Data is stored and processed on Google servers outside Turkey.
 - **OpenFreeMap:** map images. When your phone downloads map tiles, this service sees your IP address. Your location is not sent; only the map area being viewed is known.
-- **OpenRouteService** (HeiGIT gGmbH, Germany): when you ask for directions, the start and end points are sent to this service.
+- **OpenRouteService** (HeiGIT gGmbH, Germany): when you ask for directions, the start and end points are sent to this service. As a fallback for place search, the search text and an approximate area may also be sent.
+- **Photon** (komoot GmbH, Germany): when you search for a place on the map, the search text and an approximate area (about 30 km across, to sort results by distance) are sent to this service. Your identity is not sent.
+- **Google Maps:** only when you tap "Open in Google Maps" or "Public transport", the coordinates of the chosen place and (for public transport) your current position are passed to the Google Maps app or website. From then on Google's privacy policy applies.
 
 These transfers rely on your explicit consent under KVKK art. 9. Without it you can't use the app, because location sharing doesn't work without these services.
 
 ## 6. Retention
 
 - **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account. Deleted automatically if not updated for 7 days.
+- **Status:** hidden from friends when the time you chose (at most 24 hours) is up, and deleted from the server automatically. Deleted immediately when you clear it, sign out or delete your account.
 - **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
 - **Reports about you:** kept until the review of possible abuse is finished. Meetups are deleted automatically 1 day after they end, and unanswered friend requests after 30 days.
 - **Settings on your device:** removed when you uninstall the app.

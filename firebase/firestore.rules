@@ -214,6 +214,35 @@ service cloud.firestore {
       allow delete: if signedIn() && me() == uid;
     }
 
+    // ---------------- Durumlar (D53) ----------------
+    // statuses/{uid}: "Kitap okuyorum", "Müsaitim, gelin!" gibi kısa durum.
+    // Konumumu görebilen arkadaşlar görür (konumla aynı kural). Süre sunucu
+    // saatinden: updatedAt == request.time, bitiş = updatedAt + hours.
+    match /statuses/{uid} {
+      allow read: if signedIn()
+        && (me() == uid || sharesLocationWith(uid, me()));
+
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['emoji', 'preset', 'text', 'hours', 'updatedAt', 'expireAt'])
+        && request.resource.data.keys().hasAll(['emoji', 'hours', 'updatedAt'])
+        && shortString(request.resource.data.emoji, 16)
+        && request.resource.data.emoji.size() > 0
+        && (!('preset' in request.resource.data)
+            || request.resource.data.preset in ['reading', 'studying', 'eating', 'coffee', 'working', 'sport', 'available', 'alone'])
+        && (!('text' in request.resource.data)
+            || (shortString(request.resource.data.text, 80) && request.resource.data.text.size() > 0))
+        // Ya hazır bir durum ya da kendi yazdığı metin.
+        && ('preset' in request.resource.data || 'text' in request.resource.data)
+        && request.resource.data.hours is int
+        && request.resource.data.hours >= 1
+        && request.resource.data.hours <= 24
+        && request.resource.data.updatedAt == request.time
+        && optionalExpireAt(request.resource.data);
+
+      // Durumu kaldırma / çıkış / hesabı silme.
+      allow delete: if signedIn() && me() == uid;
+    }
+
     // ---------------- Şikâyetler (D43) ----------------
     // Yalnız oluşturulur; şikâyet edilen ve başkaları okuyamaz. Geliştirici
     // Firebase konsolundan inceler. Gönderen kendi şikâyetlerini hesabını

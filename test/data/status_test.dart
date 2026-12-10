@@ -1,0 +1,74 @@
+import 'package:arkada_takip/data/models/user_status.dart';
+import 'package:arkada_takip/data/repositories/status_repository.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue, Timestamp;
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  // FieldValue.serverTimestamp() ilk kullanımda fabrikasını seçer: sahte
+  // Firestore önce kurulsun ki taslaktaki değer onun türünde olsun.
+  setUpAll(FakeFirebaseFirestore.new);
+
+  test('taslak: kurallardaki alanlar, metin kırpılır, süre 1-24, TTL bitişten 1 saat sonra', () {
+    final now = DateTime(2026, 5, 1, 12);
+    final d = UserStatus.draft(
+      emoji: '📖',
+      preset: StatusPreset.reading,
+      text: '  ${'x' * 100}  ',
+      hours: 30,
+      now: now,
+    );
+    expect(d.keys.toSet(), {'emoji', 'preset', 'text', 'hours', 'updatedAt', 'expireAt'});
+    expect(d['preset'], 'reading');
+    expect((d['text'] as String).length, UserStatus.maxTextLength);
+    expect(d['hours'], 24);
+    expect(d['updatedAt'], isA<FieldValue>());
+    expect((d['expireAt'] as Timestamp).toDate(), now.add(const Duration(hours: 25)));
+
+    final custom = UserStatus.draft(emoji: '💬', text: 'Sahilde', hours: 0);
+    expect(custom.containsKey('preset'), isFalse);
+    expect(custom['text'], 'Sahilde');
+    expect(custom['hours'], 1);
+    final presetOnly = UserStatus.draft(emoji: '☕', preset: StatusPreset.coffee, text: '  ', hours: 3);
+    expect(presetOnly.containsKey('text'), isFalse);
+  });
+
+  test('okuma: bilinmeyen hazır durum yok sayılır, bitiş = sunucu zamanı + süre', () {
+    final t = DateTime(2026, 5, 1, 12);
+    final s = UserStatus.fromMap('u', {
+      'emoji': '',
+      'preset': 'studying',
+      'hours': 3,
+      'updatedAt': Timestamp.fromDate(t),
+    });
+    expect(s.preset, StatusPreset.studying);
+    expect(s.emoji, '📚'); // boş emoji → hazır durumun emojisi
+    expect(s.expiresAt, DateTime(2026, 5, 1, 15));
+    expect(s.isActive(DateTime(2026, 5, 1, 14, 59)), isTrue);
+    expect(s.isActive(DateTime(2026, 5, 1, 15)), isFalse);
+
+    final odd = UserStatus.fromMap('u', {'preset': 'party', 'text': 'Parti', 'hours': 99});
+    expect(odd.preset, isNull);
+    expect(odd.emoji, '💬');
+    expect(odd.hours, UserStatus.maxHours);
+  });
+
+  test('depo: yaz, dinle, kaldır', () async {
+    final db = FakeFirebaseFirestore();
+    final repo = StatusRepository(db);
+    final seen = <UserStatus?>[];
+    final sub = repo.watch('a').listen(seen.add);
+    await repo.set('a', emoji: '🙋', preset: StatusPreset.available, hours: 3);
+    await Future<void>.delayed(Duration.zero);
+    final doc = (await db.doc('statuses/a').get()).data()!;
+    expect(doc['preset'], 'available');
+    expect(doc['updatedAt'], isA<Timestamp>());
+    expect(seen.last?.preset, StatusPreset.available);
+    expect(seen.last?.isActive(DateTime.now()), isTrue);
+
+    await repo.clear('a');
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.last, isNull);
+    await sub.cancel();
+  });
+}

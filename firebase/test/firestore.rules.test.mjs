@@ -515,6 +515,53 @@ describe('buluşmalar', () => {
   });
 });
 
+describe('durumlar (D53)', () => {
+  const status = (extra = {}) => ({
+    emoji: '📖', preset: 'reading', hours: 3, updatedAt: serverTimestamp(),
+    expireAt: Timestamp.fromMillis(Date.now() + 4 * 3600e3), ...extra,
+  });
+
+  test('konumu görebilen arkadaş okur; paylaşım kapalıysa ve yabancıysa okuyamaz', async () => {
+    await seed((f) => setDoc(doc(f, 'statuses/ali'), { emoji: '📖', preset: 'reading', hours: 1, updatedAt: Timestamp.now() }));
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem', { aShares: false });
+    await assertSucceeds(getDoc(doc(db('ali'), 'statuses/ali')));
+    await assertSucceeds(getDoc(doc(db('banu'), 'statuses/ali')));
+    await assertFails(getDoc(doc(db('cem'), 'statuses/ali')));
+    await assertFails(getDoc(doc(db('dila'), 'statuses/ali')));
+    await assertFails(getDoc(doc(anon(), 'statuses/ali')));
+    await assertFails(getDocs(collection(db('banu'), 'statuses')));
+  });
+
+  test('yalnız kendi durumunu yazar ve siler', async () => {
+    await makeFriends('ali', 'banu');
+    await assertSucceeds(setDoc(doc(db('ali'), 'statuses/ali'), status()));
+    await assertFails(setDoc(doc(db('banu'), 'statuses/ali'), status()));
+    await assertFails(deleteDoc(doc(db('banu'), 'statuses/ali')));
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'statuses/ali')));
+  });
+
+  test('kendi metni ya da hazır durum; alanlar ve süre denetlenir', async () => {
+    const ref = doc(db('ali'), 'statuses/ali');
+    const { preset: _p, ...noPreset } = status();
+    await assertSucceeds(setDoc(ref, { ...noPreset, emoji: '💬', text: 'Moda sahilinde gün batımı' }));
+    await assertSucceeds(setDoc(ref, status({ preset: 'available', emoji: '🙋', hours: 24 })));
+    await assertFails(setDoc(ref, noPreset)); // ne hazır durum ne metin
+    await assertFails(setDoc(ref, { ...noPreset, text: '' }));
+    await assertFails(setDoc(ref, status({ text: 'x'.repeat(81) })));
+    await assertFails(setDoc(ref, status({ preset: 'party' })));
+    await assertFails(setDoc(ref, status({ emoji: '' })));
+    await assertFails(setDoc(ref, status({ emoji: 'x'.repeat(17) })));
+    await assertFails(setDoc(ref, status({ hours: 0 })));
+    await assertFails(setDoc(ref, status({ hours: 25 })));
+    await assertFails(setDoc(ref, status({ hours: 1.5 })));
+    // Süre sunucu saatinden: istemci zamanı kabul edilmez.
+    await assertFails(setDoc(ref, status({ updatedAt: Timestamp.now() })));
+    await assertFails(setDoc(ref, status({ expireAt: 'yarın' })));
+    await assertFails(setDoc(ref, status({ lat: 40.99 })));
+  });
+});
+
 describe('hesabı silme', () => {
   test('kişi kendi izini baştan sona silebilir (uygulamadaki sırayla)', async () => {
     const banu = { phone_number: '+905551112233' };
@@ -522,6 +569,7 @@ describe('hesabı silme', () => {
     await makeFriends('banu', 'cem');
     await seed(async (f) => {
       await setDoc(doc(f, 'locations/banu'), loc());
+      await setDoc(doc(f, 'statuses/banu'), { emoji: '📚', preset: 'studying', hours: 3, updatedAt: Timestamp.now() });
       await setDoc(doc(f, 'friendRequests/banu_x'), { from: 'banu', to: 'x', fromName: 'Banu' });
       await setDoc(doc(f, 'friendRequests/y_banu'), { from: 'y', to: 'banu', fromName: 'Y' });
       await setDoc(doc(f, 'meetups/own'), meetup('banu', ['banu', 'ali']));
@@ -535,6 +583,7 @@ describe('hesabı silme', () => {
     const f = db('banu', banu);
     // 1) konum
     await assertSucceeds(deleteDoc(doc(f, 'locations/banu')));
+    await assertSucceeds(deleteDoc(doc(f, 'statuses/banu')));
     // 2) arkadaşlıklar (iki taraf)
     const friends = await assertSucceeds(getDocs(collection(f, 'users/banu/friends')));
     const b = writeBatch(f);
@@ -568,7 +617,7 @@ describe('hesabı silme', () => {
 
     await env.withSecurityRulesDisabled(async (ctx) => {
       const a = ctx.firestore();
-      for (const p of ['users/banu', 'locations/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
+      for (const p of ['users/banu', 'locations/banu', 'statuses/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
         'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`,
         'users/banu/private/consent', 'users/banu/blocked/x', 'reports/rb']) {
         assert.equal((await getDoc(doc(a, p))).exists(), false, p);

@@ -17,12 +17,16 @@ class PersonMarker {
     required this.point,
     this.isMe = false,
     this.stale = false,
+    this.statusEmoji,
   });
 
   final AppUser user;
   final GeoPoint point;
   final bool isMe;
   final bool stale;
+
+  /// Avatarın sağ üstündeki küçük durum rozeti (D53), yoksa null.
+  final String? statusEmoji;
 
   String get imageId => 'avatar-${user.uid}-${stale ? 's' : 'f'}${isMe ? '-me' : ''}';
 
@@ -34,6 +38,7 @@ class PersonMarker {
         user.photoBase64?.hashCode,
         stale,
         isMe,
+        statusEmoji,
       ].join('|');
 }
 
@@ -258,7 +263,12 @@ class MapLayers {
         _imageSignatures[p.imageId] = p.imageSignature;
         await controller.addImage(
           p.imageId,
-          await AvatarRenderer.render(p.user, faded: p.stale, highlight: p.isMe),
+          await AvatarRenderer.render(
+            p.user,
+            faded: p.stale,
+            highlight: p.isMe,
+            badge: p.statusEmoji,
+          ),
         );
       }
     }

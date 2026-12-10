@@ -9,6 +9,7 @@ import '../data/models/contact_lookup.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
+import '../data/models/user_status.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/meetup_repository.dart';
 import 'seed_data.dart';
@@ -110,6 +111,18 @@ class DemoWorld {
             u: u == m.owner || m.accepted.contains(u) ? 'accepted' : 'invited',
         },
         'progress': <String, dynamic>{},
+      });
+    }
+    for (final st in seed.statuses) {
+      final preset = StatusPreset.byName(st.preset);
+      final now = DateTime.now();
+      batch.set(db.collection('statuses').doc(st.uid), {
+        'emoji': preset?.emoji ?? '💬',
+        'preset': ?preset?.name,
+        if (st.text.isNotEmpty) 'text': st.text,
+        'hours': st.hours,
+        'updatedAt': Timestamp.fromDate(now),
+        'expireAt': Timestamp.fromDate(now.add(Duration(hours: st.hours + 1))),
       });
     }
     await batch.commit();

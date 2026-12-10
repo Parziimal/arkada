@@ -36,6 +36,7 @@ object AvatarPainter {
         photo: ByteArray?,
         highlight: Boolean,
         faded: Boolean,
+        badge: String? = null,
     ): ByteArray {
         val s = sizePx.toFloat()
         val k = s / BASE
@@ -101,6 +102,24 @@ object AvatarPainter {
                 r + 6 * k,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(115, 255, 255, 255) },
             )
+        }
+
+        // Durum rozeti (D53): sağ üstte beyaz daire + emoji.
+        if (!badge.isNullOrEmpty()) {
+            val bx = 104 * k
+            val by = 22 * k
+            val br = 21 * k
+            c.drawCircle(bx, by + 2 * k, br, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(46, 0, 0, 0)
+                maskFilter = BlurMaskFilter(3 * k, BlurMaskFilter.Blur.NORMAL)
+            })
+            c.drawCircle(bx, by, br, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+            val bp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 24 * k
+                textAlign = Paint.Align.CENTER
+            }
+            val bfm = bp.fontMetrics
+            c.drawText(badge, bx, by - (bfm.ascent + bfm.descent) / 2, bp)
         }
         return png(bmp)
     }

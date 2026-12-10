@@ -539,6 +539,19 @@ Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
 - Harita yüklenemedi kartı (yeniden dene).
 - Konum izni kapalı kartı (ayarlara git).
 
+### 4.11 Gerçeğe yakın bina yükseklikleri: ✅ ilk adım (D50) · sonrası P2 · M–L
+- ✅ Bilgisi olmayan bina 5 m yerine 12 m (≈ 4 kat); `hide_3d` dış hatları 3B'de çizilmiyor.
+- **Sonraki: GHSL GHS-BUILT-H** (JRC, 100 m hücre başına ortalama bina yüksekliği, CC BY 4.0).
+  Bilgisi olmayan binaya bulunduğu hücrenin ortalaması verilir. İki yol:
+  - (a) Büyük şehirler için kendi bina karolarımız (PMTiles): Geofabrik Türkiye + GHSL →
+    tippecanoe → Firebase Hosting / Cloudflare R2. Haritada ikinci bir kaynak olarak yalnız
+    bina katmanı. Bakımı: ayda bir yeniden üretim (CI'da zamanlanmış iş).
+  - (b) Uygulama içinde: yürüyüş modunda görünen binaları sorgulayıp şehir başına küçük bir
+    GHSL ızgarasıyla (İstanbul ≈ 600 KB) GeoJSON katmanı olarak yeniden çizmek. Sunucu yok,
+    ama binalar karoda birleşik geldiği için ayırmak pahalı.
+- **OSM'e katkı:** şehir merkezlerindeki yüksek binalara `building:levels` eklemek herkes için
+  kalıcı düzeltme (OpenFreeMap haftalık güncelleniyor).
+
 ---
 
 ## 5. Yeni özellikler (Zenly benzeri deneyim)
@@ -653,8 +666,24 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 ### 5.13 Sesli navigasyon ve daha iyi rota: P2 · M
 - `flutter_tts`: ORS talimatlarını sesli okur (Türkçe ses cihazda var).
 - Şerit/ok simgeleri, yeniden hesaplama sesi.
-- Toplu taşıma rotası: ORS'ta yok. İleride Google/Moovit gibi bir sağlayıcı ya da yalnız
-  "yürüyüş + araç".
+- ✅ Rota seçenekleri (en çok 3), adımlar listesi, her yere yol tarifi (D52).
+- ✅ Toplu taşıma: şimdilik Google Maps'e devrediliyor (D52).
+- Uygulama içi toplu taşıma (P3 · L · ☁️): İBB GTFS açık verisi (metro, Marmaray, vapur,
+  otobüs) + kendi MOTIS/OpenTripPlanner sunucusu. Transitous bugün İstanbul'da yalnız otobüsü
+  biliyor; kapsamı genişlerse sunucusuz kullanılabilir.
+
+### 5.16 Haritada yer arama: ✅ D51
+- Photon (OSM, anahtarsız) + ORS yedeği, yakına göre sıralı; yer kartından yol tarifi, buluşma,
+  Google Maps.
+- Sonra (P2 · S): son aramalar (yalnız cihazda), kategori kısayolları (☕ kafe, 🍔 yemek, 🌳 park),
+  "Buraya ara" (haritayı kaydırınca o bölgede arama).
+- Ölçek (P2 · ☁️): Photon adil kullanım sınırına yaklaşınca kendi Photon sunucusu (Türkiye verisi,
+  ~2 GB) ya da ücretli bir sağlayıcı.
+
+### 5.17 Durum ("ne yapıyorum"): ✅ D53
+- 8 hazır durum + kendi metni, 1/3/8 saat; haritada rozet, kartta ve listede metin.
+- Sonra (P2 · S–M): "🙋 Müsaitim" diyen yakındaki arkadaş için bildirim (FCM, §5.1); duruma
+  tepki/yanıt ("Geliyorum!") (§5.6); yalnız seçili arkadaşlara durum.
 
 ### 5.14 Ana ekran widget'ı: P3 · L
 - Android `home_widget`: en yakın 3 arkadaş ve mesafeleri.

@@ -941,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentAbroad.
   ///
   /// In en, this message translates to:
-  /// **'Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService.'**
+  /// **'Your data is stored on Google Firebase servers outside Turkey. For directions, the start and end points are sent to OpenRouteService; for place search, the search text and an approximate area are sent to Photon (komoot).'**
   String get consentAbroad;
 
   /// No description provided for @consentDelete.
@@ -1361,7 +1361,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusHint.
   ///
   /// In en, this message translates to:
-  /// **'Friends see it on your avatar and card. It clears itself when time is up.'**
+  /// **'Friends who can see your location see it on your avatar and card. It clears itself when time is up.'**
   String get statusHint;
 
   /// No description provided for @statusCustomHint.

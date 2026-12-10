@@ -487,7 +487,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentAbroad =>
-      'Verilerin Google Firebase\'in yurt dışındaki sunucularında saklanır. Yol tarifi için başlangıç ve varış noktası OpenRouteService\'e gönderilir.';
+      'Verilerin Google Firebase\'in yurt dışındaki sunucularında saklanır. Yol tarifi için başlangıç ve varış noktası OpenRouteService\'e, yer aramasında aranan metin ve yaklaşık bölge Photon\'a (komoot) gönderilir.';
 
   @override
   String get consentDelete =>
@@ -728,7 +728,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statusHint =>
-      'Arkadaşların haritada simgende ve kartında görür. Süre dolunca kendiliğinden silinir.';
+      'Konumunu görebilen arkadaşların haritada simgende ve kartında görür. Süre dolunca kendiliğinden silinir.';
 
   @override
   String get statusCustomHint => 'Kendi durumunu yaz…';
@@ -749,7 +749,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String statusUntil(String time) {
-    return '$time\'e kadar';
+    return '$time saatine kadar';
   }
 
   @override

@@ -36,6 +36,12 @@
   "hidden": [["u_selin", "u_demo"]],
   "requests": [["u_deniz", "u_demo"]],
   "_bots_comment": "Botlar (u_demo hariç herkes) kendilerine gelen istekleri ve buluşma davetlerini birkaç saniye sonra otomatik kabul eder.",
+  "_statuses_comment": "Botların 'ne yapıyorum' durumu (D53). preset: reading|studying|eating|coffee|working|sport|available|alone; text: kendi metni (isteğe bağlı); hours: süre (1-24).",
+  "statuses": [
+    { "uid": "u_zeynep", "preset": "reading", "hours": 3 },
+    { "uid": "u_mehmet", "preset": "available", "hours": 2 },
+    { "uid": "u_ayse",   "preset": "coffee", "text": "Moda'da kahve, gelen olur mu?", "hours": 1 }
+  ],
   "meetups": [
     { "id": "m_kahve", "owner": "u_ayse", "title": "Kahve ☕", "offset": [180, -140], "hours": 3,
       "invitees": ["u_demo", "u_mehmet"], "accepted": ["u_mehmet"] }

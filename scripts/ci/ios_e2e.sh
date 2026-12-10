@@ -27,7 +27,7 @@ xcrun simctl bootstatus "$UDID" -b
 xcrun simctl location "$UDID" set 40.9876,29.0287 2>/dev/null || true
 
 set +e
-flutter test --reporter expanded integration_test/app_test.dart -d "$UDID" 2>&1 | while IFS= read -r line; do
+flutter test --reporter expanded integration_test/app_test.dart -d "$UDID" --dart-define=PLACE_SEARCH=demo 2>&1 | while IFS= read -r line; do
   printf '%s\n' "$line"
   printf '%s\n' "$line" >> "$OUT/integration.log"
   case "$line" in

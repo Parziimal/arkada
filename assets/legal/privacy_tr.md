@@ -1,6 +1,6 @@
 # Gizlilik Politikası ve Aydınlatma Metni
 
-Sürüm 1 · Aralık 2026
+Sürüm 2 · Aralık 2026
 
 Bu metin, Arkada uygulamasının hangi kişisel verileri neden ve nasıl işlediğini 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR) kapsamında açıklar.
 
@@ -15,6 +15,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Arkadaş bulma kaydı:** doğrulanmış e-postanın ve telefonunun geri çevrilemez özeti (SHA-256). Yalnızca adresini ya da numaranı tam olarak bilen biri seni bulabilir. Kullanıcı listesi kimseye açık değildir.
 - **Konum:** paylaşım açıkken **yalnızca son konumun**: enlem, boylam, doğruluk, yön, hız ve zaman. Konum geçmişi sunucuda tutulmaz; her yeni konum bir öncekinin üzerine yazılır.
 - **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
+- **Durum:** isteğe bağlı "ne yapıyorum" durumun (ör. "Kitap okuyorum", "Müsaitim, gelin!" ya da kendi yazdığın en çok 80 karakterlik metin), emojisi ve süresi.
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları ve buluşmaya kalan mesafe ile tahmini varış süresi.
 - **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
 - **Rıza kaydı:** bu metni hangi sürümde, ne zaman ve hangi dilde onayladığın ve en az 13 yaşında olduğunu beyan ettiğin.
@@ -32,6 +33,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve rek
 ## 4. Kimler görür?
 
 - **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin.
+- **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez).
 - **Profilini:** kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler).
 - **Hiç kimse** e-posta adresini ya da telefon numaranı uygulamada göremez.
 
@@ -39,13 +41,16 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve rek
 
 - **Google Firebase** (Google Ireland Ltd. / Google LLC): giriş ve veritabanı. Veriler Google'ın Türkiye dışındaki sunucularında saklanır ve işlenir.
 - **OpenFreeMap:** harita görüntüleri. Telefonun harita parçalarını indirirken bu hizmet IP adresini görür. Konumun gönderilmez; yalnızca bakılan harita bölgesi bellidir.
-- **OpenRouteService** (HeiGIT gGmbH, Almanya): yol tarifi istediğinde başlangıç ve varış noktası bu hizmete gönderilir.
+- **OpenRouteService** (HeiGIT gGmbH, Almanya): yol tarifi istediğinde başlangıç ve varış noktası bu hizmete gönderilir. Yer aramasında yedek olarak aranan metin ve yaklaşık bölge de gönderilebilir.
+- **Photon** (komoot GmbH, Almanya): haritada yer aradığında aranan metin ve sonuçların yakınlığa göre sıralanması için yaklaşık bölge (yaklaşık 30 km'lik bir alan) bu hizmete gönderilir. Kimliğin gönderilmez.
+- **Google Maps:** yalnızca "Google Maps'te aç" ya da "Toplu taşıma" düğmesine dokunduğunda, seçtiğin yerin ve (toplu taşımada) bulunduğun noktanın koordinatları Google Maps uygulamasına ya da web sitesine aktarılır. Oradan sonrası Google'ın gizlilik politikasına tabidir.
 
 Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezsen uygulamayı kullanamazsın, çünkü konum paylaşımı bu hizmetler olmadan çalışmaz.
 
 ## 6. Saklama süreleri
 
 - **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir. 7 gün boyunca güncellenmezse kendiliğinden silinir.
+- **Durum:** seçtiğin süre (en çok 24 saat) bitince arkadaşlarına görünmez ve sunucudan kendiliğinden silinir. Kaldırdığında, çıkış yaptığında ve hesabını sildiğinde hemen silinir.
 - **Profil, arkadaşlıklar, buluşmalar, istekler, engel listesi, gönderdiğin şikâyetler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir.
 - **Senin hakkında yapılan şikâyetler:** kötüye kullanımı incelemek için, inceleme bitene kadar saklanır. Buluşmalar bitişlerinden 1 gün sonra, yanıtlanmayan arkadaşlık istekleri 30 gün sonra kendiliğinden silinir.
 - **Cihazdaki ayarlar:** uygulamayı silince silinir.
