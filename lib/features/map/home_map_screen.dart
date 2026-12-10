@@ -468,86 +468,107 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             rotateGesturesEnabled: true,
             attributionButtonPosition: AttributionButtonPosition.bottomLeft,
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: _SearchBar(onTap: openPlaceSearch)),
-                      const SizedBox(width: 8),
-                      _MyStatusButton(status: myStatus, onTap: openStatus),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(child: _ModeSelector(mode: settings.mapMode)),
-                      const SizedBox(width: 8),
-                      _GhostButton(on: settings.ghostMode),
-                    ],
-                  ),
-                  if (settings.ghostMode)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: _Pill(
-                        color: const Color(0xFFEDE7F6),
-                        child: Text('👻 ${l.ghostModeOn}'),
-                      ),
+          // Harita üstü kontrollerde yazı büyütmesi 1,3 katla sınırlı: %200'de
+          // alt çubuk ekrandan 250 px taşıyor, haritanın yarısı kapanıyordu.
+          // Ekran okuyucu etiketlerin tamamını yine okur (D57).
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: mapChromeMaxTextScale,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: _SearchBar(onTap: openPlaceSearch)),
+                        const SizedBox(width: 8),
+                        _MyStatusButton(status: myStatus, onTap: openStatus),
+                      ],
                     ),
-                  if (myStatus != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: GestureDetector(
-                        key: const Key('my-status-pill'),
-                        onTap: openStatus,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(child: _ModeSelector(mode: settings.mapMode)),
+                        const SizedBox(width: 8),
+                        _GhostButton(on: settings.ghostMode),
+                      ],
+                    ),
+                    if (settings.ghostMode)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
                         child: _Pill(
-                          color: const Color(0xFFFFF0F4),
-                          child: StatusLine(status: myStatus),
+                          color: const Color(0xFFEDE7F6),
+                          child: Text('👻 ${l.ghostModeOn}'),
                         ),
                       ),
+                    if (myStatus != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: GestureDetector(
+                          key: const Key('my-status-pill'),
+                          onTap: openStatus,
+                          child: _Pill(
+                            color: const Color(0xFFFFF0F4),
+                            child: StatusLine(status: myStatus),
+                          ),
+                        ),
+                      ),
+                    const Spacer(),
+                    // Düğmeler esnek: dar ekranda ya da büyük yazıda her biri payına
+                    // düşen genişliğe kadar daralır, etiket "…" ile kısalır (D57).
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Flexible(
+                                child: _RoundButton(
+                                  icon: Icons.people_alt_rounded,
+                                  label: l.friends,
+                                  badge: requests,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: _RoundButton(
+                                  icon: Icons.place_rounded,
+                                  label: l.meetups,
+                                  badge: invites,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(builder: (_) => const MeetupsScreen()),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: _RoundButton(
+                                  icon: Icons.settings_rounded,
+                                  label: l.settings,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FloatingActionButton(
+                          heroTag: 'recenter',
+                          tooltip: l.myLocation,
+                          backgroundColor: Colors.white,
+                          onPressed: _recenter,
+                          child: const Icon(Icons.my_location_rounded),
+                        ),
+                      ],
                     ),
-                  const Spacer(),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      _RoundButton(
-                        icon: Icons.people_alt_rounded,
-                        label: l.friends,
-                        badge: requests,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _RoundButton(
-                        icon: Icons.place_rounded,
-                        label: l.meetups,
-                        badge: invites,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const MeetupsScreen()),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _RoundButton(
-                        icon: Icons.settings_rounded,
-                        label: l.settings,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-                        ),
-                      ),
-                      const Spacer(),
-                      FloatingActionButton(
-                        heroTag: 'recenter',
-                        tooltip: l.myLocation,
-                        backgroundColor: Colors.white,
-                        onPressed: _recenter,
-                        child: const Icon(Icons.my_location_rounded),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -556,6 +577,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     );
   }
 }
+
+/// Harita üstü kontrollerin (arama, mod, alt çubuk) en büyük yazı ölçeği (D57).
+const mapChromeMaxTextScale = 1.3;
 
 /// Araç (2B) modunun yakınlığı: yürüyüşün yakın görünümünden gelince 14,5.
 @visibleForTesting
@@ -674,7 +698,16 @@ class _RoundButton extends StatelessWidget {
             const SizedBox(height: 4),
             _Pill(
               color: Colors.white.withValues(alpha: 0.85),
-              child: Text(label, style: const TextStyle(fontSize: 11)),
+              // Uzun çevirilerde de satır taşmasın (D57).
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 84),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ),
             ),
           ],
         ),

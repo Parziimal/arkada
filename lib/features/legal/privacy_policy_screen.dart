@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
+
+/// Politika metni dil başına bir kez okunur. Önceden okuma `build` içinde
+/// başlıyordu: her yeniden çizimde (dil, yazı boyutu) metin kaybolup yükleme
+/// göstergesi dönüyordu (D57).
+final privacyTextProvider = FutureProvider.family<String, String>(
+  (ref, code) => rootBundle.loadString('assets/legal/privacy_$code.md'),
+);
 
 /// Uygulamaya gömülü gizlilik politikası (assets/legal/privacy_{tr,en}.md).
 /// İnternet olmadan da açılır. DECISIONS D42.
@@ -20,14 +28,13 @@ class PrivacyPolicyScreen extends ConsumerWidget {
     final contact = ref.watch(configProvider).privacyContact.trim();
     return Scaffold(
       appBar: AppBar(title: Text(l.privacyPolicy)),
-      body: FutureBuilder<String>(
-        future: DefaultAssetBundle.of(context)
-            .loadString('assets/legal/privacy_$code.md'),
-        builder: (context, snap) {
-          if (!snap.hasData) {
+      body: Builder(
+        builder: (context) {
+          final raw = ref.watch(privacyTextProvider(code)).value;
+          if (raw == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          final text = snap.data!.replaceAll(
+          final text = raw.replaceAll(
             '{{contact}}',
             contact.isEmpty ? l.privacyContactFallback : contact,
           );

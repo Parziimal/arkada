@@ -82,8 +82,9 @@ class FriendSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Wrap: büyük yazıda iki düğme yan yana sığmazsa alt alta (D57).
+            Wrap(
+              alignment: WrapAlignment.center,
               children: [
                 TextButton.icon(
                   key: const Key('sheet-report'),

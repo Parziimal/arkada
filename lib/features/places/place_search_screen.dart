@@ -348,17 +348,19 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       ),
       body: Column(
         children: [
+          // Çipler en az 48 dp dokunma alanıyla (erişilebilirlik, D57).
           SizedBox(
-            height: 52,
+            height: 60,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               children: [
                 for (final c in PlaceCategory.values)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       key: Key('category-${c.name}'),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
                       avatar: Text(c.emoji),
                       label: Text(placeCategoryLabel(l, c)),
                       selected: _category == c,
@@ -377,6 +379,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                 children: [
                   ChoiceChip(
                     key: const Key('scope-near'),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
                     avatar: const Icon(Icons.near_me_rounded, size: 18),
                     label: Text(l.searchScopeNearMe),
                     selected: !_inMapArea,
@@ -385,6 +388,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                   ),
                   ChoiceChip(
                     key: const Key('scope-map'),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
                     avatar: const Icon(Icons.map_outlined, size: 18),
                     label: Text(l.searchScopeMapArea),
                     selected: _inMapArea,

@@ -372,5 +372,6 @@
   "placeCategoryPark": "Parks",
   "placeCategoryCinema": "Cinema",
   "searchScopeNearMe": "Near me",
-  "searchScopeMapArea": "In map area"
+  "searchScopeMapArea": "In map area",
+  "showWholeRoute": "Show whole route"
 }

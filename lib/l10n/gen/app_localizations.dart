@@ -1519,6 +1519,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In map area'**
   String get searchScopeMapArea;
+
+  /// No description provided for @showWholeRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole route'**
+  String get showWholeRoute;
 }
 
 class _AppLocalizationsDelegate

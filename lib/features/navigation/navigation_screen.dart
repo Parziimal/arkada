@@ -323,12 +323,14 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                       children: [
                         FloatingActionButton.small(
                           heroTag: 'fit',
+                          tooltip: l.showWholeRoute,
                           backgroundColor: Colors.white,
                           onPressed: _fitAll,
                           child: const Icon(Icons.zoom_out_map),
                         ),
                         FloatingActionButton.small(
                           heroTag: 'follow',
+                          tooltip: l.myLocation,
                           backgroundColor: Colors.white,
                           onPressed: () {
                             setState(() => _followMe = true);
@@ -386,7 +388,11 @@ class _TopBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
         child: Row(
           children: [
-            IconButton(onPressed: onClose, icon: const Icon(Icons.arrow_back)),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: onClose,
+              icon: const Icon(Icons.arrow_back),
+            ),
             if (avatar != null) UserAvatar(user: avatar, radius: 18),
             if (avatar == null)
               Text(emoji ?? '📍', style: const TextStyle(fontSize: 26)),

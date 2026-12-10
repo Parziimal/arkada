@@ -56,6 +56,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         title: Text(l.profileSetupTitle),
         actions: [
           IconButton(
+            tooltip: context.l10n.signOut,
             icon: const Icon(Icons.logout),
             onPressed: () => ref.read(authServiceProvider).signOut(),
           ),

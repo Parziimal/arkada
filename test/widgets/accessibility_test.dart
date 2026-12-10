@@ -1,0 +1,162 @@
+// Erişilebilirlik taraması (GELISTIRME_PLANI §6, DECISIONS D57): her ekran ve
+// alt sayfa telefon boyutunda (411×914 dp), normal ve %200 yazıyla açılır.
+// - Taşma ya da başka bir hata olmamalı.
+// - Dokunma hedefleri en az 48×48 dp, her düğmenin ekran okuyucu etiketi var.
+// - Normal yazıda metin kontrastı yeterli (WCAG AA).
+// Test yazı tipi her harfi tam kare çizdiği için gerçek yazı tipinden geniştir:
+// burada sığan bir satır telefonda da sığar.
+import 'package:arkada_takip/core/auth/auth_service.dart';
+import 'package:arkada_takip/core/geo/geo.dart';
+import 'package:arkada_takip/core/location/location_source.dart';
+import 'package:arkada_takip/core/location/upload_policy.dart';
+import 'package:arkada_takip/core/places/place.dart';
+import 'package:arkada_takip/features/auth/login_screen.dart';
+import 'package:arkada_takip/features/auth/profile_setup_screen.dart';
+import 'package:arkada_takip/features/friends/friend_sheet.dart';
+import 'package:arkada_takip/features/friends/friends_screen.dart';
+import 'package:arkada_takip/features/legal/consent_screen.dart';
+import 'package:arkada_takip/features/legal/privacy_policy_screen.dart';
+import 'package:arkada_takip/features/map/home_map_screen.dart';
+import 'package:arkada_takip/features/meetups/create_meetup_sheet.dart';
+import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
+import 'package:arkada_takip/features/meetups/meetups_screen.dart';
+import 'package:arkada_takip/features/navigation/navigation_screen.dart';
+import 'package:arkada_takip/features/places/place_search_screen.dart';
+import 'package:arkada_takip/features/places/place_sheet.dart';
+import 'package:arkada_takip/features/safety/blocked_users_screen.dart';
+import 'package:arkada_takip/features/settings/settings_screen.dart';
+import 'package:arkada_takip/features/settings/visibility_screen.dart';
+import 'package:arkada_takip/features/status/status_sheet.dart';
+import 'package:arkada_takip/state/providers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
+
+import 'helpers.dart';
+
+/// Konum izni verilmiş, konum akışı sessiz.
+class _QuietLocation implements LocationSource {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.whileInUse;
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.whileInUse;
+  @override
+  Future<void> openSettings() async {}
+  @override
+  Future<LocationSample?> current() async => null;
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      const Stream.empty();
+}
+
+/// Harita yerine düz bir renk: testte yerel harita görünümü yok; burada yalnız
+/// haritanın üstündeki düğmeler ve paneller denetlenir.
+class _NoMap extends MapLibreMethodChannel {
+  @override
+  Widget buildView(
+    Map<String, dynamic> creationParams,
+    OnPlatformViewCreatedCallback onPlatformViewCreated,
+    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
+  ) =>
+      const ColoredBox(color: Color(0xFFEDE7F6));
+
+  // Görünüm hiç oluşmadığı için kanal da yok; kapatacak bir şey yok.
+  @override
+  // ignore: must_call_super
+  void dispose() {}
+}
+
+const _kadikoy = GeoPoint(40.9905, 29.0290);
+const _mcd = Place(
+  name: "McDonald's Bahariye Caddesi Şubesi",
+  point: GeoPoint(40.9925, 29.0320),
+  category: 'fast_food',
+  address: 'Bahariye Cd. 12, Kadıköy, İstanbul',
+);
+
+/// (oturum açık mı, ekran)
+final _screens = <String, (bool, Widget Function())>{
+  'harita': (true, () => const HomeMapScreen()),
+  'navigasyon (arkadaş)': (true, () => const NavigationScreen.friend(uid: 'u_ayse')),
+  'navigasyon (yer)': (true, () => const NavigationScreen.place(place: _mcd)),
+  'giriş': (false, () => const LoginScreen()),
+  'profil kurulumu': (
+    false,
+    () => const ProfileSetupScreen(
+      authUser: AuthUser(uid: 'u_new', email: 'yeni.kullanici@example.com'),
+    ),
+  ),
+  'açık rıza': (true, () => const ConsentScreen()),
+  'gizlilik politikası': (false, () => const PrivacyPolicyScreen()),
+  'arkadaşlar': (true, () => const FriendsScreen()),
+  'arkadaş ekle': (true, () => const Scaffold(body: AddFriendSheet())),
+  'arkadaş kartı': (true, () => const Scaffold(body: FriendSheet(uid: 'u_ayse'))),
+  'konumumu kimler görüyor': (true, () => const VisibilityScreen()),
+  'ayarlar': (true, () => const SettingsScreen()),
+  'engellenenler': (true, () => const BlockedUsersScreen()),
+  'buluşmalar': (true, () => const MeetupsScreen()),
+  'buluşma ayrıntısı': (true, () => const MeetupDetailScreen(meetupId: 'm_kahve')),
+  'buluşma oluştur': (true, () => const Scaffold(body: CreateMeetupSheet(point: _kadikoy))),
+  'yer arama': (
+    true,
+    () => const PlaceSearchScreen(near: _kadikoy, mapCenter: GeoPoint(41.043, 29.005)),
+  ),
+  'yer kartı': (true, () => const Scaffold(body: PlaceSheet(place: _mcd))),
+  'durum': (true, () => const Scaffold(body: StatusSheet())),
+};
+
+void main() {
+  // Dosya okumaları önbellekte Future olarak tutulur; önceki testin sahte
+  // zamanında tamamlanmış bir Future'ı beklemek sonraki testte hiç bitmiyor.
+  setUp(rootBundle.clear);
+
+  for (final scale in [1.0, 2.0]) {
+    for (final MapEntry(key: name, value: (signedIn, build)) in _screens.entries) {
+      testWidgets('erişilebilirlik: $name, yazı ×$scale', (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final previousMap = MapLibrePlatform.createInstance;
+        MapLibrePlatform.createInstance = _NoMap.new;
+        addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+
+        final env = await TestEnv.create();
+        if (signedIn) await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(env.wrap(
+          build(),
+          overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+        ));
+        // Dosyadan okunan metinler (gizlilik politikası) gerçek zamanda yüklenir;
+        // yüklenene kadar dönen gösterge pumpAndSettle'ı bitirmez. Test takımı
+        // yoğunken okuma uzayabildiği için gösterge kaybolana kadar beklenir.
+        final spinner = find.byType(CircularProgressIndicator);
+        for (var i = 0; i < 40; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await tester.pump();
+          if (spinner.evaluate().isEmpty) break;
+        }
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull, reason: 'taşma ya da hata');
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        if (scale == 1.0) {
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
+        semantics.dispose();
+      });
+    }
+  }
+}

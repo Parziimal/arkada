@@ -950,3 +950,42 @@ onay → silme → çıkış.
   - Coğrafya: bölge boyutu, kabalaştırma, eğik harita odağı.
   - Ekran: çip seçme/kapama, yazınca bırakma, bölge seçimi, son aramalara karışmama.
   - Uçtan uca: ☕ Kafe çipi.
+
+### D57 — Erişilebilirlik taraması: %200 yazı, dokunma hedefi, etiket, kontrast
+- **Neden:** GELISTIRME_PLANI §6'daki P1 maddeleri. Emülatör olmadan da tam test edilebiliyordu.
+- **Test (`test/widgets/accessibility_test.dart`):**
+  - 19 ekran ve alt sayfa, telefon boyutunda (411 × 914 dp), normal ve %200 yazıyla: harita,
+    navigasyon, giriş, rıza, ayarlar, arkadaşlar, buluşmalar, yer arama, durum…
+  - Her birinde:
+    - taşma ya da hata yok;
+    - dokunma hedefi en az 48 × 48 dp;
+    - her düğmenin ekran okuyucu etiketi var;
+    - normal yazıda metin kontrastı yeterli (WCAG AA).
+  - Harita yerine düz renk konuyor; haritanın üstündeki düğmeler ve paneller denetleniyor.
+  - Test yazı tipi her harfi tam kare çiziyor, gerçek yazı tipinden geniş. Burada sığan satır
+    telefonda da sığar.
+- **Bulunan ve düzeltilenler:**
+  - **Harita alt çubuğu** (Arkadaşlar, Buluşmalar, Ayarlar, Konumum):
+    - %200 yazıda ekrandan 250 px taşıyordu.
+    - Harita üstü kontrollerde yazı ölçeği en çok 1,3 (`mapChromeMaxTextScale`). Ekran okuyucu
+      etiketin tamamını yine okur.
+    - Düğmeler esnek; dar ekranda etiket "…" ile kısalıyor. Önceki hali 360 dp'lik bir
+      telefonda 1,3 yazıda da taşardı.
+  - **Ayarlar:** izin satırının sağındaki "Ayarları aç" düğmesi büyük yazıda satırın tamamını
+    kaplıyor, liste hata veriyordu. Düğme metnin altına alındı.
+  - **Açık rıza:** alttaki sabit panel (iki onay kutusu ve düğmeler) %200'de ekrana sığmıyordu.
+    Panel en çok ekranın %60'ı, gerekirse kendi içinde kayıyor. Normal boyutta görünüm aynı.
+  - **Arkadaş kartı** (Şikâyet et / Engelle) ve **buluşma daveti** (Kabul / Reddet):
+    düğmeler `Row` yerine `Wrap`, sığmazsa alt alta.
+  - **Etiketsiz düğmeler** (ekran okuyucu yalnız "düğme" diyordu):
+    - navigasyonda geri, "Tüm rotayı göster" ve "Konumum";
+    - arkadaş eklemede ara;
+    - profil kurulumunda çıkış.
+  - **Yer aramadaki kategori çipleri** (D56): 40 dp yüksekti, 48 dp yapıldı.
+  - **Gizlilik politikası:** metin her yeniden çizimde (dil, yazı boyutu) yeniden okunuyor,
+    bir an kaybolup yükleme göstergesi dönüyordu. Artık dil başına bir kez okunup tutuluyor.
+- **Kalan (§6):**
+  - Ekran okuyucu için harita yerine liste görünümü (P1 · M).
+  - Hareket azaltma.
+  - Renk körlüğü için şekil + renk.
+

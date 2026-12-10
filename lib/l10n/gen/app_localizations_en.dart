@@ -816,4 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchScopeMapArea => 'In map area';
+
+  @override
+  String get showWholeRoute => 'Show whole route';
 }

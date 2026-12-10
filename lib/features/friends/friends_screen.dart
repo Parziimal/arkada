@@ -296,6 +296,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               hintText: l.searchHint,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: IconButton(
+                tooltip: l.search,
                 icon: const Icon(Icons.arrow_forward),
                 onPressed: _busy ? null : _search,
               ),

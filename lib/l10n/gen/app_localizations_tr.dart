@@ -813,4 +813,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchScopeMapArea => 'Haritadaki bölgede';
+
+  @override
+  String get showWholeRoute => 'Tüm rotayı göster';
 }

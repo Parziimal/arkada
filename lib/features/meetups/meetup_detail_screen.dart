@@ -93,7 +93,9 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                     ))),
                   const SizedBox(height: 12),
                   if (status == ParticipantStatus.invited)
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         FilledButton(
                           key: const Key('accept-meetup'),
@@ -102,7 +104,6 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                               .respond(m.id, uid, true),
                           child: Text(l.accept),
                         ),
-                        const SizedBox(width: 8),
                         TextButton(
                           onPressed: () => ref
                               .read(meetupRepoProvider)

@@ -704,12 +704,12 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 | İş | Öncelik | Ayrıntı |
 |---|---|---|
 | Ekran okuyucu için harita alternatifi | P1 · M | Harita bir platform görünümü; TalkBack/VoiceOver avatarları okuyamaz. Harita ekranına "Liste görünümü" düğmesi: arkadaşlar uzaklığa göre sıralı, "Ayşe, 1,2 km kuzeydoğu, 3 dk önce". Her satırdan "Yanına git". |
-| Anlamlı etiketler | P1 · S | Simge düğmelerine `Semantics`/`tooltip` (ayarlar, 2B/3B, konumum, buluşmalar). |
-| Yazı büyütme | P1 · S | %200'e kadar taşmadan. Alt pencere ve kartlar kaydırılabilir olmalı; test: `textScaler: 2.0` ile ekran testleri. |
-| Kontrast | P1 · S | Pastel ikincil yazılar beyaz kartta yeterli (`#6B5E70` beyazda 6,3:1), ama açık lavanta üstünde gri yazı kullanılmamalı. Su etiketi düzeltildi ✅ (§4.5 ¹). Yüksek kontrast harita teması (§4.5 #4). |
+| Anlamlı etiketler | ✅ D57 | Bütün düğmelerin ekran okuyucu etiketi var; `accessibility_test.dart` her ekranda denetliyor. |
+| Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
+| Kontrast | ✅ uygulama / P2 harita | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Kalan: yüksek kontrast harita teması (§4.5 #4). |
 | Hareket azaltma | P2 · S | §4.7 |
 | Renk körlüğü | P2 · S | §4.6: şekil + renk. |
-| Dokunma hedefleri | P1 · S | En az 48×48 dp. Harita üstündeki küçük düğmeler kontrol edilmeli. |
+| Dokunma hedefleri | ✅ D57 | En az 48×48 dp; harita üstü düğmeler dahil testli. |
 | Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. CI'da eksik çeviri kontrolü (P2 · S): `untranslated-messages-file` boş olmalı. |
 
 ---

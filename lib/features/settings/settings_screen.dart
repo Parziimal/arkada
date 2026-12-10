@@ -132,18 +132,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     }
                   },
                 ),
+                // Düğme sağda değil altta: büyük yazıda (%200) sağdaki düğme
+                // satırın tamamını kaplıyor, ListTile hata veriyordu (D57).
                 ListTile(
                   leading: const Icon(Icons.my_location_outlined),
                   title: Text(l.permissionStatus(accessLabel(context, tracker.access))),
-                  subtitle: tracker.lastUploadAt == null
-                      ? null
-                      : Text(l.lastUploaded(timeAgo(context, tracker.lastUploadAt!))),
-                  trailing: TextButton(
-                    onPressed: () async {
-                      await runPermissionFlow(context, ref);
-                      await ref.read(locationTrackerProvider.notifier).start();
-                    },
-                    child: Text(l.openSettings),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (tracker.lastUploadAt != null)
+                        Text(l.lastUploaded(timeAgo(context, tracker.lastUploadAt!))),
+                      TextButton(
+                        key: const Key('permission-open-settings'),
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        onPressed: () async {
+                          await runPermissionFlow(context, ref);
+                          await ref.read(locationTrackerProvider.notifier).start();
+                        },
+                        child: Text(l.openSettings),
+                      ),
+                    ],
                   ),
                 ),
               ],

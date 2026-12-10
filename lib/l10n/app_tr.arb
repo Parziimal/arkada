@@ -236,5 +236,6 @@
   "placeCategoryPark": "Park",
   "placeCategoryCinema": "Sinema",
   "searchScopeNearMe": "Yakınımda",
-  "searchScopeMapArea": "Haritadaki bölgede"
+  "searchScopeMapArea": "Haritadaki bölgede",
+  "showWholeRoute": "Tüm rotayı göster"
 }
