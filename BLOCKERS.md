@@ -207,7 +207,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
       emulator App Check'e bakmaz.
     - Açılış ekranı adlandırılmış renk kullanıyor (`LaunchBackground`); storyboard Xcode'suz
       düzenlendi. Derleme hata verirse `name="LaunchBackground"` sabit krem renge döndürülür.
-- **Repoyu açmak ve GitHub ayarları 🧑** (ayarlar API'yle değiştirilemiyor). 1–3 yapıldı
+- **Repoyu açmak ve GitHub ayarları** (ayarlar API'yle değiştirilemiyor). Hepsi yapıldı
   (11.12.2026):
   1. ✅ **Settings → General →** en altta **Danger Zone → Change repository visibility →
      Change to public.**
@@ -226,7 +226,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      `git fetch && git reset --hard origin/ccr-08a1e7d4-np27ef` ile güncellenir.
   6. İsteğe bağlı: **Actions → Caches →** `arkada-ci-keystore-v2` silinir. Silinmezse
      `old-key-cache-cleanup` işi bir gün içinde siler.
-  7. **Dal koruması 🧑** (API'den yazılamıyor, HTTP 403): **Settings → Rules → Rulesets → New
+  7. ✅ **Dal koruması** (11.12.2026; API'den yazılamıyor, HTTP 403): **Settings → Rules → Rulesets → New
      ruleset → New branch ruleset.** Ad: `Ana dal`; Enforcement status: **Active**; Target
      branches → **Add target → Include default branch**. Kurallardan yalnız **Restrict
      deletions** ve **Block force pushes** işaretli kalsın → **Create.**

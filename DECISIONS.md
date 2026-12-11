@@ -2081,8 +2081,9 @@ onay → silme → çıkış.
     ayarları elle yapılıyor (adımlar BLOCKERS §9, 🧑).
   - Okuma çalışıyor: hesap repoda admin.
   - Dal koruması GitHub Free'de yalnız açık repoda var: zorla push ve dal silme kapalı, PR
-    zorunluluğu yok. Geliştirme ortamı bunu da API ile yazamıyor (HTTP 403); elle açılıyor
-    (BLOCKERS §9 adım 7, 🧑).
+    zorunluluğu yok. Geliştirme ortamı bunu da API ile yazamıyor (HTTP 403); elle açıldı
+    (11.12.2026, "Ana dal" kural kümesi: Restrict deletions + Block force pushes). Geçmiş
+    bundan sonra yeniden yazılamaz (D80 gibi bir işlem için önce kural kapatılır).
 - **Açıldı (11.12.2026):** görünürlük ve Actions/güvenlik ayarları elle yapıldı. İlk ücretsiz
   CI çalıştırması (#38) aynı gün başlatıldı.
 
