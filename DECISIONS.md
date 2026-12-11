@@ -4,8 +4,8 @@ Her önemli karar, gerekçesiyle. En yenisi en altta.
 
 ### D1 — Mevcut private repo kullanıldı
 `Parziimal/arkada-takip` zaten private olarak mevcuttu; yeni repo açmak yerine bu kullanıldı.
-Çalışma dalı: `ccr-08a1e7d4-np27ef`. (11.12.2026: adı `Parziimal/arkada` oldu, D79. Herkese
-açılmaya hazır, D78; açma işlemi elle yapılır, BLOCKERS §9.)
+Çalışma dalı: `ccr-08a1e7d4-np27ef`. (11.12.2026: adı `Parziimal/arkada` oldu ve herkese
+açıldı, D78–D79.)
 
 ### D2 — Flutter SDK kaynağı
 Geliştirme makinesinde `dl.google.com` erişime kapalı olduğu için Android SDK resmî yoldan indirilemedi.
@@ -1998,7 +1998,7 @@ onay → silme → çıkış.
   Android gece açılışının cihazdaki görünümü: debug APK derlendi, CI emülatörü açık modda.
 
 ### D78 — Repo herkese açık: hazırlık, CI sertleştirme, kabul edilen riskler
-- **Karar (11.12.2026):** repo herkese açılıyor.
+- **Karar (11.12.2026):** repo herkese açılıyor (aynı gün açıldı).
   - Sebep: açık repolarda standart Actions dakikası ücretsiz (D55, BLOCKERS §9).
   - Repoda gizli bilgi yok; bu her push'ta denetleniyor.
 - **Açmadan önce denetim:**
@@ -2080,8 +2080,11 @@ onay → silme → çıkış.
   - Geliştirme ortamı GitHub ayarlarını API ile değiştiremiyor; görünürlük ve güvenlik
     ayarları elle yapılıyor (adımlar BLOCKERS §9, 🧑).
   - Okuma çalışıyor: hesap repoda admin.
-  - Dal koruması GitHub Free'de yalnız açık repoda var. Repo açılınca API ile denenecek:
-    zorla push ve dal silme kapalı olacak, PR zorunluluğu olmayacak.
+  - Dal koruması GitHub Free'de yalnız açık repoda var: zorla push ve dal silme kapalı, PR
+    zorunluluğu yok. Geliştirme ortamı bunu da API ile yazamıyor (HTTP 403); elle açılıyor
+    (BLOCKERS §9 adım 7, 🧑).
+- **Açıldı (11.12.2026):** görünürlük ve Actions/güvenlik ayarları elle yapıldı. İlk ücretsiz
+  CI çalıştırması (#38) aynı gün başlatıldı.
 
 ### D79 — İsim Arkada kalıyor; kimliklerden "takip" çıktı: `app.arkada`
 - **Karar (11.12.2026):** uygulamanın adı **Arkada** kalıyor; "Arcada" düşünüldü,

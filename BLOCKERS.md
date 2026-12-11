@@ -172,8 +172,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 
 ## 9. CI: ilk tam çalıştırma repo açılınca (D55, D78)
 - **Ne oldu (10.12.2026):** özel repoda aylık ücretsiz Actions dakikası bitti, CI #37 hiç
-  başlamadı. Çözüm olarak repo herkese açılıyor (D78): açık repolarda standart Actions
-  dakikaları (Linux ve macOS) ücretsiz.
+  başlamadı. Çözüm olarak repo herkese açıldı (11.12.2026, D78): açık repolarda standart
+  Actions dakikaları (Linux ve macOS) ücretsiz. İlk tam çalıştırma CI #38.
 - **Bu yüzden 10 Aralık öğleden sonraki işler henüz yayınlanmış APK'da yok.** İndirme
   bağlantısındaki APK, CI #35'in sürümü (commit `6415b91`). Eksik olanlar: normal modun
   kaldırılması, yer arama ve kategori çipleri, yol tarifi seçenekleri ve toplu taşıma, durum,
@@ -207,15 +207,16 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
       emulator App Check'e bakmaz.
     - Açılış ekranı adlandırılmış renk kullanıyor (`LaunchBackground`); storyboard Xcode'suz
       düzenlendi. Derleme hata verirse `name="LaunchBackground"` sabit krem renge döndürülür.
-- **Repoyu açmak ve GitHub ayarları 🧑** (ayarlar API'yle değiştirilemiyor):
-  1. **Settings → General →** en altta **Danger Zone → Change repository visibility →
+- **Repoyu açmak ve GitHub ayarları 🧑** (ayarlar API'yle değiştirilemiyor). 1–3 yapıldı
+  (11.12.2026):
+  1. ✅ **Settings → General →** en altta **Danger Zone → Change repository visibility →
      Change to public.**
-  2. **Settings → Actions → General:**
+  2. ✅ **Settings → Actions → General:**
      - *Approval for running fork pull request workflows* → **Require approval for all
        external contributors**;
      - *Workflow permissions* → **Read repository contents and packages permissions**;
      - **Allow GitHub Actions to create and approve pull requests** kapalı.
-  3. **Settings → Advanced Security** (bazı hesaplarda **Code security**):
+  3. ✅ **Settings → Advanced Security** (bazı hesaplarda **Code security**):
      - **Private vulnerability reporting** → Enable (SECURITY.md bu yolu gösteriyor);
      - **Dependabot alerts** → Enable;
      - **Secret Protection** (secret scanning) ve **Push protection** → Enable.
@@ -225,6 +226,10 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      `git fetch && git reset --hard origin/ccr-08a1e7d4-np27ef` ile güncellenir.
   6. İsteğe bağlı: **Actions → Caches →** `arkada-ci-keystore-v2` silinir. Silinmezse
      `old-key-cache-cleanup` işi bir gün içinde siler.
-  7. Açıldıktan sonra: dal koruması (zorla push ve dal silme kapalı), ilk CI çalıştırması.
+  7. **Dal koruması 🧑** (API'den yazılamıyor, HTTP 403): **Settings → Rules → Rulesets → New
+     ruleset → New branch ruleset.** Ad: `Ana dal`; Enforcement status: **Active**; Target
+     branches → **Add target → Include default branch**. Kurallardan yalnız **Restrict
+     deletions** ve **Block force pushes** işaretli kalsın → **Create.**
+  8. ✅ İlk CI çalıştırması (#38) başlatıldı (11.12.2026).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
