@@ -1687,6 +1687,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsAction;
+
+  /// No description provided for @replyComing.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m coming 👋'**
+  String get replyComing;
+
+  /// No description provided for @replySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent ✓ {name} will see it in the app.'**
+  String replySent(String name);
+
+  /// No description provided for @replyUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get replyUndo;
+
+  /// No description provided for @replyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send: their status may have changed or ended.'**
+  String get replyFailed;
+
+  /// No description provided for @comingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is coming'**
+  String comingOne(String name);
+
+  /// No description provided for @comingTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b} are coming'**
+  String comingTwo(String a, String b);
+
+  /// No description provided for @comingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count} more are coming'**
+  String comingMany(String name, int count);
 }
 
 class _AppLocalizationsDelegate

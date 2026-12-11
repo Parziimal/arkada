@@ -5,6 +5,7 @@ import 'package:arkada_takip/data/models/contact_lookup.dart';
 import 'package:arkada_takip/data/models/friendship.dart';
 import 'package:arkada_takip/data/models/meetup.dart';
 import 'package:arkada_takip/data/models/user_location.dart';
+import 'package:arkada_takip/data/models/user_status.dart';
 import 'package:arkada_takip/data/repositories/account_repository.dart';
 import 'package:arkada_takip/data/repositories/consent_repository.dart';
 import 'package:arkada_takip/data/repositories/friend_repository.dart';
@@ -103,8 +104,14 @@ void main() {
     await meetups.publishProgress(invited, 'a', MeetupProgress(
         distanceM: 10, etaS: 5, updatedAt: DateTime.now(), arrived: false));
 
-    await StatusRepository(db).set('a', emoji: '💬', text: 'Kahve', hours: 1);
-    await StatusRepository(db).set('b', emoji: '💬', text: 'Ders', hours: 1);
+    await StatusRepository(db).set('a', emoji: '🙋', preset: StatusPreset.available, hours: 1);
+    await StatusRepository(db).set('b', emoji: '🙋', preset: StatusPreset.available, hours: 1);
+    // "Geliyorum" yanıtları (D65): b'nin a'ya, a'nın b'ye ve c'nin b'ye.
+    Future<UserStatus> statusOf(String uid) async =>
+        UserStatus.fromMap(uid, (await db.doc('statuses/$uid').get()).data()!);
+    await StatusRepository(db).reply('a', 'b', await statusOf('a'));
+    await StatusRepository(db).reply('b', 'a', await statusOf('b'));
+    await StatusRepository(db).reply('b', 'c', await statusOf('b'));
     await ConsentRepository(db).accept('a', locale: 'tr');
     await ConsentRepository(db).accept('b', locale: 'tr');
     await SafetyRepository(db).block('a', 'x');
@@ -122,6 +129,8 @@ void main() {
       'lookup/${phoneLookupKey('+905551112233')}',
       'users/a/private/consent',
       'users/a/blocked/x',
+      'statuses/a/replies/b',
+      'statuses/b/replies/a',
     ]) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }
@@ -133,6 +142,7 @@ void main() {
     expect((await db.doc('users/b').get()).exists, isTrue);
     expect((await db.doc('users/b/private/consent').get()).exists, isTrue);
     expect((await db.doc('statuses/b').get()).exists, isTrue);
+    expect((await db.doc('statuses/b/replies/c').get()).exists, isTrue);
     final reports = (await db.collection('reports').get()).docs.map((d) => d['from']);
     expect(reports, ['b']);
     expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);

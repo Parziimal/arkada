@@ -1,3 +1,4 @@
+import 'package:arkada_takip/data/models/status_reply.dart';
 import 'package:arkada_takip/data/models/user_status.dart';
 import 'package:arkada_takip/data/repositories/status_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue, Timestamp;
@@ -69,6 +70,40 @@ void main() {
     await repo.clear('a');
     await Future<void>.delayed(Duration.zero);
     expect(seen.last, isNull);
+    await sub.cancel();
+  });
+
+  test('"Geliyorum" yanıtı (D65): o duruma bağlı; geri alınır; durum kalkınca silinir', () async {
+    final db = FakeFirebaseFirestore();
+    final repo = StatusRepository(db);
+    await repo.set('a', emoji: '🙋', preset: StatusPreset.available, hours: 2);
+    final status = UserStatus.fromMap('a', (await db.doc('statuses/a').get()).data()!);
+
+    final mine = <StatusReply?>[];
+    final sub = repo.watchReply('a', 'b').listen(mine.add);
+    await repo.reply('a', 'b', status);
+    await repo.reply('a', 'c', status);
+    await Future<void>.delayed(Duration.zero);
+    final doc = (await db.doc('statuses/a/replies/b').get()).data()!;
+    expect(doc.keys.toSet(), {'kind', 'statusAt', 'createdAt', 'expireAt'});
+    expect(doc['kind'], 'coming');
+    expect((doc['expireAt'] as Timestamp).toDate(), status.expiresAt.add(const Duration(hours: 1)));
+    expect(mine.last?.answers(status), isTrue);
+    expect((await repo.watchReplies('a').first).map((r) => r.from).toSet(), {'b', 'c'});
+
+    // Sahibi yeni bir durum koyunca eski yanıt o duruma sayılmaz.
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    await repo.set('a', emoji: '🙋', preset: StatusPreset.available, hours: 1);
+    final next = UserStatus.fromMap('a', (await db.doc('statuses/a').get()).data()!);
+    expect(mine.last?.answers(next), isFalse);
+
+    await repo.cancelReply('a', 'b');
+    await Future<void>.delayed(Duration.zero);
+    expect(mine.last, isNull);
+
+    await repo.clear('a');
+    expect((await db.doc('statuses/a/replies/c').get()).exists, isFalse);
+    expect((await db.doc('statuses/a').get()).exists, isFalse);
     await sub.cancel();
   });
 }

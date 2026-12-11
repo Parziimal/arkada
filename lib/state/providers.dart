@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,7 @@ import '../data/models/app_user.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
+import '../data/models/status_reply.dart';
 import '../data/models/user_status.dart';
 import '../data/repositories/account_repository.dart';
 import '../data/repositories/consent_repository.dart';
@@ -211,6 +213,60 @@ final liveStatusProvider = Provider.family<UserStatus?, String>((ref, uid) {
 final myStatusProvider = Provider<UserStatus?>((ref) {
   final uid = ref.watch(currentUidProvider);
   return uid == null ? null : ref.watch(liveStatusProvider(uid));
+});
+
+/// Arkadaşın durumuna benim "Geliyorum 👋" yanıtım (D65).
+final myReplyProvider = StreamProvider.family<StatusReply?, String>((ref, owner) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(null);
+  return whileVisible(ref, () => ref.watch(statusRepoProvider).watchReply(owner, me));
+});
+
+/// Etkin "🙋 Müsaitim" durumuma "Geliyorum" diyenler, ilk gelen önce (D65).
+/// Durumum yoksa ya da başka bir durumsa dinlenmez; eski durumlara verilmiş
+/// yanıtlar sayılmaz.
+final comingToMeProvider = StreamProvider<List<StatusReply>>((ref) {
+  final me = ref.watch(currentUidProvider);
+  final at = ref.watch(myStatusProvider
+      .select((s) => s?.preset == StatusPreset.available ? s!.updatedAt : null));
+  if (me == null || at == null) return Stream.value(const []);
+  return whileVisible(
+    ref,
+    () => ref.watch(statusRepoProvider).watchReplies(me).map((all) =>
+        [for (final r in all) if (r.statusAt == at) r]
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt))),
+  );
+});
+
+/// "Geliyorum" diyen arkadaşlar. Değer eşitliği var: arkadaş listesi her konum
+/// güncellemesinde yenilenir, içerik aynıysa ana ekran yeniden çizilmez.
+@immutable
+class ComingFriends {
+  const ComingFriends(this.items);
+
+  static const none = ComingFriends([]);
+
+  final List<({String uid, String name})> items;
+
+  bool get isEmpty => items.isEmpty;
+  List<String> get names => [for (final c in items) c.name];
+
+  @override
+  bool operator ==(Object other) => other is ComingFriends && listEquals(other.items, items);
+
+  @override
+  int get hashCode => Object.hashAll(items);
+}
+
+/// Gelenlerin adları; arkadaşım olmayanlar (silinmiş, engellenmiş) sayılmaz.
+final comingFriendsProvider = Provider<ComingFriends>((ref) {
+  final replies = ref.watch(comingToMeProvider).value ?? const [];
+  if (replies.isEmpty) return ComingFriends.none;
+  final names = {for (final f in ref.watch(friendViewsProvider)) f.uid: f.user?.displayName};
+  return ComingFriends([
+    for (final r in replies)
+      if (names[r.from] case final name? when name.isNotEmpty) (uid: r.from, name: name),
+  ]);
 });
 
 /// Sunucuya bağlı mı (D64)? "Çevrimdışı" ancak 5 sn sürerse bildirilir.

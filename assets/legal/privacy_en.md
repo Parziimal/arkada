@@ -17,6 +17,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
 - **Your invite links:** the code of the invite link you create, your user ID and your display name. Whoever receives the link (or QR code) sees these and can send you a friend request; the link does not make anyone your friend by itself.
 - **Status:** your optional "what I'm doing" status (for example "Reading", "Free, come join!" or your own text of up to 80 characters), its emoji and duration.
+- **Status replies:** when you answer a friend's "Free" status with "I'm coming 👋": who replied to which status and when. A reply has no text and no location.
 - **Meetups:** title, meeting point, end time, invitees, their answers, and the remaining distance and estimated arrival time.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
@@ -35,6 +36,7 @@ We use no advertising, analytics or tracking tools. We don't sell your data or s
 
 - **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen.
 - **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either).
+- **Your "I'm coming" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
 - **Your profile:** users who know your user ID (friends, people who sent you a request, people in the same meetup).
 - **Nobody** can see your email address or phone number in the app.
 
@@ -52,6 +54,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 
 - **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account. Deleted automatically if not updated for 7 days.
 - **Status:** hidden from friends when the time you chose (at most 24 hours) is up, and deleted from the server automatically. Deleted immediately when you clear it, sign out or delete your account.
+- **Status replies:** deleted automatically at most 1 hour after the status they answer ends. Deleted immediately when you undo the reply, when the status owner clears their status or signs out, and when you delete your account.
 - **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
 - **Reports about you:** kept until the review of possible abuse is finished. Meetups are deleted automatically 1 day after they end, and unanswered friend requests after 30 days.
 - **Invite links:** valid for 48 hours, then deleted automatically. Deleted immediately when you create a new link or delete your account.

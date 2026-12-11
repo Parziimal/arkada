@@ -4,6 +4,7 @@ import '../../core/auth/auth_service.dart';
 import 'consent_repository.dart';
 import 'invite_repository.dart';
 import 'safety_repository.dart';
+import 'status_repository.dart';
 import 'user_repository.dart';
 
 /// "Hesabımı sil": kişinin Firestore'daki bütün izini siler (DECISIONS D38).
@@ -13,8 +14,9 @@ import 'user_repository.dart';
 /// sınıfın İŞİ DEĞİL: çağıran, veriler silindikten sonra siler.
 ///
 /// Silinenler:
-/// 1. `locations/{uid}`
-/// 2. arkadaşlıklar, iki taraf da (`users/{uid}/friends/*` ve `users/*/friends/{uid}`)
+/// 1. `locations/{uid}`, `statuses/{uid}` ve ona gelen yanıtlar
+/// 2. arkadaşlıklar, iki taraf da (`users/{uid}/friends/*` ve `users/*/friends/{uid}`);
+///    arkadaşların durumuna verdiğim yanıtlar (`statuses/*/replies/{uid}`)
 /// 3. gelen ve giden arkadaşlık istekleri
 /// 4. sahibi olduğum buluşmalar silinir; davetli olduklarımdan ayrılırım
 /// 5. `lookup/` arama kayıtlarım, `users/{uid}/private/consent` rıza kaydım,
@@ -49,11 +51,13 @@ class AccountRepository {
     // 1) Konum: arkadaşlar beni hemen görmez olur.
     final location = _db.collection('locations').doc(uid);
     await location.delete();
-    await _db.collection('statuses').doc(uid).delete();
+    // Durumum ve ona gelen yanıtlar (D65).
+    await StatusRepository(_db).clear(uid);
 
-    // 2) Arkadaşlıklar (iki taraf).
+    // 2) Arkadaşlıklar (iki taraf) ve arkadaşların durumuna verdiğim yanıtlar.
     await _deleteAll([
       for (final f in friends.docs) ...[
+        _db.collection('statuses').doc(f.id).collection('replies').doc(uid),
         f.reference,
         _db.collection('users').doc(f.id).collection('friends').doc(uid),
       ],

@@ -68,7 +68,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 | Kişisel bilgiler → **Telefon numarası** | Evet | Evet (e-postayla da girilebilir) | Giriş için. |
 | Kişisel bilgiler → **Kullanıcı kimlikleri** | Evet | Hayır | Firebase kullanıcı kimliği. |
 | Fotoğraflar ve videolar → **Fotoğraflar** | Evet | Evet | Profil fotoğrafı (küçültülmüş). |
-| Uygulama etkinliği → **Uygulama içi diğer kullanıcı içeriği** | Evet | Evet | "Ne yapıyorum" durumu, buluşma başlıkları, şikâyet açıklaması. |
+| Uygulama etkinliği → **Uygulama içi diğer kullanıcı içeriği** | Evet | Evet | "Ne yapıyorum" durumu ve ona verilen "Geliyorum" yanıtları, buluşma başlıkları, şikâyet açıklaması. |
 
 **"Paylaşma" sayılmayanlar** (Play'in tanımına göre bu yüzden "Paylaşılıyor: Hayır"):
 - **Hizmet sağlayıcılara aktarım:** Google Firebase; yol tarifi için OpenRouteService; yer

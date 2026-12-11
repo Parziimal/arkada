@@ -13,6 +13,7 @@ import '../data/models/user_location.dart';
 import '../data/models/user_status.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/meetup_repository.dart';
+import '../data/repositories/status_repository.dart';
 import 'seed_data.dart';
 
 /// Uygulama içi demo dünyası: seed verisini yazar ve sahte arkadaşları hareket ettirir.
@@ -20,13 +21,24 @@ import 'seed_data.dart';
 /// Botlar (demo kullanıcısı hariç herkes):
 /// - kendi konumlarını periyodik olarak yayınlar (hayalet olanlar hariç),
 /// - kendilerine gelen arkadaşlık isteklerini birkaç saniye sonra kabul eder,
-/// - buluşma davetlerini kabul eder ve buluşmaya olan mesafe/ETA'larını yayınlar.
+/// - buluşma davetlerini kabul eder ve buluşmaya olan mesafe/ETA'larını yayınlar,
+/// - demo kullanıcısı "🙋 Müsaitim" derse bir arkadaşı "Geliyorum 👋" der (D65).
 class DemoWorld implements DemoSimulation {
-  DemoWorld(this.db, this.seed, {this.tick = const Duration(seconds: 3)});
+  DemoWorld(
+    this.db,
+    this.seed, {
+    this.tick = const Duration(seconds: 3),
+    this.replyDelay = const Duration(seconds: 20),
+  });
 
   final FirebaseFirestore db;
   final SeedData seed;
   final Duration tick;
+
+  /// "Müsaitim"den sonra botun yanıtına kadar geçen süre. Uçtan uca test durumu
+  /// birkaç saniyede kaldırır; yanıt o teste karışmasın diye uzun.
+  final Duration replyDelay;
+  final _answeredStatuses = <DateTime>{};
 
   late GeoPoint center = seed.center;
   final _start = DateTime.now();
@@ -153,6 +165,33 @@ class DemoWorld implements DemoSimulation {
     _subs.add(
       db.collection('friendRequests').snapshots().listen(_onRequests),
     );
+    _subs.add(
+      db.collection('statuses').doc(seed.meUid).snapshots().listen(_onMyStatus),
+    );
+  }
+
+  /// Konumu görünen ilk bot arkadaş, demo kullanıcısının "Müsaitim" durumuna
+  /// [replyDelay] sonra "Geliyorum" der (durum o arada değişmediyse).
+  void _onMyStatus(DocumentSnapshot<Map<String, dynamic>> snap) {
+    final d = snap.data();
+    if (!snap.exists || d == null) return;
+    final status = UserStatus.fromMap(seed.meUid, d);
+    if (status.preset != StatusPreset.available || !_answeredStatuses.add(status.updatedAt)) {
+      return;
+    }
+    final friend = [
+      for (final (a, b) in seed.friendships)
+        if (a == seed.meUid) b else if (b == seed.meUid) a,
+    ].where((uid) => isBot(uid) && !seed.user(uid).ghost).firstOrNull;
+    if (friend == null) return;
+    Future<void>.delayed(replyDelay, () async {
+      final now = await db.collection('statuses').doc(seed.meUid).get();
+      final still = now.data();
+      if (still == null || UserStatus.fromMap(seed.meUid, still).updatedAt != status.updatedAt) {
+        return;
+      }
+      await StatusRepository(db).reply(seed.meUid, friend, status);
+    });
   }
 
   Future<void> _onTick() async {

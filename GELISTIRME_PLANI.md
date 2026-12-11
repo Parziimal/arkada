@@ -692,8 +692,10 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 
 ### 5.17 Durum ("ne yapıyorum"): ✅ D53
 - 8 hazır durum + kendi metni, 1/3/8 saat; haritada rozet, kartta ve listede metin.
-- Sonra (P2 · S–M): "🙋 Müsaitim" diyen yakındaki arkadaş için bildirim (FCM, §5.1); duruma
-  tepki/yanıt ("Geliyorum!") (§5.6); yalnız seçili arkadaşlara durum.
+- ✅ "🙋 Müsaitim" diyen arkadaşa tek dokunuşla "Geliyorum 👋" (D65); sahibi haritadaki durum
+  şeridinde görür.
+- Sonra (P2 · S–M): "🙋 Müsaitim" diyen yakındaki arkadaş için ve "Geliyorum" için anlık
+  bildirim (FCM, §5.1); başka durumlara tepki ("☕ Ben de"); yalnız seçili arkadaşlara durum.
 
 ### 5.14 Ana ekran widget'ı: P3 · L
 - Android `home_widget`: en yakın 3 arkadaş ve mesafeleri.
@@ -946,7 +948,7 @@ CI çalıştırmasıyla emülatörde de denenecek.
 | 2 | ✅ **Mağaza hazırlığı** (§3.5, §10.2, D62): üretim AAB derlemesi ve sürüm numarası; TR/EN mağaza metinleri; Data safety cevapları; arka planda konum beyanı ve video senaryosu | Play tarafı en uzun süren iş: kapalı test 12 kişi × 14 gün. Data safety artık Photon/ORS/Google Maps aktarımlarını da kapsamalı. | Tam (yükleme hariç) |
 | 3 | ✅ **Davet bağlantısı ve QR** (§5.2, D63) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
 | 4 | ✅ **Boş durumlar** (§4.10, D64): "Henüz arkadaşın yok → Davet et", konum izni kapalı şeridi, çevrimdışı şeridi. Karşılama sayfaları (§4.9) E2E'yi değiştirdiği için CI sonrasına kaldı. | Test kullanıcılarının ilk dakikası | Tam |
-| 5 | **"Geliyorum 👋" hızlı yanıtı** (§5.17): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
+| 5 | ✅ **"Geliyorum 👋" hızlı yanıtı** (§5.17, D65): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
 | 6 | **Gerçek yazı tipiyle ekran görüntüsü testleri** | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
 | — | 13 Aralık: tek CI çalıştırması, hata düzeltme, yeni APK | | |
 

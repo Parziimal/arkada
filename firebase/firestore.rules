@@ -31,6 +31,17 @@ service cloud.firestore {
         && get(friendDoc(owner, viewer)).data.shareLocation == true;
     }
 
+    function statusOf(uid) {
+      return get(/databases/$(database)/documents/statuses/$(uid));
+    }
+
+    // uid'nin süresi dolmamış "🙋 Müsaitim" durumu var mı (D65)?
+    function availableNow(uid) {
+      return exists(/databases/$(database)/documents/statuses/$(uid))
+        && statusOf(uid).data.get('preset', '') == 'available'
+        && request.time < statusOf(uid).data.updatedAt + duration.value(statusOf(uid).data.hours, 'h');
+    }
+
     function pendingRequest(from, to) {
       return exists(/databases/$(database)/documents/friendRequests/$(from + '_' + to));
     }
@@ -241,6 +252,28 @@ service cloud.firestore {
 
       // Durumu kaldırma / çıkış / hesabı silme.
       allow delete: if signedIn() && me() == uid;
+
+      // Duruma hızlı yanıt (D65): "Geliyorum 👋". Belge kimliği yanıtlayanın
+      // uid'si (kişi başına tek yanıt). Yalnız durumu görebilen arkadaş, yalnız
+      // süresi dolmamış "🙋 Müsaitim" durumuna ve o duruma bağlı (statusAt)
+      // yazar: durum değişince eski yanıtlar yeni duruma sayılmaz.
+      match /replies/{from} {
+        allow read: if signedIn() && (me() == uid || me() == from);
+
+        allow create, update: if signedIn() && me() == from && from != uid
+          && sharesLocationWith(uid, from)
+          && availableNow(uid)
+          && request.resource.data.keys().hasOnly(['kind', 'statusAt', 'createdAt', 'expireAt'])
+          && request.resource.data.keys().hasAll(['kind', 'statusAt', 'createdAt'])
+          && request.resource.data.kind == 'coming'
+          && request.resource.data.statusAt == statusOf(uid).data.updatedAt
+          && request.resource.data.createdAt == request.time
+          && optionalExpireAt(request.resource.data);
+
+        // Yanıtlayan geri alır; durum sahibi temizler (durumu kaldırınca,
+        // hesabı silerken).
+        allow delete: if signedIn() && (me() == uid || me() == from);
+      }
     }
 
     // ---------------- Şikâyetler (D43) ----------------

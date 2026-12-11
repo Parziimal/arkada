@@ -929,4 +929,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAction => 'Settings';
+
+  @override
+  String get replyComing => 'I\'m coming 👋';
+
+  @override
+  String replySent(String name) {
+    return 'Sent ✓ $name will see it in the app.';
+  }
+
+  @override
+  String get replyUndo => 'Undo';
+
+  @override
+  String get replyFailed =>
+      'Couldn\'t send: their status may have changed or ended.';
+
+  @override
+  String comingOne(String name) {
+    return '$name is coming';
+  }
+
+  @override
+  String comingTwo(String a, String b) {
+    return '$a and $b are coming';
+  }
+
+  @override
+  String comingMany(String name, int count) {
+    return '$name and $count more are coming';
+  }
 }

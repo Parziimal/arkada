@@ -122,6 +122,8 @@ final _screens = <String, (bool, Widget Function())>{
   'arkadaş ekle': (true, () => const Scaffold(body: AddFriendSheet())),
   'davet bağlantısı': (true, () => const Scaffold(body: InviteSheet())),
   'arkadaş kartı': (true, () => const Scaffold(body: FriendSheet(uid: 'u_ayse'))),
+  // Mehmet "🙋 Müsaitim": "Geliyorum 👋" düğmesi (D65).
+  'arkadaş kartı (Müsaitim)': (true, () => const Scaffold(body: FriendSheet(uid: 'u_mehmet'))),
   'konumumu kimler görüyor': (true, () => const VisibilityScreen()),
   'ayarlar': (true, () => const SettingsScreen()),
   'engellenenler': (true, () => const BlockedUsersScreen()),
@@ -196,6 +198,7 @@ void main() {
           expect(find.byKey(const Key('friends-empty')), findsOneWidget);
         }
         if (name.contains('ilk açılış')) expect(find.text('🌙'), findsOneWidget);
+        if (name.contains('Müsaitim')) expect(find.byKey(const Key('reply-coming')), findsOneWidget);
         semantics.dispose();
         // İzin reddi bildirimi (SnackBar) zamanlayıcısı bitsin.
         if (empty) await tester.pump(const Duration(seconds: 10));

@@ -21,6 +21,14 @@ String statusPresetLabel(AppLocalizations l, StatusPreset p) => switch (p) {
     };
 
 /// Kişinin yazdığı metin, yoksa hazır durumun metni.
+/// "Ayşe geliyor", "Ayşe ve Can geliyor", "Ayşe ve 2 kişi daha geliyor" (D65).
+String comingText(AppLocalizations l, List<String> names) => switch (names) {
+      [final a] => l.comingOne(a),
+      [final a, final b] => l.comingTwo(a, b),
+      [final a, ...final rest] => l.comingMany(a, rest.length),
+      [] => '',
+    };
+
 String statusText(AppLocalizations l, UserStatus s) {
   if (s.text.isNotEmpty) return s.text;
   final p = s.preset;

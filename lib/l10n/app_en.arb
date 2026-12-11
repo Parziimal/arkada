@@ -441,5 +441,46 @@
   "noFriendsTitle": "No friends yet",
   "noFriendsBody": "Send your invite link or let the person next to you scan your QR code. If you know their exact email or phone number, you can search for that too.",
   "addByEmailOrPhone": "Search by email or phone",
-  "settingsAction": "Settings"
+  "settingsAction": "Settings",
+  "replyComing": "I'm coming 👋",
+  "replySent": "Sent ✓ {name} will see it in the app.",
+  "@replySent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replyUndo": "Undo",
+  "replyFailed": "Couldn't send: their status may have changed or ended.",
+  "comingOne": "{name} is coming",
+  "@comingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comingTwo": "{a} and {b} are coming",
+  "@comingTwo": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "comingMany": "{name} and {count} more are coming",
+  "@comingMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

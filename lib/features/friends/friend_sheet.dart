@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
+import '../../data/models/user_status.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
@@ -52,6 +54,14 @@ class FriendSheet extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ),
+              if (view.status!.preset == StatusPreset.available) ...[
+                const SizedBox(height: 8),
+                _ComingReply(
+                  owner: uid,
+                  status: view.status!,
+                  name: user?.displayName ?? '',
+                ),
+              ],
             ],
             const SizedBox(height: 4),
             if (loc == null)
@@ -119,6 +129,73 @@ class FriendSheet extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "🙋 Müsaitim" diyen arkadaşa tek dokunuşla "Geliyorum 👋" (D65). Bildirim
+/// yok: arkadaş uygulamayı açınca haritadaki durum şeridinde görür.
+class _ComingReply extends ConsumerStatefulWidget {
+  const _ComingReply({required this.owner, required this.status, required this.name});
+
+  final String owner;
+  final UserStatus status;
+  final String name;
+
+  @override
+  ConsumerState<_ComingReply> createState() => _ComingReplyState();
+}
+
+class _ComingReplyState extends ConsumerState<_ComingReply> {
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function(String me) action) async {
+    final me = ref.read(currentUidProvider);
+    if (me == null || _busy) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.replyFailed;
+    setState(() => _busy = true);
+    try {
+      await action(me);
+    } on FirebaseException {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final repo = ref.watch(statusRepoProvider);
+    final reply = ref.watch(myReplyProvider(widget.owner)).value;
+    if (reply != null && reply.answers(widget.status)) {
+      return Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            key: const Key('reply-sent'),
+            l.replySent(widget.name),
+            textAlign: TextAlign.center,
+          ),
+          TextButton(
+            key: const Key('reply-cancel'),
+            onPressed: _busy ? null : () => _run((me) => repo.cancelReply(widget.owner, me)),
+            child: Text(l.replyUndo),
+          ),
+        ],
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.tonal(
+        key: const Key('reply-coming'),
+        onPressed: _busy
+            ? null
+            : () => _run((me) => repo.reply(widget.owner, me, widget.status)),
+        child: Text(l.replyComing),
       ),
     );
   }

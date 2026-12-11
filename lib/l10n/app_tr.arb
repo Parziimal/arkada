@@ -264,5 +264,12 @@
   "noFriendsTitle": "Henüz arkadaşın yok",
   "noFriendsBody": "Davet bağlantını gönder ya da QR kodunu yanındakine okut. Tam e-posta adresini ya da telefon numarasını biliyorsan onunla da arayabilirsin.",
   "addByEmailOrPhone": "E-posta ya da telefonla ara",
-  "settingsAction": "Ayarlar"
+  "settingsAction": "Ayarlar",
+  "replyComing": "Geliyorum 👋",
+  "replySent": "Gönderildi ✓ {name} uygulamada görecek.",
+  "replyUndo": "Geri al",
+  "replyFailed": "Gönderilemedi: durum değişmiş ya da bitmiş olabilir.",
+  "comingOne": "{name} geliyor",
+  "comingTwo": "{a} ve {b} geliyor",
+  "comingMany": "{name} ve {count} kişi daha geliyor"
 }

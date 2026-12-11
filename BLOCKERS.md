@@ -140,7 +140,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan:** `flutter analyze` temiz, 234 birim/widget testi geçiyor, 50 kural
+- **Yerelde doğrulanan:** `flutter analyze` temiz, 240 birim/widget testi geçiyor, 53 kural
   testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:

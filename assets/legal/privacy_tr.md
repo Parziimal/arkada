@@ -17,6 +17,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
 - **Davet bağlantıların:** oluşturduğun davet bağlantısının kodu, kullanıcı kimliğin ve görünen adın. Bağlantıyı (ya da QR kodunu) alan kişi bunları görür ve sana arkadaşlık isteği gönderebilir; bağlantı kendiliğinden arkadaş yapmaz.
 - **Durum:** isteğe bağlı "ne yapıyorum" durumun (ör. "Kitap okuyorum", "Müsaitim, gelin!" ya da kendi yazdığın en çok 80 karakterlik metin), emojisi ve süresi.
+- **Durum yanıtları:** bir arkadaşının "Müsaitim" durumuna "Geliyorum 👋" dediğinde, kimin hangi duruma ne zaman yanıt verdiği. Yanıtta metin ya da konum yoktur.
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları ve buluşmaya kalan mesafe ile tahmini varış süresi.
 - **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
 - **Rıza kaydı:** bu metni hangi sürümde, ne zaman ve hangi dilde onayladığın ve en az 13 yaşında olduğunu beyan ettiğin.
@@ -35,6 +36,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve rek
 
 - **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin.
 - **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez).
+- **"Geliyorum" yanıtını:** yalnız yanıtladığın arkadaşın. Durumunu görmeyen biri yanıt veremez.
 - **Profilini:** kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler).
 - **Hiç kimse** e-posta adresini ya da telefon numaranı uygulamada göremez.
 
@@ -52,6 +54,7 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 
 - **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir. 7 gün boyunca güncellenmezse kendiliğinden silinir.
 - **Durum:** seçtiğin süre (en çok 24 saat) bitince arkadaşlarına görünmez ve sunucudan kendiliğinden silinir. Kaldırdığında, çıkış yaptığında ve hesabını sildiğinde hemen silinir.
+- **Durum yanıtları:** yanıt verilen durum bittikten en geç 1 saat sonra kendiliğinden silinir. Geri aldığında, durum sahibi durumunu kaldırdığında ya da çıkış yaptığında ve hesabını sildiğinde hemen silinir.
 - **Profil, arkadaşlıklar, buluşmalar, istekler, engel listesi, gönderdiğin şikâyetler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir.
 - **Senin hakkında yapılan şikâyetler:** kötüye kullanımı incelemek için, inceleme bitene kadar saklanır. Buluşmalar bitişlerinden 1 gün sonra, yanıtlanmayan arkadaşlık istekleri 30 gün sonra kendiliğinden silinir.
 - **Davet bağlantıları:** 48 saat geçerlidir, sonra kendiliğinden silinir. Yeni bağlantı oluşturduğunda ve hesabını sildiğinde hemen silinir.

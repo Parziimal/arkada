@@ -1278,3 +1278,75 @@ onay → silme → çıkış.
 - **Yalnız telefonda/CI'da doğrulanabilen:**
   - gerçek bağlantı kopmasında şeridin görünmesi;
   - Android ayarlarından dönüşte paylaşımın başlaması.
+
+### D65 — "Geliyorum 👋": arkadaşın "Müsaitim" durumuna tek dokunuşla yanıt
+
+- **Bağlam:** GELISTIRME_PLANI §5.17, §13.1 5. sıra. "🙋 Müsaitim" durumunun amacı buluşmayı
+  başlatmak. Önceden durumu gören arkadaşın uygulama içinde verebileceği bir cevap yoktu;
+  başka bir uygulamadan yazmak gerekiyordu.
+- **Kullanım:**
+  - Arkadaşın durumu "🙋 Müsaitim" ise kartında **Geliyorum 👋** düğmesi çıkar.
+  - Dokununca "Gönderildi ✓ Mehmet uygulamada görecek." yazar; **Geri al** ile yanıt silinir.
+  - Durum sahibi haritadaki kendi durum şeridinde "👋 Ayşe geliyor", "Ayşe ve Can geliyor",
+    "Ayşe ve 2 kişi daha geliyor" görür. Uygulama açıkken yeni bir yanıt gelince alt kısımda
+    kısa bir bildirim (SnackBar) çıkar.
+  - **Anlık bildirim (FCM) yok:** Spark planında sunucu kodu yok (§5.1). Kartta "uygulamada
+    görecek" yazması bu yüzden.
+- **Veri:** `statuses/{sahip}/replies/{yanıtlayan}`:
+  `{kind: 'coming', statusAt, createdAt (sunucu), expireAt (TTL)}`.
+  - Belge kimliği yanıtlayanın uid'si: kişi başına tek yanıt, çift dokunuş çift kayıt
+    yapmaz.
+  - `statusAt` = yanıtlanan durumun `updatedAt`'i. Sahibi yeni bir durum koyunca eski yanıtlar
+    o duruma sayılmaz; ayrıca silmek gerekmiyor.
+  - `expireAt` = durumun bitişi + 1 saat; Firestore TTL siler (`replies` alanı
+    `firestore.indexes.json`'da).
+  - Metin, konum ya da ad yok. Ad, sahibin zaten okuyabildiği arkadaş profilinden gelir.
+    Arkadaşı olmayan birinin (silinmiş, engellenmiş) yanıtı gösterilmez.
+- **Kurallar:**
+  - Yazma yalnız yanıtlayanın kendi belgesine, kendi durumuna değil.
+  - Durumu görebilen arkadaş yazabilir (sahibi konumunu onunla paylaşıyor; durumu okuma
+    kuralıyla aynı koşul).
+  - Durum süresi dolmamış "Müsaitim" olmalı: sunucu saatiyle `updatedAt + hours`.
+  - `statusAt` durumunkiyle aynı olmalı; `kind` yalnız `coming`; alan listesi sabit;
+    `createdAt` sunucu zamanı.
+  - Okuma: sahibi hepsini, yanıtlayan yalnız kendininkini. Silme: ikisi de.
+- **Temizlik:**
+  - Durum kaldırılınca (elle, çıkışta) önce yanıtlar, sonra durum silinir. Ters sırada bazı
+    istemciler silinen belgenin alt koleksiyonunu listelemiyor; test bu hatayı yakaladı.
+  - Hesap silinince: durumuma gelen yanıtlar ve arkadaşların durumuna verdiğim yanıtlar.
+  - Gizlilik politikası (TR/EN) ve Play Data safety notu güncellendi. Rıza sürümü
+    artırılmadı: yeni bir veri türü değil, durumun küçük bir uzantısı, yalnız iki kişi
+    arasında görünüyor.
+- **Performans:** Sahibi yanıtları yalnız etkin bir "Müsaitim" durumu varken dinler
+  (uygulama arka plandayken dinlemez, D59). Gelenler listesi değer eşitliğiyle karşılaştırılır:
+  arkadaşların konumu her güncellendiğinde ana ekran yeniden çizilmez.
+- **Demo:** demo kullanıcısı "Müsaitim" koyarsa Ayşe 20 sn sonra "Geliyorum" der (durum o
+  arada değişmediyse). Süre uzun tutuldu: uçtan uca test durumu birkaç saniyede kaldırıyor,
+  bildirim o teste karışmasın. Seed'de Mehmet zaten "Müsaitim": demo kullanıcısı yanıtı
+  hemen deneyebilir.
+- **Testler:**
+  - Kurallar (+3, toplam 53):
+    - kim yazar ve okur;
+    - yalnız etkin "Müsaitim" durumuna ve o duruma bağlı yanıt; alan denetimleri;
+    - geri alma ve temizleme;
+    - hesap silme akışına yanıtlar eklendi.
+    - "Müsaitim" denetimi kaldırılınca kural testi başarısız oluyor.
+  - Depo: yaz, dinle, eski duruma sayılmama, geri alma, durum kaldırılınca silme; hesap
+    silme.
+  - Demo botu: yalnız "Müsaitim"e yanıt; durum arada kalkarsa yanıt yok.
+  - Ekran:
+    - arkadaş kartında gönder, geri al;
+    - yeni durumda düğme geri gelir;
+    - başka durumda düğme yok.
+  - Ana ekran:
+    - gelenlerin adları ve yalnız yeni gelen için bildirim;
+    - arkadaş olmayanın ve eski duruma verilen yanıtın sayılmaması;
+    - durum kalkınca satırın gitmesi.
+  - İki filtre (eski duruma ait yanıt, eski yanıtla "gönderildi" görünümü) bozulunca ekran
+    testleri başarısız oluyor.
+  - Erişilebilirlik (%100 ve %200 yazı): "Müsaitim" arkadaş kartı.
+  - Toplam 240 Dart testi.
+- **Sonraya:**
+  - Anlık bildirim (FCM ya da Blaze'de Cloud Functions, §5.1).
+  - Başka durumlara tepki ("☕ Ben de").
+  - Uçtan uca testte yanıt akışı.

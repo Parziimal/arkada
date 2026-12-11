@@ -492,6 +492,18 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
     final invites = ref.watch(pendingInvitesCountProvider);
     final myStatus = ref.watch(myStatusProvider);
+    // "Geliyorum 👋" diyen arkadaşlar (D65): şeritte adları, yenisi gelince
+    // kısa bildirim (uygulama açıkken; anlık bildirim yok).
+    final coming = ref.watch(comingFriendsProvider);
+    ref.listen(comingFriendsProvider, (previous, next) {
+      final seen = {for (final c in previous?.items ?? const []) c.uid};
+      final fresh = [for (final c in next.items) if (!seen.contains(c.uid)) c.name];
+      if (fresh.isEmpty) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        key: const Key('coming-snack'),
+        content: Text('👋 ${comingText(l, fresh)}'),
+      ));
+    });
     // Boş ve hata durumları (D64).
     final access = ref.watch(locationTrackerProvider.select((s) => s.access));
     final locationOff = access == LocationAccess.denied ||
@@ -593,7 +605,19 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                           onTap: openStatus,
                           child: _Pill(
                             color: const Color(0xFFFFF0F4),
-                            child: StatusLine(status: myStatus),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                StatusLine(status: myStatus),
+                                if (!coming.isEmpty)
+                                  Text(
+                                    key: const Key('coming-line'),
+                                    '👋 ${comingText(l, coming.names)}',
+                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

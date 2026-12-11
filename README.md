@@ -387,6 +387,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - **Davet bağlantısı ve QR kod** (D63): Arkadaşlar → Ekle → "Davet bağlantısı / QR kod". Bağlantıyı
   gönder ya da QR'ı yanındakinin kamerasına okut; açan kişi sana istek gönderir, sen kabul edersin.
   E-posta/telefon paylaşılmaz, bağlantı 48 saat geçerli, "Yeni bağlantı" eskisini iptal eder
+- **"Geliyorum 👋"** (D65): arkadaşın durumu "🙋 Müsaitim" ise kartından tek dokunuşla yanıt
+  ver; o, haritadaki durum şeridinde "Ayşe geliyor" görür (uygulama açıkken; anlık bildirim yok)
 - **Boş ve hata durumları** (D64): arkadaşın yoksa haritada "Davet et" şeridi; konum izni
   kapalıysa "Aç" şeridi (ayarlardan dönünce paylaşım kendiliğinden başlar); bağlantı uzun süre
   koparsa "Çevrimdışı" şeridi
@@ -421,8 +423,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 234 Dart testi (46'sı erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast), 50 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 240 Dart testi (48'i erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, kontrast), 53 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, durum, yer arama → yer kartı → yol tarifi, arka planda paylaşım, arka plandan

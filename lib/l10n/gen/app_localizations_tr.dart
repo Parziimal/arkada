@@ -925,4 +925,34 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAction => 'Ayarlar';
+
+  @override
+  String get replyComing => 'Geliyorum 👋';
+
+  @override
+  String replySent(String name) {
+    return 'Gönderildi ✓ $name uygulamada görecek.';
+  }
+
+  @override
+  String get replyUndo => 'Geri al';
+
+  @override
+  String get replyFailed =>
+      'Gönderilemedi: durum değişmiş ya da bitmiş olabilir.';
+
+  @override
+  String comingOne(String name) {
+    return '$name geliyor';
+  }
+
+  @override
+  String comingTwo(String a, String b) {
+    return '$a ve $b geliyor';
+  }
+
+  @override
+  String comingMany(String name, int count) {
+    return '$name ve $count kişi daha geliyor';
+  }
 }

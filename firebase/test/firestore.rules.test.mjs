@@ -562,6 +562,72 @@ describe('durumlar (D53)', () => {
   });
 });
 
+describe('durum yanıtları: "Geliyorum 👋" (D65)', () => {
+  const hoursAgo = (h) => Timestamp.fromMillis(Date.now() - h * 3600e3);
+  const setStatus = (uid, extra = {}) => seed((f) => setDoc(doc(f, `statuses/${uid}`), {
+    emoji: '🙋', preset: 'available', hours: 2, updatedAt: hoursAgo(0.5), ...extra,
+  }));
+  const statusAt = async (uid) => {
+    let at;
+    await seed(async (f) => { at = (await getDoc(doc(f, `statuses/${uid}`))).data().updatedAt; });
+    return at;
+  };
+  const reply = (at, extra = {}) => ({
+    kind: 'coming', statusAt: at, createdAt: serverTimestamp(),
+    expireAt: Timestamp.fromMillis(Date.now() + 3 * 3600e3), ...extra,
+  });
+
+  test('durumu görebilen arkadaş yanıtlar; sahibi hepsini, yanıtlayan kendininkini okur', async () => {
+    await setStatus('ali');
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem', { aShares: false });
+    const at = await statusAt('ali');
+    await assertSucceeds(setDoc(doc(db('banu'), 'statuses/ali/replies/banu'), reply(at)));
+    const all = await assertSucceeds(getDocs(collection(db('ali'), 'statuses/ali/replies')));
+    assert.equal(all.size, 1);
+    await assertSucceeds(getDoc(doc(db('banu'), 'statuses/ali/replies/banu')));
+    await assertFails(getDocs(collection(db('banu'), 'statuses/ali/replies')));
+    await assertFails(getDoc(doc(db('cem'), 'statuses/ali/replies/banu')));
+    await assertFails(getDoc(doc(anon(), 'statuses/ali/replies/banu')));
+    // Durumu göremeyen arkadaş, yabancı, başkası adına ve kendi durumuna yanıt olmaz.
+    await assertFails(setDoc(doc(db('cem'), 'statuses/ali/replies/cem'), reply(at)));
+    await assertFails(setDoc(doc(db('dila'), 'statuses/ali/replies/dila'), reply(at)));
+    await assertFails(setDoc(doc(db('banu'), 'statuses/ali/replies/cem'), reply(at)));
+    await assertFails(setDoc(doc(db('ali'), 'statuses/ali/replies/ali'), reply(at)));
+  });
+
+  test('yalnız süresi dolmamış "Müsaitim" durumuna ve o duruma bağlı; alanlar denetlenir', async () => {
+    await makeFriends('ali', 'banu');
+    const ref = doc(db('banu'), 'statuses/ali/replies/banu');
+    await assertFails(setDoc(ref, reply(hoursAgo(0.5)))); // durum yok
+    await setStatus('ali', { preset: 'reading', emoji: '📖' });
+    await assertFails(setDoc(ref, reply(await statusAt('ali'))));
+    await setStatus('ali', { updatedAt: hoursAgo(3) }); // 2 saatlikti, bitti
+    await assertFails(setDoc(ref, reply(await statusAt('ali'))));
+    await setStatus('ali');
+    const at = await statusAt('ali');
+    await assertFails(setDoc(ref, reply(Timestamp.fromMillis(at.toMillis() - 1000)))); // eski durum
+    await assertFails(setDoc(ref, reply(at, { kind: 'maybe' })));
+    await assertFails(setDoc(ref, reply(at, { note: 'beş dakikaya oradayım' })));
+    await assertFails(setDoc(ref, reply(at, { createdAt: Timestamp.now() })));
+    await assertFails(setDoc(ref, reply(at, { expireAt: 'yarın' })));
+    const { expireAt: _e, ...noExpire } = reply(at);
+    await assertSucceeds(setDoc(ref, noExpire));
+  });
+
+  test('yanıtlayan geri alır, sahibi temizler; başkası silemez', async () => {
+    await setStatus('ali');
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem');
+    const at = await statusAt('ali');
+    await assertSucceeds(setDoc(doc(db('banu'), 'statuses/ali/replies/banu'), reply(at)));
+    await assertSucceeds(setDoc(doc(db('cem'), 'statuses/ali/replies/cem'), reply(at)));
+    await assertFails(deleteDoc(doc(db('cem'), 'statuses/ali/replies/banu')));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'statuses/ali/replies/banu')));
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'statuses/ali/replies/cem')));
+  });
+});
+
 describe('davet bağlantıları (D63)', () => {
   const inHours = (h) => Timestamp.fromMillis(Date.now() + h * 3600 * 1000);
   const invite = (owner, extra = {}) => ({
@@ -620,6 +686,8 @@ describe('hesabı silme', () => {
     await seed(async (f) => {
       await setDoc(doc(f, 'locations/banu'), loc());
       await setDoc(doc(f, 'statuses/banu'), { emoji: '📚', preset: 'studying', hours: 3, updatedAt: Timestamp.now() });
+      await setDoc(doc(f, 'statuses/banu/replies/cem'), { kind: 'coming', statusAt: Timestamp.now(), createdAt: Timestamp.now() });
+      await setDoc(doc(f, 'statuses/ali/replies/banu'), { kind: 'coming', statusAt: Timestamp.now(), createdAt: Timestamp.now() });
       await setDoc(doc(f, 'friendRequests/banu_x'), { from: 'banu', to: 'x', fromName: 'Banu' });
       await setDoc(doc(f, 'friendRequests/y_banu'), { from: 'y', to: 'banu', fromName: 'Y' });
       await setDoc(doc(f, 'meetups/own'), meetup('banu', ['banu', 'ali']));
@@ -635,11 +703,14 @@ describe('hesabı silme', () => {
     const f = db('banu', banu);
     // 1) konum
     await assertSucceeds(deleteDoc(doc(f, 'locations/banu')));
+    const replies = await assertSucceeds(getDocs(collection(f, 'statuses/banu/replies')));
+    for (const d of replies.docs) await assertSucceeds(deleteDoc(d.ref));
     await assertSucceeds(deleteDoc(doc(f, 'statuses/banu')));
-    // 2) arkadaşlıklar (iki taraf)
+    // 2) arkadaşlıklar (iki taraf) ve arkadaşların durumuna verdiğim yanıtlar
     const friends = await assertSucceeds(getDocs(collection(f, 'users/banu/friends')));
     const b = writeBatch(f);
     for (const d of friends.docs) {
+      b.delete(doc(f, `statuses/${d.id}/replies/banu`));
       b.delete(doc(f, `users/banu/friends/${d.id}`));
       b.delete(doc(f, `users/${d.id}/friends/banu`));
     }
@@ -674,7 +745,8 @@ describe('hesabı silme', () => {
       const a = ctx.firestore();
       for (const p of ['users/banu', 'locations/banu', 'statuses/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
         'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`,
-        'users/banu/private/consent', 'users/banu/blocked/x', 'reports/rb', 'invites/Banu234567']) {
+        'users/banu/private/consent', 'users/banu/blocked/x', 'reports/rb', 'invites/Banu234567',
+        'statuses/banu/replies/cem', 'statuses/ali/replies/banu']) {
         assert.equal((await getDoc(doc(a, p))).exists(), false, p);
       }
       // Başkasının şikâyeti (hakkında olsa da) kalır: kötüye kullanım incelemesi.

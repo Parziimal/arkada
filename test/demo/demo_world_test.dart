@@ -4,7 +4,9 @@ import 'package:arkada_takip/core/auth/auth_service.dart';
 import 'package:arkada_takip/core/auth/mock_auth_service.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/data/models/friendship.dart';
+import 'package:arkada_takip/data/models/user_status.dart';
 import 'package:arkada_takip/data/repositories/friend_repository.dart';
+import 'package:arkada_takip/data/repositories/status_repository.dart';
 import 'package:arkada_takip/demo/demo_world.dart';
 import 'package:arkada_takip/demo/seed_data.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -66,6 +68,35 @@ void main() {
         .exists, isFalse);
     world.dispose();
   }, timeout: const Timeout(Duration(seconds: 20)));
+
+  test('demo kullanıcısı "Müsaitim" derse bir arkadaşı "Geliyorum" der (D65)', () async {
+    final db = FakeFirebaseFirestore();
+    final world = DemoWorld(db, seed,
+        tick: const Duration(hours: 1), replyDelay: const Duration(milliseconds: 100));
+    await world.writeSeed();
+    world.start();
+    final statuses = StatusRepository(db);
+    // Başka bir durum yanıtlanmaz.
+    await statuses.set(seed.meUid, emoji: '📖', preset: StatusPreset.reading, hours: 1);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect((await db.collection('statuses/${seed.meUid}/replies').get()).docs, isEmpty);
+
+    await statuses.set(seed.meUid, emoji: '🙋', preset: StatusPreset.available, hours: 1);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final replies = await statuses.watchReplies(seed.meUid).first;
+    expect(replies.map((r) => r.from), ['u_ayse']);
+    final status = UserStatus.fromMap(
+        seed.meUid, (await db.doc('statuses/${seed.meUid}').get()).data()!);
+    expect(replies.single.answers(status), isTrue);
+
+    // Yanıt gelmeden durum kalkarsa bot yanıtlamaz.
+    await statuses.clear(seed.meUid);
+    await statuses.set(seed.meUid, emoji: '🙋', preset: StatusPreset.available, hours: 1);
+    await statuses.clear(seed.meUid);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect((await db.collection('statuses/${seed.meUid}/replies').get()).docs, isEmpty);
+    world.dispose();
+  });
 
   test('uzak konumda sahte arkadaşlar kullanıcının yanına taşınır', () async {
     final db = FakeFirebaseFirestore();
