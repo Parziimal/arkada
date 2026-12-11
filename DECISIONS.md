@@ -2058,3 +2058,9 @@ onay → silme → çıkış.
     - Güvenlik gizliliğe değil kurallara dayanıyor; kurallar 59 testle doğrulanıyor.
     - Firebase proje kimliği repoda yok (derlemede dart-define ile veriliyor).
   - **Commit sonlarındaki oturum bağlantıları** yalnız hesap sahibine açılır.
+- **GitHub ayarları:**
+  - Bu ortamın proxy'si ayar yazmayı kapatıyor ("Repository settings writes are not permitted").
+    Bu yüzden görünürlüğü ve güvenlik ayarlarını değiştiremedim; adımlar BLOCKERS §9'da 🧑.
+  - Okuma çalışıyor: hesap repoda admin.
+  - Dal koruması GitHub Free'de yalnız açık repoda var. Repo açılınca API ile denenecek:
+    zorla push ve dal silme kapalı olacak, PR zorunluluğu olmayacak.

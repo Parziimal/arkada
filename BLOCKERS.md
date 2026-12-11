@@ -224,5 +224,22 @@ geçici çözüm (varsa) yazıyor.
        bunu her push'ta denetliyor. Açmadan önce tüm geçmiş gitleaks ile de tarandı.
      - CI açık repo için sertleştirildi (önbellekte anahtar yok, dışarıdan gelen PR yayımlayamaz).
      - macOS (iOS işi) dakikası açık repoda da ücretsiz; yine de yalnız `[ios]` ile çalışıyor.
+     - 🧑 **Repoyu açmak ve ayarlar senin elinde.** Bu ortam GitHub ayarlarını değiştiremiyor
+       (proxy ayar yazmayı kapatıyor). Hazırlık commit'i (`d02e7eb`) push edildi; sırayla:
+       1. **Settings → General →** en altta **Danger Zone → Change repository visibility →
+          Change to public.** Onay kutularını işaretle ve repo adını yaz.
+       2. **Settings → Actions → General:**
+          - *Approval for running fork pull request workflows* → **Require approval for all
+            external contributors**;
+          - *Workflow permissions* → **Read repository contents and packages permissions**;
+          - **Allow GitHub Actions to create and approve pull requests** kapalı kalsın.
+       3. **Settings → Advanced Security** (bazı hesaplarda **Code security**):
+          - **Private vulnerability reporting** → Enable (SECURITY.md bu yolu gösteriyor);
+          - **Dependabot alerts** → Enable;
+          - **Secret Protection** (secret scanning) ve **Push protection** → Enable.
+       4. İsteğe bağlı: **Actions →** soldaki **Caches →** `arkada-ci-keystore-v2` → çöp kutusu.
+          Yapmazsan `old-key-cache-cleanup` işi bir gün içinde siler.
+       5. Bana "açtım" yaz. Sonrası bende: dal koruması (API), CI'ı tetikleyen push, yeni APK,
+          E2E sonuçları.
 - **Kota açılınca:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son commit
   test edilir, geçerse APK yayınlanır.
