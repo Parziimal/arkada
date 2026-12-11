@@ -1,0 +1,42 @@
+name: Eski CI imza anahtarı önbelleğini sil
+
+# D78: Demo APK artık yalnız kalıcı anahtarla (gizli değişkenler) imzalanıyor.
+# Eskiden yedek imza anahtarı Actions önbelleğinde duruyordu
+# (arkada-ci-keystore-v2, daha önce arkada-debug-keystore-v1). Açık repoda
+# dışarıdan gelen bir PR'ın iş akışı ana dalın önbelleğini okuyabildiği için
+# bu iş kalan kayıtları siler. Kayıt yoksa bir şey yapmaz. (GitHub 7 gün
+# okunmayan önbelleği zaten siler; eski "anahtar tazeleme" işi kaldırıldı.)
+# Kayıtlar silindikten sonra bu dosya da silinebilir.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    name: Delete old signing key caches
+    if: github.repository == 'Parziimal/arkada-takip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for key in arkada-ci-keystore-v2 arkada-debug-keystore-v1; do
+            if gh api -X DELETE "repos/$REPO/actions/caches?key=$key" >/dev/null 2>&1; then
+              echo "Silindi: $key"
+            else
+              echo "Yok ya da zaten silinmiş: $key"
+            fi
+          done
+          for prefix in arkada-ci-keystore arkada-debug-keystore; do
+            n=$(gh api "repos/$REPO/actions/caches?key=$prefix" --jq '.total_count')
+            echo "Kalan $prefix* kaydı: $n"
+            [ "$n" = 0 ] || { echo "::error::$prefix* önbellek kaydı silinemedi; Actions → Caches'ten elle sil."; exit 1; }
+          done

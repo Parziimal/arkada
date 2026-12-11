@@ -148,7 +148,7 @@ geçici çözüm (varsa) yazıyor.
   imza anahtarı"). Bundan sonraki sürümler telefondaki Arkada Demo'nun üstüne kurulur.
   - Kalıcı anahtardan önceki (CI önbellek anahtarıyla imzalı) bir APK yüklüysen bir kerelik
     silip kurman gerekir.
-  - Kalıcı anahtar okunamazsa CI önbellek anahtarına düşülüyor (D48).
+  - Kalıcı anahtar okunamazsa derleme geçici anahtarla yapılır ama APK yayınlanmaz (D78).
   - Mağaza (Play Store) için yine kendi yükleme anahtarın gerekir.
 - **Mağaza derlemesi ve Play formları hazır, yükleme senin elinde (D61, D62):**
   - `scripts/release/build_store.sh` AAB'yi üretiyor. Yerelde sahte Firebase değerleri ve hata
@@ -157,6 +157,10 @@ geçici çözüm (varsa) yazıyor.
   - Formların cevapları `docs/play/README.md`'de. Hesap, yükleme anahtarı, video ve ekran
     görüntüleri 🧑.
 - ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
+  - Repo açık olduğu için (D78) demo APK'yı herkes indirebilir; içindeki anahtar da herkese açık
+    sayılır. Kabul edilen risk: ücretsiz anahtar, en kötü durumda günlük kota dolar ve demo düz
+    çizgiye düşer. 🧑 Demo için ayrı bir ORS anahtarı kullan; kötüye kullanılırsa
+    account.heigit.org'dan yenile ve `ORS_API_KEY` gizli değişkenini güncelle.
 
 ## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)
 - `dl.google.com` başta kapalıydı. Flutter/Android SDK bir Docker imajından alındı, sonra ortamın ağ
@@ -164,8 +168,7 @@ geçici çözüm (varsa) yazıyor.
 - Maven Central zaman zaman 429 (hız sınırı) verdi; tekrar deneyerek çözüldü.
 
 ## 9. GitHub Actions dakika kotası doldu: CI ve yeni sürüm bekliyor (D55)
-- **Durum (10.12.2026):** CI #37 hiç başlamadı. GitHub: "recent account payments have failed or
-  your spending limit needs to be increased".
+- **Durum (10.12.2026):** CI #37 hiç başlamadı. GitHub, aylık ücretsiz dakikanın bittiğini bildirdi.
   - Özel repolarda ücretsiz plan ayda 2.000 dakika veriyor. 8–10 Aralık'taki yoğun çalışmada
     doldu.
   - Bu yüzden 10 Aralık öğleden sonraki özellikler **henüz yayınlanmış APK'da yok**:
@@ -213,11 +216,13 @@ geçici çözüm (varsa) yazıyor.
   2. **Küçük bir bütçe tanımlamak:** GitHub → Settings → Billing and licensing → Budgets.
      - Linux dakikası 0,006 $, bir tam CI ≈ 80 dakika ≈ 0,5 $.
      - 5 $ yaklaşık 10 çalıştırmaya yeter.
-     - "Payment failed" diyorsa önce ödeme yöntemi düzeltilmeli.
-  3. **Repoyu herkese açık yapmak:** açık repolarda standart Actions dakikası ücretsiz.
+     - GitHub ödeme yöntemiyle ilgili bir uyarı gösterirse önce o düzeltilmeli.
+  3. **Repoyu herkese açık yapmak — SEÇİLDİ (D78, 11.12.2026):** açık repolarda standart
+     Actions dakikası ücretsiz.
      - Kod ve demo verisi herkese görünür olur.
      - Gizli değişkenler (ORS, imza anahtarı) gizli kalır; repoda gizli bilgi yok, CI'daki tarama
-       bunu her push'ta denetliyor.
-     - Bu bir ürün kararı; ben değiştirmedim.
+       bunu her push'ta denetliyor. Açmadan önce tüm geçmiş gitleaks ile de tarandı.
+     - CI açık repo için sertleştirildi (önbellekte anahtar yok, dışarıdan gelen PR yayımlayamaz).
+     - macOS (iOS işi) dakikası açık repoda da ücretsiz; yine de yalnız `[ios]` ile çalışıyor.
 - **Kota açılınca:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son commit
   test edilir, geçerse APK yayınlanır.

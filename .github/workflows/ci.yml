@@ -8,7 +8,7 @@ on:
       - 'scripts/data/**'
       - '.github/workflows/building-heights.yml'
       - '.github/workflows/signing-key.yml'
-      - '.github/workflows/keystore-keepalive.yml'
+      - '.github/workflows/old-key-cache-cleanup.yml'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -65,33 +65,24 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      # İmza anahtarı her çalıştırmada AYNI olmalı; yoksa yeni APK eskisinin
-      # üstüne kurulamaz ("Uygulama yüklenmedi"). Anahtar repoya girmez:
-      # - ARKADA_KEYSTORE_BASE64 (+ şifreler) gizli değişkenleri varsa o kullanılır,
-      # - yoksa ilk çalıştırmada rastgele şifreli bir anahtar üretilip CI
-      #   önbelleğinde saklanır ve sonraki her derlemede aynısı kullanılır.
-      #   (AGP'nin varsayılan debug anahtarına güvenmiyoruz: konumu değişebiliyor.)
-      - name: Restore CI signing key (cache)
-        id: ks
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/arkada-ci-keystore
-          key: arkada-ci-keystore-v2
-      - name: Create CI signing key if missing
-        if: steps.ks.outputs.cache-hit != 'true'
+      # İmza anahtarı (D46, D48, D78). Anahtar repoya da önbelleğe de girmez:
+      # - Yayınlanan APK her zaman kalıcı anahtarla imzalanır (ARKADA_KEYSTORE_BASE64
+      #   + şifreler gizli değişkenleri). Okunamazsa yayın işi durur (aşağıda).
+      # - Gizli değişkenlerin olmadığı derlemeler (ör. dışarıdan gelen PR'lar) her
+      #   çalıştırmada yeniden üretilen, sonra atılan geçici bir anahtar kullanır.
+      #   Önceden bu yedek anahtar Actions önbelleğinde tutuluyordu; açık repoda
+      #   dışarıdan gelen bir PR'ın iş akışı önbelleği okuyabildiği için kaldırıldı.
+      - name: Throwaway signing key (never cached, never published)
         run: |
-          mkdir -p ~/arkada-ci-keystore
-          openssl rand -hex 24 > ~/arkada-ci-keystore/pass
-          keytool -genkeypair -keystore ~/arkada-ci-keystore/ci.jks -storetype PKCS12 \
-            -storepass "$(cat ~/arkada-ci-keystore/pass)" -keypass "$(cat ~/arkada-ci-keystore/pass)" \
+          umask 077
+          mkdir -p "$RUNNER_TEMP/arkada-ci-keystore"
+          openssl rand -hex 24 > "$RUNNER_TEMP/arkada-ci-keystore/pass"
+          echo "::add-mask::$(cat "$RUNNER_TEMP/arkada-ci-keystore/pass")"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/arkada-ci-keystore/ci.jks" -storetype PKCS12 \
+            -storepass "$(cat "$RUNNER_TEMP/arkada-ci-keystore/pass")" -keypass "$(cat "$RUNNER_TEMP/arkada-ci-keystore/pass")" \
             -alias arkada-ci -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Arkada Demo CI,O=Arkada,C=TR"
-      - name: Save CI signing key (cache)
-        if: steps.ks.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/arkada-ci-keystore
-          key: arkada-ci-keystore-v2
+            -dname "CN=Arkada Throwaway CI,O=Arkada,C=TR" >/dev/null 2>&1
+          echo "CI_KS_DIR=$RUNNER_TEMP/arkada-ci-keystore" >> "$GITHUB_ENV"
       - name: Signing key selection tests
         run: bash scripts/ci/test_choose_signing_key.sh
       # Kalıcı anahtar (gizli değişkenler) okunamazsa iş durmaz: CI anahtarına
@@ -432,17 +423,14 @@ jobs:
           NEW_CERT=$(cert Arkada-Demo.apk || true)
           KIND=$(sed -n 1p apk/signing-kind.txt 2>/dev/null)
           KS_PROBLEM=$(sed -n 2p apk/signing-kind.txt 2>/dev/null)
-          LAST_CHANGE=""; PROBLEM_NOTE=""
-          case "$KIND" in
-            permanent)
-              KIND_TEXT="kalıcı anahtar (GitHub gizli değişkenleri), bundan sonra değişmez"
-              LAST_CHANGE=" Kalıcı anahtara geçildi: bu **son** anahtar değişimi." ;;
-            ci-fallback)
-              KIND_TEXT="CI önbelleğindeki anahtar (kalıcı anahtar okunamadı)"
-              PROBLEM_NOTE="> ⚠️ **Kalıcı imza anahtarı kullanılamadı:** $KS_PROBLEM Bu APK önceki gibi CI anahtarıyla imzalandı, telefondakinin üstüne kurulur. Düzeltmek için README > *Kalıcı imza anahtarı*." ;;
-            *)
-              KIND_TEXT="CI önbelleğindeki anahtar (önbellek silinirse değişebilir; kalıcı anahtar için README)" ;;
-          esac
+          # Yalnız kalıcı anahtarla imzalı APK yayımlanır (D78): geçici anahtarlı
+          # bir APK telefondaki Arkada Demo'nun üstüne kurulamazdı.
+          if [ "$KIND" != permanent ]; then
+            echo "::error title=Yayın yapılmadı::APK kalıcı anahtarla imzalanmadı (${KIND:-?}). ${KS_PROBLEM:-ARKADA_KEYSTORE_BASE64 ve şifre gizli değişkenleri tanımlı değil.} Düzeltmek için README > Kalıcı imza anahtarı; indirme bağlantısındaki önceki APK yerinde kaldı."
+            exit 1
+          fi
+          KIND_TEXT="kalıcı anahtar (GitHub gizli değişkenleri), bundan sonra değişmez"
+          LAST_CHANGE=" Kalıcı anahtara geçildi: bu **son** anahtar değişimi."
           case "$(cat apk/ors-status.txt 2>/dev/null)" in
             ok)   ROUTE_TEXT="OpenRouteService, gerçek yollar (anahtar derlemede denendi, çalışıyor)." ;;
             http-*) ROUTE_TEXT="⚠️ OpenRouteService anahtarı çalışmadı ($(cat apk/ors-status.txt)); uygulama düz çizgi + tahmini süre gösterir. Anahtarı yeniden kopyala (README §6)." ;;
@@ -461,7 +449,6 @@ jobs:
           fi
           cat > notes.md <<NOTES
           $KEY_NOTE
-          $PROBLEM_NOTE
 
           **$(basename "$APK")** — Android emülatöründe kurulum, güncelleme, izinler, harita ve
           bütün akışlar test edildi ([test çalıştırması]($RUN_URL), commit \`${SHA:0:7}\`).

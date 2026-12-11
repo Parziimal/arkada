@@ -5,7 +5,8 @@ Flutter uygulaması (Android + iOS). Zenly benzeri. Tamamen ücretsiz bileşenle
 MapLibre + OpenFreeMap (OSM), OpenRouteService (isteğe bağlı) ve Firebase Spark planı.
 
 > Mimari: [PLAN.md](PLAN.md) · Kararlar ve gerekçeleri: [DECISIONS.md](DECISIONS.md) ·
-> Engeller ve eksikler: [BLOCKERS.md](BLOCKERS.md)
+> Engeller ve eksikler: [BLOCKERS.md](BLOCKERS.md) · Güvenlik açığı bildirimi:
+> [SECURITY.md](SECURITY.md) · Lisans: [§13](#13-güvenlik-ve-lisans)
 
 ---
 
@@ -22,6 +23,7 @@ MapLibre + OpenFreeMap (OSM), OpenRouteService (isteğe bağlı) ve Firebase Spa
 10. [iOS](#10-ios)
 11. [Çevrimdışı harita (PMTiles) için hazırlık](#11-çevrimdışı-harita-pmtiles)
 12. [Proje yapısı](#12-proje-yapısı)
+13. [Güvenlik ve lisans](#13-güvenlik-ve-lisans)
 
 ---
 
@@ -31,8 +33,8 @@ Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır
 **hareket eden sahte arkadaşlar** vardır, hiçbir sunucu ya da anahtar gerekmez.
 
 ### Hazır APK'yı GitHub'dan indir (önerilen)
-1. Telefonda (GitHub'a giriş yapmış tarayıcıda) repo → **Releases** → **Arkada Demo — son
-   doğrulanmış sürüm**. Doğrudan adres:
+1. Telefonun tarayıcısında repo → **Releases** → **Arkada Demo — son doğrulanmış sürüm**
+   (repo açık, giriş gerekmez). Doğrudan adres:
    `https://github.com/Parziimal/arkada-takip/releases/latest`
 2. **Arkada-Demo.apk**'ya dokun → indir → aç → **Yükle** ("bilinmeyen uygulamaları yükleme"
    izni istenirse ver; Play Protect sorarsa **Yine de yükle**). Zip açmaya gerek yok.
@@ -51,7 +53,7 @@ orada her zaman doğrulanmış son sürüm durur. İstersen her çalıştırman�
 > numarasıyla derleniyor: eskisinin yanına kurulur, sonrakiler de üstüne güncelleme olarak kurulur.
 > Telefonda kalan eski **Arkada** uygulamasını silebilirsin (gerekli değil).
 > Yine de hata alırsan **Arkada Demo**'yu kaldırıp tekrar kur (bkz.
-> [Kalıcı imza anahtarı](#kalıcı-imza-anahtarı-isteğe-bağlı)).
+> [Kalıcı imza anahtarı](#kalıcı-imza-anahtarı)).
 
 Her CI çalıştırması aynı APK'yı bir **Android emülatöründe** kurup açar ve haritanın gerçekten
 çizildiğini ekran görüntüleriyle kontrol eder (bkz. [Testler](#7-testler)).
@@ -76,37 +78,27 @@ ARKADA_DEMO_APP=true flutter build apk --release   # CI'daki gibi "Arkada Demo"
   "dünyasını" görür, yani iki gerçek telefon birbirini göremez. Bunun için emulator veya gerçek
   Firebase gerekir.
 
-### Kalıcı imza anahtarı (isteğe bağlı)
-CI, imza anahtarını kendi önbelleğinde tutar (repoya asla girmez). GitHub 7 gün okunmayan
-önbelleği siler; bunu önlemek için [keystore-keepalive](.github/workflows/keystore-keepalive.yml)
-iş akışı anahtarı 2 günde bir okur. Yine de önbellek silinirse bir sonraki APK eskisinin üstüne
-kurulamaz. Örneğin önbellek 10 GB'ı aşarsa GitHub eskileri siler; 10 Aralık'ta bu oldu (D46).
-O zaman sürüm notlarının başında uyarı çıkar. Tamamen kalıcı çözüm, bilgisayarına bir şey
-kurmadan:
+### Kalıcı imza anahtarı
+Demo APK her zaman **kalıcı anahtarla** imzalanır. Anahtar dört GitHub gizli değişkeninde durur
+(`ARKADA_KEYSTORE_BASE64`, `ARKADA_KEYSTORE_PASSWORD`, `ARKADA_KEY_ALIAS`,
+`ARKADA_KEY_PASSWORD`); repoya da CI önbelleğine de girmez. Sürüm notunda **İmza: kalıcı
+anahtar** ve sertifikanın SHA-256'sı yazar.
 
-1. GitHub → repo → **Actions** → soldan **Kalıcı imza anahtarı üret** → **Run workflow** →
-   yeşil **Run workflow**.
-2. Bir dakika sonra çalıştırmaya tıkla. Sayfanın altındaki **Artifacts** bölümünden
-   **arkada-imza-anahtari**'nı indir ve zip'i aç.
-3. **Settings → Secrets and variables → Actions**: dört gizli değişkenin her birine aynı adlı
-   dosyanın içeriğini yapıştır. Var olanlarda kalem simgesi, yoksa **New repository secret**.
-   - `1-ARKADA_KEYSTORE_BASE64.txt` → `ARKADA_KEYSTORE_BASE64` (tek, çok uzun satır; tamamı)
-   - `2-ARKADA_KEYSTORE_PASSWORD.txt` → `ARKADA_KEYSTORE_PASSWORD`
-   - `3-ARKADA_KEY_ALIAS.txt` → `ARKADA_KEY_ALIAS`
-   - `4-ARKADA_KEY_PASSWORD.txt` → `ARKADA_KEY_PASSWORD`
-4. Klasörü güvenli bir yerde sakla (ör. şifre yöneticisi), repoya koyma. GitHub'daki indirme
-   1 gün sonra kendiliğinden silinir.
-5. Sonraki derlemenin sürüm notunda **İmza: kalıcı anahtar** yazar. Telefondaki Arkada Demo'yu
-   o sürümden önce **son bir kez** sil.
-
-Notlar:
-- Bir değer yanlışsa derleme durmaz: APK önceki gibi CI anahtarıyla imzalanır. Sürüm notunun
-  başında ve CI özetinde **hangi değerin** yanlış olduğu yazar (D48).
+- Gizli değişkenler okunamazsa testler ve derleme yine çalışır, APK bu çalıştırmaya özel
+  **geçici** bir anahtarla imzalanır ama **yayınlanmaz**. İndirme bağlantısındaki önceki APK
+  yerinde kalır; CI özetinde **hangi değerin** yanlış olduğu yazar (D48, D78).
+- Dışarıdan gelen PR'lar gizli değişkenleri göremez; onların derlemesi de geçici anahtarla olur.
 - CI yaygın yapıştırma hatalarını kendisi düzeltir: satır sonları, boşluk, Windows satır sonu,
   `certutil -encode` başlıkları, eksik `=`, tek anahtarlı dosyada yanlış takma ad.
-- `OKU-BENI.txt` Firebase için gereken SHA-1/SHA-256 parmak izlerini de yazar.
+- Eskiden yedek anahtar Actions önbelleğinde dururdu. Açık repoda dışarıdan gelen PR'lar ana
+  dalın önbelleğini okuyabildiği için kaldırıldı; kalan kaydı
+  [old-key-cache-cleanup](.github/workflows/old-key-cache-cleanup.yml) siler (D78).
 
-<details><summary>Anahtarı kendi bilgisayarında üretmek istersen (Java gerekir)</summary>
+<details><summary>Anahtarı yeniden üretmek gerekirse (Java gerekir)</summary>
+
+Yalnız anahtar kaybolursa ya da değiştirilecekse. Değişirse telefondaki Arkada Demo'nun bir kez
+silinip yeniden kurulması gerekir. **"Kalıcı imza anahtarı üret" iş akışı açık repoda çalışmaz**:
+açık repoda Artifacts herkes tarafından indirilebilir (D78). Anahtarı kendi bilgisayarında üret.
 
 Komutları terminalde **çalıştır** ve gizli değişkene ikinci komutun **çıktısını** yapıştır
 (komutun kendisini değil):
@@ -123,7 +115,8 @@ Windows (PowerShell), çıktıyı doğrudan panoya kopyalar:
 ```
 
 `keytool` bugün PKCS12 üretir: `ARKADA_KEY_PASSWORD` depo şifresiyle aynıdır. `ARKADA_KEY_ALIAS`
-= `arkada`.
+= `arkada`. `arkada.jks` dosyasını ve şifreyi güvenli bir yerde (ör. şifre yöneticisi) sakla,
+repoya koyma (`.gitignore` `*.jks` dosyalarını zaten dışarıda tutar).
 </details>
 
 ## 2. Geliştirme ortamı
@@ -315,6 +308,8 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
      önce bir deneme isteği atıyor.
 3. Kendi bilgisayarında derlerken: `.env` → `ORS_API_KEY=...` (`.env` repoya girmez).
    - Anahtar APK'nın içine gömülür ve APK'dan çıkarılabilir (BLOCKERS §7). Demo için sorun değil.
+   - Repo açık olduğu için demo APK'yı herkes indirebilir; içindeki anahtar da herkese açık
+     sayılır (D78). Demo için ayrı bir anahtar kullan; kötüye kullanılırsa yenile.
    - Mağaza sürümünde bir ara sunucu (proxy) ya da kendi OSRM sunucun önerilir.
    - Adres `https://api.heigit.org/openrouteservice`. Eski `api.openrouteservice.org` 2026'da
      kapatıldı (D49).
@@ -547,9 +542,27 @@ assets/seed/seed_data.json   tek kaynak seed (uygulama + emulator scriptleri)
 firebase/      firestore.rules, indeksler, kural testleri, seed.mjs, simulate.mjs,
                delete-user.mjs (hesabı kapat / verisini sil; olay müdahalesi, D76)
 docs/OLAY_MUDAHALE.md  olay müdahale planı: hızlı frenler, senaryolar, KVKK 72 saat (D76)
+SECURITY.md   güvenlik açığı bildirimi (GitHub özel bildirim), kapsam (D78)
+.github/workflows/  ci.yml (analiz, test, APK, kurallar, emülatör E2E, yayın, iOS),
+               signing-key.yml (yalnız özel repoda), building-heights.yml,
+               old-key-cache-cleanup.yml (eski imza önbelleğini siler; D78)
 scripts/brand/make_icons.py  simge, açılış ve Play görsellerini üretir (D74):
                python3 scripts/brand/make_icons.py (Pillow + numpy; Roboto Flutter SDK'dan)
 ```
 
 Harita: © [OpenFreeMap](https://openfreemap.org) · © [OpenMapTiles](https://www.openmaptiles.org/) ·
 Veri © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları.
+
+## 13. Güvenlik ve lisans
+
+- **Güvenlik açığı bulursan** herkese açık issue açma: **Security → Report a vulnerability**
+  (ayrıntılar [SECURITY.md](SECURITY.md)).
+- **Repo herkese açık ama açık kaynak lisansı yok (D78):** tüm hakları saklıdır. Kodu okuyabilir,
+  inceleyebilir ve GitHub'ın kullanım koşullarının izin verdiği ölçüde fork'layabilirsin. Kopyalama,
+  değiştirme ya da dağıtma izni verilmez. Lisans ileride eklenebilir; bir kez açık kaynak lisansıyla
+  dağıtılan kod geri alınamadığı için şimdilik eklenmedi.
+- **Gizli bilgiler repoda yok:** API anahtarları ve imza anahtarı yalnız GitHub gizli
+  değişkenlerinde ya da yerel `.env` dosyasında durur (`.env` repoya girmez). CI her push'ta
+  `scripts/ci/secret_scan.sh` ile repoyu tarar; açılmadan önce tüm geçmiş gitleaks ile de tarandı.
+- **Dışarıdan gelen PR'lar** CI'da gizli değişkenleri göremez, APK yayımlayamaz. Önbellekte gizli
+  bilgi tutulmaz (D78).

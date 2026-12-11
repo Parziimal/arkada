@@ -6,16 +6,18 @@
 #   KS_PASS     anahtar deposu şifresi              (ARKADA_KEYSTORE_PASSWORD)
 #   KS_ALIAS    anahtarın takma adı                 (ARKADA_KEY_ALIAS)
 #   KS_KEYPASS  anahtar şifresi                     (ARKADA_KEY_PASSWORD)
-#   CI_KS_DIR   CI önbelleğindeki yedek anahtarın klasörü (varsayılan ~/arkada-ci-keystore)
+#   CI_KS_DIR   bu çalıştırmaya özel geçici anahtarın klasörü (ci.jks + pass;
+#               varsayılan ~/arkada-ci-keystore). Önbelleğe alınmaz (D78).
 #   OUT_DIR     çözülen dosyanın yazılacağı yer (varsayılan $RUNNER_TEMP)
 #
 # Çıktı: $GITHUB_ENV'e ARKADA_KEYSTORE_PATH / _PASSWORD / ARKADA_KEY_ALIAS /
 # ARKADA_KEY_PASSWORD / ARKADA_SIGNING_KIND (permanent | ci | ci-fallback) /
 # ARKADA_SIGNING_PROBLEM.
 #
-# Kalıcı anahtar kullanılamıyorsa iş DURMAZ: demo APK önceki gibi CI anahtarıyla
-# imzalanır, sorun uyarı olarak ve sürüm notunda yazılır. Böylece yanlış
-# yapıştırılmış bir gizli değişken, test edilmiş APK'nın yayınını engellemez.
+# Kalıcı anahtar kullanılamıyorsa derleme ve testler DURMAZ: APK geçici anahtarla
+# imzalanır, sorun uyarı olarak yazılır. Yayın işi ise yalnız kalıcı anahtarla
+# imzalanmış APK'yı yayımlar (D78); geçici anahtarlı APK telefondakinin üstüne
+# kurulamazdı.
 # Gizli değerlerin kendisi asla yazdırılmaz; yalnızca uzunluk / karakter sayısı.
 set -uo pipefail
 
@@ -43,21 +45,21 @@ use_ci() { # tür, sorun
 }
 
 problem() {
-  echo "::warning title=Kalıcı imza anahtarı kullanılamadı::$1 Bu derleme CI önbelleğindeki anahtarla imzalanıyor (README > Kalıcı imza anahtarı)."
+  echo "::warning title=Kalıcı imza anahtarı kullanılamadı::$1 Bu derleme geçici anahtarla imzalanıyor ve YAYINLANMAZ (README > Kalıcı imza anahtarı)."
   rm -f "$KS"
   use_ci ci-fallback "$1"
   exit 0
 }
 
 if [ -z "${KS_B64:-}" ]; then
-  echo "Kalıcı anahtar tanımlı değil: CI önbelleğindeki sabit anahtar kullanılacak."
+  echo "Kalıcı anahtar tanımlı değil (ör. dışarıdan gelen PR): geçici anahtar kullanılacak, APK yayınlanmaz."
   use_ci ci
   exit 0
 fi
 
 # README'deki komutların kendisi yapıştırılmışsa (çıktısı yerine) bunu açıkça söyle.
 if printf '%s' "$KS_B64" | grep -qiE 'keytool|base64 -|\.jks|\.p12'; then
-  problem "ARKADA_KEYSTORE_BASE64'e komut ya da dosya adı yapıştırılmış, anahtar dosyasının içeriği değil. En kolayı: Actions → \"Kalıcı imza anahtarı üret\" → Run workflow; çıkan dosyadaki 4 değeri gir."
+  problem "ARKADA_KEYSTORE_BASE64'e komut ya da dosya adı yapıştırılmış, anahtar dosyasının içeriği değil. Komutu çalıştır, ÇIKTISINI yapıştır (README > Kalıcı imza anahtarı)."
 fi
 
 # Yaygın yapıştırma hataları: satır sonları, boşluk, Windows CR, tırnak,
@@ -67,7 +69,7 @@ clean=$(printf '%s\n' "$KS_B64" | grep -v -e '-----' | tr -d " \t\r\n\"'" | tr -
 other=$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | wc -c | tr -d ' ')
 echo "ARKADA_KEYSTORE_BASE64: ${#KS_B64} karakter girilmiş; temizlenince ${#clean}, base64 dışı karakter: $other"
 if [ "$other" -gt 0 ]; then
-  problem "ARKADA_KEYSTORE_BASE64 base64 metni değil ($other geçersiz karakter). Actions → \"Kalıcı imza anahtarı üret\" ile üretilen 1 numaralı dosyanın içeriğini yapıştır."
+  problem "ARKADA_KEYSTORE_BASE64 base64 metni değil ($other geçersiz karakter). 'base64 -w0 arkada.jks' komutunun çıktısının tamamını yapıştır (README > Kalıcı imza anahtarı)."
 fi
 if [ "${#clean}" -lt 1000 ]; then
   problem "ARKADA_KEYSTORE_BASE64 çok kısa (${#clean} karakter; bir anahtar dosyası ~3.000-4.000 karakter olur). Dosyanın base64 çıktısının tamamı yapıştırılmamış olabilir."

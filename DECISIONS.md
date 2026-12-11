@@ -885,8 +885,8 @@ onay → silme → çıkış.
   görüntüden belirgin biçimde daha gerçekçi.
 
 ### D55 — GitHub Actions dakikaları: kota doldu, CI daha az dakika harcıyor
-- **Olay (10.12.2026):** CI #37 hiç başlamadı. GitHub'ın mesajı: "recent account payments have
-  failed or your spending limit needs to be increased".
+- **Olay (10.12.2026):** CI #37 hiç başlamadı. GitHub, aylık ücretsiz Actions dakikasının bittiğini
+  bildirdi.
   - Repo özel. GitHub Free'de özel repolar için ayda 2.000 Actions dakikası var; macOS dakikası
     10 kat sayılıyor.
   - 8–10 Aralık'ta ≈ 1.500 Linux dakikası ve iOS işinin ≈ 33 macOS dakikası (≈ 330 dakika
@@ -1978,3 +1978,83 @@ onay → silme → çıkış.
     getiriyor.
 - **Doğrulanamayanlar:** iOS storyboard'daki adlandırılmış renk (Xcode yok; CI iOS işi).
   Android gece açılışının cihazdaki görünümü: debug APK derlendi, CI emülatörü açık modda.
+
+### D78 — Repo herkese açık: hazırlık, CI sertleştirme, kabul edilen riskler
+- **Karar (kullanıcı, 11.12.2026):** repo herkese açılıyor.
+  - Sebep: açık repolarda standart Actions dakikası ücretsiz (D55, BLOCKERS §9).
+  - Repoda gizli bilgi yok; bu her push'ta denetleniyor.
+- **Açmadan önce denetim:**
+  - Tüm geçmiş iki araçla tarandı; ikisinde de bulgu yok:
+    - `scripts/ci/secret_scan.sh --history` (94 commit);
+    - gitleaks 8.28.0 (`git --log-opts=--all` ve çalışma klasörü).
+  - Commit kimliklerinin hepsi noreply adresi; kişisel e-posta yok.
+  - Kişisel bilgi taraması: ad, e-posta ya da gerçek telefon numarası yok.
+    - Örnek numaralar sahte.
+    - Belgelerde ve User-Agent'ta geçen GitHub kullanıcı adı zaten herkese açık.
+  - Faturalamayla ilgili GitHub mesajının belgelerdeki aynen alıntısı nötr bir cümleye çevrildi
+    (BLOCKERS §9, D55). Eski commit'lerde duruyor; hassas değil.
+  - Dal ve etiketler: tek dal (`ccr-08a1e7d4-np27ef`) ve `demo` etiketi.
+- **CI sertleştirmesi (açık repo tehdidi: dışarıdan gelen PR):**
+  - **Yedek imza anahtarı Actions önbelleğinden kaldırıldı.**
+    - PR iş akışları hedef dalın önbelleğini okuyabilir.
+    - Dışarıdan gelen bir PR, `ci.yml`'yi değiştirip `arkada-ci-keystore-v2` kaydını okuyabilirdi.
+      PR kendi iş akışı dosyasını çalıştırdığı için `ci.yml`'deki koşullar bunu engellemez.
+    - Yerine her çalıştırmada üretilip atılan geçici bir anahtar geldi (`$RUNNER_TEMP`, önbelleğe
+      girmez).
+  - **Yayın yalnız kalıcı anahtarla.** Kalıcı anahtar okunamazsa yayın işi hata verip durur;
+    indirme bağlantısındaki önceki APK yerinde kalır.
+    - Önceden (D48) CI anahtarına düşüp yayımlıyordu.
+    - Geçici anahtarlı bir APK telefondakinin üstüne kurulamazdı.
+    - Kalıcı anahtar 10 Aralık'tan beri tanımlı; son sürüm notunda "İmza: kalıcı anahtar" yazıyor.
+  - **`keystore-keepalive.yml` kaldırıldı.** Yerine `old-key-cache-cleanup.yml` geldi:
+    - her gün çalışır, elle de başlatılabilir;
+    - eski `arkada-ci-keystore-v2` ve `arkada-debug-keystore-v1` kayıtlarını siler;
+    - kayıt kalırsa hata verir;
+    - işini bitirince dosya silinebilir.
+    - Bu ortamdan Actions API'sine erişilemiyor, önbelleği buradan silemedim.
+  - **`signing-key.yml` açık repoda çalışmaz.**
+    - Açık repoda Artifacts herkes tarafından indirilebilir; anahtar dosyası herkese açık olurdu.
+    - İlk adım `github.event.repository.private` değilse hata verip durur.
+    - Anahtar gerekirse yerelde `keytool` ile üretilir (README → Kalıcı imza anahtarı).
+  - **Zaten doğru olanlar (değişmedi):**
+    - `pull_request_target` yok.
+    - Varsayılan izin `contents: read`.
+    - Yalnız yayın işi `contents: write` alır; o da yalnız push ya da elle başlatmada çalışır.
+    - Dışarıdan gelen PR'lar gizli değişken almaz.
+    - PR'ın kaydettiği önbellek o PR'a özeldir, ana dalın önbelleğini bozamaz.
+  - `choose_signing_key.sh` mesajları güncellendi: "CI önbelleği" yerine "geçici anahtar,
+    yayınlanmaz". İpuçlarında artık açık repoda çalışmayan iş akışı yerine README'deki `keytool`
+    adımları gösteriliyor. Senaryo testleri geçiyor.
+  - actionlint 1.7.7 dört iş akışında da temiz.
+- **Lisans: yok, tüm hakları saklıdır.**
+  - Geri alınabilir tercih: lisans sonradan eklenebilir. Bir kez açık kaynak lisansıyla
+    dağıtılan kodun o sürümü ise geri alınamaz.
+  - GitHub koşulları gereği herkes görüntüleyebilir ve GitHub içinde fork'layabilir.
+  - Açık kaynak programları (ör. ücretsiz araç ya da kredi veren OSS programları) genelde OSI
+    onaylı bir lisans ister. İstenirse Apache-2.0 (patent hakkı da verir) ya da MIT eklenir;
+    bu bir ürün kararı.
+- **`SECURITY.md` (TR/EN) eklendi.**
+  - Bildirim yolu: GitHub özel güvenlik bildirimi (Security → Report a vulnerability).
+  - Kişisel e-posta yazılmadı.
+  - Kapsam: kurallar, uygulama, yönetici betikleri, CI.
+  - Kapsam dışı: üçüncü taraf hizmetler ve demo ORS anahtarı.
+  - Gerçek kullanıcı verisine dokunmama ve hizmeti aksatmama kuralları yazılı.
+  - Kişisel veri sızıntısı şüphesinde süreç `docs/OLAY_MUDAHALE.md`.
+- **Kabul edilen riskler:**
+  - **Demo APK'daki ORS anahtarı:** APK herkese açık, anahtar çıkarılabilir.
+    - Ücretsiz anahtar; en kötü durumda günlük kota dolar, demo düz çizgiye düşer.
+    - 🧑 Demo için ayrı anahtar kullan; kötüye kullanılırsa yenile.
+  - **Eski CI günlükleri ve Artifacts herkese açılır:** APK'lar, ekran görüntüleri ve E2E
+    sonuçları.
+    - Gizli değerler günlüklerde maskeli.
+    - Görüntülerdeki veriler sahte demo verisi.
+  - **Eski yedek imza anahtarı önbellekte birkaç gün kalabilir,** temizlik işi silene kadar
+    (en geç 7 gün okunmazsa GitHub da siler).
+    - Artık yayında kullanılmıyor.
+    - Yalnız kalıcı anahtardan önce kurulmuş eski demo APK'lara güncelleme imzalayabilir.
+    - Dışarıdan ilk kez katkı yapanların iş akışları zaten onay bekler.
+  - **Firestore kuralları, mimari ve güvenlik notları herkese açık** (BLOCKERS,
+    OLAY_MUDAHALE).
+    - Güvenlik gizliliğe değil kurallara dayanıyor; kurallar 59 testle doğrulanıyor.
+    - Firebase proje kimliği repoda yok (derlemede dart-define ile veriliyor).
+  - **Commit sonlarındaki oturum bağlantıları** yalnız hesap sahibine açılır.
