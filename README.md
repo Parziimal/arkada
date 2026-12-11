@@ -35,7 +35,7 @@ Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır
 ### Hazır APK'yı GitHub'dan indir (önerilen)
 1. Telefonun tarayıcısında repo → **Releases** → **Arkada Demo — son doğrulanmış sürüm**
    (repo açık, giriş gerekmez). Doğrudan adres:
-   `https://github.com/Parziimal/arkada-takip/releases/latest`
+   `https://github.com/Parziimal/arkada/releases/latest`
 2. **Arkada-Demo.apk**'ya dokun → indir → aç → **Yükle** ("bilinmeyen uygulamaları yükleme"
    izni istenirse ver; Play Protect sorarsa **Yine de yükle**). Zip açmaya gerek yok.
 3. Uygulamanın adı **Arkada Demo**. Giriş ekranındaki **Demo hesaplar** çiplerinden birine dokun
@@ -133,7 +133,7 @@ repoya koyma (`.gitignore` `*.jks` dosyalarını zaten dışarıda tutar).
 | Java | Firebase emulator için de gerekli (JDK 11+) |
 
 ```bash
-git clone <repo> && cd arkada-takip
+git clone https://github.com/Parziimal/arkada.git && cd arkada
 flutter pub get
 cp .env.example .env               # ayarları burada yap (gitignore'da, commit EDİLMEZ)
 flutter run --dart-define-from-file=.env

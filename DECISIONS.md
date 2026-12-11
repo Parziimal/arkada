@@ -2111,8 +2111,8 @@ onay → silme → çıkış.
   - `Parziimal/arkada-takip` → `Parziimal/arkada` olacak. Bu ortam ayar yazamadığı için yeniden
     adlandırma 🧑 (BLOCKERS §9).
   - GitHub eski adresleri yeni ada yönlendirir.
-  - README'deki indirme adresi ve `cd` komutu repo adı değişince güncellenecek. O zamana kadar
-    eski adres her iki durumda da çalışıyor.
+  - Kullanıcı 11.12.2026'da repoyu `Parziimal/arkada` olarak yeniden adlandırdı. README'deki indirme
+    adresi ve klonlama komutu güncellendi; eski adresler GitHub'da yeni ada yönleniyor.
   - `old-key-cache-cleanup.yml` artık repo adına değil sahibine bakıyor; fork'larda çalışmıyor.
 - **Doğrulama:**
   - `flutter analyze` temiz; 452 test geçiyor.

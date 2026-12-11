@@ -237,7 +237,7 @@ geçici çözüm (varsa) yazıyor.
           - **Private vulnerability reporting** → Enable (SECURITY.md bu yolu gösteriyor);
           - **Dependabot alerts** → Enable;
           - **Secret Protection** (secret scanning) ve **Push protection** → Enable.
-       4. **Repo adı (D79):** Settings → General → **Repository name** → `arkada` → **Rename**.
+       4. ✅ **Repo adı (D79):** `Parziimal/arkada` olarak değiştirildi (11.12.2026).
           Eski adresler yeni ada yönlenir. Bilgisayarında klon varsa:
           `git remote set-url origin https://github.com/Parziimal/arkada.git`.
        5. İsteğe bağlı: **Actions →** soldaki **Caches →** `arkada-ci-keystore-v2` → çöp kutusu.
