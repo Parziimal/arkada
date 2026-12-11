@@ -75,7 +75,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 | Cihaz veya diğer kimlikler → **Cihaz veya diğer kimlikler** | Evet | Evet | Crashlytics'in kurulum kimliği (uygulama kurulumuna özgü rastgele kimlik). Reklam kimliği değil. |
 
 **"Paylaşma" sayılmayanlar** (Play'in tanımına göre bu yüzden "Paylaşılıyor: Hayır"):
-- **Hizmet sağlayıcılara aktarım:** Google Firebase (Crashlytics dahil); yol tarifi için OpenRouteService; yer
+- **Hizmet sağlayıcılara aktarım:** Google Firebase (Crashlytics ve App Check dahil); yol tarifi için OpenRouteService; yer
   araması için Photon. Bunlar veriyi bizim adımıza, istenen işlevi sunmak için işliyor.
 - **Kullanıcının başlattığı aktarım:** "Google Maps'te aç" / "Toplu taşıma" düğmesi.
 - Arkadaşların konumu görmesi uygulamanın kendisi; Play bunu "paylaşma" saymaz.
@@ -87,6 +87,11 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 - 🧑 Formu doldururken Firebase'in "Google Play veri güvenliği" sayfasındaki Crashlytics
   satırıyla karşılaştır (bu ortamdan erişilemedi; yukarıdaki üç satır temkinli, fazladan
   beyan yönünde).
+- 🧑 App Check (D75) için de aynı sayfadaki App Check satırına bak. Bizim gördüğümüz:
+  App Check'in iOS SDK'ları ayrı bir gizlilik bildirimi getirmiyor. Play Integrity ve
+  DeviceCheck sonucu kişiyi tanımlamıyor, yalnız güvenlik ve kötüye kullanımı önleme için.
+  Firebase sayfası ek bir tür sayıyorsa (ör. cihaz kimlikleri), amaçlara "Dolandırıcılığı
+  önleme, güvenlik ve uygunluk" eklenmeli.
 - Finansal bilgiler, sağlık bilgileri, mesajlar, dosyalar, takvim.
 
 ## 4. Arka planda konum beyanı

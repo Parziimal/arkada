@@ -1,6 +1,6 @@
 # Gizlilik Politikası ve Aydınlatma Metni
 
-Sürüm 3 · Aralık 2026
+Sürüm 4 · Aralık 2026
 
 Bu metin, Arkada uygulamasının hangi kişisel verileri neden ve nasıl işlediğini 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR) kapsamında açıklar.
 
@@ -44,7 +44,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz; yalnızca çökmeleri bulup
 
 ## 5. Hizmet sağlayıcılar ve yurt dışına aktarım
 
-- **Google Firebase** (Google Ireland Ltd. / Google LLC): giriş, veritabanı ve çökme raporları (Crashlytics). Veriler Google'ın Türkiye dışındaki sunucularında saklanır ve işlenir.
+- **Google Firebase** (Google Ireland Ltd. / Google LLC): giriş, veritabanı, çökme raporları (Crashlytics) ve uygulama doğrulaması (App Check). Veriler Google'ın Türkiye dışındaki sunucularında saklanır ve işlenir.
 - **OpenFreeMap:** harita görüntüleri. Telefonun harita parçalarını indirirken bu hizmet IP adresini görür. Konumun gönderilmez; yalnızca bakılan harita bölgesi bellidir.
 - **OpenRouteService** (HeiGIT gGmbH, Almanya): yol tarifi istediğinde başlangıç ve varış noktası bu hizmete gönderilir. Yer aramasında yedek olarak aranan metin ve yaklaşık bölge de gönderilebilir.
 - **Photon** (komoot GmbH, Almanya): haritada yer aradığında aranan metin (ya da seçtiğin tür, ör. kafe) ve aramanın yapılacağı yaklaşık bölge bu hizmete gönderilir. Bölge, konumunun yaklaşık 1 km'ye yuvarlanmış hali ya da haritada başka bir yerde arıyorsan haritanın gösterdiği alandır. Tam konumun ve kimliğin gönderilmez; sonuçlar yakınlığa göre telefonunda sıralanır.
@@ -77,6 +77,7 @@ KVKK md. 11 ve GDPR kapsamında şu haklara sahipsin: verilerinin işlenip işle
 
 - Bütün bağlantılar şifrelidir (HTTPS/TLS).
 - Veritabanı erişim kuralları her kaydı yalnızca görmesi gereken kişilere açar ve sunucuda denetlenir.
+- Uygulama doğrulaması (Firebase App Check): sunucu, isteğin değiştirilmemiş Arkada uygulamasından geldiğini denetler. Bunun için telefon, Android'de Google Play Integrity'den, iPhone'da Apple DeviceCheck'ten bir doğrulama sonucu alır. Bu sonuç seni tanımlamaz ve yalnızca kötüye kullanımı önlemek için kullanılır.
 - E-posta ve telefon profilinde tutulmaz.
 
 ## 9. Yaş sınırı

@@ -86,7 +86,7 @@ Doğrulama:
 
 ## 2. Güvenlik altyapısı
 
-### 2.1 Firebase App Check: P0 · M · 🧑
+### 2.1 Firebase App Check: P0 · M · 🧑 (kod ✅ D75)
 **Sorun:** APK'nın içindeki Firebase yapılandırması gizli değildir, olamaz da. Biri bunu çıkarıp
 kendi programıyla Firestore'a istek atabilir. Kurallar veriyi korur, ama sahte istemci:
 - Spark kotasını tüketebilir (günde 50 bin okuma),
@@ -95,13 +95,15 @@ kendi programıyla Firestore'a istek atabilir. Kurallar veriyi korur, ama sahte 
 **Çözüm:** App Check, isteğin gerçekten mağazadan yüklenmiş ve değiştirilmemiş Arkada'dan
 geldiğini kanıtlar. Ücretsizdir.
 - Android: Play Integrity sağlayıcısı (günde 10 bin standart istek ücretsiz).
-- iOS: App Attest (iOS 14+), eski cihazlarda DeviceCheck.
-- Emulator/CI: "debug provider". Debug jetonu CI gizli değişkeninde tutulur, repoya girmez.
+- iOS: şimdilik DeviceCheck (D75). App Attest, Apple hesabında yetki (entitlement) açılınca.
+- Hata ayıklama derlemesi: "debug provider". Jeton konsola elle eklenir, repoya girmez.
+  CI'daki testler emulator modunda çalıştığı için App Check'e hiç girmez.
 
 **Adımlar:**
-1. `firebase_app_check` paketi; `main.dart` içinde `FirebaseAppCheck.instance.activate(...)`
-   (yalnız `BACKEND=firebase`).
-2. Konsolda App Check → uygulamaları kaydet (Android için SHA-256 imza parmak izi).
+1. ✅ `firebase_app_check` paketi; `Backend.initFirebase` içinde, `Firebase.initializeApp`'ten
+   hemen sonra (yalnız `BACKEND=firebase`). `APP_CHECK=auto|debug|off` (D75).
+2. 🧑 Konsolda App Check → uygulamaları kaydet (Android için SHA-256 imza parmak izi;
+   iOS için DeviceCheck anahtarı). README §5 adım 11.
 3. **Önce yalnız izle** (metrics): 1–2 hafta "doğrulanmamış istek" oranına bak.
 4. Sonra Firestore ve Auth için **Enforce** aç.
 
@@ -931,7 +933,7 @@ Firestore (tek bölge, yaklaşık):
 | Sprint | Süre | İçerik | Sonuç |
 |---|---|---|---|
 | **0** ✅ | bu gece | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
-| **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check + API anahtarı kısıtlama (§2.1–2.2) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · demo kodunu ayırma (§12.2) · ~~simge + açılış ekranı (§4.8)~~ ✅ · Crashlytics (§2.10) · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
+| **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
 | **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2) · koyu mod (§4.3) · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
@@ -967,7 +969,7 @@ CI dönünce sırada:
 **Sonraya kalanlar:**
 - Sesli navigasyon (§5.13): telefonda denenmesi gerekiyor.
 - Koyu tema (§4.3).
-- App Check (§2.1): Firebase konsolunda senin adımın gerekiyor.
+- App Check (§2.1): kod hazır (D75); Firebase konsolunda senin adımın gerekiyor.
 
 **Senin yapabileceklerin (paralel):**
 - Play Console hesabını aç: 25 $, kimlik doğrulaması birkaç gün sürüyor.
@@ -986,7 +988,7 @@ Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
    - Kuralları ve indeksleri yükle (`npx firebase deploy --only firestore`).
    - TTL politikaları aynı komutla açılır (`npx firebase deploy --only firestore`, §3.3, D44).
    - Şifre politikası, SMS bölge politikası (§2.3).
-   - App Check kaydı, API anahtarı kısıtlaması (§2.1–2.2).
+   - App Check kaydı (kod hazır, D75; README §5 adım 11), API anahtarı kısıtlaması (§2.1–2.2).
 2. **Gizlilik politikası metni** için son okuma ve bir avukata gösterme. Taslak hazır
    (`assets/legal/privacy_tr.md`, D42). `.env`'e `PRIVACY_CONTACT` yaz ve
    `npx firebase deploy --only hosting` ile yayınla (README §5).

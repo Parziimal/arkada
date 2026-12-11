@@ -39,6 +39,7 @@ class AppConfig {
     required this.firebaseAuthDomain,
     this.privacyContact = '',
     this.placeSearch = 'photon',
+    this.appCheck = 'auto',
   });
 
   factory AppConfig.fromEnvironment() => AppConfig(
@@ -69,6 +70,10 @@ class AppConfig {
         placeSearch: const String.fromEnvironment(
           'PLACE_SEARCH',
           defaultValue: 'photon',
+        ),
+        appCheck: const String.fromEnvironment(
+          'APP_CHECK',
+          defaultValue: 'auto',
         ),
       );
 
@@ -106,6 +111,12 @@ class AppConfig {
   /// `ors` | `demo` (çevrimdışı, uçtan uca testler için).
   final String placeSearch;
 
+  /// Firebase App Check (yalnız `BACKEND=firebase`, D75):
+  /// `auto` (varsayılan: Android'de Play Integrity, iOS'ta DeviceCheck; hata
+  /// ayıklama derlemesinde debug sağlayıcı) | `debug` (her derlemede debug
+  /// sağlayıcı: Play'den yüklenmemiş gerçek Firebase derlemesi için) | `off`.
+  final String appCheck;
+
   /// Aynı ayarlar, farklı arka uçla. Mağaza giriş noktası `BACKEND` ne olursa
   /// olsun gerçek Firebase'i zorlar (D61).
   AppConfig withBackend(BackendMode mode) => AppConfig(
@@ -124,6 +135,7 @@ class AppConfig {
         firebaseAuthDomain: firebaseAuthDomain,
         privacyContact: privacyContact,
         placeSearch: placeSearch,
+        appCheck: appCheck,
       );
 
   bool get hasOrsKey => orsApiKey.trim().isNotEmpty;

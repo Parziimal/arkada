@@ -11,6 +11,7 @@ import '../auth/auth_service.dart';
 import '../auth/firebase_auth_service.dart';
 import '../config/app_config.dart';
 import '../geo/geo.dart';
+import 'app_check_setup.dart';
 
 /// Demo modunda sahte arkadaşları yöneten dünya (`lib/demo/demo_world.dart`).
 /// Burada yalnız arayüzü var: üretim derlemesi demo koduna bağımlı olmasın
@@ -123,6 +124,8 @@ class Backend {
         iosBundleId: isIos ? config.firebaseIosBundleId : null,
       ),
     );
+    // App Check, Firestore ve Auth ilk isteği atmadan önce (D75).
+    await activateAppCheck(setting: config.appCheck, ios: isIos);
     return Backend(
       config: config,
       db: FirebaseFirestore.instance,

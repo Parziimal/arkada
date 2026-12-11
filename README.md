@@ -279,6 +279,24 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
     `UPLOAD_CRASHLYTICS_SYMBOLS=1 scripts/release/build_store.sh` (önce
     `cd firebase && npx firebase login`). Android eşleme dosyası (`mapping.txt`) sembollerle
     birlikte `build/store-symbols/<sürüm kodu>/` altında saklanır.
+11. **App Check (D75):** isteğin değiştirilmemiş Arkada'dan geldiğini kanıtlar; APK'dan çıkarılan
+    ayarlarla yazılmış sahte istemci kotayı tüketemez. Kod hazır, yalnız gerçek Firebase
+    derlemesinde çalışır. Konsolda:
+    - **App Check → Apps → Android:** Play Integrity'yi seç, uygulama imzası SHA-256'sını gir.
+      Play App Signing kullanıyorsan Play Console → Test ve yayınla → Uygulama bütünlüğü'ndeki
+      **uygulama imzalama anahtarı**nın SHA-256'sı gerekir. Aynı sayfadan Play Integrity API'yi
+      Firebase'in Cloud projesine bağla.
+    - **iOS:** DeviceCheck'i seç. Apple Developer → Keys'te DeviceCheck yetkili bir anahtar
+      oluşturup `.p8` dosyasını ve Key ID'yi buraya yükle. `.p8` gizlidir, repoya girmez.
+    - **Önce yalnız izle:** 1–2 hafta App Check → APIs'te Firestore ve Authentication için
+      "doğrulanmış istek" oranına bak. Oran yüksekse ikisinde de **Enforce**.
+    - **Play dışından kurulan gerçek Firebase derlemeleri** (kendi derlediğin APK) Play
+      Integrity'yi geçemez. Hata ayıklama derlemesi kendiliğinden debug sağlayıcı kullanır.
+      Sürüm derlemesi için `.env`'e `APP_CHECK=debug` yaz. İlk açılışta günlüğe yazılan jetonu
+      (Android'de `adb logcat | grep -i "debug secret"`) App Check → Apps → ⋮ → **Manage debug
+      tokens**'a ekle. Jeton gizlidir; repoya ya da sohbete yazma.
+    - Acil durumda istemci tarafında kapatmak için `APP_CHECK=off` ile derle. Asıl kapatma
+      konsolda Enforce'u geri almaktır; yeni sürüm gerekmez.
 
 > **Spark plan sınırları:** günde 50.000 okuma / 20.000 yazma. Pil dostu yükleme politikası
 > (hareket varken ~15 sn, dururken 10 dk; arka plandayken arkadaşlar dinlenmez) ile 10-20 kişilik bir test grubu rahatça sığar.
@@ -450,9 +468,12 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kimliği eklenmez.
   - **Israrlı takibe karşı** (D71): konumunu görebilen yeni biri eklenince haritada uyarı
     şeridi; kapatılsa da bir hafta sonra, sonra da 30 günde bir "Konumunu N kişi görebiliyor".
+  - **App Check** (D75): gerçek Firebase derlemesi isteklerini Play Integrity (Android) /
+    DeviceCheck (iOS) ile doğrular; konsolda zorunlu kılınınca sahte istemci kotayı tüketemez
+    (kurulum: §5 adım 11).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 388 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 399 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 59 kural testi, Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,

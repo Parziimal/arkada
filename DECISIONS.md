@@ -1805,3 +1805,57 @@ onay → silme → çıkış.
 - **Doğrulanamayanlar:** gerçek cihazdaki görünüm; temalı simge, açılış animasyonu ve
   bildirim. E2E (13 Aralık) uygulamayı yeni simgeyle kurup açacak. iOS görselleri CI'ın iOS
   işinde derlenecek.
+
+### D75 — Firebase App Check (kod tarafı)
+
+- **Bağlam:** GELISTIRME_PLANI §2.1 (P0). APK'daki Firebase ayarları gizli olamaz. Onlarla
+  yazılmış bir istemci kuralları aşamaz ama Spark kotasını tüketebilir, sahte hesap açabilir.
+  Hız sınırı (§2.4) da App Check'ten sonra anlamlı.
+- **Karar:**
+  - `firebase_app_check` eklendi. Yalnız gerçek Firebase'de (`Backend.initFirebase`),
+    `Firebase.initializeApp`'ten hemen sonra ve Firestore/Auth ilk isteği atmadan önce
+    başlatılıyor. Emulator ve mock modu App Check'e hiç girmiyor; CI'daki E2E etkilenmiyor.
+  - **Sağlayıcılar** (`lib/core/backend/app_check_setup.dart`, `APP_CHECK` ayarı):
+    - `auto` (varsayılan):
+      - mağaza derlemesinde Android'de Play Integrity, iOS'ta DeviceCheck;
+      - hata ayıklama derlemesinde debug sağlayıcı (Play'den gelmediği için Play Integrity
+        geçemez).
+    - `debug`: her derlemede debug sağlayıcı. Play dışından kurulan gerçek Firebase
+      derlemeleri için.
+    - `off`: başlatılmaz. Acil durum içindir; asıl geri alma konsolda Enforce'u kapatmak.
+    - Tanınmayan değer `auto` sayılır: yazım hatası korumasız bırakmaz.
+  - **iOS'ta App Attest değil DeviceCheck:** App Attest, Apple geliştirici hesabında bir
+    yetki (entitlement) ve Xcode ayarı ister; hesap henüz yok ve iOS derlemesi bu ortamda
+    doğrulanamıyor. DeviceCheck yetki istemez, konsola bir `.p8` anahtarı yeter. Hesap
+    açılınca `AppleAppAttestWithDeviceCheckFallbackProvider`'a geçilir.
+  - **Debug jetonu derlemeye gömülmüyor.** Debug sağlayıcı jetonu ilk açılışta günlüğe
+    yazar; geliştirici onu konsola elle ekler (README §5 adım 11). Plandaki "CI gizli
+    değişkeni" gerekmedi: CI gerçek Firebase'e bağlanmıyor.
+  - **Başlatma hatası uygulamayı durdurmuyor:** zorunluluk kapalıyken istekler jetonsuz da
+    geçer. Açıkken Firestore "izin yok" der; bu durum App Check ölçümlerinde görünür.
+  - **Gizlilik politikası sürüm 4:** hizmet sağlayıcılarda ve Güvenlik bölümünde App Check:
+    Play Integrity / DeviceCheck sonucu, kişiyi tanımlamaz, kötüye kullanımı önlemek için.
+    Yeni bir kişisel veri türü toplanmadığı için rıza sürümü (4) değişmedi. Hukuki dayanak
+    politikadaki "güvenlik ve kötüye kullanımı önleme: meşru menfaat" maddesi.
+  - **iOS gizlilik bildirimi değişmedi:** FirebaseAppCheck ve AppCheckCore podspec'leri
+    gizlilik bildirimi getirmiyor (GitHub'daki podspec'lerden bakıldı).
+  - **Play "Veri güvenliği":** 🧑 Firebase'in beyan sayfasındaki App Check satırıyla
+    karşılaştırılacak (docs/play/README.md). Bu ortamdan açılamadı.
+- **Konsol adımları 🧑** (README §5 adım 11, BLOCKERS §7):
+  - uygulamaları kaydet;
+  - Play Integrity API'yi bağla;
+  - DeviceCheck anahtarını yükle;
+  - 1–2 hafta yalnız izle, sonra Firestore ve Authentication için Enforce.
+- **Bilinen yan etki:** iOS eklentisi DeviceCheck sağlayıcısını açılışta kendiliğinden kuruyor,
+  emulator modunda da. Simülatörde DeviceCheck desteklenmediği için yer tutucu jeton gider;
+  emulator App Check'e bakmaz. iOS işi (13 Aralık) doğrulayacak.
+- **Testler** (`test/core/app_check_test.dart`, 11):
+  - sağlayıcı seçimi (auto/debug/off/tanınmayan, platform, derleme türü);
+  - Firebase'e giden sağlayıcı türleri; `off` iken hiç çağrı yok; hata yutulur;
+  - ayarın varsayılanı ve arka uç değişince korunması;
+  - başlatmanın yalnız `initFirebase`'te ve `initializeApp` ile `return Backend(` arasında
+    olduğu; paketin tek dosyada kaldığı.
+  - Bozma denemeleri yakalandı: debug derlemede Play Integrity seçilmesi, emulator moduna
+    App Check eklenmesi.
+- **Doğrulanamayanlar:** gerçek projede jeton alınması ve Enforce sonrası davranış; iOS
+  derlemesi (CI iOS işi).

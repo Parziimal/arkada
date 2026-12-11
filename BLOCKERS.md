@@ -110,9 +110,18 @@ geçici çözüm (varsa) yazıyor.
     `firestore.indexes.json`). Gizlilik politikası bu otomatik silmeleri yazıyor.
   - Gizlilik politikası ve hesap silme sayfasını yayınla: `.env`'e `PRIVACY_CONTACT` yaz,
     `npx firebase deploy --only hosting` (README §5, D42). Play Console'da bu iki adresi gir.
-  - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
-    çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.
-    Plan: GELISTIRME_PLANI.md §2.1.
+  - **App Check** (D75): kod hazır; gerçek Firebase derlemesinde Android'de Play Integrity,
+    iOS'ta DeviceCheck ile başlıyor. Konsol adımları 🧑 (README §5 adım 11):
+    - Uygulamaları kaydet; Android için Play uygulama imzalama anahtarının SHA-256'sı, iOS
+      için DeviceCheck anahtarı (`.p8`).
+    - 1–2 hafta yalnız izle, sonra Firestore ve Authentication için Enforce.
+    - Kaydedilene kadar istekler jetonsuz gider ve zorunluluk kapalı olduğu için geçer.
+    - **Dikkat:** Enforce açıldıktan sonra Play dışından kurulan gerçek Firebase derlemeleri
+      (sideload) ancak `APP_CHECK=debug` ve konsola eklenmiş debug jetonuyla çalışır.
+    - App Attest yerine DeviceCheck: App Attest, Apple hesabında yetki ister. Hesap açılınca
+      `AppleAppAttestWithDeviceCheckFallbackProvider`'a geçilir.
+    - Gerçek projede jeton alındığı bu ortamda denenemedi; ilk iç test derlemesinde App Check
+      → APIs ekranındaki "doğrulanmış istek" sayısına bak.
   - **Crashlytics** (D73): konsolda Crashlytics → Get started. Kod hazır; toplama varsayılan
     kapalı, rıza ve Ayarlar'a göre açılıyor.
     - İlk iç test derlemesinde bir test çökmesinin konsola düştüğüne bak. Bu ortamda gerçek
@@ -159,7 +168,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 388 birim/widget testi geçiyor,
+- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 399 birim/widget testi geçiyor,
   59 kural testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
@@ -178,6 +187,11 @@ geçici çözüm (varsa) yazıyor.
   - Crashlytics'li ilk çalıştırma (D73): emulator modunda Firebase başlarken Crashlytics de
     başlıyor; uygulamanın açıldığını E2E gösterecek (toplama kapalı, rapor gitmez). iOS'ta
     Crashlytics pod'uyla ilk derleme de iOS işinde.
+  - App Check (D75): iOS eklentisi DeviceCheck sağlayıcısını açılışta kendiliğinden kuruyor;
+    emulator modunda da. Simülatörde DeviceCheck desteklenmediği için Firestore günlüğe
+    "App Check token" uyarısı yazıp yer tutucu jetonla devam etmeli; emulator App Check'e
+    bakmaz. iOS işi bunu doğrulayacak. Android'de eklenti `activate` çağrılmadan hiçbir şey
+    kurmuyor.
   - Yeni simge ve açılış ekranı (D74): E2E uygulamayı yeni simgeyle kurup açacak; iOS
     simge ve açılış görselleri iOS işinde derlenecek. Temalı simge ve bildirim simgesinin
     gerçek görünümüne telefonda bakmak 🧑.

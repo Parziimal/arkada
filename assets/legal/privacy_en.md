@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 3 · December 2026
+Version 4 · December 2026
 
 This policy explains which personal data the Arkada app processes, why and how, under the Turkish Personal Data Protection Law No. 6698 (KVKK) and the EU General Data Protection Regulation (GDPR).
 
@@ -44,7 +44,7 @@ We use no advertising, analytics or tracking tools; we use Firebase Crashlytics 
 
 ## 5. Service providers and international transfers
 
-- **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in, database and crash reports (Crashlytics). Data is stored and processed on Google servers outside Turkey.
+- **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in, database, crash reports (Crashlytics) and app verification (App Check). Data is stored and processed on Google servers outside Turkey.
 - **OpenFreeMap:** map images. When your phone downloads map tiles, this service sees your IP address. Your location is not sent; only the map area being viewed is known.
 - **OpenRouteService** (HeiGIT gGmbH, Germany): when you ask for directions, the start and end points are sent to this service. As a fallback for place search, the search text and an approximate area may also be sent.
 - **Photon** (komoot GmbH, Germany): when you search for a place on the map, the search text (or the kind you picked, e.g. cafés) and the approximate area to search are sent to this service. The area is your location rounded to about 1 km, or the map area you're looking at if you search somewhere else. Your exact location and identity are not sent; results are sorted by distance on your phone.
@@ -77,6 +77,7 @@ Under KVKK art. 11 and the GDPR you can: learn whether your data is processed, r
 
 - All connections are encrypted (HTTPS/TLS).
 - Database access rules open each record only to the people who need it and are enforced on the server.
+- App verification (Firebase App Check): the server checks that requests come from the unmodified Arkada app. For this your phone gets an attestation result from Google Play Integrity on Android or Apple DeviceCheck on iPhone. The result doesn't identify you and is used only to prevent abuse.
 - Your email and phone are not stored in your profile.
 
 ## 9. Age limit
