@@ -473,8 +473,12 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     (kurulum: §5 adım 11).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
+  - **Olay müdahale planı** (`docs/OLAY_MUDAHALE.md`, D76): anahtar sızıntısı, kötüye
+    kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
+    `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
+    yalnız plan gösterir).
 - `flutter analyze` temiz, 399 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 59 kural testi, Android APK
+  etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 63 Firebase testi (59 kural + 4 yönetici silme betiği), Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
@@ -536,7 +540,9 @@ lib/
   state/       Riverpod provider'ları, ayarlar, konum takipçisi
   l10n/        app_en.arb, app_tr.arb (+ gen/)
 assets/seed/seed_data.json   tek kaynak seed (uygulama + emulator scriptleri)
-firebase/      firestore.rules, indeksler, kural testleri, seed.mjs, simulate.mjs
+firebase/      firestore.rules, indeksler, kural testleri, seed.mjs, simulate.mjs,
+               delete-user.mjs (hesabı kapat / verisini sil; olay müdahalesi, D76)
+docs/OLAY_MUDAHALE.md  olay müdahale planı: hızlı frenler, senaryolar, KVKK 72 saat (D76)
 scripts/brand/make_icons.py  simge, açılış ve Play görsellerini üretir (D74):
                python3 scripts/brand/make_icons.py (Pillow + numpy; Roboto Flutter SDK'dan)
 ```

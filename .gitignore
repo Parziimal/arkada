@@ -51,6 +51,18 @@ app.*.map.json
 **/google-services.json
 **/GoogleService-Info.plist
 lib/firebase_options.dart
+# Anahtar dosyaları: imza anahtarı, Apple DeviceCheck/APNs (.p8), Firebase yönetici
+# hesabı (firebase/scripts/delete-user.mjs için; D76)
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+key.properties
+service-account*.json
+*adminsdk*.json
+# Auth kullanıcı listesi dışa aktarımı (kişisel veri; docs/OLAY_MUDAHALE.md §4)
+firebase/kullanicilar*.json
 
 # Firebase / Node
 node_modules/

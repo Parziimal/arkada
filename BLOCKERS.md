@@ -134,8 +134,16 @@ geçici çözüm (varsa) yazıyor.
 - Gizlilik politikası, rıza metni (D42) ve kullanım koşulları (D68) **taslak**: yayından önce bir
   avukata gösterilmeli.
   İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
-- Hesap silmede başkasının tarafında kalmış tek yönlü arkadaşlık belgesi (normalde oluşmaz)
-  silinemiyor. Tam temizlik için Cloud Function gerekir (Blaze planı) (D38).
+- Uygulamadaki "Hesabımı sil", başkasının tarafında kalmış tek yönlü arkadaşlık belgesini
+  (normalde oluşmaz) silemiyor (D38). Yönetici betiği bunu da temizliyor:
+  `firebase/scripts/delete-user.mjs` (D76). Kendiliğinden temizlik için yine Cloud Function
+  gerekir (Blaze).
+- **Olay müdahalesi** (D76, `docs/OLAY_MUDAHALE.md`): 🧑 §7'deki hazırlık listesi.
+  - `gcloud auth application-default login` yap.
+  - Var olmayan bir uid ile `delete-user.mjs --project <id>` kuru çalıştırmasını dene.
+  - Crashlytics hız uyarılarını aç.
+  - Belgenin bir kopyasını repodan bağımsız bir yerde tut.
+  - KVKK bölümü taslak; avukata gösterilecekler arasında.
 - Demo APK, GitHub gizli değişkenlerindeki **kalıcı anahtarla** imzalı (D48; README > "Kalıcı
   imza anahtarı"). Bundan sonraki sürümler telefondaki Arkada Demo'nun üstüne kurulur.
   - Kalıcı anahtardan önceki (CI önbellek anahtarıyla imzalı) bir APK yüklüysen bir kerelik
@@ -169,7 +177,7 @@ geçici çözüm (varsa) yazıyor.
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
 - **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 399 birim/widget testi geçiyor,
-  59 kural testi geçiyor, APK derleniyor.
+  63 Firebase testi geçiyor (59 kural + 4 yönetici silme betiği), APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
     - araç modunda yakınlık;

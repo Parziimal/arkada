@@ -256,7 +256,7 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   kalitesi, platform etkileşimi.
 - Firebase modunda uçtan uca "hesabı sil" testi (CI'ın Firebase emulator işine eklenebilir).
 
-### 2.12 Olay müdahale planı: P1 · S
+### 2.12 Olay müdahale planı: P1 · S ✅ (D76)
 `docs/OLAY_MUDAHALE.md`: kim, ne zaman, ne yapar. Gerekenler:
 - Anahtar sızarsa döndürme adımları (Firebase API anahtarı, ORS, imza anahtarı yükleme kodu).
 - Kötü niyetli kullanıcıyı kapatma (konsol → Authentication → Disable; verisini silme betiği).
@@ -892,7 +892,8 @@ Firestore (tek bölge, yaklaşık):
    - Spark'ta RTDB eşzamanlı bağlantı sınırı 100: Blaze ile birlikte düşünülmeli.
 2. **Cloud Functions** (☁️):
    - Bildirimler (§5.1).
-   - Hesap silme temizliği (D38'deki tek yönlü arkadaşlık belgesi dahil).
+   - Hesap silme temizliği (D38'deki tek yönlü arkadaşlık belgesi; şimdilik elle:
+     `firebase/scripts/delete-user.mjs`, D76).
    - Davetlilerin arkadaş olması denetimi (D40'ta yapılamayan).
    - Rehber eşleştirme (§5.11), sayaçlar.
 3. **Bölge:** kullanıcılar Türkiye'de → `europe-west1` (Belçika) ya da `europe-west3` (Frankfurt)

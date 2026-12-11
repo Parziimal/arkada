@@ -9,6 +9,7 @@
     "simulate": "node scripts/simulate.mjs",
     "demo": "node scripts/seed.mjs && node scripts/simulate.mjs",
     "build:site": "node scripts/build-site.mjs",
+    "delete-user": "node scripts/delete-user.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-arkada --config ../firebase.json \"node --test test/*.test.mjs\""
   },
   "devDependencies": {

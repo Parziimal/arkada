@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 # 1) Hiç commit edilmemesi gereken dosyalar.
-bad_names='(^|/)(\.env(\.[a-z]+)?|key\.properties|google-services\.json|GoogleService-Info\.plist|service-account[^/]*\.json|[^/]*\.(jks|keystore|p12|pem|p8|mobileprovision))$'
+bad_names='(^|/)(\.env(\.[a-z]+)?|key\.properties|google-services\.json|GoogleService-Info\.plist|service-account[^/]*\.json|[^/]*adminsdk[^/]*\.json|[^/]*\.(jks|keystore|p12|pem|p8|mobileprovision))$'
 
 # 2) Dosya içinde anahtar biçimleri.
 patterns=(

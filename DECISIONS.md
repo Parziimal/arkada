@@ -1859,3 +1859,62 @@ onay → silme → çıkış.
     App Check eklenmesi.
 - **Doğrulanamayanlar:** gerçek projede jeton alınması ve Enforce sonrası davranış; iOS
   derlemesi (CI iOS işi).
+
+### D76 — Olay müdahale planı ve yönetici silme betiği
+
+- **Bağlam:** GELISTIRME_PLANI §2.12. Bir sızıntıda, kötüye kullanımda ya da hatalı kuralda
+  ne yapılacağı yazılı değildi. Kötüye kullanan bir hesabı kapatıp verisini silmenin tek
+  yolu da konsolda belge belge uğraşmaktı.
+- **Karar:**
+  - **`docs/OLAY_MUDAHALE.md`:**
+    - ilk 15 dakika ve hızlı frenler: hesap kapatma, `minBuild`, Play yayınını durdurma,
+      App Check Enforce, ORS anahtarı, son çare kilit;
+    - senaryolar: gizli bilgi sızması (her anahtar için döndürme yolu), kötüye kullanım
+      ve resmî talepler, hatalı kural geri alma, kota saldırısı, bozuk sürüm, dış hizmet
+      kesintisi, hesap ele geçirilmesi, KVKK başvurusu (30 gün);
+    - kullanıcılara ulaşma;
+    - olay sonrası değerlendirme;
+    - KVKK ihlal bildirimi: md. 12/5, Kurul'un 2019/10 sayılı kararı, en geç 72 saat;
+      kişilere bildirim şablonu TR/EN;
+    - hazırlık listesi ve olay kaydı şablonu.
+    - Hukuki kısımlar taslak, avukata gösterilecek.
+  - **Yönetici silme betiği** `firebase/scripts/delete-user.mjs` (çekirdeği
+    `scripts/user-data.mjs`):
+    - Uygulamadaki "Hesabımı sil"in (D38) yönetici karşılığı.
+    - Kişi `--uid`, `--email` ya da `--phone` ile bulunur.
+    - **Varsayılan yalnız plan:** ne silineceğini sayar, hiçbir şeyi değiştirmez. Uygulamak
+      için `--yes`.
+    - `--disable-only`: hesabı kapatır, oturumları iptal eder; veri kalır.
+    - Silmede önce hesap kapatılır (kişi arada yazamasın), sonra veri silinir, sonra Auth
+      hesabı.
+    - `--keep-auth`: hesap kapalı kalır; Firebase'de yasak listesi olmadığı için aynı
+      e-posta/telefonla yeniden kayıt engellenir. Kötüye kullananlar için önerilen yol.
+    - Silme sonrası yeniden plan çıkarıp hiçbir şey kalmadığını doğrular.
+    - Varsayılan hedef emulator. Gerçek proje yalnız `--project <id>` ile ve emulator
+      değişkenleri ayarlıyken reddedilir: yanlış yere silme olmasın.
+    - Yönetici SDK'sı kuralları aştığı için uygulamanın silemediği tek yönlü arkadaşlık
+      kalıntılarını da temizler (BLOCKERS §7, D38). Bunun için bütün profilleri gezer;
+      Spark ölçeğinde (≈30 etkin kullanıcı) sorun değil.
+    - **Bilerek saklananlar:** başkalarının bu kişi hakkındaki şikâyetleri ve engel kayıtları
+      (kötüye kullanım kaydı, olası hukuki talepler; politikadaki meşru menfaat maddesi).
+    - uid yalnız harf, rakam, `_` ve `-` içerebilir: belge yolu enjeksiyonu yok.
+  - **Gizli dosya koruması:** `.gitignore`'a imza ve Apple anahtarları (`*.jks`,
+    `*.keystore`, `*.p12`, `*.p8`, `*.pem`, `key.properties`), yönetici hesabı JSON'ları
+    (`service-account*.json`, `*adminsdk*.json`) ve Auth dışa aktarımı
+    (`firebase/kullanicilar*.json`) eklendi. Gizli bilgi taraması `*adminsdk*.json`'u da
+    yakalıyor. Yöntem olarak JSON anahtarı yerine `gcloud auth application-default login`
+    öneriliyor.
+- **Testler** (`firebase/test/user-data.test.mjs`, 4; Firestore emulator, ayrı projede ki
+  kural testleriyle paralel koşarken çakışmasın):
+  - Plan her şeyi buluyor ve hiçbir şeyi değiştirmiyor. Bulunanlar: arkadaşlık, tek yönlü
+    kalıntı, istekler, sahip olunan ve ayrılınacak buluşmalar, davet, arama kaydı, iki
+    yönde yanıtlar, rıza, engel, gönderilen şikâyet.
+  - Silmeden sonra kişinin izi kalmıyor, başkalarının verisi yerinde. Ayrılınan buluşmada
+    davetli, katılımcı, ilerleme ve varış kayıtları temizleniyor.
+  - Profili silinmiş kişinin kalıntıları da temizleniyor.
+  - Geçersiz uid reddediliyor.
+  - Bozma denemesi yakalandı: tek yönlü kalıntıların silinmemesi.
+  - Komut satırı emulator'de seed verisiyle denendi: plan, `--disable-only`, `--yes` ve
+    "kişiye ait belge kalmadı" doğrulaması.
+- **Doğrulanamayanlar:** gerçek projede yetkilendirme (ADC). 🧑 Hazırlık listesinde kuru
+  çalıştırma var.
