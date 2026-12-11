@@ -6,6 +6,7 @@ import '../../data/models/meetup.dart';
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
 import 'meetup_detail_screen.dart';
+import '../../theme/arkada_theme.dart';
 
 class MeetupsScreen extends ConsumerWidget {
   const MeetupsScreen({super.key});
@@ -69,6 +70,11 @@ class _StatusBadge extends StatelessWidget {
       ParticipantStatus.declined => (l.statusDeclined, const Color(0xFFE0E0E0)),
       ParticipantStatus.invited => (l.statusInvited, const Color(0xFFFFE5A0)),
     };
-    return Chip(label: Text(text), backgroundColor: color, side: BorderSide.none);
+    // Pastel etiket: iki temada da koyu yazı (D77).
+    return Chip(
+      label: Text(text, style: const TextStyle(color: AppColors.ink)),
+      backgroundColor: color,
+      side: BorderSide.none,
+    );
   }
 }

@@ -299,7 +299,9 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
         ref.read(backendProvider).seed?.center ??
         const GeoPoint(41.0082, 28.9784);
 
-    return Scaffold(
+    // Harita hep açık renkli: üstündeki denetimler de açık temada (D77).
+    return MapChromeTheme(
+      child: Scaffold(
       // Harita klavye yüzünden yeniden boyutlanmasın (bkz. HomeMapScreen).
       resizeToAvoidBottomInset: false,
       body: Stack(
@@ -412,6 +414,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

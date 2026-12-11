@@ -13,60 +13,9 @@ import 'l10n/gen/app_localizations.dart';
 import 'state/crash_reporting.dart';
 import 'state/providers.dart';
 import 'state/settings_controller.dart';
+import 'theme/arkada_theme.dart';
 
-class AppColors {
-  static const pink = Color(0xFFFF8FAB);
-  static const lavender = Color(0xFFCDB4DB);
-  static const mint = Color(0xFFB9FBC0);
-  static const cream = Color(0xFFFBF6EF);
-  static const ink = Color(0xFF4A3F55);
-}
-
-ThemeData buildTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.pink,
-    brightness: Brightness.light,
-    surface: const Color(0xFFFFFBF7),
-  );
-  return ThemeData(
-    colorScheme: scheme,
-    useMaterial3: true,
-    scaffoldBackgroundColor: AppColors.cream,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.cream,
-      foregroundColor: AppColors.ink,
-      elevation: 0,
-      centerTitle: true,
-    ),
-    cardTheme: CardThemeData(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-    ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Colors.white,
-      showDragHandle: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-    ),
-    chipTheme: const ChipThemeData(shape: StadiumBorder()),
-  );
-}
+export 'theme/arkada_theme.dart';
 
 class ArkadaApp extends ConsumerWidget {
   const ArkadaApp({super.key});
@@ -74,10 +23,13 @@ class ArkadaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(settingsProvider.select((s) => s.locale));
+    final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     return MaterialApp(
       title: 'Arkada',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
+      theme: arkadaLightTheme,
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

@@ -109,6 +109,9 @@ void main() {
 
     final tile = find.byKey(const Key('delete-account'));
     await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first);
+    // Tembel listede kurulmuş olması ekranda olduğu anlamına gelmez.
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);

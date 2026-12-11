@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/arkada_theme.dart' show parseThemeMode;
 import 'providers.dart';
 
 /// Harita görünümü: yürüyüş (3B, eğik kamera) ya da araç (2B kuş bakışı).
@@ -16,6 +18,7 @@ class AppSettings {
     required this.backgroundSharing,
     required this.onboardingDone,
     this.crashReports = true,
+    this.themeMode = ThemeMode.system,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -30,6 +33,9 @@ class AppSettings {
   /// rızadan sonra varsayılan açık, Ayarlar'dan kapatılır.
   final bool crashReports;
 
+  /// Görünüm: sistem (varsayılan) / açık / koyu (D77).
+  final ThemeMode themeMode;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -39,6 +45,7 @@ class AppSettings {
     bool? backgroundSharing,
     bool? onboardingDone,
     bool? crashReports,
+    ThemeMode? themeMode,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -47,6 +54,7 @@ class AppSettings {
         backgroundSharing: backgroundSharing ?? this.backgroundSharing,
         onboardingDone: onboardingDone ?? this.onboardingDone,
         crashReports: crashReports ?? this.crashReports,
+        themeMode: themeMode ?? this.themeMode,
       );
 }
 
@@ -57,6 +65,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kBackground = 'backgroundSharing';
   static const _kOnboarding = 'onboardingDone';
   static const _kCrashReports = 'crashReports';
+  static const _kThemeMode = 'themeMode';
 
   @override
   AppSettings build() {
@@ -74,6 +83,7 @@ class SettingsController extends Notifier<AppSettings> {
       backgroundSharing: prefs.getBool(_kBackground) ?? true,
       onboardingDone: prefs.getBool(_kOnboarding) ?? false,
       crashReports: prefs.getBool(_kCrashReports) ?? true,
+      themeMode: parseThemeMode(prefs.getString(_kThemeMode)),
     );
   }
 
@@ -100,6 +110,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setCrashReports(bool value) {
     ref.read(sharedPrefsProvider).setBool(_kCrashReports, value);
     state = state.copyWith(crashReports: value);
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    ref.read(sharedPrefsProvider).setString(_kThemeMode, mode.name);
+    state = state.copyWith(themeMode: mode);
   }
 
   void setOnboardingDone() {

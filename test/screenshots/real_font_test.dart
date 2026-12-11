@@ -16,6 +16,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:arkada_takip/app.dart' show buildTheme;
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/core/location/location_source.dart';
 import 'package:arkada_takip/core/location/upload_policy.dart';
@@ -331,11 +332,13 @@ void main() {
   setUp(rootBundle.clear);
 
   // Dikey ve yatay (D70: araç tutucusu, yatay klavye). Yatay görüntüler
-  // build/screenshots/<dil>/yatay/ altına.
-  for (final landscape in [false, true]) {
-    for (final lang in ['tr', 'en']) {
+  // build/screenshots/<dil>/yatay/ altına. Koyu tema (D77) dikey ve Türkçe:
+  // build/screenshots/tr/koyu/ altına.
+  for (final (landscape, dark) in [(false, false), (true, false), (false, true)]) {
+    for (final lang in dark ? ['tr'] : ['tr', 'en']) {
     for (final MapEntry(key: name, value: shot) in _shots.entries) {
-      testWidgets('gerçek yazı tipi: $name ($lang${landscape ? ', yatay' : ''})', (tester) async {
+      final variant = [if (landscape) 'yatay', if (dark) 'koyu tema'].join(', ');
+      testWidgets('gerçek yazı tipi: $name ($lang${variant.isEmpty ? '' : ', $variant'})', (tester) async {
         if (skipReason != null) return;
         tester.view.physicalSize = landscape ? const Size(2400, 1080) : const Size(1080, 2400);
         tester.view.devicePixelRatio = 2.625;
@@ -345,7 +348,8 @@ void main() {
         // gövdesi bitmeden geri alınmalı (Flutter bunu denetliyor).
         debugDisableShadows = false;
         try {
-          await _shoot(tester, lang, landscape ? 'yatay/$name' : name, shot);
+          final folder = landscape ? 'yatay/' : (dark ? 'koyu/' : '');
+          await _shoot(tester, lang, '$folder$name', shot, dark: dark);
         } finally {
           debugDisableShadows = true;
         }
@@ -355,7 +359,13 @@ void main() {
   }
 }
 
-Future<void> _shoot(WidgetTester tester, String lang, String name, _Shot shot) async {
+Future<void> _shoot(
+  WidgetTester tester,
+  String lang,
+  String name,
+  _Shot shot, {
+  bool dark = false,
+}) async {
         FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
         addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
         final previousMap = MapLibrePlatform.createInstance;
@@ -372,7 +382,7 @@ Future<void> _shoot(WidgetTester tester, String lang, String name, _Shot shot) a
           child: env.wrap(
             shot.build(),
             locale: lang,
-            theme: _withEmoji,
+            theme: (t) => _withEmoji(dark ? buildTheme(Brightness.dark) : t),
             overrides: _shotOverrides[name.split('/').last]?.call() ??
                 [locationSourceProvider.overrideWithValue(_QuietLocation())],
           ),

@@ -593,7 +593,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final seedCenter = ref.read(backendProvider).seed?.center ??
         const GeoPoint(41.0082, 28.9784);
 
-    return Scaffold(
+    // Harita hep açık renkli: üstündeki denetimler de açık temada (D77).
+    return MapChromeTheme(
+      child: Scaffold(
       // Klavye açılınca (ör. buluşma adı yazılırken) harita küçülmesin: yerel
       // harita görünümünü her klavye açılıp kapanışında yeniden boyutlamak hem
       // pahalı hem de bazı GPU sürücülerinde haritanın bir kısmını boş
@@ -776,6 +778,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

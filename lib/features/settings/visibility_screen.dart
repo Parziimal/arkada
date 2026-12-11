@@ -7,6 +7,7 @@ import '../../state/settings_controller.dart';
 import '../../state/viewer_watch.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
+import '../../theme/arkada_theme.dart';
 
 /// "Konumumu kimler görüyor": her arkadaş için paylaşımı tek tek aç/kapat.
 /// Yeni eklenenler "Yeni" etiketiyle ve eklenme tarihiyle görünür (D71).
@@ -44,7 +45,7 @@ class VisibilityScreen extends ConsumerWidget {
           ),
           if (ghost)
             Card(
-              color: const Color(0xFFEDE7F6),
+              color: ArkadaColors.of(context).lavenderTint,
               child: ListTile(
                 leading: const Text('👻', style: TextStyle(fontSize: 24)),
                 title: Text(l.whoSeesMeGhost),
@@ -72,9 +73,14 @@ class VisibilityScreen extends ConsumerWidget {
                           color: const Color(0xFFFFE0B2),
                           borderRadius: BorderRadius.circular(99),
                         ),
+                        // Pastel etiket: iki temada da koyu yazı (D77).
                         child: Text(
                           l.viewerNewBadge,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
                         ),
                       ),
                     ],

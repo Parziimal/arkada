@@ -378,7 +378,7 @@ kaynağı `docs/temalar/temalar.json`):
 
 ![Görünüm ayarları: açık ve koyu](docs/temalar/gorunum-ayarlari.png)
 
-### 4.2 Tema altyapısı (önce bu): P1 · M
+### 4.2 Tema altyapısı (önce bu): P1 · M · kısmen ✅ (D77: uygulama renkleri ve tema ayarı; harita teması kalan)
 Bütün tema işlerinin temeli. Tek seferde yapılır, sonra her tema yalnız bir renk tablosu ekler.
 
 1. **Renk belirteçleri** (önerilen değerlerin tamamı `docs/temalar/temalar.json` içinde):
@@ -402,7 +402,7 @@ Bütün tema işlerinin temeli. Tek seferde yapılır, sonra her tema yalnız bi
 6. **CI piksel kontrolü** iğne rengine bakıyor (`#FF8FAB`). Ya iğne rengi temalar arasında sabit
    kalır, ya da test temanın iğne rengini `E2E_PIN` satırıyla bildirir.
 
-### 4.3 Uygulama teması: açık / koyu / sistem: P1 · M
+### 4.3 Uygulama teması: açık / koyu / sistem: P1 · M ✅ (D77)
 **Koyu pastel paleti (öneri):**
 
 | Belirteç | Açık (bugün) | Koyu (öneri) |
@@ -524,8 +524,8 @@ Ayarlarda 6 renk noktası:
   - ✅ Android 13 "temalı simge" için tek renkli katman.
   - ✅ Demo sürümünde "DEMO" şeridi (yanlış uygulamayı açma karışıklığını önler).
   - ✅ Bildirim simgesi ve Play görselleri (512 simge, 1024×500 tanıtım görseli).
-- ✅ **Açılış ekranı** (P1, D74): krem zemin, ortada simge; Android 12+ sistem açılışı da
-  krem. Yalnız açık: koyu tema (§4) gelince koyu açılış eklenecek.
+- ✅ **Açılış ekranı** (P1, D74, D77): ortada simge; zemin gündüz krem, telefon gece
+  modundaysa koyu (Android 7–12+ ve iOS).
 
 ### 4.9 Karşılama (onboarding): P1 · M (13 Aralık sonrasına ertelendi, D64)
 3–4 sayfalık kaydırmalı tanıtım:
@@ -935,7 +935,7 @@ Firestore (tek bölge, yaklaşık):
 |---|---|---|---|
 | **0** ✅ | bu gece | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
-| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2) · koyu mod (§4.3) · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
+| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama tarafı ✅ D77, harita tarafı kalan) · ~~koyu mod (§4.3)~~ ✅ · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |

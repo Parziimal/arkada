@@ -449,6 +449,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   yükseklik/kat verisi, verisi yoksa 12 m ≈ 4 kat, D50; İstanbul, Ankara, İzmir, Bursa ve
   Antalya'da bilgisi olmayan binalar uydu verisinden hücre ortalamasıyla yükseltiliyor, D54)
 - TR / EN arayüz, uygulama içinden değiştirilebilir
+- **Görünüm** (D77): Ayarlar → Görünüm → Sistem / Açık / Koyu. Koyu tema gece moru zemin;
+  harita şimdilik açık renkli kalır, üstündeki denetimler de haritayla açık. Açılış ekranı
+  telefonun gece moduna uyar
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
 - Gizlilik ve güvenlik (gece denetimi, D37–D40):
   - E-posta ve telefon profilde tutulmuyor. Arkadaş bulma, listelenemeyen özetlerle çalışıyor;
@@ -477,8 +480,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 399 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 63 Firebase testi (59 kural + 4 yönetici silme betiği), Android APK
+- `flutter analyze` temiz, 452 Dart testi (84'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, açık ve koyu temada kontrast; 90'ı gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
+  görüntüsü), 63 Firebase testi (59 kural + 4 yönetici silme betiği), Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

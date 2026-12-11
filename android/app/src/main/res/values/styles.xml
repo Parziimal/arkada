@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Uygulama yalnız açık temalı; gece modunda da aynı krem açılış kullanılır,
-         siyah bir ara kare görünmez (D74). -->
+    <!-- Açık mod: krem açılış (D74). Gece modu values-night'ta (D77). -->
     <!-- Süreç başlarken pencereye uygulanan tema: Flutter ilk kareyi çizince kalkar. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>

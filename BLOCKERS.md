@@ -176,7 +176,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 399 birim/widget testi geçiyor,
+- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 452 birim/widget testi geçiyor,
   63 Firebase testi geçiyor (59 kural + 4 yönetici silme betiği), APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
@@ -200,6 +200,11 @@ geçici çözüm (varsa) yazıyor.
     "App Check token" uyarısı yazıp yer tutucu jetonla devam etmeli; emulator App Check'e
     bakmaz. iOS işi bunu doğrulayacak. Android'de eklenti `activate` çağrılmadan hiçbir şey
     kurmuyor.
+  - Koyu tema (D77): iOS açılış ekranı artık adlandırılmış renk kullanıyor
+    (`LaunchBackground`, gece moduna göre krem ya da koyu). Storyboard elle düzenlendi;
+    Xcode'suz derlenemediği için ilk doğrulama iOS işinde. Derleme hata verirse
+    storyboard'daki `name="LaunchBackground"` eski sabit krem renge döndürülür. Android
+    gece açılışı yerelde derlendi; CI emülatörü açık modda olduğu için E2E onu görmez.
   - Yeni simge ve açılış ekranı (D74): E2E uygulamayı yeni simgeyle kurup açacak; iOS
     simge ve açılış görselleri iOS işinde derlenecek. Temalı simge ve bildirim simgesinin
     gerçek görünümüne telefonda bakmak 🧑.

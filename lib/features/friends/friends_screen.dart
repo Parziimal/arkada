@@ -13,6 +13,7 @@ import '../safety/safety_actions.dart';
 import '../status/status_sheet.dart';
 import 'friend_sheet.dart';
 import 'invite_sheet.dart';
+import '../../theme/arkada_theme.dart';
 
 /// Arkadaşlar yakından uzağa; konumu görünmeyenler sonda, ada göre. Liste,
 /// ekran okuyucu kullananlar için haritanın yerini de tutar (D58).
@@ -200,7 +201,7 @@ class _IncomingTile extends ConsumerWidget {
     final l = context.l10n;
     final user = ref.watch(userProfileProvider(request.from)).value;
     return Card(
-      color: const Color(0xFFFFF0F4),
+      color: ArkadaColors.of(context).roseTint,
       child: ListTile(
         leading: UserAvatar(user: user),
         title: Text(user?.displayName ?? request.fromName),

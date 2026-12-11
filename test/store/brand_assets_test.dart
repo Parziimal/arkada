@@ -93,19 +93,33 @@ void main() {
       expect(xml, contains('<item name="android:windowSplashScreenBackground">@color/arkada_cream</item>'));
     });
 
-    test('hiçbir tema siyah/beyaz ara kare göstermez (uygulama yalnız açık temalı)', () {
+    test('açılış ve ilk kare uygulamanın zemininde: gündüz krem, gece koyu (D77)', () {
       final styles = Directory(res)
           .listSync()
           .whereType<Directory>()
           .map((d) => File('${d.path}/styles.xml'))
           .where((f) => f.existsSync())
           .toList();
-      expect(styles, isNotEmpty);
+      expect(styles.map((f) => f.parent.path.split('/').last).toSet(),
+          {'values', 'values-v31', 'values-night', 'values-night-v31'});
       for (final f in styles) {
         final xml = f.readAsStringSync();
-        expect(xml, isNot(contains('Theme.Black')), reason: f.path);
+        final night = f.parent.path.contains('night');
+        // Flutter'ın varsayılanı: düz beyaz/siyah sistem zemini.
         expect(xml, isNot(contains('?android:colorBackground')), reason: f.path);
+        expect(xml, contains('@color/${night ? 'arkada_night' : 'arkada_cream'}</item>'),
+            reason: f.path);
+        expect(xml, isNot(contains(night ? 'arkada_cream' : 'arkada_night')), reason: f.path);
+        if (!night) expect(xml, isNot(contains('Theme.Black')), reason: f.path);
+        if (f.parent.path.endsWith('v31')) {
+          expect(xml, contains('windowSplashScreenBackground'), reason: f.path);
+        }
       }
+      final nightSplash = File('$res/drawable-night/launch_background.xml').readAsStringSync();
+      expect(nightSplash, contains('@color/arkada_night'));
+      expect(nightSplash, contains('@drawable/splash_logo'));
+      final colors = File('$res/values/colors.xml').readAsStringSync();
+      expect(colors, contains('<color name="arkada_night">#17141F</color>'));
     });
   });
 
@@ -123,15 +137,28 @@ void main() {
       }
     });
 
-    test('açılış ekranı krem zeminli, ortada simge', () {
+    test('açılış ekranı: ortada simge; zemin gündüz krem, gece koyu (D77)', () {
       const dir = 'ios/Runner/Assets.xcassets/LaunchImage.imageset';
       expectPng('$dir/LaunchImage.png', 96);
       expectPng('$dir/LaunchImage@2x.png', 192);
       expectPng('$dir/LaunchImage@3x.png', 288);
       final board = File('ios/Runner/Base.lproj/LaunchScreen.storyboard').readAsStringSync();
-      expect(board, contains('<color key="backgroundColor" red="0.98431372549019602" '
-          'green="0.96470588235294119" blue="0.93725490196078431"'));
+      expect(board, contains('<color key="backgroundColor" name="LaunchBackground"/>'));
+      expect(board, contains('<namedColor name="LaunchBackground">'));
+      expect(board, contains('<capability name="Named colors"'));
       expect(board, contains('image="LaunchImage"'));
+      final colorset = jsonDecode(File(
+        'ios/Runner/Assets.xcassets/LaunchBackground.colorset/Contents.json',
+      ).readAsStringSync()) as Map;
+      String hex(Map c) {
+        final rgb = (c['color'] as Map)['components'] as Map;
+        return [rgb['red'], rgb['green'], rgb['blue']].join();
+      }
+      final colors = (colorset['colors'] as List).cast<Map>();
+      final light = colors.singleWhere((c) => c['appearances'] == null);
+      final dark = colors.singleWhere((c) => '${c['appearances']}'.contains('dark'));
+      expect(hex(light), '0xFB0xF60xEF');
+      expect(hex(dark), '0x170x140x1F');
     });
   });
 

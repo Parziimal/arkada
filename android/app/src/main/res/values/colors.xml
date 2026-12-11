@@ -3,6 +3,8 @@
     <!-- Uygulamanın krem zemini (lib/app.dart AppColors.cream). Açılış ekranı
          ve Flutter ilk kareyi çizene kadarki pencere bu renktedir (D74). -->
     <color name="arkada_cream">#FBF6EF</color>
+    <!-- Koyu temanın zemini (D77): gece modunda açılış ve ilk kare. -->
+    <color name="arkada_night">#17141F</color>
     <!-- Bildirim simgesinin vurgu rengi (AppColors.pink). -->
     <color name="arkada_pink">#FF8FAB</color>
 </resources>

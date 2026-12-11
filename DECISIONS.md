@@ -1918,3 +1918,63 @@ onay → silme → çıkış.
     "kişiye ait belge kalmadı" doğrulaması.
 - **Doğrulanamayanlar:** gerçek projede yetkilendirme (ADC). 🧑 Hazırlık listesinde kuru
   çalıştırma var.
+
+### D77 — Koyu tema: Sistem / Açık / Koyu
+
+- **Bağlam:** GELISTIRME_PLANI §4.2–4.3 (aşama 2 "Görünüm"). Uygulama yalnız açık temalıydı.
+  Gece modundaki telefonlarda parlak krem ekranlar göz alıyordu. Kodda 69 yerde sabit renk
+  vardı.
+- **Karar:**
+  - **Ayarlar → Görünüm:** Sistem (varsayılan) / Açık / Koyu (`themeMode` tercihi).
+    `MaterialApp` iki temayı da alır; "Sistem" telefonun gece modunu izler.
+  - **Koyu palet** plandaki tablodan:
+    - zemin `#17141F`, kart ve alt pencere `#221D2E`, girdi `#2A2438`;
+    - yazı `#EDE7F6`, ikincil yazı `#B9AFC8`;
+    - birincil pembe `#FF8FAB` (üstünde koyu mürdüm yazı), ikincil `#B79CED`, başarı
+      `#7EDC9B`, hata `#FF6B81`.
+  - **Tema kodu** `lib/theme/arkada_theme.dart`'ta (`app.dart` onu dışa aktarıyor; eski
+    `AppColors` içe aktarmaları çalışmaya devam ediyor).
+    - `ArkadaColors` tema uzantısı: Material şemasında karşılığı olmayan iki vurgu zemini.
+      `roseTint` gelen istek ve arkadaş kartındaki durum için, `lavenderTint` hayalet mod
+      kartı için.
+    - Plandaki diğer belirteçler (iğne, avatar halkası, harita perdesi) harita temalarıyla
+      (§4.5) eklenecek; şimdilik onları kullanan bir koyu yüzey yok.
+  - **Harita şimdilik hep açık renkli; üstündeki denetimler de** (`MapChromeTheme`).
+    - Arama çubuğu, mod seçici, alt düğmeler, şeritler ve yol tarifi panelleri koyu temada
+      da açık kalır.
+    - Koyu kartların açık harita üstünde durması hem okunurluğu hem harita ile bağı
+      bozardı. Koyu harita teması (§4.5) gelince sarmalayıcı haritanın koyuluğunu izleyecek.
+    - Haritadan açılan alt pencereler ve sayfalar uygulamanın temasındadır: çağıranın
+      bağlamı sarmalayıcının dışında. Test bunu denetliyor.
+  - **Sabit renkler:**
+    - Ekranlardaki vurgu zeminleri belirteçlere taşındı.
+    - Küçük pastel etiketler (buluşma "Katılıyor / Gelmiyor / Davetli", izleyici "Yeni")
+      iki temada da pastel kalır ve yazıları sabit koyu mürekkep olur: etiket gibi görünür,
+      kontrastı 4,5:1'in üstünde.
+    - QR kodu bilerek beyaz zeminde kalır, taranabilsin diye.
+    - Harita işaretleri (avatar resimleri) değişmedi.
+  - **Açılış ekranı gece moduna uyar.** Bu, D74'teki "koyu açılış yok" kararını değiştirir:
+    - **Android:** `values-night` ve `values-night-v31` koyu zemin; `drawable-night`
+      koyu zeminde simge.
+    - **iOS:** storyboard adlandırılmış renk kullanıyor (`LaunchBackground.colorset`,
+      açık krem / koyu `#17141F`).
+    - Görünüm "Açık" seçilmiş ama telefon gece modundaysa açılış yine koyu olur: sistem
+      ayarı uygulama başlamadan okunamaz. Kabul edildi.
+- **Testler:**
+  - Erişilebilirlik taraması her ekranı (28) koyu temada da açar: taşma ve metin kontrastı
+    (WCAG AA). Bozma denemeleri:
+    - koyu temada açık pembe vurgu → 4 ekranda yakalandı;
+    - harita sarmalayıcısı kaldırılınca → 5 harita ekranında yakalandı.
+  - `test/widgets/dark_mode_test.dart` (7):
+    - palet plandaki tabloyla aynı;
+    - kontrast oranları (yazı ve ikincil yazı her zeminde, dolu düğme, pastel etiketler);
+    - uygulama kabuğunda seçim → tema değişir ve kalıcı; "Sistem" telefonu izler;
+    - Ayarlar düğmesi;
+    - harita üstü açık, haritadan açılan sayfa koyu.
+  - Gerçek yazı tipiyle 18 koyu tema ekran görüntüsü (`build/screenshots/tr/koyu/`); gözle
+    bakıldı.
+  - Simge testi gece açılışını da denetliyor.
+  - "Hesabımı sil" testi, Ayarlar uzayınca ekran dışındaki satıra dokunuyordu: önce ekrana
+    getiriyor.
+- **Doğrulanamayanlar:** iOS storyboard'daki adlandırılmış renk (Xcode yok; CI iOS işi).
+  Android gece açılışının cihazdaki görünümü: debug APK derlendi, CI emülatörü açık modda.

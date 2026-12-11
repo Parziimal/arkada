@@ -1087,4 +1087,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get crashReportsDesc =>
       'If the app crashes, the error details and device information (model, system version) are sent to Google Firebase Crashlytics. Location, name, email and phone are not included.';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get appearanceDesc =>
+      'The map stays light for now; dark map themes come later.';
 }

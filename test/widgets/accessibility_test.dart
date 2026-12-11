@@ -2,9 +2,10 @@
 // alt sayfa telefon boyutunda (411×914 dp), normal ve %200 yazıyla açılır.
 // - Taşma ya da başka bir hata olmamalı.
 // - Dokunma hedefleri en az 48×48 dp, her düğmenin ekran okuyucu etiketi var.
-// - Normal yazıda metin kontrastı yeterli (WCAG AA).
+// - Normal yazıda metin kontrastı yeterli (WCAG AA); açık ve koyu temada (D77).
 // Test yazı tipi her harfi tam kare çizdiği için gerçek yazı tipinden geniştir:
 // burada sığan bir satır telefonda da sığar.
+import 'package:arkada_takip/app.dart' show buildTheme;
 import 'package:arkada_takip/core/auth/auth_service.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/core/location/location_source.dart';
@@ -154,9 +155,11 @@ void main() {
   // zamanında tamamlanmış bir Future'ı beklemek sonraki testte hiç bitmiyor.
   setUp(rootBundle.clear);
 
-  for (final scale in [1.0, 2.0]) {
+  // Koyu tema (D77) normal yazıyla: kontrast ve taşma; dokunma hedefleri temadan
+  // bağımsız.
+  for (final (scale, dark) in [(1.0, false), (2.0, false), (1.0, true)]) {
     for (final MapEntry(key: name, value: (signedIn, build)) in _screens.entries) {
-      testWidgets('erişilebilirlik: $name, yazı ×$scale', (tester) async {
+      testWidgets('erişilebilirlik: $name, yazı ×$scale${dark ? ', koyu tema' : ''}', (tester) async {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 2.625;
         tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -196,6 +199,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await tester.pumpWidget(env.wrap(
           build(),
+          theme: dark ? (_) => buildTheme(Brightness.dark) : null,
           overrides: [
             locationSourceProvider.overrideWithValue(empty ? _DeniedLocation() : _QuietLocation()),
             if (empty) onlineProvider.overrideWith((ref) => Stream.value(false)),

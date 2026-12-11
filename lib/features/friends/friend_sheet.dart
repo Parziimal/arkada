@@ -11,6 +11,7 @@ import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
 import '../safety/safety_actions.dart';
 import '../status/status_sheet.dart';
+import '../../theme/arkada_theme.dart';
 
 /// Haritada avatara dokununca açılan kart: "Yanına git".
 class FriendSheet extends ConsumerWidget {
@@ -46,7 +47,7 @@ class FriendSheet extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF0F4),
+                  color: ArkadaColors.of(context).roseTint,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: StatusLine(

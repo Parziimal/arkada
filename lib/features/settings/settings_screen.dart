@@ -11,6 +11,7 @@ import '../legal/privacy_policy_screen.dart';
 import '../safety/blocked_users_screen.dart';
 import '../sharing/permission_flow.dart';
 import 'account_actions.dart';
+import 'appearance_setting.dart';
 import 'language_toggle.dart';
 import 'photo_picker.dart';
 import 'visibility_screen.dart';
@@ -171,6 +172,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               trailing: const LanguageToggle(),
             ),
           ),
+          const SizedBox(height: 12),
+          const Card(child: AppearanceSetting()),
           const SizedBox(height: 12),
           Card(
             child: Column(

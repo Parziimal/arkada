@@ -1076,4 +1076,20 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get crashReportsDesc =>
       'Uygulama çökerse hata ayrıntısı ve cihaz bilgisi (model, sistem sürümü) Google Firebase Crashlytics\'e gönderilir. Konum, ad, e-posta ve telefon eklenmez.';
+
+  @override
+  String get appearance => 'Görünüm';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get appearanceDesc =>
+      'Harita şimdilik açık renkli kalır; koyu harita temaları sonra gelecek.';
 }

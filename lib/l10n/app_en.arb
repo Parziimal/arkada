@@ -616,5 +616,10 @@
   },
   "consentCrash": "If the app crashes, the error details and device model are sent to Google Firebase Crashlytics so we can fix it. Your location, name, email and phone are not included. You can turn this off in Settings.",
   "crashReports": "Crash reports",
-  "crashReportsDesc": "If the app crashes, the error details and device information (model, system version) are sent to Google Firebase Crashlytics. Location, name, email and phone are not included."
+  "crashReportsDesc": "If the app crashes, the error details and device information (model, system version) are sent to Google Firebase Crashlytics. Location, name, email and phone are not included.",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "appearanceDesc": "The map stays light for now; dark map themes come later."
 }
