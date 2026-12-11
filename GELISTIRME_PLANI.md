@@ -27,6 +27,7 @@ dosyasında.
 12. [Kod ve mimari bakımı](#12-kod-ve-mimari-bakımı)
 13. [Önerilen sıra (sprintler)](#13-önerilen-sıra-sprintler)
 14. [Senin yapman gerekenler](#14-senin-yapman-gerekenler)
+15. [Gözden kaçanlar (11 Aralık taraması)](#15-gözden-kaçanlar-11-aralık-taraması)
 
 ---
 
@@ -994,3 +995,20 @@ Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
    ücretsiz `<proje-id>.web.app` adresi yeter (Firebase Hosting, D42).
 5. (İleride) Blaze planı + **bütçe uyarısı**: bildirimler ve büyüme için.
 6. (İleride) Apple Developer hesabı (99 $/yıl): iPhone yayını.
+
+## 15. Gözden kaçanlar (11 Aralık taraması)
+
+"Mobil uygulamada başka nelere dikkat etmeliyiz?" sorusu üzerine plan baştan tarandı. Planda
+olmayan ya da önceliği düşük kalmış maddeler:
+
+| # | Konu | Neden önemli | Öncelik · Boyut |
+|---|---|---|---|
+| 1 | **Kullanım koşulları** | Uygulamada kullanıcı içeriği var (durum metni, buluşma başlığı, fotoğraf). Play'in kullanıcı içeriği politikası, yasaklı içeriği tanımlayan koşullar ister. Şu an yalnız gizlilik politikası var. Taslak yazılır, rıza ekranına ve mağaza sayfasına bağlanır; 🧑 avukat okuması. | P0 · S |
+| 2 | **En düşük sürüm / zorunlu güncelleme** | §10.4'te P2 duruyordu. İlk yayından **önce** gerekli: kurallar değişince eski sürümler sessizce bozulur. Spark'ta basit çözüm: herkesin okuyabildiği `config/app {minBuild}` belgesi, altındaki sürümde "Güncelle" ekranı. | P1 · S |
+| 3 | **Yatay ekran** | Android ve iOS yatay dönmeye açık ama hiç denenmedi. Araç tutucusunda telefon çoğu zaman yatay. Ekran görüntüsü testine yatay boyut eklenir, taşmalar düzeltilir. | P1 · S |
+| 4 | **Israrlı takip (stalking) güvenliği** | Konum paylaşan uygulamaların en büyük riski: biri baskıyla ya da gizlice telefona paylaşım açtırır. Öneriler: yeni biri konumunu görmeye başlayınca bildirim, ayda bir "Konumunu şu N kişi görüyor" hatırlatması, hayalet moda tek dokunuş (var). | P1 · S–M |
+| 5 | **iOS gizlilik bildirimi** (`PrivacyInfo.xcprivacy`) | App Store 2024'ten beri istiyor (UserDefaults gibi "gerekçe isteyen" API'ler). Eklentilerin kendi dosyası var; uygulamanınki yok. | P1 (iOS yayınından önce) · S |
+| 6 | **Telefon saati** | Mesafe/ETA'nın `updatedAt`'i telefon saatinden. Saati yanlış telefonun bilgisi "eski" görünebilir ya da 10 dk eşiğini şaşırtır (D67). Varış zamanı zaten sunucu saati; bu da sunucu saatine çevrilir. | P2 · S |
+| 7 | **Gerçek telefonda saha testi** 🧑 | Uygulama hiç gerçek bir telefonda arabayla denenmedi. Samsung ve Xiaomi (pil tasarrufu arka planı öldürür), mümkünse iPhone. 30+ dk arka plan, pil ölçümü, 2–3 arkadaşla yarış modu. | P0 · M |
+| 8 | **VERBİS** 🧑 | Bireysel geliştirici büyük olasılıkla muaf, ama avukata sorulacaklar listesine eklenmeli. | P2 · S |
+
