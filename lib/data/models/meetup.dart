@@ -34,10 +34,14 @@ class MeetupProgress {
         arrived: d['arrived'] as bool? ?? false,
       );
 
+  /// Zaman sunucu saatiyle yazılır (kurallar da bunu ister): telefon saati
+  /// yanlışsa bilgi "eski" görünmesin, 10 dakikalık tazelik eşiği şaşmasın.
+  /// [updatedAt] yalnız yerelde, ne zaman yeniden yazılacağına karar vermek
+  /// için kullanılır ([worthPublishingAfter]).
   Map<String, dynamic> toMap() => {
         'distanceM': distanceM,
         'etaS': etaS,
-        'updatedAt': Timestamp.fromDate(updatedAt),
+        'updatedAt': FieldValue.serverTimestamp(),
         'arrived': arrived,
       };
 

@@ -352,6 +352,25 @@ service cloud.firestore {
             && resource.data.expiresAt > request.time);
     }
 
+    // Kendi mesafe/ETA kaydım (D10): yalnız bu dört alan, negatif olmayan
+    // sayılar ve sunucu saati. Telefon saati yanlışsa ya da biri eski bir
+    // kaydı "taze" göstermek isterse diğerlerinin ekranını şaşırtmasın.
+    // Değişmeyen ya da silinen kayda bakılmaz.
+    function ownProgressValid() {
+      let before = resource.data.get('progress', {});
+      let after = request.resource.data.get('progress', {});
+      return !(me() in after)
+        || (me() in before && after[me()] == before[me()])
+        || (after[me()] is map
+            && after[me()].keys().hasOnly(['distanceM', 'etaS', 'updatedAt', 'arrived'])
+            && after[me()].distanceM is number
+            && after[me()].distanceM >= 0
+            && after[me()].etaS is number
+            && after[me()].etaS >= 0
+            && after[me()].updatedAt == request.time
+            && after[me()].get('arrived', false) is bool);
+    }
+
     match /meetups/{id} {
       allow read: if signedIn() && me() in resource.data.invitees;
 
@@ -396,6 +415,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['active', 'title', 'expiresAt', 'progress', 'expireAt', 'arrivals'])
           && ownArrivalOnly()
+          && ownProgressValid()
           && optionalExpireAt(request.resource.data)
           && request.resource.data.active is bool
           && request.resource.data.title is string
@@ -409,6 +429,7 @@ service cloud.firestore {
         (me() in resource.data.invitees
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants', 'progress', 'arrivals'])
           && ownArrivalOnly()
+          && ownProgressValid()
           && request.resource.data.participants.diff(resource.data.participants).affectedKeys().hasOnly([me()])
           && request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()])
           && request.resource.data.participants[me()] in ['invited', 'accepted', 'declined'])

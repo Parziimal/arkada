@@ -1652,3 +1652,34 @@ onay → silme → çıkış.
 - **Sınır:** telefonu alan kişi şeridi kapatıp 7 gün içinde arkadaşlığı da silerse iz
   kalmaz. Sunucuda kayıt tutan bir "son eklenenler" geçmişi Spark'ta Cloud Functions
   olmadan güvenilir yazılamaz; ileride bakılabilir.
+
+### D72 — Yarış ilerlemesinde sunucu saati; iOS gizlilik bildirimi
+
+- **Bağlam:** GELISTIRME_PLANI §15.5 ve §15.6.
+- **Sunucu saati:**
+  - Buluşmadaki mesafe/ETA kaydının `updatedAt` alanı telefon saatinden yazılıyordu. Saati
+    yanlış bir telefonun bilgisi başkalarında "eski" görünebiliyor ya da 10 dakikalık
+    tazelik eşiğini (D67) şaşırtıyordu.
+  - Artık sunucu saatiyle yazılıyor; varış zamanı zaten öyleydi.
+  - Telefondaki `updatedAt` yalnız yerelde, ne zaman yeniden yazılacağına karar vermek için
+    kullanılıyor (D60).
+  - Kurallar artık kendi ilerleme kaydını denetliyor: yalnız `distanceM`, `etaS`,
+    `updatedAt`, `arrived`; negatif olmayan sayılar; `updatedAt == request.time`. Önceden
+    içerik hiç denetlenmiyordu (keyfi alan, büyük metin yazılabiliyordu).
+  - Değişmeyen ya da silinen kayda bakılmıyor.
+  - Mesafe ve ETA hâlâ kişinin kendi beyanı (BLOCKERS §5c).
+- **iOS gizlilik bildirimi:** `ios/Runner/PrivacyInfo.xcprivacy` eklendi ve Runner hedefinin
+  kaynaklarına bağlandı.
+  - İzleme yok.
+  - Toplanan türler Play "Veri güvenliği" beyanıyla aynı: kesin ve yaklaşık konum, ad,
+    e-posta, telefon, kullanıcı kimliği, fotoğraf, diğer kullanıcı içeriği. Hepsi hesaba
+    bağlı ve yalnız uygulama işlevi için.
+  - Gerekçe isteyen API: UserDefaults, CA92.1 (uygulamanın kendi ayarları). Eklentiler ve
+    Flutter kendi bildirimlerini getiriyor.
+  - Burada macOS olmadığı için iOS derlemesi yapılamadı. Dosyanın pakete girdiği ve
+    türlerin Play beyanıyla uyumu metinden test ediliyor; derleme CI'ın iOS işinde (`[ios]`)
+    doğrulanacak.
+- **Testler:**
+  - 1 kural testi (toplam 59): telefon saati, negatif mesafe, yanlış tür, fazladan alan.
+  - 1 model testi, 3 bildirim testi.
+  - Mutasyon denemeleri yakalandı: kuralda saat koşulu, projede kaynak satırı.

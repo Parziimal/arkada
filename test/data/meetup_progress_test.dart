@@ -1,4 +1,5 @@
 import 'package:arkada_takip/data/models/meetup.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// D60: buluşmaya giderken ilerleme yalnız anlamlı değişince yazılır.
@@ -32,5 +33,13 @@ void main() {
     final first = p(800, 600);
     expect(p(800, 600, s: 299).worthPublishingAfter(first), isFalse);
     expect(p(800, 600, s: 300).worthPublishingAfter(first), isTrue);
+  });
+
+  test('zaman sunucu saatiyle yazılır; henüz gelmediyse şimdi sayılır', () {
+    final m = p(800, 600).toMap();
+    expect(m.keys.toSet(), {'distanceM', 'etaS', 'updatedAt', 'arrived'});
+    expect(m['updatedAt'], isA<FieldValue>());
+    final read = MeetupProgress.fromMap({'distanceM': 800, 'etaS': 600, 'updatedAt': null});
+    expect(DateTime.now().difference(read.updatedAt).inSeconds, lessThan(5));
   });
 }

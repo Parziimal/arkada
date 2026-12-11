@@ -150,8 +150,8 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan:** `flutter analyze` temiz, 266 birim/widget testi geçiyor, 53 kural
-  testi geçiyor, APK derleniyor.
+- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 361 birim/widget testi geçiyor,
+  59 kural testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
     - araç modunda yakınlık;
@@ -160,6 +160,12 @@ geçici çözüm (varsa) yazıyor.
   - Boş durum şeritleri (D64) E2E'de ilk kez görünecek: Firebase modundaki yeni hesapların
     arkadaşı olmadığı için "Davet et" şeridi haritanın üstünde çıkar. Testin dokunduğu
     düğmeleri örtmemesi gerekiyor; widget testlerinde örtmüyor.
+  - D67–D72 de E2E'yi bekliyor:
+    - yarış modu;
+    - rıza ekranında üçüncü kutu (kullanım koşulları; `e2e.sh` güncellendi);
+    - yeni izleyici şeridinin görünüp kapanması (D71);
+    - ilerleme yazımının yeni kurallarla Firebase modunda geçmesi (D72).
+  - iOS işi (`[ios]`) gizlilik bildirimli ilk derlemeyi doğrulayacak (D72).
 - **Seçenekler (hesap sahibi seçer):**
   1. **Ay dönümünü beklemek:** kota faturalama döneminin başında yenilenir.
   2. **Küçük bir bütçe tanımlamak:** GitHub → Settings → Billing and licensing → Budgets.

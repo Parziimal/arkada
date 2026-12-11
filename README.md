@@ -442,8 +442,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     şeridi; kapatılsa da bir hafta sonra, sonra da 30 günde bir "Konumunu N kişi görebiliyor".
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 357 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 58 kural testi, Android APK
+- `flutter analyze` temiz, 361 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 59 kural testi, Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

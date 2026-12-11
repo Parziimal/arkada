@@ -470,11 +470,29 @@ describe('buluşmalar', () => {
   test('davetli sadece kendi durumunu ve ETA\'sını yazar', async () => {
     await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/m1'), { 'participants.banu': 'accepted' }));
     await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/m1'), {
-      'progress.banu': { distanceM: 100, etaS: 60, updatedAt: Timestamp.now(), arrived: false },
+      'progress.banu': { distanceM: 100, etaS: 60, updatedAt: serverTimestamp(), arrived: false },
     }));
     await assertFails(updateDoc(doc(db('banu'), 'meetups/m1'), { 'participants.ali': 'declined' }));
     await assertFails(updateDoc(doc(db('banu'), 'meetups/m1'), { active: false }));
     await assertFails(updateDoc(doc(db('cem'), 'meetups/m1'), { 'participants.cem': 'accepted' }));
+  });
+
+  test('ilerleme kaydı: yalnız dört alan, sayılar ve sunucu saati', async () => {
+    const write = (who, p) => updateDoc(doc(db(who), 'meetups/m1'), { [`progress.${who}`]: p });
+    const ok = { distanceM: 100, etaS: 60, updatedAt: serverTimestamp(), arrived: false };
+    // Telefon saati (eski ya da ileri) kabul edilmez.
+    await assertFails(write('banu', { ...ok, updatedAt: Timestamp.now() }));
+    await assertFails(write('banu', { ...ok, updatedAt: Timestamp.fromMillis(Date.now() + 3600e3) }));
+    await assertFails(write('banu', { ...ok, distanceM: -1 }));
+    await assertFails(write('banu', { ...ok, etaS: 'yakında' }));
+    await assertFails(write('banu', { ...ok, arrived: 'evet' }));
+    await assertFails(write('banu', { ...ok, extra: 'x'.repeat(1000) }));
+    await assertFails(write('banu', 'yakındayım'));
+    await assertSucceeds(write('banu', ok));
+    await assertSucceeds(write('ali', ok));
+    await assertFails(write('ali', { ...ok, updatedAt: Timestamp.now() }));
+    // Başka alana dokunurken kendi değişmeyen kaydı yeniden denetlenmez.
+    await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/m1'), { 'participants.banu': 'accepted' }));
   });
 
   test('sadece sahibi bitirir', async () => {
@@ -558,7 +576,7 @@ describe('buluşmaya varış ve yarış modu (D67)', () => {
     await assertFails(arrive('cem'));
     // İlerleme yazımı varışla birlikte de, ayrı da olur.
     await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/r1'), {
-      'progress.banu': { distanceM: 0, etaS: 0, updatedAt: Timestamp.now(), arrived: true },
+      'progress.banu': { distanceM: 0, etaS: 0, updatedAt: serverTimestamp(), arrived: true },
     }));
   });
 

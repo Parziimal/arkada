@@ -1007,8 +1007,8 @@ olmayan ya da önceliği düşük kalmış maddeler:
 | 2 | ✅ **En düşük sürüm / zorunlu güncelleme** (D69) | §10.4'te P2 duruyordu. İlk yayından **önce** gerekli: kurallar değişince eski sürümler sessizce bozulur. Spark'ta basit çözüm: herkesin okuyabildiği `config/app {minBuild}` belgesi, altındaki sürümde "Güncelle" ekranı. | P1 · S |
 | 3 | ✅ **Yatay ekran** (D70) | Android ve iOS yatay dönmeye açık ama hiç denenmedi. Araç tutucusunda telefon çoğu zaman yatay. Ekran görüntüsü testine yatay boyut eklenir, taşmalar düzeltilir. | P1 · S |
 | 4 | ✅ **Israrlı takip (stalking) güvenliği** (D71) | Konum paylaşan uygulamaların en büyük riski: biri baskıyla ya da gizlice telefona paylaşım açtırır. Öneriler: yeni biri konumunu görmeye başlayınca bildirim, ayda bir "Konumunu şu N kişi görüyor" hatırlatması, hayalet moda tek dokunuş (var). | P1 · S–M |
-| 5 | **iOS gizlilik bildirimi** (`PrivacyInfo.xcprivacy`) | App Store 2024'ten beri istiyor (UserDefaults gibi "gerekçe isteyen" API'ler). Eklentilerin kendi dosyası var; uygulamanınki yok. | P1 (iOS yayınından önce) · S |
-| 6 | **Telefon saati** | Mesafe/ETA'nın `updatedAt`'i telefon saatinden. Saati yanlış telefonun bilgisi "eski" görünebilir ya da 10 dk eşiğini şaşırtır (D67). Varış zamanı zaten sunucu saati; bu da sunucu saatine çevrilir. | P2 · S |
+| 5 | ✅ **iOS gizlilik bildirimi** (`PrivacyInfo.xcprivacy`, D72; derleme CI'da) | App Store 2024'ten beri istiyor (UserDefaults gibi "gerekçe isteyen" API'ler). Eklentilerin kendi dosyası var; uygulamanınki yok. | P1 (iOS yayınından önce) · S |
+| 6 | ✅ **Telefon saati** (D72) | Mesafe/ETA'nın `updatedAt`'i telefon saatinden. Saati yanlış telefonun bilgisi "eski" görünebilir ya da 10 dk eşiğini şaşırtır (D67). Varış zamanı zaten sunucu saati; bu da sunucu saatine çevrilir. | P2 · S |
 | 7 | **Gerçek telefonda saha testi** 🧑 | Uygulama hiç gerçek bir telefonda arabayla denenmedi. Samsung ve Xiaomi (pil tasarrufu arka planı öldürür), mümkünse iPhone. 30+ dk arka plan, pil ölçümü, 2–3 arkadaşla yarış modu. | P0 · M |
 | 8 | **VERBİS** 🧑 | Bireysel geliştirici büyük olasılıkla muaf, ama avukata sorulacaklar listesine eklenmeli. | P2 · S |
 
