@@ -269,7 +269,7 @@
   "blockedLabel": "Blocked",
   "signInIntro": "Enter your phone number or email. No password: we text you a code or email you a sign-in link.",
   "phoneOrEmail": "Phone number or email",
-  "phoneOrEmailHint": "0532 123 45 67 or name@example.com",
+  "phoneOrEmailHint": "0532 123 45 67 or me@example.com",
   "continueAction": "Continue",
   "newAccountNote": "No account yet? One is created when you first sign in.",
   "codeSentTo": "We sent a 6-digit code to {phone}.",
@@ -482,5 +482,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "inviteLoadFailed": "Couldn't create your invite link. Check your connection and try again."
 }

@@ -1350,3 +1350,49 @@ onay → silme → çıkış.
   - Anlık bildirim (FCM ya da Blaze'de Cloud Functions, §5.1).
   - Başka durumlara tepki ("☕ Ben de").
   - Uçtan uca testte yanıt akışı.
+
+### D66 — Gerçek yazı tipiyle ekran görüntüsü testleri ve buldukları
+
+- **Bağlam:** GELISTIRME_PLANI §13.1 6. sıra. Widget testleri Flutter'ın test yazı tipiyle
+  çiziliyor: her harf tam kare, emoji yok. Taşmayı yakalamak için iyi (gerçekten geniş), ama
+  ekranın gerçekte nasıl göründüğünü göstermiyor. CI 13 Aralık'a kadar kapalı olduğu için
+  emülatör görüntüsü de yok.
+- **Karar:** `test/screenshots/real_font_test.dart`:
+  - Flutter SDK'nın içindeki yazı tipleri yüklenir: Roboto (Android'in yazı tipi), Material
+    simgeleri, Noto Color Emoji. Makinede DejaVu varsa ok, onay işareti gibi simgeler için o
+    da yüklenir. Telefonda bunlar sistemin yedek yazı tiplerinden gelir.
+  - Yazı tipi bulunamazsa testler düşmez, atlanır; neden konsola yazılır.
+  - 12 ekran Türkçe ve İngilizce, telefon boyutunda çizilir:
+    - giriş, harita, arkadaşlar, arkadaş kartı, davet, durum, buluşmalar;
+    - buluşma ayrıntısı, yer arama, ayarlar, açık rıza, boş arkadaş listesi.
+  - Gölgeler gerçek çizilir (test ortamı yerine siyah çizgi çiziyor); klavye odak çerçevesi
+    ve "DEBUG" şeridi kapalı.
+  - Denetim: hata ya da taşma yok. Normal yazı boyutunda hiçbir metin "…" ile kesilmiyor
+    (gerçek harf genişlikleriyle). Bilerek kısaltılanlar gerekçeleriyle listede.
+  - Görüntüler `build/screenshots/<dil>/` altına PNG yazılır (repoya girmez). CI bunları
+    "ekran-goruntuleri" adıyla yükler. Görsel kontrol ve mağaza görselleri için taslak.
+  - Altın (golden) karşılaştırma yapılmadı: her arayüz değişikliğinde görüntüleri
+    güncellemek gerekir, farklı makinelerde piksel farkı çıkar. Asıl değer, görüntüleri
+    gözle incelemek ve otomatik "kesilen metin" denetimi.
+  - Harita bir platform görünümü olduğu için çizilmez; yerinde düz zemin var. Haritalı
+    görüntüler emülatör testinden gelir.
+- **Görüntüleri inceleyerek bulunan ve düzeltilen sorunlar:**
+  - **Davet bağlantısıyla soğuk açılışta davet yok sayılıyordu.** İşleyici profili bir kez
+    okuyordu; oturum henüz yüklenmediyse boş geliyor ve davet sessizce atılıyordu. Davet
+    sayfası da aynı durumda kullanıcıya ham hata gösteriyordu ("Bad state: profil yok").
+    - Artık ikisi de profil gelene kadar bekliyor (`waitForMyProfile`, en çok 10 sn).
+    - Hata durumunda ne yapılacağını söyleyen bir cümle gösteriliyor.
+    - İki widget testi eski kodla başarısız oluyor.
+  - **Erişilebilirlik taraması davet sayfasının yalnız hata durumunu ölçüyordu** (aynı
+    nedenle). Asıl sayfa ölçülünce seçilebilir bağlantı metninin 40 dp'lik bir uzun basma
+    hedefi olduğu çıktı. Düz metin yapıldı; kopyalama ve paylaşma zaten düğmelerle.
+    Tarama artık QR kodun göründüğünü de doğruluyor.
+  - **🧁 (Tatlı çipi) Android 7–8'de kutucuk görünürdü:** Emoji 11'de geldi, uygulama
+    Android 7.0'dan itibaren çalışıyor. 🍰 ile değiştirildi. Uygulamadaki bütün emojiler
+    tarandı; geri kalanların hepsi Unicode 9 ya da öncesi.
+  - **İngilizce giriş ipucu kesiliyordu** ("0532 123 45 67 or name@example.com"):
+    "me@example.com" yapıldı.
+  - **Arkadaş kartında "Geliyorum 👋"** durum ile "az önce güncellendi" satırının arasına
+    sıkışmıştı. "Yanına git"in hemen üstüne taşındı: önce haber ver, sonra git.
+- **Testler:** 24 ekran görüntüsü testi ve 2 davet testi (oturum yüklenirken açılan sayfa,
+  bağlantıyla soğuk açılış). Toplam 266 Dart testi.

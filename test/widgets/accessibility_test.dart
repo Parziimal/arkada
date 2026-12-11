@@ -199,6 +199,9 @@ void main() {
         }
         if (name.contains('ilk açılış')) expect(find.text('🌙'), findsOneWidget);
         if (name.contains('Müsaitim')) expect(find.byKey(const Key('reply-coming')), findsOneWidget);
+        // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
+        // ekranın, QR kodun ölçüldüğünden emin ol (D66).
+        if (name == 'davet bağlantısı') expect(find.byKey(const Key('invite-qr')), findsOneWidget);
         semantics.dispose();
         // İzin reddi bildirimi (SnackBar) zamanlayıcısı bitsin.
         if (empty) await tester.pump(const Duration(seconds: 10));

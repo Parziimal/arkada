@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneOrEmailHint.
   ///
   /// In en, this message translates to:
-  /// **'0532 123 45 67 or name@example.com'**
+  /// **'0532 123 45 67 or me@example.com'**
   String get phoneOrEmailHint;
 
   /// No description provided for @continueAction.
@@ -1729,6 +1729,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} and {count} more are coming'**
   String comingMany(String name, int count);
+
+  /// No description provided for @inviteLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create your invite link. Check your connection and try again.'**
+  String get inviteLoadFailed;
 }
 
 class _AppLocalizationsDelegate

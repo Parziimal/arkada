@@ -54,14 +54,6 @@ class FriendSheet extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ),
-              if (view.status!.preset == StatusPreset.available) ...[
-                const SizedBox(height: 8),
-                _ComingReply(
-                  owner: uid,
-                  status: view.status!,
-                  name: user?.displayName ?? '',
-                ),
-              ],
             ],
             const SizedBox(height: 4),
             if (loc == null)
@@ -75,6 +67,15 @@ class FriendSheet extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 20),
+            // "Geliyorum" yol tarifinin hemen üstünde: önce haber ver, sonra git.
+            if (view?.status?.preset == StatusPreset.available) ...[
+              _ComingReply(
+                owner: uid,
+                status: view!.status!,
+                name: user?.displayName ?? '',
+              ),
+              const SizedBox(height: 8),
+            ],
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(

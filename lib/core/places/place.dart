@@ -44,7 +44,7 @@ String placeEmoji(String? category) => switch (category) {
       'restaurant' || 'food_court' => '🍽️',
       'cafe' || 'coffee' => '☕',
       'bar' || 'pub' || 'biergarten' || 'nightclub' => '🍻',
-      'ice_cream' || 'confectionery' || 'pastry' || 'bakery' => '🧁',
+      'ice_cream' || 'confectionery' || 'pastry' || 'bakery' => '🍰',
       'park' || 'garden' || 'nature_reserve' || 'playground' => '🌳',
       'station' || 'subway_entrance' || 'halt' || 'tram_stop' => '🚇',
       'bus_stop' || 'bus_station' => '🚌',
@@ -80,7 +80,8 @@ enum PlaceCategory {
   cafe('☕', ['amenity.cafe'], 'cafe'),
   food('🍔', ['amenity.restaurant', 'amenity.fast_food', 'amenity.food_court'], 'restaurant'),
   dessert(
-    '🧁',
+    // 🧁 (Emoji 11) Android 9 öncesinde kutucuk görünüyordu; 🍰 her sürümde var.
+    '🍰',
     ['amenity.ice_cream', 'shop.bakery', 'shop.pastry', 'shop.confectionery'],
     'dessert',
   ),

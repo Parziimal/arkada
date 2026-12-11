@@ -62,6 +62,7 @@ class TestEnv {
     Widget child, {
     String locale = 'en',
     List<Override> overrides = const [],
+    ThemeData Function(ThemeData)? theme,
   }) =>
       ProviderScope(
         overrides: [
@@ -72,7 +73,9 @@ class TestEnv {
         ],
         child: Consumer(
           builder: (context, ref, _) => MaterialApp(
-            theme: buildTheme(),
+            // Telefonda olmayan "DEBUG" şeridi ekran görüntülerine girmesin.
+            debugShowCheckedModeBanner: false,
+            theme: theme == null ? buildTheme() : theme(buildTheme()),
             locale: Locale(prefs.getString('locale') ?? locale),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [

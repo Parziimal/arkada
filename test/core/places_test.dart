@@ -259,7 +259,7 @@ void main() {
     expect(cafes.map((p) => p.name), ['Starbucks', 'Kahve Dünyası']);
     expect(cafes.every(PlaceCategory.cafe.matches), isTrue);
     const demo = DemoPlaceSearch();
-    expect((await demo.nearby(PlaceCategory.dessert, near: kadikoy)).single.emoji, '🧁');
+    expect((await demo.nearby(PlaceCategory.dessert, near: kadikoy)).single.emoji, '🍰');
     expect((await demo.nearby(PlaceCategory.bar, near: kadikoy)).single.emoji, '🍻');
     // Bölge verilince demo yerleri oraya dizilir.
     final area = GeoBounds.around(const GeoPoint(41.043, 29.005), 1000);

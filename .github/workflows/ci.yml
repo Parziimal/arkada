@@ -55,6 +55,15 @@ jobs:
           restore-keys: gradle-release-
       - run: flutter analyze
       - run: flutter test
+      # Gerçek yazı tipiyle ekran görüntüleri (D66): görsel kontrol ve mağaza
+      # görselleri için taslak. Test başarısız olsa da yüklenir.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-goruntuleri
+          path: build/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
 
       # İmza anahtarı her çalıştırmada AYNI olmalı; yoksa yeni APK eskisinin
       # üstüne kurulamaz ("Uygulama yüklenmedi"). Anahtar repoya girmez:

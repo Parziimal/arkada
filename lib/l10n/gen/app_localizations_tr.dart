@@ -955,4 +955,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String comingMany(String name, int count) {
     return '$name ve $count kişi daha geliyor';
   }
+
+  @override
+  String get inviteLoadFailed =>
+      'Davet bağlantısı oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene.';
 }

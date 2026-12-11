@@ -1,0 +1,298 @@
+// Gerçek yazı tipiyle ekran görüntüleri (GELISTIRME_PLANI §13.1 6. sıra, D66).
+//
+// Diğer widget testleri Flutter'ın test yazı tipini kullanır: her harf tam kare
+// çizilir, emoji çizilmez. Taşmayı yakalamak için iyi, ama ekranın gerçekte nasıl
+// göründüğünü göstermez. Burada Flutter SDK'nın içindeki Roboto (Android'in
+// yazı tipi) ve Noto Color Emoji yüklenir; ana ekranlar telefon boyutunda
+// (1080×2400 px, 411×914 dp) Türkçe ve İngilizce çizilir:
+// - Hata ya da taşma olmamalı.
+// - Normal yazı boyutunda hiçbir metin "…" ile kesilmemeli (gerçek harf
+//   genişlikleriyle). Bilerek kısaltılan satırlar aşağıda gerekçesiyle.
+// - Görüntüler `build/screenshots/<dil>/` altına PNG olarak yazılır: emülatör
+//   olmadan görsel kontrol ve mağaza görselleri için taslak.
+//
+// Harita bir platform görünümü olduğu için testte çizilmez; yerinde düz bir zemin
+// var. Haritalı görüntüler CI'daki emülatör testinden gelir.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:arkada_takip/core/geo/geo.dart';
+import 'package:arkada_takip/core/location/location_source.dart';
+import 'package:arkada_takip/core/location/upload_policy.dart';
+import 'package:arkada_takip/data/models/user_status.dart';
+import 'package:arkada_takip/data/repositories/status_repository.dart';
+import 'package:arkada_takip/features/auth/login_screen.dart';
+import 'package:arkada_takip/features/friends/friend_sheet.dart';
+import 'package:arkada_takip/features/friends/friends_screen.dart';
+import 'package:arkada_takip/features/friends/invite_sheet.dart';
+import 'package:arkada_takip/features/legal/consent_screen.dart';
+import 'package:arkada_takip/features/map/home_map_screen.dart';
+import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
+import 'package:arkada_takip/features/meetups/meetups_screen.dart';
+import 'package:arkada_takip/features/places/place_search_screen.dart';
+import 'package:arkada_takip/features/settings/settings_screen.dart';
+import 'package:arkada_takip/features/status/status_sheet.dart';
+import 'package:arkada_takip/state/providers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
+
+import '../widgets/helpers.dart';
+
+class _QuietLocation implements LocationSource {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.whileInUse;
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.whileInUse;
+  @override
+  Future<void> openSettings() async {}
+  @override
+  Future<void> openLocationSettings() async {}
+  @override
+  Future<LocationSample?> current() async => null;
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      const Stream.empty();
+}
+
+/// Haritanın yerinde pastel bir zemin.
+class _NoMap extends MapLibreMethodChannel {
+  @override
+  Widget buildView(
+    Map<String, dynamic> creationParams,
+    OnPlatformViewCreatedCallback onPlatformViewCreated,
+    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
+  ) =>
+      const ColoredBox(color: Color(0xFFF3EEE4));
+
+  @override
+  // ignore: must_call_super
+  void dispose() {}
+}
+
+/// Alt sayfayı uygulamadaki gibi: haritanın üstünde, köşeleri yuvarlak.
+class _AsSheet extends StatelessWidget {
+  const _AsSheet(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFFF3EEE4),
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            elevation: 1,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 22),
+              child: child,
+            ),
+          ),
+        ),
+      );
+}
+
+typedef _Shot = ({
+  bool signedIn,
+  Widget Function() build,
+  Future<void> Function(TestEnv env)? prepare,
+});
+
+Future<void> _availableWithReply(TestEnv env) async {
+  final statuses = StatusRepository(env.db);
+  await statuses.set('u_demo', emoji: '🙋', preset: StatusPreset.available, hours: 3);
+  final mine = UserStatus.fromMap('u_demo', (await env.db.doc('statuses/u_demo').get()).data()!);
+  await statuses.reply('u_demo', 'u_ayse', mine);
+}
+
+Future<void> _noFriends(TestEnv env) async {
+  for (final d in (await env.db.collection('users/u_demo/friends').get()).docs) {
+    await d.reference.delete();
+  }
+  await env.db.doc('friendRequests/u_deniz_u_demo').delete();
+}
+
+const _kadikoy = GeoPoint(40.9903, 29.0275);
+
+final _shots = <String, _Shot>{
+  '01_giris': (signedIn: false, build: () => const LoginScreen(), prepare: null),
+  '02_harita': (signedIn: true, build: () => const HomeMapScreen(), prepare: _availableWithReply),
+  '03_arkadaslar': (signedIn: true, build: () => const FriendsScreen(), prepare: null),
+  '04_arkadas_karti': (
+    signedIn: true,
+    build: () => const _AsSheet(FriendSheet(uid: 'u_mehmet')),
+    prepare: null,
+  ),
+  '05_davet': (signedIn: true, build: () => const _AsSheet(InviteSheet()), prepare: null),
+  '06_durum': (signedIn: true, build: () => const _AsSheet(StatusSheet()), prepare: null),
+  '07_bulusmalar': (signedIn: true, build: () => const MeetupsScreen(), prepare: null),
+  '08_bulusma': (
+    signedIn: true,
+    build: () => const MeetupDetailScreen(meetupId: 'm_kahve'),
+    prepare: null,
+  ),
+  '09_yer_arama': (
+    signedIn: true,
+    build: () => const PlaceSearchScreen(near: _kadikoy, mapCenter: _kadikoy),
+    prepare: null,
+  ),
+  '10_ayarlar': (signedIn: true, build: () => const SettingsScreen(), prepare: null),
+  '11_acik_riza': (signedIn: true, build: () => const ConsentScreen(), prepare: null),
+  '12_arkadaslar_bos': (signedIn: true, build: () => const FriendsScreen(), prepare: _noFriends),
+};
+
+/// Flutter SDK'nın kökü: `flutter test` FLUTTER_ROOT'u verir; yoksa test
+/// çalıştırıcısının yolundan (`bin/cache/artifacts/engine/PLATFORM/`).
+String _flutterRoot() {
+  final env = Platform.environment['FLUTTER_ROOT'];
+  if (env != null && env.isNotEmpty) return env;
+  var dir = File(Platform.resolvedExecutable).parent;
+  for (var i = 0; i < 5; i++) {
+    dir = dir.parent;
+  }
+  return dir.path;
+}
+
+/// Yazı tiplerini yükler; bulunamazsa nedenini döndürür (test atlanır).
+Future<String?> _loadFonts() async {
+  final root = _flutterRoot();
+  final material = '$root/bin/cache/artifacts/material_fonts';
+  final emoji = '$root/engine/src/flutter/txt/third_party/fonts/NotoColorEmoji.ttf';
+  final families = {
+    'Roboto': [
+      for (final w in ['Thin', 'Light', 'Regular', 'Medium', 'Bold', 'Black']) '$material/Roboto-$w.ttf',
+    ],
+    'MaterialIcons': ['$material/MaterialIcons-Regular.otf'],
+    'NotoColorEmoji': [emoji],
+  };
+  // Ok, onay işareti gibi simgeler: telefonda sistemin yedek yazı tipinden
+  // gelir. Makinede DejaVu varsa (Ubuntu'da var) yüklenir; yoksa bu simgeler
+  // kutucuk görünür ama test düşmez.
+  const dejavu = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
+  if (File(dejavu).existsSync()) {
+    await (FontLoader('DejaVuSans')
+          ..addFont(Future.value(ByteData.sublistView(File(dejavu).readAsBytesSync()))))
+        .load();
+  }
+  for (final MapEntry(key: family, value: paths) in families.entries) {
+    final missing = paths.where((p) => !File(p).existsSync()).toList();
+    if (missing.isNotEmpty) return '$family bulunamadı: ${missing.first}';
+    final loader = FontLoader(family);
+    for (final p in paths) {
+      loader.addFont(Future.value(ByteData.sublistView(File(p).readAsBytesSync())));
+    }
+    await loader.load();
+  }
+  return null;
+}
+
+/// Android'de emoji ve simgeler sistemin yedek yazı tiplerinden gelir; testte
+/// bunu yapan yok.
+const _fallback = ['NotoColorEmoji', 'DejaVuSans'];
+ThemeData _withEmoji(ThemeData t) => t.copyWith(
+      textTheme: t.textTheme.apply(fontFamilyFallback: _fallback),
+      primaryTextTheme: t.primaryTextTheme.apply(fontFamilyFallback: _fallback),
+    );
+
+/// Bilerek tek/iki satıra kısaltılan metinler (gerekçeleriyle). Burada olmayan
+/// bir metin kesilirse test başarısız olur.
+final _mayEllipsize = <String, String>{
+  // Yer adresleri Photon'dan gelir, uzunluğu bilinmez; listede iki satır.
+  'Bahariye': 'yer arama listesinde adres',
+};
+
+void main() {
+  String? skipReason;
+
+  setUpAll(() async {
+    skipReason = await _loadFonts();
+    if (skipReason != null) {
+      // CI'daki Flutter kurulumunda yazı tipi yoksa testler atlanır, düşmez.
+      debugPrint('Gerçek yazı tipi testleri atlandı: $skipReason');
+    }
+  });
+
+  setUp(rootBundle.clear);
+
+  for (final lang in ['tr', 'en']) {
+    for (final MapEntry(key: name, value: shot) in _shots.entries) {
+      testWidgets('gerçek yazı tipi: $name ($lang)', (tester) async {
+        if (skipReason != null) return;
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(tester.view.reset);
+        // Gölgeler gerçek çizilsin (test ortamı yerine düz siyah çizgi çiziyor)
+        // ve klavye odak çerçevesi çıkmasın: telefondaki gibi. Gölge ayarı test
+        // gövdesi bitmeden geri alınmalı (Flutter bunu denetliyor).
+        debugDisableShadows = false;
+        try {
+          await _shoot(tester, lang, name, shot);
+        } finally {
+          debugDisableShadows = true;
+        }
+      });
+    }
+  }
+}
+
+Future<void> _shoot(WidgetTester tester, String lang, String name, _Shot shot) async {
+        FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+        addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+        final previousMap = MapLibrePlatform.createInstance;
+        MapLibrePlatform.createInstance = _NoMap.new;
+        addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+
+        final env = await TestEnv.create(locale: lang);
+        await env.prefs.setBool('onboardingDone', true);
+        await shot.prepare?.call(env);
+        if (shot.signedIn) await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+        final boundary = GlobalKey();
+        await tester.pumpWidget(RepaintBoundary(
+          key: boundary,
+          child: env.wrap(
+            shot.build(),
+            locale: lang,
+            theme: _withEmoji,
+            overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+          ),
+        ));
+        final spinner = find.byType(CircularProgressIndicator);
+        for (var i = 0; i < 40; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+          await tester.pump(const Duration(milliseconds: 100));
+          if (i > 10 && spinner.evaluate().isEmpty) break;
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull, reason: 'taşma ya da hata');
+
+        final cut = [
+          for (final p in tester.allRenderObjects.whereType<RenderParagraph>())
+            if (p.didExceedMaxLines) p.text.toPlainText(),
+        ].where((t) => !_mayEllipsize.keys.any(t.contains)).toList();
+        expect(cut, isEmpty, reason: 'gerçek yazı tipiyle "…" ile kesilen metin');
+
+        await tester.runAsync(() async {
+          final render = boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await render.toImage(pixelRatio: tester.view.devicePixelRatio);
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          image.dispose();
+          final file = File('build/screenshots/$lang/$name.png')..parent.createSync(recursive: true);
+          file.writeAsBytesSync(png!.buffer.asUint8List());
+        });
+        // Bildirim ve animasyon zamanlayıcıları bitsin.
+        await tester.pump(const Duration(seconds: 10));
+}

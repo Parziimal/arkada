@@ -271,5 +271,6 @@
   "replyFailed": "Gönderilemedi: durum değişmiş ya da bitmiş olabilir.",
   "comingOne": "{name} geliyor",
   "comingTwo": "{a} ve {b} geliyor",
-  "comingMany": "{name} ve {count} kişi daha geliyor"
+  "comingMany": "{name} ve {count} kişi daha geliyor",
+  "inviteLoadFailed": "Davet bağlantısı oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene."
 }

@@ -4,6 +4,7 @@ import 'package:arkada_takip/data/models/invite.dart';
 import 'package:arkada_takip/data/repositories/invite_repository.dart';
 import 'package:arkada_takip/features/auth/sign_in_flow.dart';
 import 'package:arkada_takip/features/friends/friends_screen.dart';
+import 'package:arkada_takip/features/friends/invite_sheet.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
 import 'package:arkada_takip/state/providers.dart';
 import 'package:flutter/foundation.dart';
@@ -81,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('invite-qr')), findsOneWidget);
-    final linkText = tester.widget<SelectableText>(find.byKey(const Key('invite-link-text'))).data!;
+    final linkText = tester.widget<Text>(find.byKey(const Key('invite-link-text'))).data!;
     final code = InviteLink.codeFrom(Uri.parse(linkText));
     expect(linkText, startsWith('https://arkada-demo.web.app/i/'));
     expect(code, isNotNull);
@@ -103,7 +104,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    final renewed = tester.widget<SelectableText>(find.byKey(const Key('invite-link-text'))).data!;
+    final renewed = tester.widget<Text>(find.byKey(const Key('invite-link-text'))).data!;
     expect(renewed, isNot(linkText));
     expect((await env.db.doc('invites/$code').get()).exists, isFalse);
   });
@@ -171,6 +172,47 @@ void main() {
     env.links.open('https://arkada-demo.web.app/i/${mine.code}');
     await tester.pumpAndSettle();
     expect(find.textContaining('your own invite link'), findsOneWidget);
+  });
+
+  testWidgets('oturum yüklenirken açılan davet sayfası bekler, hata göstermez (D66)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final env = await TestEnv.create();
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    // İlk karede oturum bilgisi daha gelmemiş: profil boş görünür.
+    await tester.pumpWidget(env.wrap(const Scaffold(body: InviteSheet())));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('invite-error')), findsNothing);
+    expect(find.byKey(const Key('invite-qr')), findsOneWidget);
+  });
+
+  testWidgets('uygulama davet bağlantısıyla açılınca da sorulur (soğuk açılış, D66)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final previousMap = MapLibrePlatform.createInstance;
+    MapLibrePlatform.createInstance = _NoMap.new;
+    addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+    final env = await TestEnv.create();
+    final burak = await InviteRepository(env.db).mine('u_burak', 'Burak Aydın');
+    env.links.initialLink = Uri.parse('https://arkada-demo.web.app/i/${burak.code}');
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    await tester.pumpWidget(env.wrap(
+      Consumer(builder: (context, r, _) {
+        r.watch(incomingLinkHandlerProvider);
+        return const HomeMapScreen();
+      }),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Burak Aydın is inviting you'), findsOneWidget);
   });
 
   testWidgets('zaten arkadaş olunan kişinin bağlantısı istek göndermez', (tester) async {

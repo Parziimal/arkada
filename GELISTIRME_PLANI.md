@@ -949,7 +949,7 @@ CI çalıştırmasıyla emülatörde de denenecek.
 | 3 | ✅ **Davet bağlantısı ve QR** (§5.2, D63) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
 | 4 | ✅ **Boş durumlar** (§4.10, D64): "Henüz arkadaşın yok → Davet et", konum izni kapalı şeridi, çevrimdışı şeridi. Karşılama sayfaları (§4.9) E2E'yi değiştirdiği için CI sonrasına kaldı. | Test kullanıcılarının ilk dakikası | Tam |
 | 5 | ✅ **"Geliyorum 👋" hızlı yanıtı** (§5.17, D65): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
-| 6 | **Gerçek yazı tipiyle ekran görüntüsü testleri** | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
+| 6 | ✅ **Gerçek yazı tipiyle ekran görüntüsü testleri** (D66) | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
 | — | 13 Aralık: tek CI çalıştırması, hata düzeltme, yeni APK | | |
 
 **Sonraya kalanlar:**

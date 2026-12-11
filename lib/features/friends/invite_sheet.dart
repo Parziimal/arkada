@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../data/models/app_user.dart';
 import '../../data/models/invite.dart';
 import '../../data/repositories/friend_repository.dart';
 import '../../state/providers.dart';
@@ -29,8 +32,8 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   }
 
   Future<Invite> _load({bool fresh = false}) async {
-    final me = await ref.read(myProfileProvider.future);
-    if (me == null) throw StateError('profil yok');
+    final me = await waitForMyProfile(ref);
+    if (me == null) throw StateError('profil yüklenemedi');
     return ref.read(inviteRepoProvider).mine(me.uid, me.displayName, fresh: fresh);
   }
 
@@ -59,8 +62,10 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               const SizedBox(height: 16),
             ];
             if (snap.hasError) {
+              debugPrint('Davet bağlantısı oluşturulamadı: ${snap.error}');
               children.addAll([
-                Text(l.errorUnknown('${snap.error}')),
+                // Ham hata metni yerine ne yapılacağını söyleyen bir cümle (D66).
+                Text(key: const Key('invite-error'), l.inviteLoadFailed),
                 TextButton(
                   onPressed: () => setState(() {
                     _invite = _load();
@@ -85,7 +90,10 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                SelectableText(
+                // Düz metin: seçilebilir metin 40 dp'lik bir uzun basma hedefi
+                // oluyordu (en az 48 olmalı). Kopyalama ve paylaşma aşağıdaki
+                // düğmelerle (D66).
+                Text(
                   link,
                   key: const Key('invite-link-text'),
                   textAlign: TextAlign.center,
@@ -157,8 +165,8 @@ Future<void> handleIncomingInvite(BuildContext context, WidgetRef ref, String co
   final messenger = ScaffoldMessenger.maybeOf(context);
   void say(String text) => messenger?.showSnackBar(SnackBar(content: Text(text)));
 
-  final me = await ref.read(myProfileProvider.future);
-  if (me == null) return;
+  final me = await waitForMyProfile(ref);
+  if (me == null || !context.mounted) return;
   final invite = await ref.read(inviteRepoProvider).find(code);
   if (!context.mounted) return;
   if (invite == null) return say(l.inviteInvalid);
@@ -200,4 +208,23 @@ Future<void> handleIncomingInvite(BuildContext context, WidgetRef ref, String co
     // Ör. sahibi beni engellemiş: kurallar isteği reddeder (D43).
     say(l.inviteFailed);
   }
+}
+
+/// Profilim; oturum ya da profil henüz yüklenmediyse gelene kadar bekler.
+/// Uygulama bir davet bağlantısıyla soğuk açıldığında ilk değer boş olabiliyor;
+/// önceden davet sessizce yok sayılıyordu (D66). [timeout] dolarsa `null`.
+Future<AppUser?> waitForMyProfile(
+  WidgetRef ref, {
+  Duration timeout = const Duration(seconds: 10),
+}) {
+  final now = ref.read(myProfileProvider).value;
+  if (now != null) return Future.value(now);
+  final done = Completer<AppUser?>();
+  final sub = ref.listenManual(myProfileProvider, (_, next) {
+    final me = next.value;
+    if (me != null && !done.isCompleted) done.complete(me);
+  }, fireImmediately: true);
+  return done.future
+      .timeout(timeout, onTimeout: () => null)
+      .whenComplete(sub.close);
 }

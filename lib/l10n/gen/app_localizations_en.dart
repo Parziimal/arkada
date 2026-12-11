@@ -587,7 +587,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneOrEmail => 'Phone number or email';
 
   @override
-  String get phoneOrEmailHint => '0532 123 45 67 or name@example.com';
+  String get phoneOrEmailHint => '0532 123 45 67 or me@example.com';
 
   @override
   String get continueAction => 'Continue';
@@ -959,4 +959,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String comingMany(String name, int count) {
     return '$name and $count more are coming';
   }
+
+  @override
+  String get inviteLoadFailed =>
+      'Couldn\'t create your invite link. Check your connection and try again.';
 }

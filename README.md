@@ -293,11 +293,13 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 45 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 266 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
-                                    # demo dünyası, ekranlar, release güvenliği
+                                    # demo dünyası, ekranlar, erişilebilirlik, release güvenliği
+flutter test test/screenshots/      # gerçek yazı tipiyle 12 ekran × TR/EN; PNG'ler
+                                    # build/screenshots/<dil>/ altında (D66)
 cd firebase && npm install && npm run test:rules
-                                    # 20 Firestore güvenlik kuralı testi (emulator'ü kendisi açar)
+                                    # 53 Firestore güvenlik kuralı testi (emulator'ü kendisi açar)
 flutter test integration_test/app_test.dart -d <cihaz>
                                     # uçtan uca: gerçek cihaz/emülatörde tüm akışlar
 flutter test integration_test/permissions_test.dart -d <cihaz>
@@ -423,8 +425,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 240 Dart testi (48'i erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast), 53 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 266 Dart testi (48'i erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, kontrast; 24'ü gerçek yazı tipiyle ekran görüntüsü), 53 kural testi, Android APK
+  derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, durum, yer arama → yer kartı → yol tarifi, arka planda paylaşım, arka plandan
