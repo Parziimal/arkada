@@ -131,7 +131,7 @@ repoya koyma (`.gitignore` `*.jks` dosyalarını zaten dışarıda tutar).
 | Android derleme | Gradle 9.5, Android Gradle Plugin 9.3, Kotlin 2.4 (wrapper ile gelir) |
 | JDK | 25 (CI). 21 ile de derlenir; Firebase emulator'ın sonraki sürümü 25 isteyecek |
 | Node.js | 26 LTS (CI), 22+ çalışır (sadece Firebase emulator, seed ve kural testleri için) |
-| Xcode | 16+ (iOS derlemesi; CI `macos-15`) |
+| Xcode | 26.2+ (iOS derlemesi, Firebase iOS SDK 13 istiyor; CI `macos-26`) |
 
 Uygulama Android 7.0+ (API 24) ve iOS 15+ cihazlarda çalışır; hedef SDK 36.
 

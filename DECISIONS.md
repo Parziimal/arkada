@@ -2223,6 +2223,7 @@ onay → silme → çıkış.
     kalkması, `pip-install` girdisinin kalkması, hash uyuşmazlığında hata) bu iş akışlarını
     etkilemiyor.
   - Emülatör API 34 ve `macos-15` (Xcode 16) şimdilik aynı; Flutter 3.50 Xcode 15+ istiyor.
+    (D82: Firebase iOS SDK 13 Xcode 26.2+ istediği için iOS işi `macos-26`'ya geçti.)
     API 36 emülatörü maplibre adımıyla birlikte denenecek.
   - E2E: önceki CI'ın demo APK'sı başka uygulama kimliğindeyse (D79 öncesi) güncelleme testi
     atlanıyor. Eski kimlikli APK'lar da emülatörden kaldırılıyor.
@@ -2261,3 +2262,12 @@ onay → silme → çıkış.
   - `e2e.sh`: emülatör tamamen kaybolursa önce 30 sn bekleniyor, sonra aynı ayarlarla yeniden
     başlatılıyor ve testler sürüyor. Neden araştırılsın diye bellek durumu ve çekirdek kaydı
     (`emulator_lost.txt`) rapora ekleniyor.
+- **iOS (CI #39):** derleme, Swift paketleri çözülürken düştü. `firebase_crashlytics` 6.1,
+  Firebase iOS SDK 13.2'yi istiyor; bu sürüm Swift 6.2 araçlarıyla, yani Xcode 26.2+ ile
+  derleniyor. `macos-15` makinesinde Xcode 16 vardı.
+  - Karar: iOS işi `macos-26` makinesinde (Xcode 26; GitHub'da Şubat 2026'dan beri genel
+    kullanımda). Apple da 2026'dan beri App Store'a gönderilen uygulamalar için iOS 26 SDK'sını
+    istiyor; yani yayın için de zaten gerekiyor.
+  - Firebase'i eski sürüme düşürmek yerine bu seçildi. En düşük iOS sürümü değişmedi: iOS 15.
+  - Flutter 3.50 iOS'ta Swift Package Manager'ı kendiliğinden açıyor; CocoaPods yerine o
+    kullanılıyor.
