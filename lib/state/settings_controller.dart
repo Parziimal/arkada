@@ -15,6 +15,7 @@ class AppSettings {
     required this.mapMode,
     required this.backgroundSharing,
     required this.onboardingDone,
+    this.crashReports = true,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -25,6 +26,10 @@ class AppSettings {
   final bool backgroundSharing;
   final bool onboardingDone;
 
+  /// Çökme raporları gönderilsin mi (D73). Rıza verilmeden hiç gönderilmez;
+  /// rızadan sonra varsayılan açık, Ayarlar'dan kapatılır.
+  final bool crashReports;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -33,6 +38,7 @@ class AppSettings {
     MapMode? mapMode,
     bool? backgroundSharing,
     bool? onboardingDone,
+    bool? crashReports,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -40,6 +46,7 @@ class AppSettings {
         mapMode: mapMode ?? this.mapMode,
         backgroundSharing: backgroundSharing ?? this.backgroundSharing,
         onboardingDone: onboardingDone ?? this.onboardingDone,
+        crashReports: crashReports ?? this.crashReports,
       );
 }
 
@@ -49,6 +56,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kMapMode = 'mapMode';
   static const _kBackground = 'backgroundSharing';
   static const _kOnboarding = 'onboardingDone';
+  static const _kCrashReports = 'crashReports';
 
   @override
   AppSettings build() {
@@ -65,6 +73,7 @@ class SettingsController extends Notifier<AppSettings> {
       ),
       backgroundSharing: prefs.getBool(_kBackground) ?? true,
       onboardingDone: prefs.getBool(_kOnboarding) ?? false,
+      crashReports: prefs.getBool(_kCrashReports) ?? true,
     );
   }
 
@@ -86,6 +95,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setBackgroundSharing(bool value) {
     ref.read(sharedPrefsProvider).setBool(_kBackground, value);
     state = state.copyWith(backgroundSharing: value);
+  }
+
+  void setCrashReports(bool value) {
+    ref.read(sharedPrefsProvider).setBool(_kCrashReports, value);
+    state = state.copyWith(crashReports: value);
   }
 
   void setOnboardingDone() {

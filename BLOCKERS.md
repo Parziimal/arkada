@@ -113,6 +113,15 @@ geçici çözüm (varsa) yazıyor.
   - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
     çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.
     Plan: GELISTIRME_PLANI.md §2.1.
+  - **Crashlytics** (D73): konsolda Crashlytics → Get started. Kod hazır; toplama varsayılan
+    kapalı, rıza ve Ayarlar'a göre açılıyor.
+    - İlk iç test derlemesinde bir test çökmesinin konsola düştüğüne bak. Bu ortamda gerçek
+      proje ve cihaz yok.
+    - Dart yığınları için mağaza derlemesinde `UPLOAD_CRASHLYTICS_SYMBOLS=1` (README §5
+      adım 10).
+    - Play "Veri güvenliği" formunu Firebase'in Crashlytics beyan sayfasıyla karşılaştır.
+      Gizlilik politikasındaki "Google'da 90 gün" saklama süresini Firebase'in gizlilik
+      sayfasıyla doğrula. İkisi de bu ortamdan açılamadı.
 - Gizlilik politikası, rıza metni (D42) ve kullanım koşulları (D68) **taslak**: yayından önce bir
   avukata gösterilmeli.
   İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
@@ -150,7 +159,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 361 birim/widget testi geçiyor,
+- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 377 birim/widget testi geçiyor,
   59 kural testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
@@ -166,6 +175,9 @@ geçici çözüm (varsa) yazıyor.
     - yeni izleyici şeridinin görünüp kapanması (D71);
     - ilerleme yazımının yeni kurallarla Firebase modunda geçmesi (D72).
   - iOS işi (`[ios]`) gizlilik bildirimli ilk derlemeyi doğrulayacak (D72).
+  - Crashlytics'li ilk çalıştırma (D73): emulator modunda Firebase başlarken Crashlytics de
+    başlıyor; uygulamanın açıldığını E2E gösterecek (toplama kapalı, rapor gitmez). iOS'ta
+    Crashlytics pod'uyla ilk derleme de iOS işinde.
 - **Seçenekler (hesap sahibi seçer):**
   1. **Ay dönümünü beklemek:** kota faturalama döneminin başında yenilenir.
   2. **Küçük bir bütçe tanımlamak:** GitHub → Settings → Billing and licensing → Budgets.

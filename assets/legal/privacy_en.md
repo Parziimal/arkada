@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 2 · December 2026
+Version 3 · December 2026
 
 This policy explains which personal data the Arkada app processes, why and how, under the Turkish Personal Data Protection Law No. 6698 (KVKK) and the EU General Data Protection Regulation (GDPR).
 
@@ -21,15 +21,17 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Meetups:** title, meeting point, end time, invitees, their answers, the remaining distance and estimated arrival time, and when you arrived at the point. Your arrival time is recorded once when you come within 75 meters of the point of a meetup you accepted, and the people in the meetup can see it; it is not recorded in ghost mode. If you accept a meetup in **race mode**, your remaining distance and estimated arrival time are shared with the people in it while you're on the way, also with the app in the background if background sharing is on. Your location itself (coordinates) is never shared in a meetup.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
+- **Crash reports:** if the app crashes or hits an unexpected error, the error details (where in the code it happened), device model, operating system and app version, diagnostic information such as memory and disk state, and a random identifier specific to this installation of the app. Your location, name, email, phone and user ID are not included. You can turn this off in Settings → **Crash reports**.
 - **Settings on your device:** language, map view, background sharing preference and the list of friends you know can see your location (to warn you when someone new is added) stay on your phone. Whether ghost mode is on is also stored in your profile, so your friends know they can't see you.
 
-We use no advertising, analytics or tracking tools. We don't sell your data or share it for advertising.
+We use no advertising, analytics or tracking tools; we use Firebase Crashlytics only to find and fix crashes. We don't sell your data or share it for advertising.
 
 ## 3. Purposes and legal bases
 
 - Creating your account and identifying you: performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b)).
 - Sharing your location only with friends you choose, meetups and directions: **your explicit consent** (KVKK art. 5/1, GDPR art. 6(1)(a)).
 - Processing on servers outside Turkey: **your explicit consent** (KVKK art. 9).
+- Finding and fixing crashes (crash reports): **your explicit consent** (KVKK art. 5/1 and art. 9, GDPR art. 6(1)(a)). You can withdraw it at any time in Settings.
 - Security, abuse prevention, handling blocks and reports: legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f)).
 
 ## 4. Who can see what
@@ -42,7 +44,7 @@ We use no advertising, analytics or tracking tools. We don't sell your data or s
 
 ## 5. Service providers and international transfers
 
-- **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in and database. Data is stored and processed on Google servers outside Turkey.
+- **Google Firebase** (Google Ireland Ltd. / Google LLC): sign-in, database and crash reports (Crashlytics). Data is stored and processed on Google servers outside Turkey.
 - **OpenFreeMap:** map images. When your phone downloads map tiles, this service sees your IP address. Your location is not sent; only the map area being viewed is known.
 - **OpenRouteService** (HeiGIT gGmbH, Germany): when you ask for directions, the start and end points are sent to this service. As a fallback for place search, the search text and an approximate area may also be sent.
 - **Photon** (komoot GmbH, Germany): when you search for a place on the map, the search text (or the kind you picked, e.g. cafés) and the approximate area to search are sent to this service. The area is your location rounded to about 1 km, or the map area you're looking at if you search somewhere else. Your exact location and identity are not sent; results are sorted by distance on your phone.
@@ -58,6 +60,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 - **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
 - **Reports about you:** kept until the review of possible abuse is finished. Meetups are deleted automatically 1 day after they end, and unanswered friend requests after 30 days.
 - **Invite links:** valid for 48 hours, then deleted automatically. Deleted immediately when you create a new link or delete your account.
+- **Crash reports:** kept by Google for 90 days, then deleted. When you turn them off in Settings, reports waiting on your phone are deleted without being sent.
 - **Settings on your device:** removed when you uninstall the app.
 - App data is not included in your phone's cloud backup.
 
@@ -67,7 +70,7 @@ Under KVKK art. 11 and the GDPR you can: learn whether your data is processed, r
 
 - **Correction:** change your name, photo and emoji in Settings.
 - **Deletion:** Settings → **Delete my account** permanently deletes all your data and your account.
-- **Withdrawing consent:** turn on ghost mode or stop sharing per friend to stop location sharing at once. To withdraw consent entirely, delete your account.
+- **Withdrawing consent:** turn on ghost mode or stop sharing per friend to stop location sharing at once. You can turn off crash reports in Settings. To withdraw consent entirely, delete your account.
 - Other requests: {{contact}}. We answer within 30 days. You may also complain to the Turkish Personal Data Protection Authority or your local data protection authority.
 
 ## 8. Security

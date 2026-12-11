@@ -1076,4 +1076,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get consentCrash =>
+      'If the app crashes, the error details and device model are sent to Google Firebase Crashlytics so we can fix it. Your location, name, email and phone are not included. You can turn this off in Settings.';
+
+  @override
+  String get crashReports => 'Crash reports';
+
+  @override
+  String get crashReportsDesc =>
+      'If the app crashes, the error details and device information (model, system version) are sent to Google Firebase Crashlytics. Location, name, email and phone are not included.';
 }

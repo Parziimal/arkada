@@ -239,8 +239,8 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
 "yaklaşık konum" seçeneği (§5.9).
 
 ### 2.10 Günlük, izleme, alarm: P1 · S · 🧑
-- **Crashlytics** (ücretsiz). Kural: günlüğe **konum, e-posta, telefon yazılmaz**. Kullanıcı kimliği
-  olarak yalnız uid.
+- ✅ **Crashlytics** (D73; konsolda açmak 🧑). Rızaya bağlı, Ayarlar'dan kapatılır, varsayılan
+  kapalı. Günlüğe konum, e-posta, telefon yazılmaz; uid de yazılmaz (rapor hesaba bağlı değil).
 - Firebase konsolunda kullanım uyarıları. Blaze'de **bütçe uyarısı** (ör. 5 $ / 20 $ / 50 $).
 - Firestore "Usage" sekmesi: okuma/yazma sıçramaları kötüye kullanımın ilk belirtisidir.
 - Bir gün Blaze'e geçilirse: Cloud Audit Logs (yönetici işlemleri) ve Firestore PITR (7 günlük
@@ -1034,5 +1034,5 @@ planda zaten vardı.
 | Uygulama tamamen kapatılınca | Paylaşım duruyor (BLOCKERS §4) | iOS'ta "önemli konum değişikliği" ile yeniden uyanma: P2, saha testinden sonra |
 | Çevrimdışı çalışma | Firestore yazım kuyruğu ve çevrimdışı şeridi (D64) | — |
 | Anlık bildirim | Yok: göndermek için sunucu gerekiyor | §5.1 (Blaze ya da Cloudflare Worker) |
-| Crashlytics | **Yok** | §2.10: yayından önce. Gradle eklentisi, Veri güvenliği (kilitlenme günlükleri), gizlilik metni ve iOS bildirimine ekleme. CI geri gelince yapılır; konsolda açmak 🧑 |
+| Crashlytics | ✅ D73: rızaya bağlı, Ayarlar'dan kapatılır; gizlilik metni, Play notları, iOS bildirimi güncel | 🧑 Konsolda açmak; ilk iç test derlemesinde raporun düştüğünü görmek |
 | İzinler, KVKK | İzin, ihtiyaç anında ve açıklamayla isteniyor. Açık rıza (D42), politika, Play beyanları, iOS bildirimi (D72) | 🧑 Avukat okuması (BLOCKERS §7) |

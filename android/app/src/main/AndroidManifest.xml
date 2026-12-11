@@ -73,6 +73,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Çökme raporları varsayılan kapalı (D73): rıza ve Ayarlar'a göre
+             uygulama açar. Demo, emulator ve E2E derlemeleri hiç göndermez. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

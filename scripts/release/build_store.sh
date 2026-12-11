@@ -12,7 +12,11 @@
 #   APP_BUILD olarak da verilir: Firestore'daki config/app.minBuild'in altındaki
 #   sürümler "Güncelleme gerekiyor" ekranı gösterir (D69).
 # - Kod karıştırılır (--obfuscate). Çökme kayıtlarını çözmek için gereken
-#   semboller build/store-symbols/ altında: her sürümün sembollerini sakla.
+#   semboller build/store-symbols/<sürüm kodu>/ altında: Dart sembolleri ve
+#   Android (R8) eşleme dosyası mapping.txt. Her sürümünkini sakla.
+# - Çökme raporları (Crashlytics, D73): UPLOAD_CRASHLYTICS_SYMBOLS=1 verilirse
+#   Dart sembolleri Firebase'e yüklenir; Crashlytics'teki Dart yığınları
+#   okunur olur. Bunun için önce `cd firebase && npx firebase login`.
 #
 # Çıktı: build/app/outputs/bundle/release/app-release.aab
 set -euo pipefail
@@ -51,4 +55,18 @@ flutter build appbundle --release \
   --split-debug-info="build/store-symbols/$BUILD_NUMBER"
 
 ls -la build/app/outputs/bundle/release/app-release.aab
-echo "Semboller: build/store-symbols/$BUILD_NUMBER (sakla)."
+SYMBOLS="build/store-symbols/$BUILD_NUMBER"
+MAPPING=build/app/outputs/mapping/release/mapping.txt
+if [ -f "$MAPPING" ]; then
+  cp "$MAPPING" "$SYMBOLS/mapping.txt"
+else
+  echo "UYARI: $MAPPING yok; Android yığınları çözülemeyecek." >&2
+fi
+if [ "${UPLOAD_CRASHLYTICS_SYMBOLS:-}" = "1" ]; then
+  echo "Dart sembolleri Crashlytics'e yükleniyor..."
+  APP_ID="$(value FIREBASE_ANDROID_APP_ID)"
+  # Yalnız Dart sembol dosyaları (mapping.txt bunlardan değil).
+  (cd firebase && npx --no-install firebase crashlytics:symbols:upload \
+    --app="$APP_ID" "../$SYMBOLS"/*.symbols)
+fi
+echo "Semboller: $SYMBOLS (sakla)."

@@ -99,5 +99,8 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<!-- Çökme raporları varsayılan kapalı (D73): rıza ve Ayarlar'a göre uygulama açar. -->
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
 </dict>
 </plist>

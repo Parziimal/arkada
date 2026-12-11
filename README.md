@@ -272,6 +272,13 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    App Store adresi yayından sonra buraya yazılır. Geliştirme/demo/CI derlemeleri (sürüm
    kodu verilmemiş) hiç engellenmez. Kuralları uyumsuz değiştirmeden **önce** `minBuild`'i
    yükselt.
+10. **Çökme raporları (Crashlytics, D73):** konsolda **Crashlytics → Get started** ile aç (Spark'ta
+    ücretsiz). Uygulama yalnız mağaza derlemesinde, açık rızadan sonra ve Ayarlar → Çökme
+    raporları açıkken gönderir; demo, emulator, CI ve hata ayıklama derlemeleri hiç göndermez.
+    Dart yığınlarını okunur yapmak için mağaza derlemesinde
+    `UPLOAD_CRASHLYTICS_SYMBOLS=1 scripts/release/build_store.sh` (önce
+    `cd firebase && npx firebase login`). Android eşleme dosyası (`mapping.txt`) sembollerle
+    birlikte `build/store-symbols/<sürüm kodu>/` altında saklanır.
 
 > **Spark plan sınırları:** günde 50.000 okuma / 20.000 yazma. Pil dostu yükleme politikası
 > (hareket varken ~15 sn, dururken 10 dk; arka plandayken arkadaşlar dinlenmez) ile 10-20 kişilik bir test grubu rahatça sığar.
@@ -438,11 +445,14 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Rıza ekranında ayrı kutuyla kabul edilir; Ayarlar'dan ve web'den okunur.
   - **Engelle / şikâyet et** (arkadaş listesi, arkadaş kartı, gelen istek); Ayarlar →
     Engellenenler (D43).
+  - **Çökme raporları** (Firebase Crashlytics, D73): yalnız mağaza derlemesinde, açık rızadan
+    sonra ve Ayarlar'dan kapatılabilir; rapora konum, ad, e-posta, telefon ya da kullanıcı
+    kimliği eklenmez.
   - **Israrlı takibe karşı** (D71): konumunu görebilen yeni biri eklenince haritada uyarı
     şeridi; kapatılsa da bir hafta sonra, sonra da 30 günde bir "Konumunu N kişi görebiliyor".
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 361 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 377 Dart testi (56'sı erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, kontrast; 72'si gerçek yazı tipiyle dikey ve yatay ekran görüntüsü), 59 kural testi, Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,

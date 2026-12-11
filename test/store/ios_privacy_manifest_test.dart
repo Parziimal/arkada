@@ -39,7 +39,21 @@ void main() {
       'NSPrivacyCollectedDataTypeUserID',
       'NSPrivacyCollectedDataTypePhotosorVideos',
       'NSPrivacyCollectedDataTypeOtherUserContent',
+      // Çökme raporları (D73), Crashlytics'in kendi bildirimiyle aynı.
+      'NSPrivacyCollectedDataTypeCrashData',
+      'NSPrivacyCollectedDataTypeOtherDiagnosticData',
     });
+    // Çökme verisi kimliğe bağlı değil: kullanıcı kimliği yazılmıyor.
+    for (final t in ['CrashData', 'OtherDiagnosticData']) {
+      expect(
+        manifest,
+        matches(RegExp(
+          '<string>NSPrivacyCollectedDataType$t</string>\\s*'
+          '<key>NSPrivacyCollectedDataTypeLinked</key>\\s*<false/>',
+        )),
+        reason: t,
+      );
+    }
     expect(
       RegExp(r'<key>NSPrivacyCollectedDataTypeTracking</key>\s*<true/>').hasMatch(manifest),
       isFalse,

@@ -9,7 +9,8 @@ class ConsentRepository {
   /// herkes yeni metni bir kez daha görüp onaylar.
   /// 2: yer arama (Photon), Google Maps'e aktarım ve durum eklendi (D51-D53).
   /// 3: kullanım koşulları eklendi; kayıtta ayrıca kabul edildikleri (D68).
-  static const currentVersion = 3;
+  /// 4: çökme raporları (Firebase Crashlytics) eklendi (D73).
+  static const currentVersion = 4;
 
   final FirebaseFirestore _db;
 

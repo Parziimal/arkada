@@ -1683,3 +1683,64 @@ onay → silme → çıkış.
   - 1 kural testi (toplam 59): telefon saati, negatif mesafe, yanlış tür, fazladan alan.
   - 1 model testi, 3 bildirim testi.
   - Mutasyon denemeleri yakalandı: kuralda saat koşulu, projede kaynak satırı.
+
+### D73 — Çökme raporları: Firebase Crashlytics, rızaya bağlı
+
+- **Bağlam:** GELISTIRME_PLANI §2.10 ve §15.1. Canlıdaki çökmeleri görmenin bir yolu yoktu.
+  Crashlytics ücretsiz ve Spark'ta çalışıyor.
+- **Karar:**
+  - `firebase_crashlytics` eklendi. Yalnız gerçek Firebase modunda kullanılıyor: mock ve
+    emulator modunda, testlerde boş raporlayıcı (`NoopCrashReporter`) var. Crashlytics yalnız
+    `lib/core/monitoring/firebase_crash_reporter.dart` içinde.
+  - **Varsayılan kapalı.** AndroidManifest'te `firebase_crashlytics_collection_enabled=false`,
+    Info.plist'te `FirebaseCrashlyticsCollectionEnabled=false`. Hiçbir derleme kendiliğinden
+    göndermiyor; demo, emulator ve E2E çalıştırmaları hiç rapor göndermez.
+  - **Ne zaman açılır:** oturum açık, güncel rıza (sürüm 4) onaylanmış ve Ayarlar → **Çökme
+    raporları** açık (varsayılan açık).
+    - Rıza yoksa toplama durur. O sırada olan çökme cihazda bekler ve rıza gelince gönderilir.
+    - Kişi Ayarlar'dan kapatırsa toplama durur ve cihazda bekleyen raporlar gönderilmeden
+      silinir.
+    - Oturum ya da rıza yüklenirken karar verilmez. SDK son kararı kendisi sakladığı için
+      açılıştaki çökme de doğru yere gider.
+  - **Hata ayıklama derlemesi hiç göndermez:** geliştirici çökmeleri karışmasın.
+  - **Yakalanan hatalar:** Flutter çerçevesinin yakaladığı hatalar (`FlutterError.onError`)
+    ve yakalanmamış zaman uyumsuz hatalar (`PlatformDispatcher.onError`), ölümcül olarak.
+    Önceki davranış korunuyor: hata yine konsola ve günlüğe yazılıyor.
+  - **Kişisel veri yok:** kullanıcı kimliği (`setUserIdentifier`), özel anahtar ve günlük
+    satırı yazılmıyor. Bir test bunu ve Crashlytics'in tek dosyada kalmasını denetliyor.
+    Bu yüzden rapor hesaba bağlı değil: destek isteğinde kişinin raporunu bulmak zor, kabul
+    edildi.
+  - **Rıza metni sürüm 4.** Rıza ekranına çökme raporları maddesi eklendi; herkes yeni metni
+    bir kez daha onaylar. Gizlilik politikası sürüm 3: veri, amaç (açık rıza), hizmet
+    sağlayıcı, saklama (Google'da 90 gün) ve geri alma.
+  - **Bildirimler:**
+    - iOS gizlilik bildirimine kilitlenme ve tanılama verisi eklendi; kimliğe bağlı değil,
+      uygulama işlevi için. Crashlytics'in kendi bildirimiyle aynı (firebase-ios-sdk deposundan
+      bakıldı).
+    - Play "Veri güvenliği" notlarına kilitlenme günlükleri, tanılama ve cihaz/diğer kimlikler
+      eklendi (isteğe bağlı). Mağaza açıklamasındaki "analitik yok" cümlesi buna göre
+      düzeltildi.
+  - **Crashlytics Gradle eklentisi eklenmedi.**
+    - FlutterFire eklentisi `com.crashlytics.RequireBuildId=false` kaynağını kendisi
+      getiriyor; derleme kimliği olmadan da açılışta çökme yok. Release APK'da
+      doğrulandı: kaynak ve kapalı toplama ayarı pakette.
+    - Bedeli: yerel Android (Java/Kotlin) yığınları Crashlytics'te karışık görünür.
+      `mapping.txt` her mağaza sürümünde sembollerle birlikte saklanıyor; gerekirse elle
+      çözülür.
+  - **Dart sembolleri:** `UPLOAD_CRASHLYTICS_SYMBOLS=1 scripts/release/build_store.sh`
+    sembolleri Firebase CLI ile yüklüyor (`crashlytics:symbols:upload`). Karıştırılmış bir
+    derlemenin sembolleriyle `--dry-run` denendi ve çalıştı; gerçek yükleme Firebase girişi
+    ister.
+- **Doğrulanamayanlar:**
+  - Bu ortamda gerçek Firebase projesi ve cihaz yok; raporun konsola gerçekten düştüğü ilk
+    mağaza/iç test derlemesinde görülecek.
+  - Emulator modundaki E2E (13 Aralık) uygulamanın Crashlytics'le açıldığını doğrulayacak.
+  - iOS derlemesi CI'ın iOS işinde doğrulanacak.
+  - Firebase'in Play beyan sayfası ve 90 günlük saklama süresi bu ortamdan açılamadı;
+    🧑 formu doldururken karşılaştırılacak (BLOCKERS §7).
+- **Testler:**
+  - 11 birim testi: rıza/oturum/Ayarlar kararı, Crashlytics çağrı sırası (önce bekleyenleri
+    gönder, vazgeçince sil, hata ayıklamada gönderme), hata yakalayıcılar.
+  - 2 ekran testi: rıza ekranı ve Ayarlar anahtarı.
+  - 3 yapılandırma testi: iki platformda varsayılan kapalı; tek dosya, kimlik yok.
+  - iOS bildirim testi genişletildi.

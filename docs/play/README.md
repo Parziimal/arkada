@@ -56,8 +56,9 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 **Toplanan veri türleri.** Hepsi için:
 - Paylaşılıyor mu: **Hayır**.
 - İsteğe bağlı mı: tabloda.
-- Amaç: **Uygulama işlevselliği** (konumda ayrıca *Hesap yönetimi* değil).
-- Reklam, analitik, kişiselleştirme amacı **yok**.
+- Amaç: **Uygulama işlevselliği** (konumda ayrıca *Hesap yönetimi* değil). Çökme
+  raporlarında ayrıca **Analiz** (Play çökme raporlamayı bu başlıkta da sayıyor).
+- Reklam ve kişiselleştirme amacı **yok**.
 
 | Kategori → tür | Toplanıyor | İsteğe bağlı | Not |
 |---|---|---|---|
@@ -69,9 +70,12 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 | Kişisel bilgiler → **Kullanıcı kimlikleri** | Evet | Hayır | Firebase kullanıcı kimliği. |
 | Fotoğraflar ve videolar → **Fotoğraflar** | Evet | Evet | Profil fotoğrafı (küçültülmüş). |
 | Uygulama etkinliği → **Uygulama içi diğer kullanıcı içeriği** | Evet | Evet | "Ne yapıyorum" durumu ve ona verilen "Geliyorum" yanıtları, buluşma başlıkları, şikâyet açıklaması. |
+| Uygulama bilgileri ve performans → **Kilitlenme günlükleri** | Evet | Evet (Ayarlar → Çökme raporları) | Firebase Crashlytics (D73). Yalnız rızadan sonra. |
+| Uygulama bilgileri ve performans → **Tanılama** | Evet | Evet | Crashlytics raporundaki cihaz modeli, sistem sürümü, bellek/disk durumu. |
+| Cihaz veya diğer kimlikler → **Cihaz veya diğer kimlikler** | Evet | Evet | Crashlytics'in kurulum kimliği (uygulama kurulumuna özgü rastgele kimlik). Reklam kimliği değil. |
 
 **"Paylaşma" sayılmayanlar** (Play'in tanımına göre bu yüzden "Paylaşılıyor: Hayır"):
-- **Hizmet sağlayıcılara aktarım:** Google Firebase; yol tarifi için OpenRouteService; yer
+- **Hizmet sağlayıcılara aktarım:** Google Firebase (Crashlytics dahil); yol tarifi için OpenRouteService; yer
   araması için Photon. Bunlar veriyi bizim adımıza, istenen işlevi sunmak için işliyor.
 - **Kullanıcının başlattığı aktarım:** "Google Maps'te aç" / "Toplu taşıma" düğmesi.
 - Arkadaşların konumu görmesi uygulamanın kendisi; Play bunu "paylaşma" saymaz.
@@ -79,7 +83,10 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 
 **Toplanmayanlar:**
 - Kişiler/rehber: rehber okunmuyor; arkadaş, tam e-posta/telefonla aranıyor.
-- Uygulama etkileşimleri, çökme kayıtları, cihaz kimliği, reklam kimliği.
+- Uygulama etkileşimleri, reklam kimliği.
+- 🧑 Formu doldururken Firebase'in "Google Play veri güvenliği" sayfasındaki Crashlytics
+  satırıyla karşılaştır (bu ortamdan erişilemedi; yukarıdaki üç satır temkinli, fazladan
+  beyan yönünde).
 - Finansal bilgiler, sağlık bilgileri, mesajlar, dosyalar, takvim.
 
 ## 4. Arka planda konum beyanı

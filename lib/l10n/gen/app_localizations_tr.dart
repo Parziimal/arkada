@@ -1065,4 +1065,15 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get consentCrash =>
+      'Uygulama çökerse hatayı düzeltebilmemiz için hata ayrıntısı ve cihaz modeli Google Firebase Crashlytics\'e gönderilir. Konumun, adın, e-postan ve telefonun eklenmez. Ayarlar\'dan kapatabilirsin.';
+
+  @override
+  String get crashReports => 'Çökme raporları';
+
+  @override
+  String get crashReportsDesc =>
+      'Uygulama çökerse hata ayrıntısı ve cihaz bilgisi (model, sistem sürümü) Google Firebase Crashlytics\'e gönderilir. Konum, ad, e-posta ve telefon eklenmez.';
 }

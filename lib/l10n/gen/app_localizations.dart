@@ -1879,6 +1879,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Nobody} =1{1 person} other{{count} people}}'**
   String whoSeesMeCount(int count);
+
+  /// No description provided for @consentCrash.
+  ///
+  /// In en, this message translates to:
+  /// **'If the app crashes, the error details and device model are sent to Google Firebase Crashlytics so we can fix it. Your location, name, email and phone are not included. You can turn this off in Settings.'**
+  String get consentCrash;
+
+  /// No description provided for @crashReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports'**
+  String get crashReports;
+
+  /// No description provided for @crashReportsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'If the app crashes, the error details and device information (model, system version) are sent to Google Firebase Crashlytics. Location, name, email and phone are not included.'**
+  String get crashReportsDesc;
 }
 
 class _AppLocalizationsDelegate

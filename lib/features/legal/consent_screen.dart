@@ -93,6 +93,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
           point(Icons.place_outlined, l.consentLocation),
           point(Icons.people_outline, l.consentWho),
           point(Icons.cloud_outlined, l.consentAbroad),
+          point(Icons.bug_report_outlined, l.consentCrash),
           point(Icons.delete_outline, l.consentDelete),
           Align(
             alignment: Alignment.centerLeft,

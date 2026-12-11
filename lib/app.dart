@@ -10,6 +10,7 @@ import 'features/legal/consent_screen.dart';
 import 'features/map/home_map_screen.dart';
 import 'features/update/update_required_screen.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'state/crash_reporting.dart';
 import 'state/providers.dart';
 import 'state/settings_controller.dart';
 
@@ -99,6 +100,8 @@ class AuthGate extends ConsumerWidget {
     final auth = ref.watch(authStateProvider);
     // E-postadaki giriş bağlantısı uygulamayı açtığında yakala (D47).
     ref.watch(incomingLinkHandlerProvider);
+    // Çökme raporları: rıza ve Ayarlar'a göre aç/kapat (D73).
+    ref.watch(crashReportingSyncProvider);
     // Oturum kapalıyken de dinlenir: yeniden girişte duraklatılmış sağlayıcı
     // build sırasında uyanıp hata vermez. Hesap değişince (uid) yeniden
     // yüklenirken önceki kişinin rızası/profili bir kare bile kullanılmaz:

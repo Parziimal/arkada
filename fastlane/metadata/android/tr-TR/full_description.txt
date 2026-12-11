@@ -22,7 +22,7 @@ Gizlilik sende
 • Konum geçmişi tutulmaz: yalnızca son konumun saklanır, 7 gün güncellenmezse kendiliğinden silinir.
 • E-posta adresini ve telefon numaranı kimse göremez. Seni yalnızca bunları tam olarak bilen biri bulabilir.
 • Engelle ve şikâyet et. Hesabını uygulamanın içinden tamamen sil.
-• Reklam yok, analitik ya da izleme aracı yok, verilerin satılmaz.
+• Reklam yok, izleme yok; kapatılabilen çökme raporları dışında analitik yok; verilerin satılmaz.
 
 Pil dostu
 • Hareket ederken sık, dururken seyrek güncellenir. Uygulama arka plandayken arkadaşlarının konumu dinlenmez.

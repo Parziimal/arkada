@@ -213,6 +213,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            child: SwitchListTile(
+              key: const Key('crash-reports-switch'),
+              secondary: const Icon(Icons.bug_report_outlined),
+              title: Text(l.crashReports),
+              subtitle: Text(l.crashReportsDesc),
+              value: settings.crashReports,
+              onChanged: (v) => ref.read(settingsProvider.notifier).setCrashReports(v),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
             child: ListTile(
               key: const Key('privacy-policy'),
               leading: const Icon(Icons.privacy_tip_outlined),

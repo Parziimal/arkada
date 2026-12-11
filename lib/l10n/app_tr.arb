@@ -296,5 +296,8 @@
   "viewerDismiss": "Kapat",
   "viewerAddedOn": "eklendi: {date}",
   "viewerNewBadge": "Yeni",
-  "whoSeesMeCount": "{count, plural, =0{Kimse} other{{count} kişi}}"
+  "whoSeesMeCount": "{count, plural, =0{Kimse} other{{count} kişi}}",
+  "consentCrash": "Uygulama çökerse hatayı düzeltebilmemiz için hata ayrıntısı ve cihaz modeli Google Firebase Crashlytics'e gönderilir. Konumun, adın, e-postan ve telefonun eklenmez. Ayarlar'dan kapatabilirsin.",
+  "crashReports": "Çökme raporları",
+  "crashReportsDesc": "Uygulama çökerse hata ayrıntısı ve cihaz bilgisi (model, sistem sürümü) Google Firebase Crashlytics'e gönderilir. Konum, ad, e-posta ve telefon eklenmez."
 }
