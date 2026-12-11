@@ -952,6 +952,12 @@ CI çalıştırmasıyla emülatörde de denenecek.
 | 6 | ✅ **Gerçek yazı tipiyle ekran görüntüsü testleri** (D66) | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
 | — | 13 Aralık: tek CI çalıştırması, hata düzeltme, yeni APK | | |
 
+**Durum (11 Aralık sabahı):** 0–6 tamamlandı (D59–D66). CI dönünce sırada:
+1. Uçtan uca testte yeni şeritler (D64) ve "Geliyorum" akışı (D65).
+2. Karşılama sayfaları (§4.9): E2E'nin ilk adımlarını değiştirdiği için CI ile birlikte.
+3. Tema altyapısı ve koyu tema (§4.2–4.3): harita stili değiştiği için E2E piksel kontrolüyle
+   birlikte. Bu yüzden CI kapalıyken başlanmadı.
+
 **Sonraya kalanlar:**
 - Sesli navigasyon (§5.13): telefonda denenmesi gerekiyor.
 - Koyu tema (§4.3).
