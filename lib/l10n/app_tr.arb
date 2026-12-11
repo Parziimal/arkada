@@ -285,5 +285,8 @@
   "raceYouArrivedSnack": "🏁 Vardın — {place}. sıradasın",
   "termsOfUse": "Kullanım koşulları",
   "readTerms": "Kullanım koşullarını oku",
-  "consentTerms": "Kullanım koşullarını okudum ve kabul ediyorum."
+  "consentTerms": "Kullanım koşullarını okudum ve kabul ediyorum.",
+  "updateRequiredTitle": "Güncelleme gerekiyor",
+  "updateRequiredBody": "Arkada'nın bu sürümü artık desteklenmiyor. Konum paylaşımın, uygulamayı güncelleyene kadar duraklatıldı.",
+  "updateOpenStore": "Mağazada güncelle"
 }

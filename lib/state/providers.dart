@@ -56,6 +56,49 @@ final currentUidProvider = Provider<String?>(
   (ref) => ref.watch(authStateProvider).value?.uid,
 );
 
+/// Bu derlemenin numarası: mağaza derlemesi `--dart-define=APP_BUILD` ile
+/// verir (D69). 0 = bilinmiyor (geliştirme, demo, CI derlemesi): zorunlu
+/// güncelleme hiç denetlenmez.
+final appBuildProvider = Provider<int>((ref) => const int.fromEnvironment('APP_BUILD'));
+
+/// Herkesin okuyabildiği `config/app` belgesi (D69). Yalnız konsoldan yazılır.
+class RemoteAppConfig {
+  const RemoteAppConfig({this.minBuild, this.storeUrl});
+
+  /// Bunun altındaki derlemeler güncellenmeden kullanılamaz.
+  final int? minBuild;
+
+  /// "Mağazada güncelle" adresi (yoksa Android'de Play sayfası).
+  final String? storeUrl;
+}
+
+final remoteAppConfigProvider = StreamProvider<RemoteAppConfig>((ref) {
+  if (ref.watch(appBuildProvider) <= 0) return Stream.value(const RemoteAppConfig());
+  return ref
+      .watch(backendProvider)
+      .db
+      .doc('config/app')
+      .snapshots()
+      .map((s) {
+        final d = s.data() ?? const <String, dynamic>{};
+        final url = d['storeUrl'];
+        return RemoteAppConfig(
+          minBuild: (d['minBuild'] as num?)?.toInt(),
+          storeUrl: url is String && url.startsWith('https://') ? url : null,
+        );
+      })
+      // Okunamazsa (çevrimdışı, kural hatası) engellenmez.
+      .handleError((Object _) {});
+});
+
+/// Bu sürüm artık desteklenmiyor mu? Bilinmiyorsa (çevrimdışı ilk açılış,
+/// geliştirme derlemesi) hayır.
+final updateRequiredProvider = Provider<bool>((ref) {
+  final build = ref.watch(appBuildProvider);
+  final min = ref.watch(remoteAppConfigProvider).value?.minBuild;
+  return build > 0 && min != null && build < min;
+});
+
 final userRepoProvider =
     Provider((ref) => UserRepository(ref.watch(backendProvider).db));
 final friendRepoProvider =

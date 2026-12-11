@@ -554,5 +554,8 @@
   },
   "termsOfUse": "Terms of use",
   "readTerms": "Read the terms of use",
-  "consentTerms": "I have read and accept the terms of use."
+  "consentTerms": "I have read and accept the terms of use.",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "This version of Arkada is no longer supported. Your location sharing is paused until you update the app.",
+  "updateOpenStore": "Update in the store"
 }

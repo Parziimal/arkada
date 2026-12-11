@@ -1531,3 +1531,38 @@ onay → silme → çıkış.
   - TR ve EN metinlerinin bölümleri birebir aynı; yalnız `{{contact}}` yer tutucusu var.
   - Erişilebilirlik listesine koşullar ekranı; 2 yeni kural testi.
 - 🧑 **Avukat okuması** gerekiyor (BLOCKERS §7).
+
+### D69 — Zorunlu güncelleme: `config/app.minBuild`
+
+- **Bağlam:** GELISTIRME_PLANI §15.2. Yayından sonra güvenlik kuralları ya da veri biçimi
+  değiştiğinde eski sürümler sessizce bozulur: yazımları reddedilir, kullanıcı nedenini
+  bilmez. İlk yayından önce eski sürümleri durdurmanın bir yolu olmalı (planda §10.4'te P2
+  idi, öne alındı).
+- **Karar:**
+  - Firestore'da `config/app` belgesi: `minBuild` (sayı) ve isteğe bağlı `storeUrl` (https).
+  - Kurallar: herkes okur (giriş ekranından önce de gerekiyor), kimse yazamaz; yalnız konsoldan
+    ya da yönetici araçlarıyla değişir.
+  - Uygulama kendi sürüm kodunu `APP_BUILD` derleme tanımından bilir. Mağaza betiği bunu
+    `--build-number` ile aynı değerle veriyor.
+  - Remote Config ya da `package_info_plus` eklenmedi: ek bağımlılık ve yerel kod yok. Bedeli,
+    sürüm kodunun iki yerde verilmesi; tek betikte olduğu için kabul edildi.
+  - `APP_BUILD` verilmemişse (0: geliştirme, demo, CI) denetim hiç yapılmaz, belge okunmaz.
+    Böylece CI'ın her çalıştırmada farklı sürüm kodu kullanması karışıklık çıkarmaz.
+  - `appBuild < minBuild` ise `AuthGate` her şeyden (girişten bile) önce
+    `UpdateRequiredScreen` gösterir:
+    - "Güncelleme gerekiyor", "Mağazada güncelle" düğmesi ve konum gönderimi durur.
+    - Düğme `storeUrl` varsa onu, yoksa Android'de Play sayfasını açar. iPhone'da App Store
+      kimliği yayından sonra belli olacağı için adres verilmemişse düğme gizlenir.
+  - Belge canlı dinlenir: `minBuild` yükseltilince açık uygulamalar da hemen durur. Okunamazsa
+    (çevrimdışı ilk açılış, hata) engellenmez.
+  - Maliyet: uygulama açılışı başına 1 okuma.
+- **Kullanım:** uyumsuz değişiklikten önce yeni sürümü yayınla, sonra `minBuild`'i yükselt
+  (README §5 adım 9, docs/play §7).
+- **Testler:**
+  - Girişten önce engelleme ve mağaza adresi.
+  - Uygulama açıkken yükseltme; aynı sürüm desteklenir; Android dışında adres yoksa düğme yok.
+  - Geliştirme derlemesi engellenmez; http adres yok sayılır.
+  - Konum gönderimi durur.
+  - 1 kural testi (toplam 58).
+  - Geliştirme derlemesinin muafiyeti iki katmanlı (belge hiç okunmuyor ve karşılaştırmada
+    0 dışlanıyor); biri bozulunca test düşmüyor, ikisi birden bozulunca düşüyor.

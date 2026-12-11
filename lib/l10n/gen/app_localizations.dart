@@ -1813,6 +1813,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I have read and accept the terms of use.'**
   String get consentTerms;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Arkada is no longer supported. Your location sharing is paused until you update the app.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateOpenStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in the store'**
+  String get updateOpenStore;
 }
 
 class _AppLocalizationsDelegate

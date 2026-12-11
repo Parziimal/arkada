@@ -263,6 +263,15 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 8. `flutter run --dart-define-from-file=.env`. Mağaza için (yalnız Firebase, demo kodu yok):
    `flutter build appbundle -t lib/main_prod.dart --dart-define-from-file=.env`
    (APK gerekirse `flutter build apk --release -t lib/main_prod.dart ...`).
+   Asıl mağaza derlemesi için `scripts/release/build_store.sh` kullan: sürüm kodunu uygulamaya
+   da verir (`APP_BUILD`).
+9. **Eski sürümleri durdurmak (zorunlu güncelleme, D69):** Firestore → `config` koleksiyonu →
+   `app` belgesi → `minBuild` (sayı) alanı. Bunun altındaki mağaza sürümleri açılınca
+   "Güncelleme gerekiyor" ekranı çıkar ve konum gönderimi durur; değişiklik açık uygulamalara
+   da anında ulaşır. İsteğe bağlı `storeUrl` (https) mağaza düğmesinin adresi; iPhone için
+   App Store adresi yayından sonra buraya yazılır. Geliştirme/demo/CI derlemeleri (sürüm
+   kodu verilmemiş) hiç engellenmez. Kuralları uyumsuz değiştirmeden **önce** `minBuild`'i
+   yükselt.
 
 > **Spark plan sınırları:** günde 50.000 okuma / 20.000 yazma. Pil dostu yükleme politikası
 > (hareket varken ~15 sn, dururken 10 dk; arka plandayken arkadaşlar dinlenmez) ile 10-20 kişilik bir test grubu rahatça sığar.
@@ -431,8 +440,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 292 Dart testi (52'si erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast; 28'i gerçek yazı tipiyle ekran görüntüsü), 57 kural testi, Android APK
+- `flutter analyze` temiz, 296 Dart testi (52'si erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, kontrast; 28'i gerçek yazı tipiyle ekran görüntüsü), 58 kural testi, Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

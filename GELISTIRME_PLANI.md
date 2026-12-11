@@ -831,8 +831,8 @@ sonekleri: `.dev`, `.staging`. Test verisi gerçek kullanıcılara karışmaz.
 ### 10.4 Sürümleme: ✅ / P2
 - Sürüm kodu CI çalıştırma numarasından (D27). Mağaza için anlamsal sürüm (`1.2.0`) ve değişiklik
   günlüğü (`CHANGELOG.md`).
-- **Uzaktan yapılandırma** (Remote Config, ücretsiz): özellik bayrakları, zorunlu güncelleme
-  ("bu sürüm artık desteklenmiyor") ekranı.
+- **Uzaktan yapılandırma** (Remote Config, ücretsiz): özellik bayrakları. Zorunlu güncelleme
+  ekranı Remote Config olmadan, Firestore'daki `config/app.minBuild` ile yapıldı (✅ D69).
 
 ### 10.5 Analitik: P2 · S
 Gizliliğe saygılı, **opt-in** Firebase Analytics. Konum ya da kişi verisi olmadan yalnız ürün
@@ -1004,7 +1004,7 @@ olmayan ya da önceliği düşük kalmış maddeler:
 | # | Konu | Neden önemli | Öncelik · Boyut |
 |---|---|---|---|
 | 1 | ✅ **Kullanım koşulları** (D68; 🧑 avukat okuması kaldı) | Uygulamada kullanıcı içeriği var (durum metni, buluşma başlığı, fotoğraf). Play'in kullanıcı içeriği politikası, yasaklı içeriği tanımlayan koşullar ister. Şu an yalnız gizlilik politikası var. Taslak yazılır, rıza ekranına ve mağaza sayfasına bağlanır; 🧑 avukat okuması. | P0 · S |
-| 2 | **En düşük sürüm / zorunlu güncelleme** | §10.4'te P2 duruyordu. İlk yayından **önce** gerekli: kurallar değişince eski sürümler sessizce bozulur. Spark'ta basit çözüm: herkesin okuyabildiği `config/app {minBuild}` belgesi, altındaki sürümde "Güncelle" ekranı. | P1 · S |
+| 2 | ✅ **En düşük sürüm / zorunlu güncelleme** (D69) | §10.4'te P2 duruyordu. İlk yayından **önce** gerekli: kurallar değişince eski sürümler sessizce bozulur. Spark'ta basit çözüm: herkesin okuyabildiği `config/app {minBuild}` belgesi, altındaki sürümde "Güncelle" ekranı. | P1 · S |
 | 3 | **Yatay ekran** | Android ve iOS yatay dönmeye açık ama hiç denenmedi. Araç tutucusunda telefon çoğu zaman yatay. Ekran görüntüsü testine yatay boyut eklenir, taşmalar düzeltilir. | P1 · S |
 | 4 | **Israrlı takip (stalking) güvenliği** | Konum paylaşan uygulamaların en büyük riski: biri baskıyla ya da gizlice telefona paylaşım açtırır. Öneriler: yeni biri konumunu görmeye başlayınca bildirim, ayda bir "Konumunu şu N kişi görüyor" hatırlatması, hayalet moda tek dokunuş (var). | P1 · S–M |
 | 5 | **iOS gizlilik bildirimi** (`PrivacyInfo.xcprivacy`) | App Store 2024'ten beri istiyor (UserDefaults gibi "gerekçe isteyen" API'ler). Eklentilerin kendi dosyası var; uygulamanınki yok. | P1 (iOS yayınından önce) · S |

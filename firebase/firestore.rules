@@ -302,6 +302,14 @@ service cloud.firestore {
     // okuyabilir: sahibinin kimliği ve adı. Kod 10 karakter, tahmin edilemez;
     // listeleme yalnız sahibine (kendi bağlantısını bulmak, hesabı silerken
     // temizlemek). Bağlantı arkadaş yapmaz, yalnız istek göndermeyi sağlar.
+    // Uygulama ayarı (D69): en düşük desteklenen sürüm. Herkes okur (giriş
+    // ekranından önce de denetlenir), yalnız konsoldan / yönetici araçlarıyla
+    // yazılır.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /invites/{code} {
       allow get: if signedIn();
       allow list: if signedIn() && resource.data.ownerUid == me();

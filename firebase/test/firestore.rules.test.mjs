@@ -588,6 +588,18 @@ describe('buluşmaya varış ve yarış modu (D67)', () => {
   });
 });
 
+describe('uygulama ayarı: en düşük sürüm (D69)', () => {
+  test('herkes okur (girişten önce de), kimse yazamaz', async () => {
+    await seed((f) => setDoc(doc(f, 'config/app'), { minBuild: 5 }));
+    await assertSucceeds(getDoc(doc(anon(), 'config/app')));
+    await assertSucceeds(getDoc(doc(db('ali'), 'config/app')));
+    await assertFails(setDoc(doc(db('ali'), 'config/app'), { minBuild: 1 }));
+    await assertFails(updateDoc(doc(db('ali'), 'config/app'), { minBuild: 1 }));
+    await assertFails(deleteDoc(doc(db('ali'), 'config/app')));
+    await assertFails(setDoc(doc(anon(), 'config/other'), { x: 1 }));
+  });
+});
+
 describe('durumlar (D53)', () => {
   const status = (extra = {}) => ({
     emoji: '📖', preset: 'reading', hours: 3, updatedAt: serverTimestamp(),

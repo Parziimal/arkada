@@ -1017,4 +1017,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentTerms => 'I have read and accept the terms of use.';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredBody =>
+      'This version of Arkada is no longer supported. Your location sharing is paused until you update the app.';
+
+  @override
+  String get updateOpenStore => 'Update in the store';
 }

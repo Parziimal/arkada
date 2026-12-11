@@ -8,6 +8,7 @@ import 'features/auth/profile_setup_screen.dart';
 import 'features/auth/sign_in_flow.dart';
 import 'features/legal/consent_screen.dart';
 import 'features/map/home_map_screen.dart';
+import 'features/update/update_required_screen.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'state/providers.dart';
 import 'state/settings_controller.dart';
@@ -104,6 +105,8 @@ class AuthGate extends ConsumerWidget {
     // isLoading iken açılış ekranı gösterilir.
     final consent = ref.watch(consentVersionProvider);
     final profile = ref.watch(myProfileProvider);
+    // Desteklenmeyen sürüm: girişten bile önce (D69).
+    if (ref.watch(updateRequiredProvider)) return const UpdateRequiredScreen();
     return auth.when(
       loading: () => const _Splash(),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),

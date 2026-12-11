@@ -8,7 +8,9 @@
 #   anahtarıyla imzalı paket Play'e yüklenemez. Yalnız derlemeyi denemek için
 #   ALLOW_DEBUG_SIGNING=1.
 # - Sürüm kodu: BUILD_NUMBER, yoksa daldaki commit sayısı (hep artar).
-#   Sürüm adı: BUILD_NAME, yoksa pubspec.yaml'daki sürüm.
+#   Sürüm adı: BUILD_NAME, yoksa pubspec.yaml'daki sürüm. Sürüm kodu uygulamaya
+#   APP_BUILD olarak da verilir: Firestore'daki config/app.minBuild'in altındaki
+#   sürümler "Güncelleme gerekiyor" ekranı gösterir (D69).
 # - Kod karıştırılır (--obfuscate). Çökme kayıtlarını çözmek için gereken
 #   semboller build/store-symbols/ altında: her sürümün sembollerini sakla.
 #
@@ -44,6 +46,7 @@ flutter build appbundle --release \
   --dart-define-from-file="$ENV_FILE" \
   --build-number="$BUILD_NUMBER" \
   --build-name="$BUILD_NAME" \
+  --dart-define=APP_BUILD="$BUILD_NUMBER" \
   --obfuscate \
   --split-debug-info="build/store-symbols/$BUILD_NUMBER"
 

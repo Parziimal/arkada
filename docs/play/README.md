@@ -138,3 +138,11 @@ service permissions → **Location** → "User-initiated location sharing". Ayn�
   çekildikleri için gerçek kişi bilgisi içermezler.
 - Kategori: **Sosyal**. Etiketler: arkadaşlar, konum paylaşımı, harita.
 - İletişim e-postası: 🧑 (gizlilik politikasındaki `PRIVACY_CONTACT` ile aynı olmalı).
+
+## 7. Her yeni sürümde
+
+- Derleme: `scripts/release/build_store.sh` (sürüm kodu hem pakete hem uygulamaya `APP_BUILD`
+  olarak gider).
+- Eski sürümlerle uyumsuz bir kural ya da veri değişikliği varsa önce yeni sürümü yayınla, sonra
+  Firestore → `config/app.minBuild`'i yeni sürüm koduna yükselt (D69). Eski sürümler
+  "Güncelleme gerekiyor" ekranı gösterir ve konum göndermeyi bırakır.

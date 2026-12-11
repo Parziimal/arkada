@@ -1013,4 +1013,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentTerms => 'Kullanım koşullarını okudum ve kabul ediyorum.';
+
+  @override
+  String get updateRequiredTitle => 'Güncelleme gerekiyor';
+
+  @override
+  String get updateRequiredBody =>
+      'Arkada\'nın bu sürümü artık desteklenmiyor. Konum paylaşımın, uygulamayı güncelleyene kadar duraklatıldı.';
+
+  @override
+  String get updateOpenStore => 'Mağazada güncelle';
 }
