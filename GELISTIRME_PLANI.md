@@ -1012,3 +1012,27 @@ olmayan ya da önceliği düşük kalmış maddeler:
 | 7 | **Gerçek telefonda saha testi** 🧑 | Uygulama hiç gerçek bir telefonda arabayla denenmedi. Samsung ve Xiaomi (pil tasarrufu arka planı öldürür), mümkünse iPhone. 30+ dk arka plan, pil ölçümü, 2–3 arkadaşla yarış modu. | P0 · M |
 | 8 | **VERBİS** 🧑 | Bireysel geliştirici büyük olasılıkla muaf, ama avukata sorulacaklar listesine eklenmeli. | P2 · S |
 
+
+### 15.1 Genel mobil kontrol listesiyle karşılaştırma (11 Aralık)
+
+Genel bir "sunucu, arka plan, izleme" kontrol listesi Arkada'nın yapısına göre tarandı. Kendi
+sunucumuz yok: "API" Firestore, kimlik Firebase Auth. Yeni madde çıkmadı; açık kalanların hepsi
+planda zaten vardı.
+
+| Madde | Arkada'da durum | Yapılacak |
+|---|---|---|
+| JWT / OAuth | Firebase Auth: 1 saatlik kimlik jetonu (JWT) ve yenileme jetonu; kurallar `request.auth` denetler | — |
+| Keychain / Keystore | Şifre yok (D47). Jetonu Firebase SDK'sı tutuyor: iOS'ta Keychain, Android'de uygulamaya özel alan; Android yedekleme kapalı. Cihazdaki tek gerçek sır ORS anahtarı | ORS vekili (§2.5) |
+| HTTPS, SSL pinning | Android'de HTTP kapalı, iOS'ta ATS varsayılan. Pinning bilinçli olarak yok: Google sertifikaları sık döner (§2.8) | — |
+| Uygulama kimliği | Sahte istemci kuralları geçemez ama kotayı tüketebilir | 🧑 App Check ve API anahtarı kısıtlaması (§2.1–2.2), yayından önce |
+| Sayfalama, sıkıştırma, az veri | Firestore gRPC/HTTP2. Veri küçük belgelere bölünmüş (profil, konum, durum). Fotoğraf 128 px (~8 KB). Arka planda dinleyiciler kapalı (D59) | — |
+| API sürümleme | Kendi uç noktamız yok. Eski sürümleri durdurma: `config/app.minBuild` (D69). Okuma eksik alana dayanıklı | Uyumsuz kural değişikliğinden önce `minBuild` (README §5 adım 9) |
+| Hız sınırı | Asıl sınır Spark kotası: ≈30 aktif kullanıcı (§11.1). Kota dolunca uygulama herkes için durur. İstemcide yükleme en sık 5 sn'de bir (D60, testli) | Açık teste çıkmadan Blaze + bütçe uyarısı; kurallarla hız sınırı App Check'ten sonra (§2.4) |
+| Önbellek (Redis) | Sunucu yok. Firestore çevrimdışı önbelleği varsayılan açık; harita karoları MapLibre önbelleğinde | — |
+| WorkManager / BGTaskScheduler | Canlı konum için uygun değil (en sık 15 dk'da bir çalışır). Doğru yol ön plan servisi (Android) ve arka plan konum modu (iOS); kullanılan bu (D35) | — |
+| Yaşam döngüsü | Arka planda arkadaş dinleyicileri ve harita yazımı durur (D59, D60) | — |
+| Uygulama tamamen kapatılınca | Paylaşım duruyor (BLOCKERS §4) | iOS'ta "önemli konum değişikliği" ile yeniden uyanma: P2, saha testinden sonra |
+| Çevrimdışı çalışma | Firestore yazım kuyruğu ve çevrimdışı şeridi (D64) | — |
+| Anlık bildirim | Yok: göndermek için sunucu gerekiyor | §5.1 (Blaze ya da Cloudflare Worker) |
+| Crashlytics | **Yok** | §2.10: yayından önce. Gradle eklentisi, Veri güvenliği (kilitlenme günlükleri), gizlilik metni ve iOS bildirimine ekleme. CI geri gelince yapılır; konsolda açmak 🧑 |
+| İzinler, KVKK | İzin, ihtiyaç anında ve açıklamayla isteniyor. Açık rıza (D42), politika, Play beyanları, iOS bildirimi (D72) | 🧑 Avukat okuması (BLOCKERS §7) |
