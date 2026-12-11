@@ -32,6 +32,11 @@ GEO=""; DLG=""
 mkdir -p "$OUT/shots"
 : > "$REPORT"
 
+# Hiçbir adb çağrısı sonsuza dek beklemesin: cihaz yokken `adb logcat` ve
+# `adb wait-for-device` cihaz gelene kadar bekliyor (CI #38: emülatör kapandı,
+# iş 80 dk sınırına kadar takıldı). Her çağrı en çok ADB_TIMEOUT saniye.
+adb() { timeout --foreground -k 5 "${ADB_TIMEOUT:-180}" adb "$@"; }  # timeout PATH'teki adb'yi çalıştırır
+
 say()  { echo "### $*"; echo "- $*" >> "$REPORT"; }
 pass() { echo "E2E_PASS: $*"; echo "- ✅ $*" >> "$REPORT"; }
 fail() { echo "E2E_FAIL: $*"; echo "- ❌ $*" >> "$REPORT"; FAIL=1; }
@@ -148,9 +153,40 @@ note_system_death() {
   fi
 }
 
-# Sistem yeniden ayağa kalkana kadar bekle (en çok 2 dk).
+# Emülatör süreci tamamen kaybolursa (CI #38: izin testi sırasında sessizce
+# kapandı, adb'de cihaz kalmadı) aynı ayarlarla yeniden başlat. Seçenekler
+# ci.yml'deki android-emulator-runner'ın kullandıklarıyla aynı (AVD adı "test").
+device_online() { [ "$(adb get-state 2>/dev/null | tr -d '\r')" = device ]; }
+revive_emulator() {
+  local i
+  # Kısa bir kopukluk ("offline") olabilir: önce 30 sn bekle.
+  for i in 1 2 3 4 5 6; do device_online && return 0; sleep 5; done
+  say "⚠️ ALTYAPI: emülatör kayboldu (adb'de cihaz yok); aynı ayarlarla yeniden başlatılıyor."
+  { date; free -h; sudo -n dmesg 2>/dev/null | grep -iE "out of memory|oom|killed process|qemu|segfault" | tail -30
+    pgrep -a qemu; } > "$OUT/emulator_lost.txt" 2>&1
+  cat "$OUT/emulator_lost.txt"
+  pkill -f qemu-system 2>/dev/null && sleep 3
+  # shellcheck disable=SC2086  # E2E_EMU_EXTRA birden çok seçenek olabilir
+  nohup "$ANDROID_HOME/emulator/emulator" -port 5554 -avd test -no-window \
+    -gpu "${E2E_GPU:-swiftshader_indirect}" -noaudio -no-boot-anim -camera-back none \
+    ${E2E_EMU_EXTRA:-} > "$OUT/emulator_restart.txt" 2>&1 &
+  for i in $(seq 1 60); do   # en çok 5 dk
+    [ "$(adb shell getprop sys.boot_completed < /dev/null 2>/dev/null | tr -d '\r')" = 1 ] && break
+    sleep 5
+  done
+  if ! device_online; then
+    say "⚠️ ALTYAPI: emülatör yeniden başlatılamadı (emulator_restart.txt)."
+    return 1
+  fi
+  prepare_device
+  say "Emülatör yeniden başlatıldı; testler sürüyor."
+}
+
+# Sistem yeniden ayağa kalkana kadar bekle (en çok 2 dk). Emülatör tamamen
+# kaybolduysa önce yeniden başlat.
 wait_system() {
   local i
+  device_online || revive_emulator || return 1
   for i in $(seq 1 24); do
     if [ "$(adb shell getprop sys.boot_completed < /dev/null 2>/dev/null | tr -d '\r')" = 1 ] &&
        adb shell service check activity < /dev/null 2>/dev/null | grep -q ": found"; then
@@ -236,19 +272,28 @@ report_it() {
   done < <(grep -E "E2E_(PASS|FAIL):" "$1" | sed 's/^.*\(E2E_\)/\1/' | awk '!seen[$0]++'; grep -E "E2E_LAYERS:" "$1" | sed 's/^.*\(E2E_\)/\1/' | tail -1)
 }
 
-adb wait-for-device
-adb shell settings put system screen_off_timeout 1800000 || true
-adb shell svc power stayon true || true
-adb shell input keyevent KEYCODE_WAKEUP || true
-adb shell wm dismiss-keyguard 2>/dev/null || true
-# 2 çekirdekli CI makinesinde sistem bazen "... isn't responding" penceresi açıp
-# uygulamanın ve izin pencerelerinin önüne geçiyor (Firebase Test Lab da kapatır).
-adb shell settings put global hide_error_dialogs 1 2>/dev/null || true
-adb shell settings put secure anr_show_background 0 2>/dev/null || true
-# Konum servisini aç, emülatöre Kadıköy konumunu ver (boylam enlem).
-adb shell cmd location set-location-enabled true 2>/dev/null || true
-adb shell settings put secure location_mode 3 2>/dev/null || true
-adb emu geo fix 29.0287 40.9876 || true
+# Cihaz ayarları (başta ve emülatör yeniden başlatılınca).
+prepare_device() {
+  adb wait-for-device
+  # Yeniden başlatmada android-emulator-runner'ın yaptığını burada yap.
+  local a
+  for a in window_animation_scale transition_animation_scale animator_duration_scale; do
+    adb shell settings put global "$a" 0.0 2>/dev/null || true
+  done
+  adb shell settings put system screen_off_timeout 1800000 || true
+  adb shell svc power stayon true || true
+  adb shell input keyevent KEYCODE_WAKEUP || true
+  adb shell wm dismiss-keyguard 2>/dev/null || true
+  # 2 çekirdekli CI makinesinde sistem bazen "... isn't responding" penceresi açıp
+  # uygulamanın ve izin pencerelerinin önüne geçiyor (Firebase Test Lab da kapatır).
+  adb shell settings put global hide_error_dialogs 1 2>/dev/null || true
+  adb shell settings put secure anr_show_background 0 2>/dev/null || true
+  # Konum servisini aç, emülatöre Kadıköy konumunu ver (boylam enlem).
+  adb shell cmd location set-location-enabled true 2>/dev/null || true
+  adb shell settings put secure location_mode 3 2>/dev/null || true
+  adb emu geo fix 29.0287 40.9876 || true
+}
+prepare_device
 say "Emülatör: Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')), $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')"
 DEVICE=$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')
 
@@ -332,6 +377,8 @@ if [ "$PT" -ne 0 ] && grep -q "did not complete" "$OUT/permissions.log" \
   run_perm_test
 fi
 report_it "$OUT/permissions.log" ""
+be=$(grep -ao "Impeller rendering backend ([A-Za-z]*)" "$OUT/permissions.log" | head -1)
+[ -n "$be" ] && say "Flutter çizimi: $be"
 taps() { grep -c "SYSTEM_TAP $1" "$OUT/system_dialogs.txt" 2>/dev/null || true; }
 say "Sistem pencereleri: konum diyaloğu $(taps location_while_in_use) kez, \"Allow all the time\" sayfası $(taps location_allow_all_the_time) kez, bildirim diyaloğu $(taps notifications_allow) kez açıldı"
 [ "$(taps location_allow_all_the_time)" = "1" ] \

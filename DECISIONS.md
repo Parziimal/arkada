@@ -2235,3 +2235,29 @@ onay → silme → çıkış.
   - İmza anahtarı seçimi senaryoları JDK 25 ile; yükseklik betiği Python 3.14 ile; actionlint.
 - **Yerelde doğrulanamayan:** iOS derlemesi (macOS yok) ve emülatör E2E'si; ikisi de ilk açık
   CI çalıştırmasında.
+
+### D82 — CI #38 bulguları: emülatörde Vulkan kapalı, adb süre sınırı, emülatörü yeniden başlatma
+- **Ne oldu (11.12.2026, CI #38, repo açıldıktan sonraki ilk tam çalıştırma):**
+  - Kural testleri, analiz, birim testleri ve demo APK derlemesi geçti.
+  - Firebase emülatör işi 72 denetimin 70'ini geçti. Kalan ikisi test akışı hatası, uygulama
+    hatası değil:
+    - McDonald's araması: sonuçlar ekranda vardı, ama test kafe listesindeki ilk satırı görüp
+      erken saydı. Artık en az 3 "McDonald's" satırı gelene kadar bekliyor (en çok 15 sn).
+    - Arka plandan dönüş: kamera yer aramasının bölgesinde kaldığı için avatar sayısı 0'dı.
+      Test artık denetimden önce arkadaşların göründüğü kameraya dönüyor.
+  - Ana iş (mock): emülatör izin testinin 38. saniyesinde sessizce kapandı (adb'de cihaz
+    kalmadı). Betik `adb logcat -d` ile cihaz beklerken takıldı ve iş 80 dk sınırında kesildi.
+- **Neden (en olası):** Flutter 3.50, `swangle` GPU modunda Vulkan'a geçiyor. Flutter 3.41
+  aynı emülatörde OpenGL ES kullanıyordu (CI #35 ve #36 logları); 3.50 da `swiftshader_indirect`
+  modundaki firebase işinde OpenGL ES kullandı. Flutter'ın bilinen bir sorunu, hata ayıklama
+  derlemesinde Vulkan'ın emülatörü çökertebilmesi (flutter/flutter#148481).
+- **Karar:**
+  - Yalnız ana işin emülatöründe Vulkan kapalı (`-feature -Vulkan`, Android emülatör
+    belgesindeki yöntem). Flutter yine OpenGL ES'e döner, yani CI #35'teki durum. Uygulamanın
+    kendisi ve gerçek telefonlar değişmez. Firebase işi zaten OpenGL ES kullandığı için aynı.
+  - Raporda Flutter'ın kullandığı çizim altyapısı yazılıyor ("Flutter çizimi: …").
+  - `e2e.sh`: her adb çağrısı en çok 180 sn (`ADB_TIMEOUT`). Cihaz yokken iş bir daha
+    takılmaz.
+  - `e2e.sh`: emülatör tamamen kaybolursa önce 30 sn bekleniyor, sonra aynı ayarlarla yeniden
+    başlatılıyor ve testler sürüyor. Neden araştırılsın diye bellek durumu ve çekirdek kaydı
+    (`emulator_lost.txt`) rapora ekleniyor.

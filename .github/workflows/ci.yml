@@ -216,11 +216,17 @@ jobs:
         #    emülatörün EGL'i EGL_BAD_MATCH verip haritayı boş bırakıyor.
         #  swiftshader_indirect: arka plandan dönüş doğru çizilir; yazı/simge
         #    katmanları ise ekrana hiç çizilmiyor (sorgu sonuçları doğru).
+        #  emu: ek emülatör seçeneği. Flutter 3.50 swangle'da Vulkan'a geçti ve
+        #    emülatör izin testinde sessizce kapandı (CI #38); 3.41 burada
+        #    OpenGL ES kullanıyordu. Vulkan kapalıyken Flutter yine OpenGL ES'e
+        #    döner (uygulamanın kendisi değişmez; D82).
         include:
           - suite: main
             gpu: swangle
+            emu: -feature -Vulkan
           - suite: firebase
             gpu: swiftshader_indirect
+            emu: ''
     permissions:
       contents: read
       actions: read
@@ -364,11 +370,12 @@ jobs:
           heap-size: 512M
           disk-size: 4096M
           # GPU modu için yukarıdaki matris notuna bakın.
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none ${{ matrix.emu }}
           disable-animations: true
           script: bash scripts/ci/e2e.sh ${{ matrix.suite }}
         env:
           E2E_GPU: ${{ matrix.gpu }}
+          E2E_EMU_EXTRA: ${{ matrix.emu }}
       - name: Results to log + summary
         if: always()
         env:

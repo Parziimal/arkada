@@ -230,6 +230,10 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      ruleset → New branch ruleset.** Ad: `Ana dal`; Enforcement status: **Active**; Target
      branches → **Add target → Include default branch**. Kurallardan yalnız **Restrict
      deletions** ve **Block force pushes** işaretli kalsın → **Create.**
-  8. ✅ İlk CI çalıştırması (#38) başlatıldı (11.12.2026).
+  8. ✅ İlk CI çalıştırması (#38) başlatıldı (11.12.2026). Sonuç (D82): kural testleri,
+     analiz, birim testleri ve APK derlemesi geçti. Firebase emülatör işinde 70/72 geçti;
+     kalan ikisi test akışı hatasıydı, düzeltildi. Ana işte emülatör Vulkan yüzünden kapandı:
+     Vulkan kapatıldı, betik artık takılmıyor ve emülatörü yeniden başlatabiliyor. Sıradaki
+     çalıştırma CI #39.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
