@@ -138,8 +138,9 @@ service permissions → **Location** → "User-initiated location sharing". Ayn�
   - `title.txt`: en çok 30 karakter.
   - `short_description.txt`: en çok 80 karakter.
   - `full_description.txt`: en çok 4000 karakter.
-- Simge: 512×512 PNG.
-- Tanıtım görseli: 1024×500.
+- Simge: 512×512 PNG, hazır: `fastlane/metadata/android/<dil>/images/icon.png` (D74).
+- Tanıtım görseli: 1024×500, hazır: aynı klasörde `featureGraphic.png` (TR ve EN).
+  İkisi de `scripts/brand/make_icons.py` ile üretiliyor.
 - Telefon ekran görüntüleri: 4–8 adet, 16:9 ya da 9:16. CI'daki uçtan uca testin
   ekran görüntüleri (Actions → çalıştırma → artifact) temel alınabilir. Demo verisiyle
   çekildikleri için gerçek kişi bilgisi içermezler.

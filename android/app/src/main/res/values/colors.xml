@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Uygulamanın krem zemini (lib/app.dart AppColors.cream). Açılış ekranı
+         ve Flutter ilk kareyi çizene kadarki pencere bu renktedir (D74). -->
+    <color name="arkada_cream">#FBF6EF</color>
+    <!-- Bildirim simgesinin vurgu rengi (AppColors.pink). -->
+    <color name="arkada_pink">#FF8FAB</color>
+</resources>

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
@@ -135,6 +136,14 @@ class GeolocatorLocationSource implements LocationSource {
                 notificationText: notificationText,
                 enableWakeLock: false,
                 setOngoing: true,
+                // Durum çubuğunda beyaz iğne (varsayılan uygulama simgesi
+                // orada beyaz bir kare olarak görünür). Kaynak küçültmeye
+                // karşı res/raw/arkada_keep.xml korur (D74).
+                notificationIcon: const AndroidResource(
+                  name: 'ic_stat_arkada',
+                  defType: 'drawable',
+                ),
+                color: const Color(0xFFFF8FAB),
               )
             : null,
       );

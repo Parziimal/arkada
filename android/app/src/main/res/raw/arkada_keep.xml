@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sürüm derlemesinde kaynak küçültme (shrinkResources) yalnız koddan adıyla
+     istenen bildirim simgesini silmesin: Dart'tan geolocator'a ad olarak
+     geçiyor (lib/core/location/location_source.dart, D74). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_arkada" />

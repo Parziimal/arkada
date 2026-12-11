@@ -159,7 +159,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 377 birim/widget testi geçiyor,
+- **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 388 birim/widget testi geçiyor,
   59 kural testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
@@ -178,6 +178,9 @@ geçici çözüm (varsa) yazıyor.
   - Crashlytics'li ilk çalıştırma (D73): emulator modunda Firebase başlarken Crashlytics de
     başlıyor; uygulamanın açıldığını E2E gösterecek (toplama kapalı, rapor gitmez). iOS'ta
     Crashlytics pod'uyla ilk derleme de iOS işinde.
+  - Yeni simge ve açılış ekranı (D74): E2E uygulamayı yeni simgeyle kurup açacak; iOS
+    simge ve açılış görselleri iOS işinde derlenecek. Temalı simge ve bildirim simgesinin
+    gerçek görünümüne telefonda bakmak 🧑.
 - **Seçenekler (hesap sahibi seçer):**
   1. **Ay dönümünü beklemek:** kota faturalama döneminin başında yenilenir.
   2. **Küçük bir bütçe tanımlamak:** GitHub → Settings → Billing and licensing → Budgets.

@@ -1744,3 +1744,64 @@ onay → silme → çıkış.
   - 2 ekran testi: rıza ekranı ve Ayarlar anahtarı.
   - 3 yapılandırma testi: iki platformda varsayılan kapalı; tek dosya, kimlik yok.
   - iOS bildirim testi genişletildi.
+
+### D74 — Uygulama simgesi, açılış ekranı ve mağaza görselleri
+
+- **Bağlam:** GELISTIRME_PLANI §4.8 (P1, aşama 1 "Mağaza temeli"). Simge ve açılış ekranı
+  Flutter'ın varsayılanıydı; Play için 512 simge ve tanıtım görseli yoktu. Ayrıca arka plan
+  konum bildirimi varsayılan uygulama simgesini kullanıyordu; durum çubuğunda beyaz bir kare
+  olarak görünür.
+- **Karar:**
+  - **Özgün simge:** pembeden lavantaya geçişli zeminde iki yumuşak "harita yolu", ortada
+    beyaz konum iğnesi, içinde koyu pembe kalp; sağ altta nane renkli ikinci bir nokta
+    (arkadaş). Renkler uygulamanın paletinden (`AppColors`).
+  - **Tek kaynak bir betik:** `scripts/brand/make_icons.py` (Pillow + numpy) her görseli koddan
+    çizer ve repoya yazar. Plandaki `flutter_launcher_icons` / `flutter_native_splash`
+    eklenmedi: bağımlılık olmadan aynı çıktı, demo şeridi ve bildirim simgesi de aynı
+    yerden. Simge değişecekse betik düzenlenip yeniden çalıştırılır.
+  - **Android:**
+    - Eski simge (48dp) + uyarlanır simge (108dp ön/arka katman) + Android 13 temalı simge
+      için tek renk katman. Ön katman güvenli alanın (66dp daire) içinde; daire, yuvarlak
+      kare ve kare maskelerle bakıldı.
+    - **Demo derlemesi** (`ARKADA_DEMO_APP=true`) iğnenin altında koyu "DEMO" şeritli
+      simgeyle gelir: telefonda mağaza sürümüyle karışmasın. Simge `src/demo/res`'te; Gradle
+      o klasörü yalnız demo derlemesinde ekliyor, manifest simgeyi yer tutucudan (`appIcon`)
+      alıyor. Mağaza paketinde demo simgesi yok (aapt2 ile bakıldı).
+    - **Bildirim simgesi:** `ic_stat_arkada`, saydam zeminde beyaz iğne, kalp oyuk; vurgu
+      rengi pembe. Dart'tan ada göre istendiği için sürüm derlemesinin kaynak küçültmesi
+      silebilirdi; `res/raw/arkada_keep.xml` koruyor (küçültülmüş release APK'da var).
+    - **Açılış ekranı:** krem zemin (`#FBF6EF`), ortada yuvarlak köşeli simge (Android 7–11).
+      Android 12+ sistem açılışı krem zemin + uyarlanır simge (`values-v31`); demoda DEMO
+      şeritli simge kendiliğinden gelir. Flutter ilk kareyi çizene kadar pencere de krem.
+  - **Koyu açılış yok:** uygulamanın koyu teması olmadığı için gece modunda da krem açılış
+    kullanılıyor (eski `values-night` siyah temaydı: açılışta siyah bir kare, sonra açık
+    arayüz). Koyu tema (§4) gelince gece açılışı da eklenmeli.
+  - **iOS:** AppIcon'un bütün boyutları saydamlıksız (App Store şartı); açılış ekranı krem
+    zemin, ortada 96pt simge. iOS'ta da yalnız açık açılış; storyboard'a adlandırılmış renk
+    eklemek Xcode'suz doğrulanamayacağı için yapılmadı.
+  - **Play:** `fastlane/metadata/android/<dil>/images/icon.png` (512) ve
+    `featureGraphic.png` (1024×500; "Arkada" + "Arkadaşların haritada" / "Your friends on
+    the map"). Yazı tipi Flutter SDK'daki Roboto (Apache 2.0).
+- **Doğrulama:**
+  - Release APK (küçültmeli) ve demo APK derlendi.
+  - aapt2'de görülenler:
+    - simge uyarlanır XML ve tek renk katmanı içeriyor;
+    - demoda `ic_launcher_demo`, mağaza paketinde yok;
+    - bildirim simgesi ve açılış kaynakları yerinde;
+    - `LaunchTheme`'in v31 sürümü var.
+  - **Not:** silinen `drawable-v21` dosyası Gradle'ın artımlı kaynak birleştirmesini bir kez
+    bozdu ("launch_background not found"). `build/app/intermediates`'teki release birleştirme
+    önbelleği silinince geçti. CI temiz başladığı için orada olmaz.
+- **Testler:** `test/store/brand_assets_test.dart` (11).
+  - Denetlenenler:
+    - her yoğunlukta boyutlar;
+    - tek renk katman;
+    - demo simgesinin yalnız demo klasöründe olması;
+    - bildirim simgesinin saydamlığı ve korunması;
+    - açılış renkleri, siyah tema ya da beyaz zemin kalmaması;
+    - iOS boyutları ve saydamlıksızlık;
+    - Play görsellerinin ölçüleri.
+  - Bozma denemeleri yakalandı: saydam 1024 iOS simgesi, tek renk katmanın silinmesi.
+- **Doğrulanamayanlar:** gerçek cihazdaki görünüm; temalı simge, açılış animasyonu ve
+  bildirim. E2E (13 Aralık) uygulamayı yeni simgeyle kurup açacak. iOS görselleri CI'ın iOS
+  işinde derlenecek.

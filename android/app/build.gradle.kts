@@ -47,6 +47,10 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = if (demoBuild) "com.arkadatakip.app.demo" else "com.arkadatakip.app"
         manifestPlaceholders["appLabel"] = if (demoBuild) "Arkada Demo" else "Arkada"
+        // Demo derlemesi "DEMO" şeritli simgeyi kullanır (D74); o simge
+        // src/demo/res'te durur ve yalnız demo derlemesine eklenir.
+        manifestPlaceholders["appIcon"] =
+            if (demoBuild) "@mipmap/ic_launcher_demo" else "@mipmap/ic_launcher"
         manifestPlaceholders["authLinkHost"] = authLinkHost
         manifestPlaceholders["authLinkHost2"] = authLinkHost2
         // You can update the following values to match your application needs.
@@ -65,6 +69,12 @@ android {
                 keyAlias = System.getenv("ARKADA_KEY_ALIAS")
                 keyPassword = System.getenv("ARKADA_KEY_PASSWORD")
             }
+        }
+    }
+
+    sourceSets {
+        getByName("main") {
+            if (demoBuild) res.srcDir("src/demo/res")
         }
     }
 

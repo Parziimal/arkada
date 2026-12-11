@@ -517,12 +517,13 @@ Ayarlarda 6 renk noktası:
 - Yuvarlak, sıcak bir yazı tipi: **Nunito** ya da **Baloo 2** (OFL lisansı, uygulamaya gömülür).
   Türkçe karakterler tam. Haritadaki yazılar için glyph sunucusunda aynı yazı tipi yoksa haritada
   Noto Sans kalır.
-- **Uygulama simgesi** (P1):
-  - `flutter_launcher_icons` ile uyarlanabilir simge.
-  - Android 13 "temalı simge" için tek renkli katman.
-  - Demo sürümünde köşede "DEMO" şeridi (yanlış uygulamayı açma karışıklığını önler).
-- **Açılış ekranı** (P1): `flutter_native_splash`, açık/koyu, ortada simge. Şu an Flutter
-  varsayılanı.
+- ✅ **Uygulama simgesi** (P1, D74): `scripts/brand/make_icons.py` ile üretiliyor.
+  - ✅ Uyarlanabilir simge.
+  - ✅ Android 13 "temalı simge" için tek renkli katman.
+  - ✅ Demo sürümünde "DEMO" şeridi (yanlış uygulamayı açma karışıklığını önler).
+  - ✅ Bildirim simgesi ve Play görselleri (512 simge, 1024×500 tanıtım görseli).
+- ✅ **Açılış ekranı** (P1, D74): krem zemin, ortada simge; Android 12+ sistem açılışı da
+  krem. Yalnız açık: koyu tema (§4) gelince koyu açılış eklenecek.
 
 ### 4.9 Karşılama (onboarding): P1 · M (13 Aralık sonrasına ertelendi, D64)
 3–4 sayfalık kaydırmalı tanıtım:
@@ -930,7 +931,7 @@ Firestore (tek bölge, yaklaşık):
 | Sprint | Süre | İçerik | Sonuç |
 |---|---|---|---|
 | **0** ✅ | bu gece | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
-| **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check + API anahtarı kısıtlama (§2.1–2.2) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · demo kodunu ayırma (§12.2) · simge + açılış ekranı (§4.8) · Crashlytics (§2.10) · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
+| **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check + API anahtarı kısıtlama (§2.1–2.2) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · demo kodunu ayırma (§12.2) · ~~simge + açılış ekranı (§4.8)~~ ✅ · Crashlytics (§2.10) · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
 | **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2) · koyu mod (§4.3) · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
