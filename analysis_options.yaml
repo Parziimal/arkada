@@ -15,6 +15,8 @@ analyzer:
     - build/**
     - android/**
     - ios/**
+    # firebase-tools kendi Dart şablonlarını node_modules içinde getiriyor (D81).
+    - firebase/node_modules/**
 
 linter:
   # The lint rules applied to this project can be customized in the

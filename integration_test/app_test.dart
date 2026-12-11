@@ -756,6 +756,9 @@ void main() {
         }, timeout: const Duration(seconds: 30)),
         'people=$people',
       );
+      // Arkadaşların göründüğü kamera. Yer arama ve navigasyon kamerayı başka
+      // yere götürür; arka plandan dönüş denetimi buraya dönüp avatar sayar.
+      final friendsView = c.cameraPosition;
       checks.check(
         'benim konumum yayınlandı (Firestore)',
         await waitUntil(
@@ -1447,12 +1450,17 @@ void main() {
           "mcdonald's",
         );
         final first = find.byKey(const Key('place-result-0'));
+        // Kafe sonuçları hâlâ listede olabilir: ilk satır değil, aranan yerler
+        // gelene kadar beklenir.
+        var n = 0;
         final listed = await waitUntil(
           tester,
-          () => first.evaluate().isNotEmpty,
+          () {
+            n = find.text("McDonald's").evaluate().length;
+            return first.evaluate().isNotEmpty && n >= 3;
+          },
           timeout: const Duration(seconds: 15),
         );
-        final n = find.text("McDonald's").evaluate().length;
         checks.check(
           'yer arama: yakındaki McDonald\'s şubeleri listelendi',
           listed && n >= 3,
@@ -1643,6 +1651,10 @@ void main() {
         // görüntüsünün piksellerinden ölçer.
         if (!Platform.isAndroid) return;
         await toHome(tester);
+        if (friendsView != null) {
+          await c.moveCamera(CameraUpdate.newCameraPosition(friendsView));
+          await pumpFor(tester, const Duration(seconds: 2));
+        }
         // Test bağlayıcısı normalde yalnızca pump ile kare çizer; burada gerçek
         // uygulama gibi istenen her kareyi çizsin ki ekran görüntüsü haritanın
         // o anki halini göstersin.
