@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:arkada_takip/app.dart';
 import 'package:arkada_takip/data/repositories/consent_repository.dart';
 import 'package:arkada_takip/features/auth/login_screen.dart';
@@ -13,7 +15,7 @@ FilledButton _continueButton(WidgetTester tester) =>
     tester.widget<FilledButton>(find.byKey(const Key('consent-continue')));
 
 void main() {
-  testWidgets('açık rıza: iki kutu da işaretlenmeden devam edilemez; onay kaydedilir', (tester) async {
+  testWidgets('açık rıza: üç kutu da işaretlenmeden devam edilemez; onay kaydedilir', (tester) async {
     final env = await TestEnv.create();
     await signInByLink(env.auth, 'yeni@x.com');
     final uid = env.auth.currentUser!.uid;
@@ -31,6 +33,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('consent-accept')));
     await tester.pumpAndSettle();
+    // Kullanım koşulları ayrı bir kutu (D68).
+    expect(_continueButton(tester).onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('consent-terms')));
+    await tester.pumpAndSettle();
     expect(_continueButton(tester).onPressed, isNotNull);
 
     await tester.tap(find.byKey(const Key('consent-continue')));
@@ -39,6 +46,7 @@ void main() {
     final d = (await env.db.doc('users/$uid/private/consent').get()).data()!;
     expect(d['version'], ConsentRepository.currentVersion);
     expect(d['ageConfirmed'], isTrue);
+    expect(d['termsAccepted'], isTrue);
     expect(d['locale'], 'en');
     expect(find.byType(ConsentScreen), findsNothing);
     expect(find.byType(ProfileSetupScreen), findsOneWidget);
@@ -93,8 +101,16 @@ void main() {
     await tester.pumpWidget(env.wrap(const AuthGate()));
     await tester.pumpAndSettle();
     expect(find.byType(ConsentScreen), findsOneWidget);
-    // Yeni metin yer aramanın Photon'a gittiğini söylüyor.
+    // Yeni metin yer aramanın Photon'a gittiğini söylüyor; kullanım koşulları
+    // kutusu ve bağlantısı var (D68).
     expect(find.textContaining('Photon'), findsOneWidget);
+    expect(find.byKey(const Key('consent-terms')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('consent-terms-link')));
+    await tester.tap(find.byKey(const Key('consent-terms-link')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+    expect(find.byType(TermsScreen), findsOneWidget);
+    expect(find.text('Terms of Use'), findsOneWidget);
   });
 
   testWidgets('gizlilik politikası uygulamada açılır; iletişim yer tutucusu dolar', (tester) async {
@@ -109,5 +125,40 @@ void main() {
       find.textContaining('mağaza sayfasındaki geliştirici', findRichText: true),
       findsWidgets,
     );
+  });
+
+  testWidgets('kullanım koşulları uygulamada açılır (D68)', (tester) async {
+    final env = await TestEnv.create(locale: 'tr');
+    await tester.pumpWidget(env.wrap(const TermsScreen(), locale: 'tr'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+    expect(find.text('Kullanım Koşulları'), findsOneWidget);
+    expect(find.textContaining('{{contact}}', findRichText: true), findsNothing);
+    await tester.scrollUntilVisible(
+      find.textContaining('ısrarlı takip', findRichText: true),
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('terms-text')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.textContaining('ısrarlı takip', findRichText: true), findsOneWidget);
+  });
+
+  test('yasal metinlerin Türkçe ve İngilizcesi aynı bölümlere sahip', () {
+    for (final doc in ['privacy', 'terms']) {
+      List<String> sections(String code) => File('assets/legal/${doc}_$code.md')
+          .readAsLinesSync()
+          .where((l) => l.startsWith('## '))
+          .map((l) => l.split('.').first)
+          .toList();
+      expect(sections('tr'), sections('en'), reason: doc);
+      expect(sections('tr'), isNotEmpty);
+      for (final code in ['tr', 'en']) {
+        final text = File('assets/legal/${doc}_$code.md').readAsStringSync();
+        expect(RegExp(r'\{\{(\w+)\}\}').allMatches(text).map((m) => m[1]).toSet(),
+            {'contact'}, reason: '$doc $code: yalnız {{contact}} yer tutucusu');
+      }
+    }
   });
 }

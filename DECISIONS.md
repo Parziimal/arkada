@@ -1491,3 +1491,43 @@ onay → silme → çıkış.
       Bu kontrol üçüncü katman olarak kaldı.
     - "Bir kez varış" bozulunca yazım sonsuz döngüye giriyor (her yazım belgeyi değiştirip
       yeniden tetikliyor). Bu kontrolün önemini gösteriyor.
+
+### D68 — Kullanım koşulları
+
+- **Bağlam:** GELISTIRME_PLANI §15.1. Uygulamada kullanıcı içeriği var (durum metni, buluşma
+  başlığı, ad, fotoğraf). Play'in kullanıcı içeriği politikası, yasak içeriği tanımlayan
+  koşullar istiyor. Şimdiye kadar yalnız gizlilik politikası vardı.
+- **Metin** (`assets/legal/terms_{tr,en}.md`, sürüm 1):
+  - Hizmet "olduğu gibi"; konum ve ETA yanılabilir; **acil durum uygulaması değil** (112).
+  - 13+ yaş; hesap kişisel, başkası gibi davranmak yasak.
+  - **Israrlı takip yasağı:** birinin telefonunda onun bilgisi ve özgür isteği olmadan
+    paylaşım açmak ya da paylaşıma zorlamak yasak; fark edilirse hesap kapatılır.
+  - Yasak içerik: taciz, tehdit, nefret, cinsel içerik, çocuk istismarı (yetkililere
+    bildirilir), şiddeti özendirme, başkasının kişisel bilgisini paylaşma, dolandırıcılık,
+    spam, sistemi kötüye kullanma.
+  - Şikâyet, engelleme, içerik kaldırma ve hesap askıya alma; hesabı silme hakkı.
+  - **Trafik:** sürerken telefonla uğraşma; yarış modu eğlence içindir, hız sınırlarına uymak
+    kullanıcının sorumluluğu (D67).
+  - Üçüncü taraf hizmetler (OpenFreeMap/OSM, ORS, Photon, Google Maps), içerik hakları
+    (içerik kullanıcının; yalnız hizmeti sunmak için kullanım izni), sorumluluk sınırı
+    (tüketici hakları saklı), değişiklikler, Türk hukuku ve iletişim.
+- **Uygulamada:**
+  - Rıza ekranında "Kullanım koşullarını oku" bağlantısı ve **ayrı bir onay kutusu**. Açık rıza
+    (KVKK) sözleşme kabulüyle tek kutuda birleştirilmedi: rıza, sözleşme şartına bağlanmış gibi
+    görünmesin.
+  - Ayarlar → Kullanım koşulları. Gizlilik ekranıyla aynı bileşen (`LegalTextScreen`), metin
+    uygulamaya gömülü, internetsiz açılır.
+  - Rıza kaydına `termsAccepted: true` eklendi. Kurallar bu alan olmadan kaydı reddediyor.
+  - **Rıza sürümü 3:** koşullar eklendiği için herkes ekranı bir kez daha görüp onaylıyor.
+    Rıza sürümü 2 hiçbir yayınlanmış APK'da olmadığından bu yalnız test kurulumlarını etkiler.
+- **Web:** site derleyicisi `/kosullar` ve `/terms` sayfalarını aynı metinden üretiyor; menüde
+  ve ana sayfada bağlantı var.
+- **Uçtan uca test:** iki akış testi ve yayın duman testindeki adb dokunuşları üçüncü kutuyu da
+  işaretliyor. Kutunun koordinatı akış testinden raporlanıyor; yedek olarak metinle
+  aranıyor.
+- **Testler:**
+  - Rıza akışı: üç kutu işaretlenmeden devam edilemiyor; kayıtta `termsAccepted`.
+  - Rıza ekranından koşullar açılıyor; koşullar ekranı ve yer tutucu.
+  - TR ve EN metinlerinin bölümleri birebir aynı; yalnız `{{contact}}` yer tutucusu var.
+  - Erişilebilirlik listesine koşullar ekranı; 2 yeni kural testi.
+- 🧑 **Avukat okuması** gerekiyor (BLOCKERS §7).

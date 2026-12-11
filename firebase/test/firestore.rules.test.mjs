@@ -255,7 +255,7 @@ describe('profiller', () => {
 
 describe('açık rıza kaydı', () => {
   const consent = (extra = {}) => ({
-    version: 1, acceptedAt: serverTimestamp(), locale: 'tr', ageConfirmed: true, ...extra,
+    version: 3, acceptedAt: serverTimestamp(), locale: 'tr', ageConfirmed: true, termsAccepted: true, ...extra,
   });
 
   test('yalnız sahibi yazar ve okur', async () => {
@@ -274,6 +274,9 @@ describe('açık rıza kaydı', () => {
     await assertFails(setDoc(ref, consent({ version: '1' })));
     await assertFails(setDoc(ref, consent({ locale: 'x'.repeat(9) })));
     await assertFails(setDoc(ref, consent({ extra: 1 })));
+    // Kullanım koşulları kabul edilmeden yazılamaz (D68).
+    await assertFails(setDoc(ref, consent({ termsAccepted: false })));
+    await assertFails(setDoc(ref, { version: 3, acceptedAt: serverTimestamp(), locale: 'tr', ageConfirmed: true }));
     await assertFails(setDoc(doc(db('ali'), 'users/ali/private/other'), consent()));
     await assertSucceeds(setDoc(ref, consent()));
     await assertSucceeds(setDoc(ref, consent({ version: 2, locale: 'en' })));

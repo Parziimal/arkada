@@ -117,6 +117,7 @@ final _screens = <String, (bool, Widget Function())>{
   ),
   'açık rıza': (true, () => const ConsentScreen()),
   'gizlilik politikası': (false, () => const PrivacyPolicyScreen()),
+  'kullanım koşulları': (false, () => const TermsScreen()),
   'arkadaşlar': (true, () => const FriendsScreen()),
   'arkadaşlar (boş)': (true, () => const FriendsScreen()),
   'arkadaş ekle': (true, () => const Scaffold(body: AddFriendSheet())),

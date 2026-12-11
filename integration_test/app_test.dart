@@ -665,10 +665,12 @@ void main() {
         // Release duman testi aynı yerlere adb ile dokunur.
         reportCoord(tester, 'consent_age', find.byKey(const Key('consent-age')));
         reportCoord(tester, 'consent_accept', find.byKey(const Key('consent-accept')));
+        reportCoord(tester, 'consent_terms', find.byKey(const Key('consent-terms')));
         reportCoord(tester, 'consent_continue', go);
         await checkpoint(tester, '01b_consent');
         await tester.tap(find.byKey(const Key('consent-age')));
         await tester.tap(find.byKey(const Key('consent-accept')));
+        await tester.tap(find.byKey(const Key('consent-terms')));
         await pumpFor(tester, const Duration(milliseconds: 500));
         await tester.tap(go);
         await pumpFor(tester, const Duration(seconds: 1));

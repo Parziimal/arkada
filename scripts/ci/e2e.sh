@@ -398,10 +398,10 @@ if [ -n "$xy" ]; then
 else
   python3 scripts/ci/ui_tap.py "Demo" "$OUT/ui_login.xml" --exact || say "Demo düğmesinin konumu bilinmiyor"
 fi
-# Açık rıza ekranı (D42): iki kutu + "Kabul ediyorum". Konumları C'deki akış testi ölçtü.
+# Açık rıza ekranı (D42, D68): üç kutu + "Kabul ediyorum". Konumları C'deki akış testi ölçtü.
 sleep 10
 shot smoke_01b_consent
-for k in consent_age consent_accept consent_continue; do
+for k in consent_age consent_accept consent_terms consent_continue; do
   xy=$(coord "$k")
   if [ -n "$xy" ]; then
     # shellcheck disable=SC2086
@@ -411,13 +411,15 @@ for k in consent_age consent_accept consent_continue; do
       consent_age) python3 scripts/ci/ui_tap.py "13" "$OUT/ui_consent.xml" || true ;;
       consent_accept) python3 scripts/ci/ui_tap.py "rıza" "$OUT/ui_consent.xml" \
         || python3 scripts/ci/ui_tap.py "consent" "$OUT/ui_consent.xml" || true ;;
+      consent_terms) python3 scripts/ci/ui_tap.py "okudum ve kabul" "$OUT/ui_consent.xml" \
+        || python3 scripts/ci/ui_tap.py "read and accept" "$OUT/ui_consent.xml" || true ;;
       consent_continue) python3 scripts/ci/ui_tap.py "Kabul ediyorum" "$OUT/ui_consent.xml" --exact \
         || python3 scripts/ci/ui_tap.py "I agree" "$OUT/ui_consent.xml" --exact || true ;;
     esac
   fi
   sleep 2
 done
-say "Rıza ekranında iki kutu işaretlenip \"Kabul ediyorum\"a dokunuldu"
+say "Rıza ekranında üç kutu işaretlenip \"Kabul ediyorum\"a dokunuldu"
 sleep 25
 shot smoke_02_map
 if python3 scripts/ci/map_check.py "$OUT/shots/smoke_02_map.png" > "$OUT/map_check_normal.json"; then

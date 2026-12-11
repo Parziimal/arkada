@@ -217,13 +217,14 @@ void main() {
     expect(left.inDays, inInclusiveRange(29, 30));
   });
 
-  test('açık rıza kaydı: sürüm, dil, 13+ (D42)', () async {
+  test('açık rıza kaydı: sürüm, dil, 13+, kullanım koşulları (D42, D68)', () async {
     final consent = ConsentRepository(db);
     expect(await consent.watchAcceptedVersion('a').first, isNull);
     await consent.accept('a', locale: 'en');
     expect(await consent.watchAcceptedVersion('a').first, ConsentRepository.currentVersion);
     final d = (await db.doc('users/a/private/consent').get()).data()!;
-    expect(d.keys.toSet(), {'version', 'acceptedAt', 'locale', 'ageConfirmed'});
+    expect(d.keys.toSet(), {'version', 'acceptedAt', 'locale', 'ageConfirmed', 'termsAccepted'});
+    expect(d['termsAccepted'], isTrue);
     expect(d['locale'], 'en');
     expect(d['ageConfirmed'], isTrue);
     await consent.delete('a');

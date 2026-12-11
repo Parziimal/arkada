@@ -1795,6 +1795,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'🏁 You arrived — #{place}'**
   String raceYouArrivedSnack(int place);
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsOfUse;
+
+  /// No description provided for @readTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the terms of use'**
+  String get readTerms;
+
+  /// No description provided for @consentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and accept the terms of use.'**
+  String get consentTerms;
 }
 
 class _AppLocalizationsDelegate

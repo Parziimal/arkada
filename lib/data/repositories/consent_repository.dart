@@ -8,7 +8,8 @@ class ConsentRepository {
   /// Rıza metni ya da gizlilik politikası esaslı biçimde değişince artır:
   /// herkes yeni metni bir kez daha görüp onaylar.
   /// 2: yer arama (Photon), Google Maps'e aktarım ve durum eklendi (D51-D53).
-  static const currentVersion = 2;
+  /// 3: kullanım koşulları eklendi; kayıtta ayrıca kabul edildikleri (D68).
+  static const currentVersion = 3;
 
   final FirebaseFirestore _db;
 
@@ -25,6 +26,7 @@ class ConsentRepository {
         'acceptedAt': FieldValue.serverTimestamp(),
         'locale': locale,
         'ageConfirmed': true,
+        'termsAccepted': true,
       });
 
   Future<void> delete(String uid) => _doc(uid).delete();

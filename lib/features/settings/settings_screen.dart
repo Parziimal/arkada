@@ -218,6 +218,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 12),
           Card(
             child: ListTile(
+              key: const Key('terms-of-use'),
+              leading: const Icon(Icons.gavel_outlined),
+              title: Text(l.termsOfUse),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => TermsScreen.open(context),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
               key: const Key('delete-account'),
               leading: Icon(
                 Icons.delete_forever_outlined,

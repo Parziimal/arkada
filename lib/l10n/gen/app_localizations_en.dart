@@ -1008,4 +1008,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String raceYouArrivedSnack(int place) {
     return '🏁 You arrived — #$place';
   }
+
+  @override
+  String get termsOfUse => 'Terms of use';
+
+  @override
+  String get readTerms => 'Read the terms of use';
+
+  @override
+  String get consentTerms => 'I have read and accept the terms of use.';
 }

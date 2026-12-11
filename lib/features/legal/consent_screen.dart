@@ -22,6 +22,7 @@ class ConsentScreen extends ConsumerStatefulWidget {
 class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _age = false;
   bool _accept = false;
+  bool _terms = false;
   bool _busy = false;
   String? _error;
 
@@ -106,6 +107,15 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                           label: Text(l.readPrivacyPolicy),
                         ),
                       ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          key: const Key('consent-terms-link'),
+                          onPressed: () => TermsScreen.open(context),
+                          icon: const Icon(Icons.gavel_outlined),
+                          label: Text(l.readTerms),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -140,6 +150,17 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                           dense: true,
                           title: Text(l.consentAccept),
                         ),
+                        // Kullanım koşulları ayrı bir kutu: açık rıza (KVKK)
+                        // sözleşme kabulüyle tek kutuda birleştirilmez (D68).
+                        CheckboxListTile(
+                          key: const Key('consent-terms'),
+                          value: _terms,
+                          onChanged:
+                              _busy ? null : (v) => setState(() => _terms = v ?? false),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          dense: true,
+                          title: Text(l.consentTerms),
+                        ),
                         if (_error != null)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -151,7 +172,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                         const SizedBox(height: 4),
                         FilledButton(
                           key: const Key('consent-continue'),
-                          onPressed: _age && _accept && !_busy ? _continue : null,
+                          onPressed: _age && _accept && _terms && !_busy ? _continue : null,
                           child: Text(l.consentContinue),
                         ),
                         TextButton(

@@ -113,6 +113,7 @@ void main() {
             await Geolocator.checkPermission() == LocationPermission.denied);
         await tester.tap(find.byKey(const Key('consent-age')));
         await tester.tap(find.byKey(const Key('consent-accept')));
+        await tester.tap(find.byKey(const Key('consent-terms')));
         await waitLive(tester, () => false, timeout: const Duration(milliseconds: 500));
         await tester.tap(find.byKey(const Key('consent-continue')));
       }

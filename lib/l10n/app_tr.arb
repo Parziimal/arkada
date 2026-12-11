@@ -282,5 +282,8 @@
   "arrivedAtTime": "Varış {time}",
   "placeNth": "{place}.",
   "raceArrivedSnack": "🏁 {name} vardı — {place}.",
-  "raceYouArrivedSnack": "🏁 Vardın — {place}. sıradasın"
+  "raceYouArrivedSnack": "🏁 Vardın — {place}. sıradasın",
+  "termsOfUse": "Kullanım koşulları",
+  "readTerms": "Kullanım koşullarını oku",
+  "consentTerms": "Kullanım koşullarını okudum ve kabul ediyorum."
 }

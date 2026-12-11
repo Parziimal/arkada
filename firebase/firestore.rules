@@ -111,17 +111,20 @@ service cloud.firestore {
 
       // ------------- Özel belgeler (yalnız sahibi) -------------
       // users/{uid}/private/consent: açık rıza kaydı (KVKK). Sürüm, sunucu
-      // zamanı, dil ve 13+ onayı. Başkası okuyamaz, kimse başkası adına yazamaz.
+      // zamanı, dil, 13+ onayı ve kullanım koşullarının kabulü. Başkası
+      // okuyamaz, kimse başkası adına yazamaz.
       match /private/{docId} {
         allow read, delete: if signedIn() && me() == uid;
         allow create, update: if signedIn() && me() == uid
           && docId == 'consent'
-          && request.resource.data.keys().hasOnly(['version', 'acceptedAt', 'locale', 'ageConfirmed'])
+          && request.resource.data.keys().hasOnly(['version', 'acceptedAt', 'locale', 'ageConfirmed', 'termsAccepted'])
           && request.resource.data.version is int
           && request.resource.data.version > 0
           && request.resource.data.acceptedAt == request.time
           && shortString(request.resource.data.locale, 8)
-          && request.resource.data.ageConfirmed == true;
+          && request.resource.data.ageConfirmed == true
+          // Kullanım koşulları kabul edilmeden rıza kaydı yazılamaz (D68).
+          && request.resource.data.termsAccepted == true;
       }
 
       // ------------- Engellediklerim (D43) -------------

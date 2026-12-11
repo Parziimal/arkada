@@ -123,7 +123,7 @@ service permissions → **Location** → "User-initiated location sharing". Ayn�
 | Financial features | Hayır |
 | Privacy policy URL | Firebase Hosting'te yayınlanan politika (README §5, D42) |
 | Account deletion URL | `https://<proje-id>.web.app/hesap-silme` |
-| User-generated content | Var: durum metni, buluşma başlığı. Şikâyet + engelleme (D43). Politika: kötüye kullanım hesap kapatma sebebi. |
+| User-generated content | Var: durum metni, buluşma başlığı. Şikâyet + engelleme (D43). Kullanım koşulları yasak içeriği ve hesap kapatmayı tanımlıyor (D68): uygulamada rıza ekranı ve Ayarlar, web'de `https://<proje-id>.web.app/kosullar` ve `/terms`. |
 
 ## 6. Mağaza sayfası
 

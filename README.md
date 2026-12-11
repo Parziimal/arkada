@@ -235,7 +235,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    - **Gizlilik politikası ve hesap silme sayfası** (Play Store bu iki adresi ister, ücretsiz
      Firebase Hosting'de yayınlanır, DECISIONS D42): `.env`'e `PRIVACY_CONTACT=destek@...` yaz,
      sonra `npx firebase deploy --only hosting --config ../firebase.json`. Adresler:
-     `https://<proje-id>.web.app/gizlilik`, `/privacy`, `/hesap-silme`. Sayfalar uygulamadaki
+     `https://<proje-id>.web.app/gizlilik`, `/privacy`, `/kosullar`, `/terms`, `/hesap-silme`. Sayfalar uygulamadaki
      metinden (`assets/legal/`) kendiliğinden üretilir.
    - **E-postadaki giriş bağlantısı uygulamayı doğrudan açsın** (Android App Links, D47):
      `.env`'e `ANDROID_CERT_SHA256=<imza sertifikanın SHA-256'sı>` yaz ve hosting'i yeniden
@@ -425,11 +425,13 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   - Şifremi unuttum; kayıtta en az 8 karakter + harf + rakam (D41).
   - **Açık rıza ekranı** (KVKK): girişten sonra, profil ve konumdan önce; 13+ beyanı; kayıt
     sunucuda. Uygulama içinde ve web'de **gizlilik politikası** (TR/EN) ve hesap silme sayfası (D42).
+  - **Kullanım koşulları** (TR/EN, D68): yasak içerik, ısrarlı takip yasağı, trafik uyarısı.
+    Rıza ekranında ayrı kutuyla kabul edilir; Ayarlar'dan ve web'den okunur.
   - **Engelle / şikâyet et** (arkadaş listesi, arkadaş kartı, gelen istek); Ayarlar →
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 288 Dart testi (50'si erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 292 Dart testi (52'si erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, kontrast; 28'i gerçek yazı tipiyle ekran görüntüsü), 57 kural testi, Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,

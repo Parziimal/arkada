@@ -1004,4 +1004,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String raceYouArrivedSnack(int place) {
     return '🏁 Vardın — $place. sıradasın';
   }
+
+  @override
+  String get termsOfUse => 'Kullanım koşulları';
+
+  @override
+  String get readTerms => 'Kullanım koşullarını oku';
+
+  @override
+  String get consentTerms => 'Kullanım koşullarını okudum ve kabul ediyorum.';
 }

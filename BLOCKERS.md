@@ -113,7 +113,8 @@ geçici çözüm (varsa) yazıyor.
   - **App Check** (Play Integrity / App Attest) henüz yok: Firebase API anahtarı APK'dan
     çıkarılıp sahte istemci yazılabilir. Kurallar veriyi korur ama kota kötüye kullanılabilir.
     Plan: GELISTIRME_PLANI.md §2.1.
-- Gizlilik politikası ve rıza metni (D42) **taslak**: yayından önce bir avukata gösterilmeli.
+- Gizlilik politikası, rıza metni (D42) ve kullanım koşulları (D68) **taslak**: yayından önce bir
+  avukata gösterilmeli.
   İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
 - Hesap silmede başkasının tarafında kalmış tek yönlü arkadaşlık belgesi (normalde oluşmaz)
   silinemiyor. Tam temizlik için Cloud Function gerekir (Blaze planı) (D38).

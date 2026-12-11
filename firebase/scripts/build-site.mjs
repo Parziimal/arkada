@@ -1,4 +1,5 @@
-// Gizlilik politikası ve hesap silme sayfalarını Firebase Hosting için üretir.
+// Gizlilik politikası, kullanım koşulları ve hesap silme sayfalarını Firebase
+// Hosting için üretir.
 // Kaynak: uygulamanın kendi metinleri (assets/legal/*.md) → uygulama ve web
 // sitesi hep aynı metni gösterir (DECISIONS D42).
 //
@@ -96,7 +97,7 @@ function page({ lang, title, body }) {
 </head>
 <body>
 <main>
-<nav><a href="/">Arkada</a><a href="/gizlilik">Gizlilik</a><a href="/privacy">Privacy</a><a href="/hesap-silme">Hesap silme / Delete account</a></nav>
+<nav><a href="/">Arkada</a><a href="/gizlilik">Gizlilik</a><a href="/privacy">Privacy</a><a href="/kosullar">Koşullar</a><a href="/terms">Terms</a><a href="/hesap-silme">Hesap silme / Delete account</a></nav>
 <article>
 ${body}
 </article>
@@ -122,6 +123,10 @@ export function build() {
       md: readFileSync(join(root, 'assets', 'legal', 'privacy_tr.md'), 'utf8'), c: contact.tr },
     { file: 'privacy.html', lang: 'en', title: 'Arkada: Privacy Policy',
       md: readFileSync(join(root, 'assets', 'legal', 'privacy_en.md'), 'utf8'), c: contact.en },
+    { file: 'kosullar.html', lang: 'tr', title: 'Arkada: Kullanım Koşulları',
+      md: readFileSync(join(root, 'assets', 'legal', 'terms_tr.md'), 'utf8'), c: contact.tr },
+    { file: 'terms.html', lang: 'en', title: 'Arkada: Terms of Use',
+      md: readFileSync(join(root, 'assets', 'legal', 'terms_en.md'), 'utf8'), c: contact.en },
     { file: 'hesap-silme.html', lang: 'tr', title: 'Arkada: Hesap silme / Delete account',
       md: readFileSync(join(root, 'firebase', 'site', 'hesap-silme.md'), 'utf8'), c: contact.tr },
   ];
@@ -205,9 +210,13 @@ Arkadaşlarınla canlı konum paylaşımı ve buluşma.
 
 - [gizlilik]
 - [privacy]
+- [kosullar]
+- [terms]
 - [hesap-silme]`, raw)
       .replace('[gizlilik]', '<a href="/gizlilik">Gizlilik politikası</a>')
       .replace('[privacy]', '<a href="/privacy">Privacy policy</a>')
+      .replace('[kosullar]', '<a href="/kosullar">Kullanım koşulları</a>')
+      .replace('[terms]', '<a href="/terms">Terms of use</a>')
       .replace('[hesap-silme]', '<a href="/hesap-silme">Hesabını sil / Delete your account</a>'),
   }));
   return { out, contactSet: Boolean(raw), assetLinks: Boolean(links) };

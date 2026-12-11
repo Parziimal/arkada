@@ -551,5 +551,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "termsOfUse": "Terms of use",
+  "readTerms": "Read the terms of use",
+  "consentTerms": "I have read and accept the terms of use."
 }
