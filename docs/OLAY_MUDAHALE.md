@@ -62,9 +62,9 @@ silmek tek başına yetmez: kopyası başka yerde olabilir.
 |---|---|---|
 | ORS anahtarı | `.env`, GitHub Secrets `ORS_API_KEY` | account.heigit.org → API Key → yenile. `.env` ve GitHub gizli değişkenini güncelle. Eski sürümler düz çizgi rotaya düşer. |
 | Firebase API anahtarı | `.env` (`FIREBASE_API_KEY`), APK'nın içinde | Tam gizli değildir, APK'dan zaten okunur; asıl koruma kurallar, App Check ve anahtar kısıtlamasıdır (GELISTIRME_PLANI §2.2). Kısıtlanmamışsa hemen kısıtla. Döndürmek için: Google Cloud → APIs & Services → Credentials → aynı kısıtlarla yeni anahtar → `.env` → yeni sürüm → herkes geçince `minBuild` → eski anahtarı sil. |
-| Play yükleme anahtarı (`.jks`) | Senin bilgisayarın | Play Console → Test ve yayınla → Uygulama bütünlüğü → **Yükleme anahtarını sıfırlama isteği**. Uygulama imzalama anahtarı Google'da durur, etkilenmez. |
-| Demo APK imza anahtarı | GitHub Secrets `ARKADA_KEYSTORE_*` (D48) | Yeni anahtar üret, gizli değişkenleri güncelle. Demo kullanıcıları bir kez silip yeniden kurar. |
-| Firebase yönetici hesabı JSON'u | Yalnız senin bilgisayarın (repoda olamaz: `.gitignore` + tarama) | Google Cloud → IAM → Service accounts → Keys → **anahtarı sil**. Mümkünse JSON yerine `gcloud auth application-default login` kullan. |
+| Play yükleme anahtarı (`.jks`) | Geliştiricinin bilgisayarı | Play Console → Test ve yayınla → Uygulama bütünlüğü → **Yükleme anahtarını sıfırlama isteği**. Uygulama imzalama anahtarı Google'da durur, etkilenmez. |
+| Demo APK imza anahtarı | GitHub Secrets `ARKADA_KEYSTORE_*` (D48) | Yerelde `keytool` ile yeni anahtar üret (README → Kalıcı imza anahtarı), gizli değişkenleri güncelle. Demo kullanıcıları bir kez silip yeniden kurar. |
+| Firebase yönetici hesabı JSON'u | Yalnız geliştiricinin bilgisayarı (repoda olamaz: `.gitignore` + tarama) | Google Cloud → IAM → Service accounts → Keys → **anahtarı sil**. Mümkünse JSON yerine `gcloud auth application-default login` kullan. |
 | Apple DeviceCheck / APNs `.p8` | Apple Developer, Firebase konsolu | Apple Developer → Keys → **Revoke**. Yenisini üret, App Check'e yükle. |
 | App Check debug jetonu | Firebase konsolu | App Check → Apps → ⋮ → Manage debug tokens → sil |
 | GitHub erişim jetonu | GitHub | Settings → Developer settings → jetonu iptal et; Security log'a bak |

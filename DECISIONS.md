@@ -3,16 +3,17 @@
 Her önemli karar, gerekçesiyle. En yenisi en altta.
 
 ### D1 — Mevcut private repo kullanıldı
-`Parziimal/arkada-takip` zaten private olarak mevcuttu ve oturuma bağlıydı; yeni repo açmak yerine
-bu kullanıldı. Çalışma dalı: `ccr-08a1e7d4-np27ef`.
+`Parziimal/arkada-takip` zaten private olarak mevcuttu; yeni repo açmak yerine bu kullanıldı.
+Çalışma dalı: `ccr-08a1e7d4-np27ef`. (11.12.2026: repo herkese açıldı ve adı `Parziimal/arkada`
+oldu, D78–D79.)
 
 ### D2 — Flutter SDK kaynağı
-Bulut ortamında `dl.google.com` erişime kapalı olduğu için Android SDK resmî yoldan indirilemedi.
+Geliştirme makinesinde `dl.google.com` erişime kapalı olduğu için Android SDK resmî yoldan indirilemedi.
 Flutter 3.41.6 + Android SDK 36 içeren `instrumentisto/flutter:3.41.6` Docker imajından SDK dosyaları
-çıkarıldı. Senin makinende normal `flutter` kurulumu kullanılır; bunun projeye etkisi yok.
+çıkarıldı. Başka bir makinede normal `flutter` kurulumu kullanılır; bunun projeye etkisi yok.
 
 ### D3 — Uygulama kimliği
-`applicationId` / bundle id: `com.arkadatakip.app`. Gerçek Firebase'e geçerken Firebase konsolunda bu
+`applicationId` / bundle id: `com.arkadatakip.app` (**D79 ile `app.arkada` oldu**). Gerçek Firebase'e geçerken Firebase konsolunda bu
 kimlikle Android/iOS uygulaması eklenmeli. minSdk 23 (Firebase ve geolocator gereksinimi).
 
 ### D4 — Üç arka uç modu, tek kod: `mock` | `emulator` | `firebase`
@@ -96,6 +97,8 @@ birincil servis hata verirse düz çizgiye düşer ve arayüzde "yaklaşık" eti
 hatası veriyordu. `kotlinOptions.jvmTarget` yerine `compilerOptions` DSL'ine geçildi (Kotlin 2.4'te zorunlu).
 
 ### D18 — Android'de cleartext trafiğe izin
+> D39 ile değişti: release'de HTTP yalnız emulator adreslerine.
+
 Firebase Emulator HTTP (şifresiz) konuştuğu için `android:usesCleartextTraffic="true"` açık.
 Harita, ORS ve gerçek Firebase zaten HTTPS. Mağazaya çıkmadan önce kaldırılmalı ya da
 `network_security_config` ile sadece emulator IP'sine daraltılmalı (BLOCKERS'ta).
@@ -127,6 +130,9 @@ sonra paylaşılan bilgi sadece kişinin kendi yazdığı mesafe/ETA'dır. Davet
 framework'ü yok) ve `firebase emulators:exec` ile Firestore emulator'ü içinde çalışıyor.
 
 ### D24 — Release APK debug anahtarıyla imzalı
+> D26, D27 ve D48 ile değişti: demo APK kalıcı anahtarla, mağaza derlemesi yükleme anahtarıyla
+> imzalanır (D61).
+
 Yakın çevreye dağıtılacak test sürümü için yeterli. Play Store için kendi keystore'un gerekir
 (README'de adımlar).
 
@@ -140,6 +146,8 @@ altına lisansıyla kopyalandı; o sınıf resmî `FieldValueFactoryPlatform`'da
 Uzun vadede mock modu Firestore'dan bağımsız bir bellek-içi repo katmanıyla değiştirmek de bir seçenek.
 
 ### D26 — CI demo APK'sı ayrı uygulama kimliğiyle: `com.arkadatakip.app.demo` ("Arkada Demo")
+> D79 ile kimlik `app.arkada.demo` oldu.
+
 İkinci APK telefonda "Uygulama yüklenmedi" dedi. Sebep: CI her çalıştırmada yeni bir makinede,
 o makinenin rastgele ürettiği debug anahtarıyla imzalıyordu; Android aynı paket adına farklı
 imzalı bir güncellemeyi reddeder (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Telefondaki eski
@@ -150,6 +158,8 @@ silinmese bile yanına kurulur. Normal derlemeler (`flutter run/build`, gerçek 
 Ayrıca sürüm kodu = CI çalıştırma numarası (her APK bir öncekinin üstüne güncelleme olarak kurulur).
 
 ### D27 — Sabit imza anahtarı: CI önbelleği (+ isteğe bağlı gizli değişkenler)
+> D48 ile kalıcı anahtar gizli değişkenlere taşındı; D78 ile önbellekteki anahtar kaldırıldı.
+
 Anahtar repoya konmaz (kural: gizli bilgi commit edilmez). İlk çalıştırmada rastgele şifreli
 bir anahtar (`keytool`, şifre `openssl rand`) üretilip GitHub Actions önbelleğinde
 (`arkada-ci-keystore-v2`) saklanıyor; Gradle'a açıkça `ARKADA_KEYSTORE_*` ortam
@@ -183,6 +193,8 @@ testi avatarı cihazda üretip PNG'yi saf Dart ile çözüyor (GPU'ya dokunmadan
 saydamlığını, kenarlığı, pastel zemini, emoji/baş harfi ve siyah leke olmadığını denetliyor.
 
 ### D30 — Emülatör testleri iki paralel işte; imza önbelleği zamanlanmış işle canlı tutuluyor
+> İmza önbelleği ve onu canlı tutan iş D78 ile kaldırıldı; paralel işler geçerli.
+
 GitHub'ın ücretsiz Linux makinesi (2 çekirdek, 7 GB) Gradle'ın 8 GB'lık daemon'ı + emülatör +
 Firebase emulator'ünü birlikte kaldıramadı ("runner received a shutdown signal"). Gradle
 belleği CI'da 2 GB'a indirildi (daemon kapalı), 6 GB takas alanı eklendi ve Firebase emulator
@@ -222,6 +234,8 @@ yapılıyor (sahte test dokunuşlarının zaman damgası 0 olduğu için yerel h
 basma sanıyordu); gerçek dokunuş olmazsa zaman damgalı sahte dokunuşa düşülüyor.
 
 ### D33 — Android'de harita TextureView'a çiziliyor (`MapLibreMap.useHybridComposition = true`)
+> D36 ile değişti: harita gerçek Hybrid Composition ile gömülüyor.
+
 Sorun: uygulama arka plandan dönünce harita bazen boş kalıyordu; CI'da release APK'da da
 görüldü (run 15). Sebep iki kütüphanenin birleşimi:
 1. maplibre_gl'in varsayılanı SurfaceView. Flutter SurfaceView'ı doku olarak alamadığı için
@@ -491,10 +505,10 @@ onay → silme → çıkış.
   ORS, GitHub jetonu, özel anahtar başlığı, imza şifresi ...) arar. Bulursa yalnız dosya ve satırı
   yazar, değeri yazdırmaz.
 - CI'da her push'ta çalışıyor (rules işinin ilk adımı). `--history` bütün git geçmişini tarar
-  (bu gece çalıştırıldı: 40 commit, temiz). `--staged` commit öncesi kanca için:
+  (8 Aralık'ta çalıştırıldı: 40 commit, temiz; 11 Aralık'ta 94 commit, temiz, D78). `--staged` commit öncesi kanca için:
   `git config core.hooksPath scripts/hooks` ile açılır.
-- Neden hazır bir araç (gitleaks) değil: dışarıdan ikili dosya indirip çalıştırmak bu ortamda
-  izinli değil, ayrıca bağımlılık eklemeden aynı işin büyük kısmı yapılabiliyor. Daha kapsamlı
+- Neden hazır bir araç (gitleaks) değil: CI'a dış ikili dosya eklemeden aynı işin büyük kısmı
+  yapılabiliyor. (Repo açılmadan önce tüm geçmiş bir kez gitleaks ile de tarandı, D78.) Daha kapsamlı
   tarama için GitHub'ın kendi "Secret scanning" özelliği açılabilir (özel depoda ücretli plan
   gerekebilir) (GELISTIRME_PLANI §2.6).
 
@@ -619,6 +633,9 @@ onay → silme → çıkış.
   - hesaba ikinci yöntem bağlama (telefon + e-posta).
 
 ### D48 — Kalıcı imza anahtarı: yapıştırma hatalarına dayanıklı seçim, okunamazsa CI anahtarı
+> D78 ile değişti: kalıcı anahtar okunamazsa APK geçici anahtarla derlenir ama yayınlanmaz;
+> "Kalıcı imza anahtarı üret" iş akışı açık repoda çalışmaz.
+
 - **Olay:** kalıcı anahtar gizli değişkenleri eklendikten sonraki ilk derleme (CI #31)
   `base64: error: invalid input` ile düştü. Demo APK yayımlanamadı.
   - `ARKADA_KEYSTORE_BASE64` değeri olduğu gibi `base64 -d`'ye veriliyordu.
@@ -893,13 +910,13 @@ onay → silme → çıkış.
     yerine geçiyor) harcandı. Sonuç: kota doldu.
   - Bir tam CI çalıştırması ≈ 80 Linux dakikası: analiz, test, APK, kural testi ve iki emülatör
     kolu.
-- **Benim yapabileceğim bir şey yok:** faturalama ayarı yalnız hesap sahibinde. Seçenekler
-  BLOCKERS §9'da.
+- **Kodla çözülemez:** faturalama ayarı hesap sahibinde. Seçenekler BLOCKERS §9'daydı; repo
+  herkese açıldı (D78).
 - **Kota yetene kadar doğrulama yerelde yapılıyor:**
   - Yerelde çalışan: `flutter analyze`, `flutter test`, kural testleri (Firestore emülatörü),
     `flutter build apk --debug` (Kotlin dahil derleniyor).
-  - Yerelde çalışmayan: Android emülatörü. Bu ortamda KVM yok, gerçek uçtan uca testler ancak
-    CI'da koşuyor.
+  - Yerelde çalışmayan: Android emülatörü. Geliştirme makinesinde KVM yok, gerçek uçtan uca
+    testler ancak CI'da koşuyor.
 - **CI artık daha az dakika harcıyor:**
   - **İş düzeyinde iptal:** aynı dala yeni bir push gelince eski çalıştırmanın analiz/test,
     kural ve emülatör işleri iptal ediliyor. Arka arkaya iki push artık ≈ 160 değil ≈ 80+ dakika.
@@ -1157,7 +1174,7 @@ onay → silme → çıkış.
       sayılmıyor.
     - Arka planda konum ve ön plan servisi beyan metni, 30 sn'lik video senaryosu.
     - İçerik derecelendirmesi, hedef kitle (13+), reklam yok.
-- **Senin adımların (🧑):** Play hesabı, yükleme anahtarı, gerçek Firebase, AAB'yi kapalı teste
+- **Elle yapılacaklar (🧑):** Play hesabı, yükleme anahtarı, gerçek Firebase, AAB'yi kapalı teste
   yükleme, video çekimi, ekran görüntüleri.
 - **Ertelenen:** CI'dan Play'e otomatik yükleme (`fastlane supply` + servis hesabı anahtarı):
   Play hesabı ve kota açılınca.
@@ -1732,11 +1749,11 @@ onay → silme → çıkış.
     derlemenin sembolleriyle `--dry-run` denendi ve çalıştı; gerçek yükleme Firebase girişi
     ister.
 - **Doğrulanamayanlar:**
-  - Bu ortamda gerçek Firebase projesi ve cihaz yok; raporun konsola gerçekten düştüğü ilk
+  - Gerçek Firebase projesi ve cihaz henüz yok; raporun konsola gerçekten düştüğü ilk
     mağaza/iç test derlemesinde görülecek.
-  - Emulator modundaki E2E (13 Aralık) uygulamanın Crashlytics'le açıldığını doğrulayacak.
+  - Emulator modundaki E2E (ilk tam CI çalıştırması) uygulamanın Crashlytics'le açıldığını doğrulayacak.
   - iOS derlemesi CI'ın iOS işinde doğrulanacak.
-  - Firebase'in Play beyan sayfası ve 90 günlük saklama süresi bu ortamdan açılamadı;
+  - Firebase'in Play beyan sayfası ve 90 günlük saklama süresi henüz kontrol edilmedi;
     🧑 formu doldururken karşılaştırılacak (BLOCKERS §7).
 - **Testler:**
   - 11 birim testi: rıza/oturum/Ayarlar kararı, Crashlytics çağrı sırası (önce bekleyenleri
@@ -1825,8 +1842,8 @@ onay → silme → çıkış.
     - `off`: başlatılmaz. Acil durum içindir; asıl geri alma konsolda Enforce'u kapatmak.
     - Tanınmayan değer `auto` sayılır: yazım hatası korumasız bırakmaz.
   - **iOS'ta App Attest değil DeviceCheck:** App Attest, Apple geliştirici hesabında bir
-    yetki (entitlement) ve Xcode ayarı ister; hesap henüz yok ve iOS derlemesi bu ortamda
-    doğrulanamıyor. DeviceCheck yetki istemez, konsola bir `.p8` anahtarı yeter. Hesap
+    yetki (entitlement) ve Xcode ayarı ister; hesap henüz yok ve iOS derlemesi yerelde
+    doğrulanamıyor (Xcode yok). DeviceCheck yetki istemez, konsola bir `.p8` anahtarı yeter. Hesap
     açılınca `AppleAppAttestWithDeviceCheckFallbackProvider`'a geçilir.
   - **Debug jetonu derlemeye gömülmüyor.** Debug sağlayıcı jetonu ilk açılışta günlüğe
     yazar; geliştirici onu konsola elle ekler (README §5 adım 11). Plandaki "CI gizli
@@ -1840,7 +1857,7 @@ onay → silme → çıkış.
   - **iOS gizlilik bildirimi değişmedi:** FirebaseAppCheck ve AppCheckCore podspec'leri
     gizlilik bildirimi getirmiyor (GitHub'daki podspec'lerden bakıldı).
   - **Play "Veri güvenliği":** 🧑 Firebase'in beyan sayfasındaki App Check satırıyla
-    karşılaştırılacak (docs/play/README.md). Bu ortamdan açılamadı.
+    karşılaştırılacak (docs/play/README.md); henüz kontrol edilmedi.
 - **Konsol adımları 🧑** (README §5 adım 11, BLOCKERS §7):
   - uygulamaları kaydet;
   - Play Integrity API'yi bağla;
@@ -1980,7 +1997,7 @@ onay → silme → çıkış.
   Android gece açılışının cihazdaki görünümü: debug APK derlendi, CI emülatörü açık modda.
 
 ### D78 — Repo herkese açık: hazırlık, CI sertleştirme, kabul edilen riskler
-- **Karar (kullanıcı, 11.12.2026):** repo herkese açılıyor.
+- **Karar (11.12.2026):** repo herkese açılıyor.
   - Sebep: açık repolarda standart Actions dakikası ücretsiz (D55, BLOCKERS §9).
   - Repoda gizli bilgi yok; bu her push'ta denetleniyor.
 - **Açmadan önce denetim:**
@@ -2011,7 +2028,7 @@ onay → silme → çıkış.
     - eski `arkada-ci-keystore-v2` ve `arkada-debug-keystore-v1` kayıtlarını siler;
     - kayıt kalırsa hata verir;
     - işini bitirince dosya silinebilir.
-    - Bu ortamdan Actions API'sine erişilemiyor, önbelleği buradan silemedim.
+    - Geliştirme ortamından Actions API'sine erişilemediği için silme bu iş akışıyla yapılıyor.
   - **`signing-key.yml` açık repoda çalışmaz.**
     - Açık repoda Artifacts herkes tarafından indirilebilir; anahtar dosyası herkese açık olurdu.
     - İlk adım `github.event.repository.private` değilse hata verip durur.
@@ -2059,14 +2076,14 @@ onay → silme → çıkış.
     - Firebase proje kimliği repoda yok (derlemede dart-define ile veriliyor).
   - **Commit sonlarındaki oturum bağlantıları** yalnız hesap sahibine açılır.
 - **GitHub ayarları:**
-  - Bu ortamın proxy'si ayar yazmayı kapatıyor ("Repository settings writes are not permitted").
-    Bu yüzden görünürlüğü ve güvenlik ayarlarını değiştiremedim; adımlar BLOCKERS §9'da 🧑.
+  - Geliştirme ortamı GitHub ayarlarını API ile değiştiremiyor; görünürlük ve güvenlik
+    ayarları elle yapılıyor (adımlar BLOCKERS §9, 🧑).
   - Okuma çalışıyor: hesap repoda admin.
   - Dal koruması GitHub Free'de yalnız açık repoda var. Repo açılınca API ile denenecek:
     zorla push ve dal silme kapalı olacak, PR zorunluluğu olmayacak.
 
 ### D79 — İsim Arkada kalıyor; kimliklerden "takip" çıktı: `app.arkada`
-- **Karar (kullanıcı, 11.12.2026):** uygulamanın adı **Arkada** kalıyor; "Arcada" düşünüldü,
+- **Karar (11.12.2026):** uygulamanın adı **Arkada** kalıyor; "Arcada" düşünüldü,
   vazgeçildi.
   - Türkçede "Arcada" "Ar-ca-da" diye okunur.
   - Duyan kişi "k" ile arar, bulamaz.
@@ -2108,11 +2125,10 @@ onay → silme → çıkış.
     Değişmişse sürüm notuna bir kerelik "Uygulama kimliği değişti" uyarısı yazıyor; imza notu
     yerine bu çıkıyor.
 - **Repo adı:**
-  - `Parziimal/arkada-takip` → `Parziimal/arkada` olacak. Bu ortam ayar yazamadığı için yeniden
-    adlandırma 🧑 (BLOCKERS §9).
-  - GitHub eski adresleri yeni ada yönlendirir.
-  - Kullanıcı 11.12.2026'da repoyu `Parziimal/arkada` olarak yeniden adlandırdı. README'deki indirme
-    adresi ve klonlama komutu güncellendi; eski adresler GitHub'da yeni ada yönleniyor.
+  - `Parziimal/arkada-takip` → `Parziimal/arkada`; yeniden adlandırma GitHub ayarlarından elle
+    yapıldı.
+  - Yeniden adlandırma 11.12.2026'da yapıldı. README'deki indirme adresi ve klonlama komutu
+    güncellendi; eski adresler GitHub'da yeni ada yönleniyor.
   - `old-key-cache-cleanup.yml` artık repo adına değil sahibine bakıyor; fork'larda çalışmıyor.
 - **Doğrulama:**
   - `flutter analyze` temiz; 452 test geçiyor.
@@ -2135,7 +2151,7 @@ onay → silme → çıkış.
   - 98 commit'in hepsinde dosya ağacı (tree) eskisiyle birebir aynı, yani içerik değişmedi.
   - Commit mesajlarındaki kısa kimlikleri filter-repo kendisi güncelledi. Belgelerdeki iki eski
     kimlik (BLOCKERS) elle düzeltildi.
-- **`demo` etiketi buradan taşınamadı:** proxy etiket yazmayı reddediyor (HTTP 403).
+- **`demo` etiketi geliştirme ortamından taşınamadı** (etiket yazma izni yok, HTTP 403).
   - Yayın işi artık her yayında etiketi test edilen commit'e taşıyor (`git/refs/tags/demo`).
     Taşınamazsa yalnız uyarı verir.
   - İlk açık CI yayınına kadar etiket eski geçmişi gösteriyor; eski commit'ler etiket üzerinden
@@ -2146,3 +2162,9 @@ onay → silme → çıkış.
   - Eski bir klon `git fetch && git reset --hard origin/ccr-08a1e7d4-np27ef` ile güncellenir ya
     da yeniden klonlanır.
 - **Bundan sonra:** commit'ler aynı yazarla; sonda yalnız `Co-Authored-By` satırı; mesajlar kısa.
+- **Belgeler gözden geçirildi (aynı gün):**
+  - README, PLAN, BLOCKERS, GELISTIRME_PLANI, `docs/` ve CI yorumları güncel duruma çekildi:
+    test sayıları, proje yapısı, veri modeli, CI durumu.
+  - Eski kararlara (D18, D24, D26, D27, D30, D33, D48) yerlerine geçen kararı gösteren kısa
+    notlar eklendi.
+  - Dil nötr proje diline çevrildi. Elle yapılacak adımlar 🧑 işaretiyle duruyor.

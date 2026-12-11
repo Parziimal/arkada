@@ -1,10 +1,11 @@
 # Engeller ve geçici çözümler (BLOCKERS)
 
-Gerçekten çözülemeyen ya da bu ortamda doğrulanamayan konular. Her birinin yanında kurulan
-geçici çözüm (varsa) yazıyor.
+Henüz çözülemeyen ya da gerçek cihaz, gerçek Firebase projesi veya hesap gerektirdiği için
+doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) yazıyor.
+🧑 işareti hesap sahibinin elle yapacağı adımı gösterir (konsol, mağaza, cihaz).
 
 ## 1. Testler gerçek telefonda değil, Android emülatöründe
-- **Durum:** Bulut ortamında KVM olmadığı için emülatör GitHub Actions'ta açılıyor (Android 14).
+- **Durum:** Geliştirme makinesinde KVM olmadığı için emülatör GitHub Actions'ta açılıyor (Android 14).
   Her push'ta uygulama orada gerçekten kurulup kullanılıyor: kurulum/güncelleme, gerçek izin
   pencereleri, gerçek GPS, haritanın ekranda çizildiği (ekran görüntüsünün piksel analizi),
   avatarlar, 3B binalar, navigasyon, buluşmalar, gerçek dokunuş/uzun basma, arka planda paylaşım,
@@ -76,8 +77,8 @@ geçici çözüm (varsa) yazıyor.
   (BLOCKERS §2). Şimdilik yalnız `arkada://` şeması var: davet sayfasındaki düğme çalışır.
 - **QR okuma:** uygulamada ayrı okuyucu yok; telefonun kendi kamerası bağlantıyı açıyor (kamera
   izni istemiyoruz). Kamerası QR okumayan eski telefonlarda bağlantı paylaşılır.
-- **Emülatörde uçtan uca deneme:** yok (kota). İlk CI çalıştırmasında bağlantının uygulamayı
-  açtığı `adb shell am start -d 'arkada://i/<kod>'` ile denenebilir.
+- **Emülatörde uçtan uca deneme:** henüz yok. Bağlantının uygulamayı açtığı E2E'ye
+  `adb shell am start -d 'arkada://i/<kod>'` ile eklenebilir.
 
 ## 5c. Yarış modu: varış zamanını kişinin telefonu bildiriyor (D67)
 - Varış zamanı sunucu saatiyle ve bir kez yazılıyor (kurallar zorluyor), ama "noktaya vardım"
@@ -86,7 +87,7 @@ geçici çözüm (varsa) yazıyor.
 - Uygulama tamamen kapatılmışsa (§4) ya da arka planda paylaşım kapalıysa varış, uygulama
   noktada açıldığında yazılır (gerçekte daha önce varılmış olabilir).
 - Arka plan tahmini kuş uçuşu ×1,3; yol tarifi ekranı açık değilse ETA kaba.
-- Uçtan uca (emülatör) testi CI kotası dönünce eklenecek (13 Aralık).
+- Yarış modu E2E'ye eklendi; ilk doğrulama repo açıldıktan sonraki ilk CI çalıştırmasında (§9).
 
 ## 6. Sesli/adım adım navigasyon yok
 - Rota, kalan mesafe, tahmini varış süresi ve (ORS varsa) sıradaki talimat metni var. Sesli yönlendirme
@@ -120,17 +121,17 @@ geçici çözüm (varsa) yazıyor.
       (sideload) ancak `APP_CHECK=debug` ve konsola eklenmiş debug jetonuyla çalışır.
     - App Attest yerine DeviceCheck: App Attest, Apple hesabında yetki ister. Hesap açılınca
       `AppleAppAttestWithDeviceCheckFallbackProvider`'a geçilir.
-    - Gerçek projede jeton alındığı bu ortamda denenemedi; ilk iç test derlemesinde App Check
-      → APIs ekranındaki "doğrulanmış istek" sayısına bak.
+    - Gerçek projede jeton alındığı henüz denenmedi; ilk iç test derlemesinde App Check
+      → APIs ekranındaki "doğrulanmış istek" sayısına bakılmalı.
   - **Crashlytics** (D73): konsolda Crashlytics → Get started. Kod hazır; toplama varsayılan
     kapalı, rıza ve Ayarlar'a göre açılıyor.
-    - İlk iç test derlemesinde bir test çökmesinin konsola düştüğüne bak. Bu ortamda gerçek
-      proje ve cihaz yok.
+    - İlk iç test derlemesinde bir test çökmesinin konsola düştüğüne bakılmalı (gerçek proje
+      ve cihaz henüz yok).
     - Dart yığınları için mağaza derlemesinde `UPLOAD_CRASHLYTICS_SYMBOLS=1` (README §5
       adım 10).
-    - Play "Veri güvenliği" formunu Firebase'in Crashlytics beyan sayfasıyla karşılaştır.
-      Gizlilik politikasındaki "Google'da 90 gün" saklama süresini Firebase'in gizlilik
-      sayfasıyla doğrula. İkisi de bu ortamdan açılamadı.
+    - Play "Veri güvenliği" formu Firebase'in Crashlytics beyan sayfasıyla karşılaştırılmalı.
+      Gizlilik politikasındaki "Google'da 90 gün" saklama süresi Firebase'in gizlilik
+      sayfasıyla doğrulanmalı (ikisi de henüz kontrol edilmedi).
 - Gizlilik politikası, rıza metni (D42) ve kullanım koşulları (D68) **taslak**: yayından önce bir
   avukata gösterilmeli.
   İletişim adresi ve (varsa) şirket/kişi adı eklenmeli.
@@ -139,110 +140,91 @@ geçici çözüm (varsa) yazıyor.
   `firebase/scripts/delete-user.mjs` (D76). Kendiliğinden temizlik için yine Cloud Function
   gerekir (Blaze).
 - **Olay müdahalesi** (D76, `docs/OLAY_MUDAHALE.md`): 🧑 §7'deki hazırlık listesi.
-  - `gcloud auth application-default login` yap.
-  - Var olmayan bir uid ile `delete-user.mjs --project <id>` kuru çalıştırmasını dene.
-  - Crashlytics hız uyarılarını aç.
-  - Belgenin bir kopyasını repodan bağımsız bir yerde tut.
+  - `gcloud auth application-default login`.
+  - Var olmayan bir uid ile `delete-user.mjs --project <id>` kuru çalıştırması.
+  - Crashlytics hız uyarılarını açmak.
+  - Belgenin bir kopyasını repodan bağımsız bir yerde tutmak.
   - KVKK bölümü taslak; avukata gösterilecekler arasında.
 - Demo APK, GitHub gizli değişkenlerindeki **kalıcı anahtarla** imzalı (D48; README > "Kalıcı
-  imza anahtarı"). Bundan sonraki sürümler telefondaki Arkada Demo'nun üstüne kurulur.
-  - Kalıcı anahtardan önceki (CI önbellek anahtarıyla imzalı) bir APK yüklüysen bir kerelik
-    silip kurman gerekir.
+  imza anahtarı"). Sürümler telefondaki Arkada Demo'nun üstüne kurulur.
+  - Uygulama kimliği 11.12.2026'da `app.arkada.demo` oldu (D79): o sürüm eskisinin yanına ayrı
+    bir uygulama olarak kurulur, eskisi silinebilir. Kalıcı anahtardan önceki bir APK de bir
+    kerelik silinmeli.
   - Kalıcı anahtar okunamazsa derleme geçici anahtarla yapılır ama APK yayınlanmaz (D78).
-  - Mağaza (Play Store) için yine kendi yükleme anahtarın gerekir.
-- **Mağaza derlemesi ve Play formları hazır, yükleme senin elinde (D61, D62):**
+  - Mağaza (Play Store) derlemesi ayrı bir yükleme anahtarıyla imzalanır (D61).
+- **Mağaza derlemesi ve Play formları hazır, yükleme 🧑 (D61, D62):**
   - `scripts/release/build_store.sh` AAB'yi üretiyor. Yerelde sahte Firebase değerleri ve hata
     ayıklama anahtarıyla denendi.
   - Gerçek Firebase'le açılış ve giriş, yalnız gerçek proje kurulunca denenebilir.
   - Formların cevapları `docs/play/README.md`'de. Hesap, yükleme anahtarı, video ve ekran
     görüntüleri 🧑.
-- ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
+- ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir ara sunucu (proxy)
+  ya da kendi OSRM sunucusu gerekir.
   - Repo açık olduğu için (D78) demo APK'yı herkes indirebilir; içindeki anahtar da herkese açık
     sayılır. Kabul edilen risk: ücretsiz anahtar, en kötü durumda günlük kota dolar ve demo düz
-    çizgiye düşer. 🧑 Demo için ayrı bir ORS anahtarı kullan; kötüye kullanılırsa
-    account.heigit.org'dan yenile ve `ORS_API_KEY` gizli değişkenini güncelle.
+    çizgiye düşer. 🧑 Demo için ayrı bir ORS anahtarı; kötüye kullanılırsa
+    account.heigit.org'dan yenilenip `ORS_API_KEY` gizli değişkeni güncellenir.
 
-## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)
-- `dl.google.com` başta kapalıydı. Flutter/Android SDK bir Docker imajından alındı, sonra ortamın ağ
+## 8. Geliştirme makinesinde yaşanan altyapı sorunları (çözüldü)
+- `dl.google.com` başta erişilemiyordu. Flutter/Android SDK bir Docker imajından alındı, sonra ağ
   izinlerine `dl.google.com` eklendi (Gradle Google Maven ve NDK için).
 - Maven Central zaman zaman 429 (hız sınırı) verdi; tekrar deneyerek çözüldü.
 
-## 9. GitHub Actions dakika kotası doldu: CI ve yeni sürüm bekliyor (D55)
-- **Durum (10.12.2026):** CI #37 hiç başlamadı. GitHub, aylık ücretsiz dakikanın bittiğini bildirdi.
-  - Özel repolarda ücretsiz plan ayda 2.000 dakika veriyor. 8–10 Aralık'taki yoğun çalışmada
-    doldu.
-  - Bu yüzden 10 Aralık öğleden sonraki özellikler **henüz yayınlanmış APK'da yok**:
-    - Normal modun kaldırılması;
-    - yer arama;
-    - yol tarifi seçenekleri ve toplu taşıma;
-    - durum;
-    - GHSL bina yükseklikleri;
-    - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
-  - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `2a8ae51`).
+## 9. CI: ilk tam çalıştırma repo açılınca (D55, D78)
+- **Ne oldu (10.12.2026):** özel repoda aylık ücretsiz Actions dakikası bitti, CI #37 hiç
+  başlamadı. Çözüm olarak repo herkese açılıyor (D78): açık repolarda standart Actions
+  dakikaları (Linux ve macOS) ücretsiz.
+- **Bu yüzden 10 Aralık öğleden sonraki işler henüz yayınlanmış APK'da yok.** İndirme
+  bağlantısındaki APK, CI #35'in sürümü (commit `2a8ae51`). Eksik olanlar: normal modun
+  kaldırılması, yer arama ve kategori çipleri, yol tarifi seçenekleri ve toplu taşıma, durum,
+  GHSL bina yükseklikleri ve D57–D80'deki her şey.
 - **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 452 birim/widget testi geçiyor,
-  63 Firebase testi geçiyor (59 kural + 4 yönetici silme betiği), APK derleniyor.
-- **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
-  - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:
-    - araç modunda yakınlık;
-    - alt sayfa animasyonu sırasında dokunuş.
-  - Ayrıca yeni Levent 3B bina denetimi ve büyütülen durum rozeti de bu testi bekliyor.
-  - Boş durum şeritleri (D64) E2E'de ilk kez görünecek: Firebase modundaki yeni hesapların
-    arkadaşı olmadığı için "Davet et" şeridi haritanın üstünde çıkar. Testin dokunduğu
-    düğmeleri örtmemesi gerekiyor; widget testlerinde örtmüyor.
-  - D67–D72 de E2E'yi bekliyor:
-    - yarış modu;
-    - rıza ekranında üçüncü kutu (kullanım koşulları; `e2e.sh` güncellendi);
-    - yeni izleyici şeridinin görünüp kapanması (D71);
-    - ilerleme yazımının yeni kurallarla Firebase modunda geçmesi (D72).
-  - iOS işi (`[ios]`) gizlilik bildirimli ilk derlemeyi doğrulayacak (D72).
-  - Crashlytics'li ilk çalıştırma (D73): emulator modunda Firebase başlarken Crashlytics de
-    başlıyor; uygulamanın açıldığını E2E gösterecek (toplama kapalı, rapor gitmez). iOS'ta
-    Crashlytics pod'uyla ilk derleme de iOS işinde.
-  - App Check (D75): iOS eklentisi DeviceCheck sağlayıcısını açılışta kendiliğinden kuruyor;
-    emulator modunda da. Simülatörde DeviceCheck desteklenmediği için Firestore günlüğe
-    "App Check token" uyarısı yazıp yer tutucu jetonla devam etmeli; emulator App Check'e
-    bakmaz. iOS işi bunu doğrulayacak. Android'de eklenti `activate` çağrılmadan hiçbir şey
-    kurmuyor.
-  - Koyu tema (D77): iOS açılış ekranı artık adlandırılmış renk kullanıyor
-    (`LaunchBackground`, gece moduna göre krem ya da koyu). Storyboard elle düzenlendi;
-    Xcode'suz derlenemediği için ilk doğrulama iOS işinde. Derleme hata verirse
-    storyboard'daki `name="LaunchBackground"` eski sabit krem renge döndürülür. Android
-    gece açılışı yerelde derlendi; CI emülatörü açık modda olduğu için E2E onu görmez.
-  - Yeni simge ve açılış ekranı (D74): E2E uygulamayı yeni simgeyle kurup açacak; iOS
-    simge ve açılış görselleri iOS işinde derlenecek. Temalı simge ve bildirim simgesinin
-    gerçek görünümüne telefonda bakmak 🧑.
-- **Seçenekler (hesap sahibi seçer):**
-  1. **Ay dönümünü beklemek:** kota faturalama döneminin başında yenilenir.
-  2. **Küçük bir bütçe tanımlamak:** GitHub → Settings → Billing and licensing → Budgets.
-     - Linux dakikası 0,006 $, bir tam CI ≈ 80 dakika ≈ 0,5 $.
-     - 5 $ yaklaşık 10 çalıştırmaya yeter.
-     - GitHub ödeme yöntemiyle ilgili bir uyarı gösterirse önce o düzeltilmeli.
-  3. **Repoyu herkese açık yapmak — SEÇİLDİ (D78, 11.12.2026):** açık repolarda standart
-     Actions dakikası ücretsiz.
-     - Kod ve demo verisi herkese görünür olur.
-     - Gizli değişkenler (ORS, imza anahtarı) gizli kalır; repoda gizli bilgi yok, CI'daki tarama
-       bunu her push'ta denetliyor. Açmadan önce tüm geçmiş gitleaks ile de tarandı.
-     - CI açık repo için sertleştirildi (önbellekte anahtar yok, dışarıdan gelen PR yayımlayamaz).
-     - macOS (iOS işi) dakikası açık repoda da ücretsiz; yine de yalnız `[ios]` ile çalışıyor.
-     - 🧑 **Repoyu açmak ve ayarlar senin elinde.** Bu ortam GitHub ayarlarını değiştiremiyor
-       (proxy ayar yazmayı kapatıyor). Hazırlık commit'i (`539d513`) push edildi; sırayla:
-       1. **Settings → General →** en altta **Danger Zone → Change repository visibility →
-          Change to public.** Onay kutularını işaretle ve repo adını yaz.
-       2. **Settings → Actions → General:**
-          - *Approval for running fork pull request workflows* → **Require approval for all
-            external contributors**;
-          - *Workflow permissions* → **Read repository contents and packages permissions**;
-          - **Allow GitHub Actions to create and approve pull requests** kapalı kalsın.
-       3. **Settings → Advanced Security** (bazı hesaplarda **Code security**):
-          - **Private vulnerability reporting** → Enable (SECURITY.md bu yolu gösteriyor);
-          - **Dependabot alerts** → Enable;
-          - **Secret Protection** (secret scanning) ve **Push protection** → Enable.
-       4. ✅ **Repo adı (D79):** `Parziimal/arkada` olarak değiştirildi (11.12.2026).
-          Eski adresler yeni ada yönlenir. Bilgisayarında klon varsa:
-          `git remote set-url origin https://github.com/Parziimal/arkada.git`.
-       5. İsteğe bağlı: **Actions →** soldaki **Caches →** `arkada-ci-keystore-v2` → çöp kutusu.
-          Yapmazsan `old-key-cache-cleanup` işi bir gün içinde siler.
-       6. Bana "açtım" yaz. Sonrası bende: dal koruması (API), CI'ı tetikleyen push, yeni APK,
-          E2E sonuçları.
-- **Kota açılınca:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son commit
-  test edilir, geçerse APK yayınlanır.
+  63 Firebase testi geçiyor (59 kural + 4 yönetici silme betiği), normal ve demo APK
+  derleniyor.
+- **İlk CI çalıştırmasının doğrulayacakları (yalnız emülatörde ya da macOS'ta denenebilir):**
+  - CI #36'nın bulduğu iki sorunun düzeltmesi: araç modunda yakınlık; alt sayfa animasyonu
+    sırasında dokunuş. Ayrıca Levent 3B bina denetimi ve büyütülen durum rozeti.
+  - Boş durum şeritleri (D64): Firebase modundaki yeni hesapların arkadaşı olmadığı için
+    "Davet et" şeridi haritanın üstünde çıkar; testin dokunduğu düğmeleri örtmemeli (widget
+    testlerinde örtmüyor).
+  - D67–D72: yarış modu; rıza ekranında üçüncü kutu (kullanım koşulları); yeni izleyici
+    şeridinin görünüp kapanması; ilerleme yazımının yeni kurallarla Firebase modunda geçmesi.
+  - Crashlytics (D73): emulator modunda Firebase başlarken Crashlytics de başlıyor;
+    uygulamanın açıldığını E2E gösterecek (toplama kapalı, rapor gitmez).
+  - Yeni simge ve açılış ekranı (D74). Temalı simge ve bildirim simgesinin gerçek görünümüne
+    telefonda bakmak 🧑.
+  - App Check (D75): Android'de eklenti `activate` çağrılmadan bir şey kurmuyor; emulator
+    modu etkilenmemeli.
+  - Koyu tema (D77): Ayarlar'daki "Görünüm" kartı; harita ekranları açık temada. CI emülatörü
+    açık modda olduğu için gece açılış ekranını görmez.
+  - D78–D80: geçici imza anahtarı (yalnız gizli değişken yoksa), yalnız kalıcı anahtarla
+    yayın, yeni uygulama kimliği `app.arkada.demo` (sürüm notunda bir kerelik "Uygulama
+    kimliği değişti" uyarısı), `demo` etiketinin test edilen commit'e taşınması.
+  - **iOS işi (`[ios]` ya da elle başlatıp "ios" kutusu):** gizlilik bildirimli, Crashlytics
+    ve App Check pod'lu ilk derleme; yeni simge ve açılış ekranı; yeni bundle id `app.arkada`.
+    - App Check: iOS eklentisi DeviceCheck sağlayıcısını açılışta kendiliğinden kuruyor.
+      Simülatör DeviceCheck desteklemediği için Firestore yer tutucu jetonla devam etmeli;
+      emulator App Check'e bakmaz.
+    - Açılış ekranı adlandırılmış renk kullanıyor (`LaunchBackground`); storyboard Xcode'suz
+      düzenlendi. Derleme hata verirse `name="LaunchBackground"` sabit krem renge döndürülür.
+- **Repoyu açmak ve GitHub ayarları 🧑** (ayarlar API'yle değiştirilemiyor):
+  1. **Settings → General →** en altta **Danger Zone → Change repository visibility →
+     Change to public.**
+  2. **Settings → Actions → General:**
+     - *Approval for running fork pull request workflows* → **Require approval for all
+       external contributors**;
+     - *Workflow permissions* → **Read repository contents and packages permissions**;
+     - **Allow GitHub Actions to create and approve pull requests** kapalı.
+  3. **Settings → Advanced Security** (bazı hesaplarda **Code security**):
+     - **Private vulnerability reporting** → Enable (SECURITY.md bu yolu gösteriyor);
+     - **Dependabot alerts** → Enable;
+     - **Secret Protection** (secret scanning) ve **Push protection** → Enable.
+  4. ✅ Repo adı `Parziimal/arkada` (D79, 11.12.2026). Eski adresler yeni ada yönlenir. Eski bir
+     klonda: `git remote set-url origin https://github.com/Parziimal/arkada.git`.
+  5. ✅ Commit geçmişinin yazarı Parziimal (D80). Eski bir klon
+     `git fetch && git reset --hard origin/ccr-08a1e7d4-np27ef` ile güncellenir.
+  6. İsteğe bağlı: **Actions → Caches →** `arkada-ci-keystore-v2` silinir. Silinmezse
+     `old-key-cache-cleanup` işi bir gün içinde siler.
+  7. Açıldıktan sonra: dal koruması (zorla push ve dal silme kapalı), ilk CI çalıştırması.
+- **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
+  commit test edilir, geçerse APK yayınlanır.

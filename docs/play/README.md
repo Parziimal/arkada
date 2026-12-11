@@ -6,10 +6,11 @@ yüklenebilir. Uzunluk sınırlarını (`test/store/listing_test.dart`) bir test
 
 Kararlar: DECISIONS D61 (mağaza giriş noktası), D62 (mağaza hazırlığı).
 
-## 1. Sıra (senin adımların 🧑)
+## 1. Sıra (elle yapılacaklar 🧑)
 
 1. 🧑 Play Console hesabı aç (25 $, kimlik doğrulaması birkaç gün).
-2. 🧑 Uygulama oluştur: ad **Arkada** (değiştirilebilir), varsayılan dil Türkçe, uygulama, ücretsiz.
+2. 🧑 Uygulama oluştur: ad **Arkada**, paket `app.arkada` (D79), varsayılan dil Türkçe, uygulama,
+   ücretsiz. Paket kimliği ilk yüklemeden sonra değişmez.
 3. 🧑 **Yükleme anahtarı** oluştur ve GitHub Secrets'a koy. Google, asıl imza anahtarını kendisi
    tutar (Play App Signing).
    - Yükleme anahtarı, demo APK'nın anahtarıyla aynı olmamalı.
@@ -85,7 +86,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 - Kişiler/rehber: rehber okunmuyor; arkadaş, tam e-posta/telefonla aranıyor.
 - Uygulama etkileşimleri, reklam kimliği.
 - 🧑 Formu doldururken Firebase'in "Google Play veri güvenliği" sayfasındaki Crashlytics
-  satırıyla karşılaştır (bu ortamdan erişilemedi; yukarıdaki üç satır temkinli, fazladan
+  satırıyla karşılaştır (henüz karşılaştırılmadı; yukarıdaki üç satır temkinli, fazladan
   beyan yönünde).
 - 🧑 App Check (D75) için de aynı sayfadaki App Check satırına bak. Bizim gördüğümüz:
   App Check'in iOS SDK'ları ayrı bir gizlilik bildirimi getirmiyor. Play Integrity ve

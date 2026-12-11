@@ -1,7 +1,8 @@
-# Arkada Takip — Plan ve Mimari
+# Arkada — Plan ve Mimari
 
 Arkadaşların ve ailelerin birbirinin konumunu sevimli, pastel bir haritada gördüğü
-Flutter (Android + iOS) uygulaması. İlk sürüm: yakın çevreyle test edilecek demo.
+Flutter (Android + iOS) uygulaması. İlk sürüm: yakın çevreyle test edilecek demo; ardından Play
+kapalı testi (GELISTIRME_PLANI.md).
 
 ## 1. Yüksek seviye mimari
 
@@ -15,8 +16,13 @@ Flutter (Android + iOS) uygulaması. İlk sürüm: yakın çevreyle test edilece
 │    friends/     arkadaş listesi, istek gönder/kabul/ret                      │
 │    sharing/     konum paylaşımı, hayalet mod, "konumumu kimler görüyor"     │
 │    navigation/  uygulama içi yol tarifi (arkadaşa / buluşmaya)              │
-│    meetups/     buluşma noktası oluştur/davet/kabul/bitir                   │
-│    settings/    dil, hayalet mod, gizlilik                                  │
+│    meetups/     buluşma noktası oluştur/davet/kabul/bitir, yarış modu       │
+│    places/      yer arama, yer kartı, yol tarifi seçenekleri                │
+│    status/      durum ("Müsaitim"), "Geliyorum" yanıtı                     │
+│    legal/       açık rıza, gizlilik politikası, kullanım koşulları          │
+│    safety/      engelle, şikâyet et                                         │
+│    update/      zorunlu güncelleme ekranı                                   │
+│    settings/    dil, görünüm, hayalet mod, gizlilik, çökme raporları        │
 │                                                                             │
 │  core/                                                                      │
 │    config/      AppConfig (.env → --dart-define-from-file), Firebase seçimi │
@@ -25,6 +31,8 @@ Flutter (Android + iOS) uygulaması. İlk sürüm: yakın çevreyle test edilece
 │    location/    LocationService + UploadPolicy (pil dostu)                  │
 │    map_style/   Pastel MapLibre stili üretici (OpenFreeMap / PMTiles)        │
 │    geo/         haversine, ETA, polyline yardımcıları                       │
+│    places/      Photon yer arama                                            │
+│    monitoring/  Crashlytics (rızaya bağlı)                                  │
 │    l10n/        TR / EN (gen-l10n ARB)                                       │
 └─────────────────────────────────────────────────────────────────────────────┘
             │ cloud_firestore / firebase_auth (aynı kod, 3 arka uç)
@@ -59,6 +67,13 @@ düz çizgi + mesafe + tahmini süre), `FallbackRouteService` (önce birincil, h
 
 Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
 
+| `statuses/{uid}` | Durum: emoji, preset, text, hours, updatedAt, expireAt (TTL) (D53) | sahibi + konumunu görebilen arkadaşlar (konumla aynı kural) | yalnız sahibi |
+| `statuses/{uid}/replies/{from}` | "Geliyorum" yanıtı: kind, statusAt, createdAt, expireAt (D65) | durum sahibi ve yanıtlayan | yalnız yanıtlayan |
+| `invites/{code}` | Davet bağlantısı: ownerUid, ownerName, createdAt, expiresAt (48 saat, D63) | kodu bilen (`get`); sahibi listeler | sahibi oluşturur/siler |
+| `config/app` | `minBuild`, `storeUrl`: zorunlu güncelleme (D69) | herkes | yalnız konsoldan |
+
+Buluşmalarda ayrıca `arrivals{uid: sunucu zamanı}` ve `race` (yarış modu, D67) alanları var.
+
 İleride: `chats/`, `notifications/` ve Cloud Functions (Blaze gerekir) — model buna açık.
 
 ## 3. Aşamalar
@@ -92,4 +107,18 @@ Hayalet mod: açılınca `locations/{uid}` silinir ve gönderim tamamen durur.
     Hosting'de gizlilik ve hesap silme sayfaları (D42); engelleme ve şikâyet, gerçek kurallarda
     istek gönderme hatası düzeltildi (D43); eski verilerin kendiliğinden silinmesi (TTL, D44). ✅
 
-Durum: demo hazır. Eksikler ve doğrulanamayanlar için BLOCKERS.md.
+17. **Şifresiz giriş ve yeni özellikler**: SMS kodu / e-posta bağlantısı (D47), yer arama ve
+    yol tarifi seçenekleri (D51–D52, D56), durum (D53), gerçeğe yakın bina yükseklikleri
+    (D50, D54), erişilebilirlik (D57), arkadaş listesi uzaklıkla (D58), pil ve performans
+    (D59–D60). ✅
+18. **Mağazaya hazırlık**: demo kodunun üretimden ayrılması (D61), mağaza metinleri ve Play
+    formları (D62), davet bağlantısı ve QR (D63), boş durumlar (D64), "Geliyorum" (D65),
+    ekran görüntüsü testleri (D66), yarış modu (D67), kullanım koşulları (D68), zorunlu
+    güncelleme (D69), yatay ekran (D70), ısrarlı takip uyarıları (D71), iOS gizlilik bildirimi
+    (D72), Crashlytics (D73), simge ve açılış ekranı (D74), App Check (D75), olay müdahale
+    planı (D76), koyu tema (D77). ✅
+19. **Açık repo**: CI sertleştirme ve SECURITY.md (D78), uygulama kimliği `app.arkada` (D79),
+    commit geçmişinde yazar (D80). ✅
+
+Durum: demo hazır; sıradaki adımlar GELISTIRME_PLANI.md §13. Eksikler ve doğrulanamayanlar için
+BLOCKERS.md.

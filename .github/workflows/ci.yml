@@ -4,7 +4,7 @@ on:
   push:
     paths-ignore:
       - '**.md'
-      # Uygulamaya girmeyen yardımcılar (D55: Actions dakikası kotalı).
+      # Uygulamaya girmeyen yardımcılar: CI gereksiz yere çalışmasın (D55).
       - 'scripts/data/**'
       - '.github/workflows/building-heights.yml'
       - '.github/workflows/signing-key.yml'
@@ -26,7 +26,7 @@ jobs:
   flutter:
     name: Analyze, test, build demo APK
     # D55: aynı dala yeni push gelince eski çalıştırmanın test/derleme işleri
-    # iptal edilir (Actions dakikası kotalı). Yayın işi iptal edilmez (aşağıda).
+    # iptal edilir (boşa çalışma olmasın). Yayın işi iptal edilmez (aşağıda).
     concurrency:
       group: ci-flutter-${{ github.ref }}
       cancel-in-progress: true

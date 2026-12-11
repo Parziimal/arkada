@@ -26,7 +26,7 @@ dosyasında.
 11. [Arka uç ve ölçekleme (maliyet hesabıyla)](#11-arka-uç-ve-ölçekleme-maliyet-hesabıyla)
 12. [Kod ve mimari bakımı](#12-kod-ve-mimari-bakımı)
 13. [Önerilen sıra (sprintler)](#13-önerilen-sıra-sprintler)
-14. [Senin yapman gerekenler](#14-senin-yapman-gerekenler)
+14. [Elle yapılacaklar](#14-elle-yapılacaklar)
 15. [Gözden kaçanlar (11 Aralık taraması)](#15-gözden-kaçanlar-11-aralık-taraması)
 
 ---
@@ -44,7 +44,7 @@ dosyasında.
 | **L** | 1–2 hafta |
 | **XL** | 2 haftadan fazla |
 | ☁️ | Firebase **Blaze** (kullandıkça öde) planı ya da başka bir sunucu gerekir. Spark'ta olmaz. |
-| 🧑 | Senin bir hesap açman / konsolda bir şey yapman gerekir (bkz. §14) |
+| 🧑 | Hesap açmak ya da konsolda elle bir adım gerekir (bkz. §14) |
 | ✅ | Bu gece yapıldı, testlerle doğrulandı |
 
 ---
@@ -204,8 +204,8 @@ jetonunu `Authorization` başlığında gönderir.
   (`git filter-repo`), etkisini kontrol et (§2.12).
 
 ### 2.7 Bağımlılık ve tedarik zinciri: P1/P2 · S
-- **Dependabot yalnız güvenlik güncellemeleri** (pub, npm, github-actions). Haftalık sürüm
-  güncellemeleri CI dakikalarını tüketir. Ayda bir elle `flutter pub outdated`.
+- **Dependabot yalnız güvenlik uyarıları** (pub, npm, github-actions; açma adımı BLOCKERS §9 🧑).
+  Haftalık sürüm güncellemeleri çok sayıda PR açar. Ayda bir elle `flutter pub outdated`.
 - GitHub Action'larını commit SHA'sına sabitleme (`actions/checkout@<sha> # v4`). P2. Dependabot
   bunları da günceller.
 - `osv-scanner` ile `pubspec.lock` ve `package-lock.json` taraması (P2, CI'da ayda bir zamanlı).
@@ -249,7 +249,8 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   geri alma).
 
 ### 2.11 Güvenlik testleri: P1 · S (sürekli)
-- Kural testleri her kural değişikliğinde genişler (şu an 35).
+- Kural testleri her kural değişikliğinde genişler (şu an 59; ayrıca yönetici silme betiğinin 4
+  testi).
 - Emulator kapsam raporu: `http://localhost:8080/emulator/v1/projects/demo-arkada:ruleCoverage.html`.
   Hiç çalışmayan kural dalı test edilmemiş demektir.
 - Yılda bir **OWASP MASVS L1** kontrol listesiyle elden geçirme: depolama, ağ, kimlik, kod
@@ -268,7 +269,7 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
 
 ## 3. Gizlilik ve yasal (KVKK, GDPR, mağazalar)
 
-> Hukuki danışmanlık değildir. Yayından önce bir avukata göstermeni öneririm.
+> Hukuki danışmanlık değildir. Yayından önce bir avukata gösterilmeli.
 
 ### 3.1 Gizlilik politikası ve aydınlatma metni: ✅ taslak (D42) · 🧑 avukat okuması
 
@@ -276,7 +277,7 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
 > Ayarlar → Gizlilik politikası; web'de Firebase Hosting (`/gizlilik`, `/privacy`).
 
 İçermesi gerekenler:
-1. Veri sorumlusu: sen (iletişim e-postası).
+1. Veri sorumlusu: uygulamayı yayınlayan kişi (iletişim e-postası).
 2. İşlenen veriler:
    - İsim, fotoğraf.
    - E-posta/telefon: yalnız Firebase Auth'ta. Firestore'da yalnız özeti tutulur.
@@ -365,7 +366,7 @@ dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve
 ## 4. Tasarım: uygulama teması, harita temaları, görsel dil
 
 ### 4.1 Bugünkü durum
-- **Uygulama:** tek açık tema, pastel.
+- **Uygulama:** pastel; açık, koyu ve sistem teması (D77).
   - `AppColors`: pembe `#FF8FAB`, lavanta `#CDB4DB`, nane `#B9FBC0`, krem `#FBF6EF`,
     mürekkep `#4A3F55`.
   - Material 3, yuvarlak kartlar (20 px), hap düğmeler.
@@ -527,7 +528,7 @@ Ayarlarda 6 renk noktası:
 - ✅ **Açılış ekranı** (P1, D74, D77): ortada simge; zemin gündüz krem, telefon gece
   modundaysa koyu (Android 7–12+ ve iOS).
 
-### 4.9 Karşılama (onboarding): P1 · M (13 Aralık sonrasına ertelendi, D64)
+### 4.9 Karşılama (onboarding): P1 · M (ilk tam CI çalıştırmasından sonraya ertelendi, D64)
 3–4 sayfalık kaydırmalı tanıtım:
 1. "Arkadaşların haritada": canlı avatar animasyonu.
 2. "Kontrol sende": hayalet mod ve kişi bazında gizleme.
@@ -606,8 +607,8 @@ E-posta/telefon paylaşmadan arkadaş ekleme. Gizlilik için en iyisi.
 - `qr_flutter` ile profil QR'ı, `mobile_scanner` ile okuma.
 - Yan yana iki kişi saniyede arkadaş olur.
 
-### 5.3 Engelleme ve şikâyet: P1 · M
-Ayrıntılar §2.4'te.
+### 5.3 Engelleme ve şikâyet: ✅ D43
+Ayrıntılar §2.4'te (hız sınırı kaldı).
 
 ### 5.4 Pil seviyesi: P2 · S
 - `battery_plus`. Konum yazımına `battery` (0–100) ve `charging` alanları; kurallarda tür
@@ -728,11 +729,11 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 ## 7. Performans, pil ve boyut
 
 ### 7.1 APK boyutu: P1 · S
-Demo APK **~89 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
+Demo APK **~90 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
 - Play'e **App Bundle (AAB)** yüklenince her telefon yalnız kendi mimarisini indirir (~25–35 MB).
 - GitHub'daki demo için `--split-per-abi`: `arm64-v8a` APK'sı tek başına ~30 MB. README'de
   "çoğu telefon için bu" denir.
-- `fake_cloud_firestore` ve demo seed üretim derlemesinden çıkarılınca biraz daha küçülür (§12.2).
+- ✅ `fake_cloud_firestore` ve demo seed üretim derlemesinden çıkarıldı (§12.2, D61).
 
 ### 7.2 Harita gömme modu (D36): P1 · S (ölçüm)
 - Hybrid Composition, GPU'suz CI emülatöründe yavaş, gerçek telefonda hızlı olmalı. **Ölçmek
@@ -795,9 +796,9 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Firebase modunda hesap silme | P1 · S | Uçtan uca testin Firebase emulator işine ekle. |
 | Tema testleri | P2 · S | §4.5: kontrast + golden. |
 | Kural kapsamı | P2 · S | §2.11. |
-| CI dakika bütçesi | sürekli | Ayda 2000 dakika. Bir tam çalıştırma ~70 dakika. Belge değişiklikleri CI'ı tetiklemiyor; `[skip ci]`; iOS işi yalnız `[ios]` ile. Gerekirse e2e'yi yalnız `main` dalında ve elle tetiklemeye almak. |
+| CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi yalnız `[ios]` ile. |
 | Sürüm notları | P2 · S | Her release'te TR/EN kısa notlar (GitHub Release gövdesi). |
-| CI önbellek bütçesi | P1 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta imza anahtarı da gitti (D46). Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak, haftalık eski önbellek temizliği (Actions'ın `gh cache delete` adımı). Asıl çözüm kalıcı imza anahtarı (README). |
+| CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |
 | Harita performansı | P1 · S | Eşitlemeler artık birleşiyor (D46). CI emülatöründe (yazılım GPU) yeni buluşma iğnesi hâlâ ~15 sn sonra sorgulanabiliyor (test sınırı 20 sn): gerçek telefonda ölçülmeli. Ölçmek için testte "veri geldi → çizildi" süresini ayrı ayrı yazdır. Sıradaki adım: çok arkadaşta yalnız değişen avatarları yeniden çizmek (bugün imza karşılaştırmasıyla yapılıyor), konum güncellemelerini 1 sn'de bire indirmek, yavaş cihazda 3B binaları kapatmak. |
 
 ---
@@ -815,8 +816,8 @@ sonekleri: `.dev`, `.staging`. Test verisi gerçek kullanıcılara karışmaz.
 
 ### 10.2 Google Play: P0 · 🧑
 1. Play Console hesabı (tek sefer 25 $, kimlik doğrulama birkaç gün).
-2. **Play App Signing:** Google asıl imza anahtarını tutar. Sen yalnız "yükleme anahtarı"
-   kullanırsın; o da GitHub Secrets'ta (base64 keystore + şifreler).
+2. **Play App Signing:** Google asıl imza anahtarını tutar. Geliştirici yalnız "yükleme
+   anahtarı" kullanır; o da GitHub Secrets'ta (base64 keystore + şifreler).
 3. CI'da `flutter build appbundle` ve `fastlane supply` (ya da `r0adkll/upload-google-play`
    Action'ı) ile **iç test** kanalına otomatik yükleme.
 4. Kapalı test: 12 kişi, 14 gün (yeni kişisel hesap şartı, §3.5).
@@ -827,7 +828,7 @@ sonekleri: `.dev`, `.staging`. Test verisi gerçek kullanıcılara karışmaz.
 
 ### 10.3 App Store: P2 · 🧑
 - Apple Developer (yıllık 99 $), sertifika ve profil.
-- CI'da macOS işi (dakikalar 10 kat sayılır; dikkat).
+- CI'da macOS işi (açık repoda ücretsiz; özel repoda dakikalar 10 kat sayılır).
 - TestFlight.
 - İnceleme notunda demo hesabı ve arka plan konum gerekçesi.
 
@@ -933,68 +934,66 @@ Firestore (tek bölge, yaklaşık):
 
 | Sprint | Süre | İçerik | Sonuç |
 |---|---|---|---|
-| **0** ✅ | bu gece | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
+| **0** ✅ | 8 Aralık | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
 | **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama tarafı ✅ D77, harita tarafı kalan) · ~~koyu mod (§4.3)~~ ✅ · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
-| **3: Sosyal** | 2 hafta | Davet bağlantısı + QR (§5.2) · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
+| **3: Sosyal** | 2 hafta | ~~Davet bağlantısı + QR (§5.2)~~ ✅ · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
 
-### 13.1 CI arası planı (10–13 Aralık 2026)
-GitHub Actions kotası doldu (D55). Öğrenci paketiyle gelen GitHub Pro (aylık 3.000 dakika) 13 Aralık
-civarı açılıyor. O güne kadar burada eksiksiz doğrulanabilen işler öne alındı. Doğrulama araçları:
-analiz, birim/widget testleri, kural testleri, yerel APK derlemesi. Hepsi 13 Aralık'ta tek bir
-CI çalıştırmasıyla emülatörde de denenecek.
+### 13.1 CI arası planı (10–11 Aralık 2026)
+Özel repoda aylık Actions dakikası bitti (D55). Bu arada yerelde eksiksiz doğrulanabilen işler
+öne alındı: analiz, birim/widget testleri, kural testleri, yerel APK derlemesi. Repo herkese
+açılınca (D78) Actions dakikaları ücretsiz; hepsi ilk CI çalıştırmasıyla emülatörde de
+denenecek (BLOCKERS §9).
 
 | Sıra | İş | Neden şimdi | Yerelde doğrulama |
 |---|---|---|---|
-| 0 | ✅ **Pil** (§7.3, D59): arka planda arkadaş dinleyicileri kapalı; bina içi GPS sapması; 10 dk kalp atışı | Kullanıcı isteği | Tam (uyarlamalı GPS hariç: telefonda) |
+| 0 | ✅ **Pil** (§7.3, D59): arka planda arkadaş dinleyicileri kapalı; bina içi GPS sapması; 10 dk kalp atışı | Konum uygulamalarında en sık şikâyet pil | Tam (uyarlamalı GPS hariç: telefonda) |
 | 1 | ✅ **Demo kodunu üretimden ayırma** (§12.2, D61) | Yayın öncesi P1. Yanlışlıkla mock modda yayın riski kalkar, APK küçülür. | Tam |
 | 2 | ✅ **Mağaza hazırlığı** (§3.5, §10.2, D62): üretim AAB derlemesi ve sürüm numarası; TR/EN mağaza metinleri; Data safety cevapları; arka planda konum beyanı ve video senaryosu | Play tarafı en uzun süren iş: kapalı test 12 kişi × 14 gün. Data safety artık Photon/ORS/Google Maps aktarımlarını da kapsamalı. | Tam (yükleme hariç) |
 | 3 | ✅ **Davet bağlantısı ve QR** (§5.2, D63) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
 | 4 | ✅ **Boş durumlar** (§4.10, D64): "Henüz arkadaşın yok → Davet et", konum izni kapalı şeridi, çevrimdışı şeridi. Karşılama sayfaları (§4.9) E2E'yi değiştirdiği için CI sonrasına kaldı. | Test kullanıcılarının ilk dakikası | Tam |
 | 5 | ✅ **"Geliyorum 👋" hızlı yanıtı** (§5.17, D65): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
 | 6 | ✅ **Gerçek yazı tipiyle ekran görüntüsü testleri** (D66) | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
-| — | 13 Aralık: tek CI çalıştırması, hata düzeltme, yeni APK | | |
+| 7 | ✅ **Yarış modu** (D67), **kullanım koşulları** (D68), **zorunlu güncelleme** (D69), **yatay ekran** (D70), **izleyici uyarıları** (D71), **sunucu saati ve iOS gizlilik bildirimi** (D72) | §15 taraması | Tam (iOS derlemesi CI'da) |
+| 8 | ✅ **Crashlytics** (D73), **simge ve açılış ekranı** (D74), **App Check kodu** (D75), **olay müdahale planı** (D76), **koyu tema** (D77) | Mağaza temeli (Sprint 1–2) | Tam (iOS derlemesi CI'da) |
+| 9 | ✅ **Açık repo hazırlığı** (D78), **kimliklerden "takip"** (D79), **commit yazarı** (D80) | Ücretsiz CI; paket kimliği Play'den önce son kez değişebilir | Tam |
+| — | İlk tam CI çalıştırması, hata düzeltme, yeni APK | | |
 
-**Durum (11 Aralık sabahı):** 0–6 tamamlandı (D59–D66).
-
-**11 Aralık (kullanıcı isteği):** buluşmaya varış sırası ve 🏁 yarış modu (D67) eklendi.
-
-CI dönünce sırada:
-1. Uçtan uca testte yeni şeritler (D64), "Geliyorum" akışı (D65) ve yarış modu (D67).
+**Sıradaki (ilk CI çalıştırmasından sonra):**
+1. Uçtan uca testte yeni şeritler (D64), "Geliyorum" akışı (D65), yarış modu (D67) ve koyu
+   temanın harita ekranlarını etkilemediği (D77).
 2. Karşılama sayfaları (§4.9): E2E'nin ilk adımlarını değiştirdiği için CI ile birlikte.
-3. Tema altyapısı ve koyu tema (§4.2–4.3): harita stili değiştiği için E2E piksel kontrolüyle
-   birlikte. Bu yüzden CI kapalıyken başlanmadı.
+3. Harita temaları ve otomatik gece (§4.5): harita stili değiştiği için E2E piksel
+   kontrolüyle birlikte.
 
 **Sonraya kalanlar:**
 - Sesli navigasyon (§5.13): telefonda denenmesi gerekiyor.
-- Koyu tema (§4.3).
-- App Check (§2.1): kod hazır (D75); Firebase konsolunda senin adımın gerekiyor.
+- App Check (§2.1): kod hazır (D75); Firebase konsolunda kayıt 🧑.
 
-**Senin yapabileceklerin (paralel):**
-- Play Console hesabını aç: 25 $, kimlik doğrulaması birkaç gün sürüyor.
-- Kapalı test için 12+ kişilik bir liste hazırla (Gmail adresleri). 14 gün kesintisiz kalmaları
-  gerekiyor.
-- Mağazadaki ad ve simge kararı: "Arkada" mı, başka bir ad mı?
+**Paralel yürüyebilecek elle işler (🧑):**
+- Play Console hesabı: 25 $, kimlik doğrulaması birkaç gün sürüyor.
+- Kapalı test için 12+ kişilik liste (Gmail adresleri); 14 gün kesintisiz kalmaları gerekiyor.
+- ✅ Mağazadaki ad **Arkada** (D79), simge hazır (D74).
 
 ---
 
-## 14. Senin yapman gerekenler
+## 14. Elle yapılacaklar
 
-Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
+Bunlar kodla yapılamaz; hesap, ödeme ya da yasal onay gerekiyor:
 
 1. **Firebase projesi** (`europe-west` bölgesiyle):
    - README §5 adımları.
-   - Kuralları ve indeksleri yükle (`npx firebase deploy --only firestore`).
+   - Kuralları ve indeksleri yüklemek (`npx firebase deploy --only firestore`).
    - TTL politikaları aynı komutla açılır (`npx firebase deploy --only firestore`, §3.3, D44).
    - Şifre politikası, SMS bölge politikası (§2.3).
    - App Check kaydı (kod hazır, D75; README §5 adım 11), API anahtarı kısıtlaması (§2.1–2.2).
 2. **Gizlilik politikası metni** için son okuma ve bir avukata gösterme. Taslak hazır
-   (`assets/legal/privacy_tr.md`, D42). `.env`'e `PRIVACY_CONTACT` yaz ve
-   `npx firebase deploy --only hosting` ile yayınla (README §5).
-3. **Google Play Console** hesabı (25 $) ve **12 kişilik test grubu**. Arkadaşlarını şimdiden
-   topla (14 gün sürüyor).
+   (`assets/legal/privacy_tr.md`, D42). `.env`'e `PRIVACY_CONTACT` yazılır ve
+   `npx firebase deploy --only hosting` ile yayınlanır (README §5).
+3. **Google Play Console** hesabı (25 $) ve **12 kişilik test grubu**. Grup şimdiden
+   toplanmalı (kapalı test 14 gün sürüyor).
 4. (İsteğe bağlı) **Alan adı** (ör. `arkada.app`): davet bağlantıları ve gizlilik sayfası için. Yoksa
    ücretsiz `<proje-id>.web.app` adresi yeter (Firebase Hosting, D42).
 5. (İleride) Blaze planı + **bütçe uyarısı**: bildirimler ve büyüme için.
@@ -1002,8 +1001,8 @@ Bunları kod yapamaz; hesap, ödeme ya da yasal onay gerekiyor:
 
 ## 15. Gözden kaçanlar (11 Aralık taraması)
 
-"Mobil uygulamada başka nelere dikkat etmeliyiz?" sorusu üzerine plan baştan tarandı. Planda
-olmayan ya da önceliği düşük kalmış maddeler:
+Plan 11 Aralık'ta genel mobil uygulama riskleri açısından baştan tarandı. Planda olmayan ya da
+önceliği düşük kalmış maddeler:
 
 | # | Konu | Neden önemli | Öncelik · Boyut |
 |---|---|---|---|

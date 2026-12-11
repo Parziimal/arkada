@@ -290,7 +290,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
       Integrity'yi geçemez. Hata ayıklama derlemesi kendiliğinden debug sağlayıcı kullanır.
       Sürüm derlemesi için `.env`'e `APP_CHECK=debug` yaz. İlk açılışta günlüğe yazılan jetonu
       (Android'de `adb logcat | grep -i "debug secret"`) App Check → Apps → ⋮ → **Manage debug
-      tokens**'a ekle. Jeton gizlidir; repoya ya da sohbete yazma.
+      tokens**'a ekle. Jeton gizlidir; repoya ya da paylaşılan bir yere yazma.
     - Acil durumda istemci tarafında kapatmak için `APP_CHECK=off` ile derle. Asıl kapatma
       konsolda Enforce'u geri almaktır; yeni sürüm gerekmez.
 
@@ -325,13 +325,15 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 266 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 452 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
-                                    # demo dünyası, ekranlar, erişilebilirlik, release güvenliği
-flutter test test/screenshots/      # gerçek yazı tipiyle 12 ekran × TR/EN; PNG'ler
-                                    # build/screenshots/<dil>/ altında (D66)
+                                    # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
+                                    # mağaza görselleri, release güvenliği
+flutter test test/screenshots/      # gerçek yazı tipiyle ekran görüntüleri (TR/EN dikey ve yatay,
+                                    # TR koyu); PNG'ler build/screenshots/<dil>/ altında (D66)
 cd firebase && npm install && npm run test:rules
-                                    # 53 Firestore güvenlik kuralı testi (emulator'ü kendisi açar)
+                                    # 59 Firestore kural testi + 4 yönetici silme betiği testi
+                                    # (emulator'ü kendisi açar)
 flutter test integration_test/app_test.dart -d <cihaz>
                                     # uçtan uca: gerçek cihaz/emülatörde tüm akışlar
 flutter test integration_test/permissions_test.dart -d <cihaz>
@@ -378,11 +380,12 @@ SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
 bkz. DECISIONS D32). Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main /
 e2e-results-firebase** artifact'larında ekran görüntüleri. Aynı rapor ve ekran görüntüleri iş
 loguna da yazılır (`scripts/ci/extract_from_log.py` ile geri çıkarılabilir). Bütün işler geçerse
-CI, test edilen APK'yı **Releases → Arkada Demo — son doğrulanmış sürüm** olarak yayınlar.
+ve APK kalıcı anahtarla imzalıysa CI, test edilen APK'yı **Releases → Arkada Demo — son
+doğrulanmış sürüm** olarak yayınlar ve `demo` etiketini o commit'e taşır (D78, D80).
 
 ## 8. Demo senaryosu
 
-Mock modda *Demo* hesabıyla gir. İlk ekran açık rıza ekranıdır: iki kutuyu işaretleyip
+Mock modda *Demo* hesabıyla gir. İlk ekran açık rıza ekranıdır: üç kutuyu işaretleyip
 **Kabul ediyorum**'a dokun (mock modda veriler her açılışta sıfırlandığı için bu ekran her
 girişte gelir; gerçek Firebase'de bir kez gelir).
 
@@ -402,6 +405,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Buluşma | Ayşe'nin "Kahve ☕" davetini Buluşmalar'dan kabul et → pin haritada belirir → katılımcı mesafe/ETA listesi → Yol tarifi al |
 | Buluşma oluşturma | Haritaya **uzun bas** → başlık, süre, davetliler → Oluştur. Süre dolunca ya da "Buluşmayı bitir" ile pin kaybolur |
 | Engelle / şikâyet et | Arkadaşlar → bir arkadaşın yanındaki ⋮ → Engelle ya da Şikâyet et. Gelen istekte de ⋮ var. Geri almak için Ayarlar → Engellenenler |
+| Davet bağlantısı / QR | Arkadaşlar → Ekle → **Davet bağlantısı / QR kod** → paylaş ya da QR'ı göster |
+| Yarış modu | Buluşma oluştururken **🏁 Yarış modu**. Arkadaşlar noktaya vardıkça varış sırası ve farkları listelenir |
+| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu |
 | Dil | Giriş ekranı veya Ayarlar → TR / EN |
 
 ## 9. Ne çalışıyor, ne eksik?
@@ -451,13 +457,13 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   harita şimdilik açık renkli kalır, üstündeki denetimler de haritayla açık. Açılış ekranı
   telefonun gece moduna uyar
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
-- Gizlilik ve güvenlik (gece denetimi, D37–D40):
+- Gizlilik ve güvenlik (güvenlik denetimi, D37–D40):
   - E-posta ve telefon profilde tutulmuyor. Arkadaş bulma, listelenemeyen özetlerle çalışıyor;
     yalnızca e-postanı ya da telefonunu tam bilen biri seni bulabiliyor. Başkası adına kayıt
     açılamıyor.
   - **Hesabımı sil**: bütün veri ve hesap silinir. Çıkışta son konum silinir.
   - Android'de HTTP kapalı, yedekleme kapalı.
-  - Şifremi unuttum; kayıtta en az 8 karakter + harf + rakam (D41).
+  - Giriş şifresiz (D47): SMS kodu ya da e-posta bağlantısı; sızabilecek bir şifre yok.
   - **Açık rıza ekranı** (KVKK): girişten sonra, profil ve konumdan önce; 13+ beyanı; kayıt
     sunucuda. Uygulama içinde ve web'de **gizlilik politikası** (TR/EN) ve hesap silme sayfası (D42).
   - **Kullanım koşulları** (TR/EN, D68): yasak içerik, ısrarlı takip yasağı, trafik uyarısı.
@@ -488,6 +494,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   dönüş; mock ve Firebase Emulator modlarında
 
 ### ⚠️ Eksik / doğrulanmadı (ayrıntılar [BLOCKERS.md](BLOCKERS.md))
+- İndirme bağlantısındaki demo APK 10 Aralık'tan kalma; sonraki özellikler ilk tam CI
+  çalıştırmasıyla yayınlanacak (BLOCKERS §9).
 - Testler gerçek telefonda değil, Android 14 emülatöründe koşuyor. Üreticiye özel pil tasarrufu
   (Xiaomi, Samsung vb.) arka planda paylaşımı durdurabilir: telefonda uygulamayı pil
   kısıtlamasından muaf tut.
@@ -534,17 +542,22 @@ lib/
   main.dart       geliştirme/demo giriş noktası (mock/emulator/firebase)
   main_prod.dart  mağaza giriş noktası (yalnız Firebase, demo kodu yok; D61)
   bootstrap.dart  ikisinin ortak açılışı
-  core/        config, backend (mock/emulator/firebase), auth, geo, routing, location,
-               navigation, map_style
+  core/        config, backend (mock/emulator/firebase, App Check), auth, geo, routing,
+               location, navigation, map_style, places (yer arama), monitoring (Crashlytics)
   data/        modeller + Firestore repoları
   demo/        seed verisi okuma + hareket eden sahte arkadaşlar + mock arka uç (yalnız main.dart)
-  features/    auth, map, friends, navigation, meetups, settings, sharing (izin akışı)
+  features/    auth, map, friends, navigation, meetups, places, status, settings, sharing
+               (izin akışı), legal (rıza, politika, koşullar), safety (engelle, şikâyet),
+               update (zorunlu güncelleme)
   state/       Riverpod provider'ları, ayarlar, konum takipçisi
+  theme/       açık ve koyu tema (D77)
+  widgets/     avatar çizimi, zaman biçimi
   l10n/        app_en.arb, app_tr.arb (+ gen/)
 assets/seed/seed_data.json   tek kaynak seed (uygulama + emulator scriptleri)
 firebase/      firestore.rules, indeksler, kural testleri, seed.mjs, simulate.mjs,
                delete-user.mjs (hesabı kapat / verisini sil; olay müdahalesi, D76)
 docs/OLAY_MUDAHALE.md  olay müdahale planı: hızlı frenler, senaryolar, KVKK 72 saat (D76)
+docs/play/     Play Console form cevapları (D62); fastlane/metadata/ mağaza metinleri ve görselleri
 SECURITY.md   güvenlik açığı bildirimi (GitHub özel bildirim), kapsam (D78)
 .github/workflows/  ci.yml (analiz, test, APK, kurallar, emülatör E2E, yayın, iOS),
                signing-key.yml (yalnız özel repoda), building-heights.yml,
