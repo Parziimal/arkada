@@ -519,8 +519,7 @@ sürücüsünün dokunuşları yerel haritaya ulaşmadığı için haritaya doku
 denenmeli. Kendi Mac'inde:
 
 ```bash
-flutter pub get
-cd ios && pod install && cd ..
+flutter pub get                      # iOS eklentileri Swift paketi; CocoaPods gerekmez (D82)
 open ios/Runner.xcworkspace          # Signing & Capabilities → kendi Team'ini seç
 flutter run --dart-define-from-file=.env
 ```

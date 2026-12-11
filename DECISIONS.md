@@ -2271,3 +2271,11 @@ onay → silme → çıkış.
   - Firebase'i eski sürüme düşürmek yerine bu seçildi. En düşük iOS sürümü değişmedi: iOS 15.
   - Flutter 3.50 iOS'ta Swift Package Manager'ı kendiliğinden açıyor; CocoaPods yerine o
     kullanılıyor.
+  - CI #40'ta Xcode 26.6 paketleri çözdü, ama derleme "The sandbox is not in sync with the
+    Podfile.lock" hatasıyla düştü. Bütün eklentiler Swift paketi olduğu halde `ios/Podfile`
+    durduğu için Flutter yine `pod install` çalıştırıyordu. Podfile ilk şablondan farklı
+    olduğu için (`platform :ios, '15.0'` satırı açık) Flutter onu kendisi kaldırmadı.
+  - Karar: `ios/Podfile` silindi. Projede başka CocoaPods izi yok (xcconfig'lerde Pods
+    satırı ve [CP] derleme adımları yok). En düşük iOS 15 Xcode projesinde
+    (`IPHONEOS_DEPLOYMENT_TARGET`) zaten tanımlı. Mac'te kurulum artık `pod install`
+    gerektirmiyor.

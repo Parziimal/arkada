@@ -28,7 +28,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 - **Yapılan:** CI'daki iOS işi (macOS) uygulamayı iPhone simülatörü için derleyip uçtan uca testi
   çalıştırıyor (commit mesajında `[ios]` ile; macOS dakikaları pahalı olduğu için her push'ta değil).
   Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`, bundle id
-  `app.arkada`, Podfile `platform :ios, '15.0'`.
+  `app.arkada`, en düşük iOS 15 (Xcode projesinde; eklentiler Swift paketi, D82).
 - **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
   Capabilities) gerekiyor. iOS'ta test sürücüsünün dokunuşları yerel haritaya (UIKit) ulaşmadığı
   için haritaya dokunma/uzun basma iOS'ta elle denenmeli (akışın geri kalanı testte).
@@ -201,7 +201,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
     yayın, yeni uygulama kimliği `app.arkada.demo` (sürüm notunda bir kerelik "Uygulama
     kimliği değişti" uyarısı), `demo` etiketinin test edilen commit'e taşınması.
   - **iOS işi (`[ios]` ya da elle başlatıp "ios" kutusu):** gizlilik bildirimli, Crashlytics
-    ve App Check pod'lu ilk derleme; yeni simge ve açılış ekranı; yeni bundle id `app.arkada`.
+    ve App Check'li ilk derleme; yeni simge ve açılış ekranı; yeni bundle id `app.arkada`.
     - App Check: iOS eklentisi DeviceCheck sağlayıcısını açılışta kendiliğinden kuruyor.
       Simülatör DeviceCheck desteklemediği için Firestore yer tutucu jetonla devam etmeli;
       emulator App Check'e bakmaz.
