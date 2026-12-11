@@ -30,15 +30,19 @@ import 'package:arkada_takip/features/map/home_map_screen.dart';
 import 'package:arkada_takip/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada_takip/features/meetups/meetups_screen.dart';
+import 'package:arkada_takip/features/navigation/navigation_screen.dart';
 import 'package:arkada_takip/features/places/place_search_screen.dart';
 import 'package:arkada_takip/features/settings/settings_screen.dart';
 import 'package:arkada_takip/features/status/status_sheet.dart';
+import 'package:arkada_takip/state/location_tracker.dart';
 import 'package:arkada_takip/state/providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
@@ -64,6 +68,42 @@ class _QuietLocation implements LocationSource {
     required String notificationText,
   }) =>
       const Stream.empty();
+}
+
+/// Konum izni kalıcı olarak reddedilmiş (boş durum şeritleri için).
+class _DeniedLocation extends _QuietLocation {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.deniedForever;
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.deniedForever;
+}
+
+/// Konumum belli (rota hesaplansın diye): Ayşe'ye ~900 m.
+class _WithMe extends ConsumerStatefulWidget {
+  const _WithMe(this.child);
+
+  final Widget child;
+
+  @override
+  ConsumerState<_WithMe> createState() => _WithMeState();
+}
+
+class _WithMeState extends ConsumerState<_WithMe> {
+  @override
+  void initState() {
+    super.initState();
+    // Ağaç kurulurken sağlayıcı değiştirilemez: bir sonraki adımda.
+    Future(() => ref.read(locationTrackerProvider.notifier).injectSample(LocationSample(
+          point: const GeoPoint(40.9840, 29.0230),
+          time: DateTime.now(),
+          speedMps: 8,
+          accuracyM: 5,
+        )));
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Haritanın yerinde pastel bir zemin.
@@ -129,6 +169,21 @@ Future<void> _noFriends(TestEnv env) async {
 
 const _kadikoy = GeoPoint(40.9903, 29.0275);
 
+Future<void> _allPills(TestEnv env) async {
+  await _noFriends(env);
+  await env.prefs.setBool('ghost', true);
+  await StatusRepository(env.db)
+      .set('u_demo', emoji: '🙋', preset: StatusPreset.available, hours: 3);
+}
+
+/// Bazı görüntülerin kendine özgü ortamı.
+final _shotOverrides = <String, List<Override> Function()>{
+  '16_harita_seritler': () => [
+        locationSourceProvider.overrideWithValue(_DeniedLocation()),
+        onlineProvider.overrideWith((ref) => Stream.value(false)),
+      ],
+};
+
 final _shots = <String, _Shot>{
   '01_giris': (signedIn: false, build: () => const LoginScreen(), prepare: null),
   '02_harita': (signedIn: true, build: () => const HomeMapScreen(), prepare: _availableWithReply),
@@ -158,6 +213,23 @@ final _shots = <String, _Shot>{
     signedIn: true,
     build: () => const MeetupDetailScreen(meetupId: 'r1'),
     prepare: seedRaceMeetup,
+  ),
+  // Araç tutucusunda telefon çoğu zaman yatay (D70).
+  '15_navigasyon': (
+    signedIn: true,
+    build: () => const NavigationScreen.friend(uid: 'u_ayse'),
+    prepare: null,
+  ),
+  // En kalabalık harita: hayalet, durum, arkadaşsız, izinsiz, çevrimdışı.
+  '16_harita_seritler': (
+    signedIn: true,
+    build: () => const HomeMapScreen(),
+    prepare: _allPills,
+  ),
+  '17_navigasyon_rota': (
+    signedIn: true,
+    build: () => const _WithMe(NavigationScreen.friend(uid: 'u_ayse')),
+    prepare: null,
   ),
   '14_bulusma_olustur': (
     signedIn: true,
@@ -239,11 +311,14 @@ void main() {
 
   setUp(rootBundle.clear);
 
-  for (final lang in ['tr', 'en']) {
+  // Dikey ve yatay (D70: araç tutucusu, yatay klavye). Yatay görüntüler
+  // build/screenshots/<dil>/yatay/ altına.
+  for (final landscape in [false, true]) {
+    for (final lang in ['tr', 'en']) {
     for (final MapEntry(key: name, value: shot) in _shots.entries) {
-      testWidgets('gerçek yazı tipi: $name ($lang)', (tester) async {
+      testWidgets('gerçek yazı tipi: $name ($lang${landscape ? ', yatay' : ''})', (tester) async {
         if (skipReason != null) return;
-        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.physicalSize = landscape ? const Size(2400, 1080) : const Size(1080, 2400);
         tester.view.devicePixelRatio = 2.625;
         addTearDown(tester.view.reset);
         // Gölgeler gerçek çizilsin (test ortamı yerine düz siyah çizgi çiziyor)
@@ -251,11 +326,12 @@ void main() {
         // gövdesi bitmeden geri alınmalı (Flutter bunu denetliyor).
         debugDisableShadows = false;
         try {
-          await _shoot(tester, lang, name, shot);
+          await _shoot(tester, lang, landscape ? 'yatay/$name' : name, shot);
         } finally {
           debugDisableShadows = true;
         }
       });
+    }
     }
   }
 }
@@ -278,7 +354,8 @@ Future<void> _shoot(WidgetTester tester, String lang, String name, _Shot shot) a
             shot.build(),
             locale: lang,
             theme: _withEmoji,
-            overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+            overrides: _shotOverrides[name.split('/').last]?.call() ??
+                [locationSourceProvider.overrideWithValue(_QuietLocation())],
           ),
         ));
         final spinner = find.byType(CircularProgressIndicator);

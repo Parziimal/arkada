@@ -320,60 +320,95 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  _TopBar(
-                    title: widget.place != null ? name : l.navTitle(name),
-                    emoji: widget.place?.emoji,
-                    avatar: targetUser,
-                    step: _snap.nextStep?.instruction,
-                    onClose: () => Navigator.of(context).pop(),
-                  ),
-                  if (_snap.approximate)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: _InfoChip(text: l.approximateRoute),
-                    ),
-                  const Spacer(),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FloatingActionButton.small(
-                          heroTag: 'fit',
-                          tooltip: l.showWholeRoute,
-                          backgroundColor: Colors.white,
-                          onPressed: _fitAll,
-                          child: const Icon(Icons.zoom_out_map),
+              child: LayoutBuilder(builder: (context, box) {
+                final topBar = _TopBar(
+                  title: widget.place != null ? name : l.navTitle(name),
+                  emoji: widget.place?.emoji,
+                  avatar: targetUser,
+                  step: _snap.nextStep?.instruction,
+                  onClose: () => Navigator.of(context).pop(),
+                );
+                final approx = _snap.approximate
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _InfoChip(text: l.approximateRoute),
+                      )
+                    : null;
+                final fit = FloatingActionButton.small(
+                  heroTag: 'fit',
+                  tooltip: l.showWholeRoute,
+                  backgroundColor: Colors.white,
+                  onPressed: _fitAll,
+                  child: const Icon(Icons.zoom_out_map),
+                );
+                final follow = FloatingActionButton.small(
+                  heroTag: 'follow',
+                  tooltip: l.myLocation,
+                  backgroundColor: Colors.white,
+                  onPressed: () {
+                    setState(() => _followMe = true);
+                    _syncMap();
+                  },
+                  child: const Icon(Icons.my_location),
+                );
+                final panel = _BottomPanel(
+                  snap: _snap,
+                  mode: _session.mode,
+                  onMode: _setMode,
+                  onEnd: () => Navigator.of(context).pop(),
+                  onSelectRoute: (i) {
+                    _session.selectRoute(i);
+                  },
+                  onTransit: _openTransit,
+                  onSteps: _showSteps,
+                );
+                // Yatay (araç tutucusu, D70): üst çubuk solda, panel sağ altta;
+                // harita ortada görünür kalır. Panel sığmazsa yalnız kendi
+                // alanında kayar (boş alan haritaya dokunmayı engellemez).
+                if (box.maxWidth > box.maxHeight && box.maxWidth >= 600) {
+                  final side = math.min(440.0, box.maxWidth * 0.5);
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            topBar,
+                            ?approx,
+                            const Spacer(),
+                            Row(children: [fit, const SizedBox(width: 8), follow]),
+                          ],
                         ),
-                        FloatingActionButton.small(
-                          heroTag: 'follow',
-                          tooltip: l.myLocation,
-                          backgroundColor: Colors.white,
-                          onPressed: () {
-                            setState(() => _followMe = true);
-                            _syncMap();
-                          },
-                          child: const Icon(Icons.my_location),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: side,
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: SingleChildScrollView(child: panel),
                         ),
-                      ],
+                      ),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    topBar,
+                    ?approx,
+                    const Spacer(),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [fit, follow],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  _BottomPanel(
-                    snap: _snap,
-                    mode: _session.mode,
-                    onMode: _setMode,
-                    onEnd: () => Navigator.of(context).pop(),
-                    onSelectRoute: (i) {
-                      _session.selectRoute(i);
-                    },
-                    onTransit: _openTransit,
-                    onSteps: _showSteps,
-                  ),
-                ],
-              ),
+                    const SizedBox(height: 8),
+                    panel,
+                  ],
+                );
+              }),
             ),
           ),
         ],

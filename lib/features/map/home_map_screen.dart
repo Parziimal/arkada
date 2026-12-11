@@ -642,62 +642,77 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                         _GhostButton(on: settings.ghostMode),
                       ],
                     ),
-                    if (settings.ghostMode)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: _Pill(
-                          color: const Color(0xFFEDE7F6),
-                          child: Text('👻 ${l.ghostModeOn}'),
-                        ),
-                      ),
-                    if (myStatus != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: GestureDetector(
-                          key: const Key('my-status-pill'),
-                          onTap: openStatus,
-                          child: _Pill(
-                            color: const Color(0xFFFFF0F4),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                StatusLine(status: myStatus),
-                                if (!coming.isEmpty)
-                                  Text(
-                                    key: const Key('coming-line'),
-                                    '👋 ${comingText(l, coming.names)}',
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    // Şeritler kendi alanında kayar: yatay ekranda (araç
+                    // tutucusu) hepsi birden sığmıyordu (D70). Alan
+                    // içeriği kadar yer kaplar; boşluk haritaya dokunmayı
+                    // engellemez, alt düğmeler hep altta kalır.
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (settings.ghostMode)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: _Pill(
+                                    color: const Color(0xFFEDE7F6),
+                                    child: Text('👻 ${l.ghostModeOn}'),
                                   ),
-                              ],
-                            ),
+                                ),
+                              if (myStatus != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: GestureDetector(
+                                    key: const Key('my-status-pill'),
+                                    onTap: openStatus,
+                                    child: _Pill(
+                                      color: const Color(0xFFFFF0F4),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          StatusLine(status: myStatus),
+                                          if (!coming.isEmpty)
+                                            Text(
+                                              key: const Key('coming-line'),
+                                              '👋 ${comingText(l, coming.names)}',
+                                              style: const TextStyle(fontWeight: FontWeight.w600),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              if (locationOff)
+                                _ActionPill(
+                                  key: const Key('pill-location-off'),
+                                  color: const Color(0xFFFFF3E0),
+                                  text: '📍 ${access == LocationAccess.serviceDisabled ? l.locationServiceOffPill : l.locationOffPill}',
+                                  onTap: () => _fixLocation(access!),
+                                ),
+                              if (offline)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: _Pill(
+                                    key: const Key('pill-offline'),
+                                    color: const Color(0xFFE3F2FD),
+                                    child: Text('☁️ ${l.offlinePill}'),
+                                  ),
+                                ),
+                              if (noFriends)
+                                _ActionPill(
+                                  key: const Key('pill-no-friends'),
+                                  color: const Color(0xFFE8F5E9),
+                                  text: '👋 ${l.noFriendsPill}',
+                                  onTap: _openInvite,
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                    if (locationOff)
-                      _ActionPill(
-                        key: const Key('pill-location-off'),
-                        color: const Color(0xFFFFF3E0),
-                        text: '📍 ${access == LocationAccess.serviceDisabled ? l.locationServiceOffPill : l.locationOffPill}',
-                        onTap: () => _fixLocation(access!),
-                      ),
-                    if (offline)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: _Pill(
-                          key: const Key('pill-offline'),
-                          color: const Color(0xFFE3F2FD),
-                          child: Text('☁️ ${l.offlinePill}'),
-                        ),
-                      ),
-                    if (noFriends)
-                      _ActionPill(
-                        key: const Key('pill-no-friends'),
-                        color: const Color(0xFFE8F5E9),
-                        text: '👋 ${l.noFriendsPill}',
-                        onTap: _openInvite,
-                      ),
-                    const Spacer(),
+                    ),
                     // Düğmeler esnek: dar ekranda ya da büyük yazıda her biri payına
                     // düşen genişliğe kadar daralır, etiket "…" ile kısalır (D57).
                     Row(

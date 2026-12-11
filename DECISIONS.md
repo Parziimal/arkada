@@ -1566,3 +1566,37 @@ onay → silme → çıkış.
   - 1 kural testi (toplam 58).
   - Geliştirme derlemesinin muafiyeti iki katmanlı (belge hiç okunmuyor ve karşılaştırmada
     0 dışlanıyor); biri bozulunca test düşmüyor, ikisi birden bozulunca düşüyor.
+
+### D70 — Yatay ekran düzeni
+
+- **Bağlam:** GELISTIRME_PLANI §15.3. Android ve iOS yatay dönmeye açık ama hiç
+  denenmemişti. Araç tutucusunda telefon çoğu zaman yatay duruyor; yarış modu (D67) ile bu
+  daha da önemli oldu.
+- **Yöntem:** gerçek yazı tipli ekran görüntüsü testi (D66) her ekranı dikey (1080×2400) ve
+  yatay (2400×1080) çekiyor. Yataylar `build/screenshots/<dil>/yatay/` altında. Yatayda
+  taşma olursa test düşüyor.
+  - Yeni çekimler: navigasyon (konum bekleniyor), bütün şeritlerin açık olduğu ana harita
+    (hayalet mod, durum, konum izni kapalı, çevrimdışı) ve rotası çizilmiş navigasyon.
+  - Toplam 17 ekran × 2 dil × 2 yön = 68 çekim (önce 28).
+- **Bulunan ve düzeltilen sorunlar:**
+  - **Navigasyon** yatayda 26 pt taşıyordu: üst çubuk, alt panel ve düğmeler üst üste
+    binmişti.
+    - Genişlik yükseklikten büyük ve en az 600 pt ise üst çubuk ve harita düğmeleri solda,
+      bilgi paneli sağ altta (en çok 440 pt ya da ekranın yarısı; gerekirse kendi içinde
+      kayar).
+    - Harita ortada açık kalıyor. Dikey düzen değişmedi.
+  - **Ana harita**, bütün şeritler açıkken yatayda taşıyordu.
+    - Şeritler artık alt düğmelerin üstünde kalan alanda kendi içinde kayıyor.
+    - Bu alan içerik kadar yer kaplıyor; boş kısmı haritaya dokunmayı engellemiyor.
+  - **Açık rıza** ekranında dikeyde %60'a kadar çıkan alt panel, yatayda bilgiyi neredeyse
+    tamamen kapatıyordu. Yatayda iki sütun: bilgi solda, kutular ve düğmeler sağda tam
+    yükseklikte.
+  - **Giriş** formu yatayda ekran boyunca uzuyordu. En çok 560 pt; kenar boşluğu listenin
+    içinde, kaydırma her yerden çalışıyor.
+- **Değişmeyenler:**
+  - Dönme kilitlenmedi: tablet ve araç tutucusu kullanıcıları yatay istiyor.
+  - Ayarlar, arkadaşlar, buluşmalar gibi liste ekranları yatayda zaten düzgündü; dokunulmadı.
+  - E2E koordinatlı dokunuşlar dikeyde ölçülüyor, etkilenmedi.
+- **Testler:** 336 Dart testi (68'i gerçek yazı tipiyle ekran görüntüsü).
+- **Sınır:** yatay düzen yalnız testte görüldü; 🧑 gerçek telefonda araç tutucusunda bakılacak
+  (§15.7 saha testi).

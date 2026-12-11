@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -100,8 +101,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        // Geniş ekranda (yatay telefon, tablet) form 560 pt'yi geçmez; kenar
+        // boşluğu liste içinde kalır ki kaydırma her yerden çalışsın (D70).
+        child: LayoutBuilder(
+          builder: (context, box) => ListView(
+          padding: EdgeInsets.symmetric(
+            horizontal: math.max(24, (box.maxWidth - 560) / 2),
+            vertical: 24,
+          ),
           children: [
             const Align(alignment: Alignment.topRight, child: LanguageToggle()),
             const SizedBox(height: 8),
@@ -153,6 +160,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ],
           ],
+          ),
         ),
       ),
     );
