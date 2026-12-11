@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 
 import '../core/auth/mock_auth_service.dart';
+import '../core/backend/backend.dart' show DemoSimulation;
 import '../core/geo/geo.dart';
 import '../data/models/app_user.dart';
 import '../data/models/contact_lookup.dart';
@@ -20,7 +21,7 @@ import 'seed_data.dart';
 /// - kendi konumlarını periyodik olarak yayınlar (hayalet olanlar hariç),
 /// - kendilerine gelen arkadaşlık isteklerini birkaç saniye sonra kabul eder,
 /// - buluşma davetlerini kabul eder ve buluşmaya olan mesafe/ETA'larını yayınlar.
-class DemoWorld {
+class DemoWorld implements DemoSimulation {
   DemoWorld(this.db, this.seed, {this.tick = const Duration(seconds: 3)});
 
   final FirebaseFirestore db;
@@ -131,6 +132,7 @@ class DemoWorld {
 
   /// Gerçek konum seed merkezinden çok uzaksa sahte arkadaşları kullanıcının
   /// yanına taşır (demo her şehirde denenebilsin diye). Sadece bir kez.
+  @override
   Future<void> recenterIfFar(GeoPoint me) async {
     if (_recentered) return;
     _recentered = true;

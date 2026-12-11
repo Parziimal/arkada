@@ -65,6 +65,10 @@ ARKADA_DEMO_APP=true flutter build apk --release   # CI'daki gibi "Arkada Demo"
 
 > Daha küçük APK için: `flutter build apk --release --split-per-abi`. Çoğu telefon
 > `app-arm64-v8a-release.apk` kullanır.
+>
+> Mağaza (Google Play) derlemesi ayrı: `scripts/release/build_store.sh` (yalnız gerçek Firebase,
+> demo kodu yok, yükleme anahtarıyla imzalı AAB; D61, D62). Play Console formlarının
+> cevapları: [docs/play/README.md](docs/play/README.md).
 
 - Sahte arkadaşlar Kadıköy çevresinde dolaşır. Telefonun 20 km'den uzaktaysa ilk konum alındığında
   senin yanına taşınırlar.
@@ -156,6 +160,12 @@ flutter run --dart-define-from-file=.env
 | `firebase` | Gerçek kullanım | Firebase projesi (ücretsiz Spark) |
 
 Kod üç modda da aynı; sadece `lib/core/backend/backend.dart` bağlantıyı değiştirir.
+
+İki giriş noktası var (D61):
+- `lib/main.dart` (varsayılan): yukarıdaki üç mod. Demo APK ve uçtan uca testler bunu kullanır.
+- `lib/main_prod.dart`: **mağaza derlemesi**. `BACKEND` ne olursa olsun yalnız gerçek Firebase.
+  Sahte Firestore, demo dünyası ve demo hesapları bu derlemeye hiç girmez; yanlışlıkla demo
+  modunda yayın yapılamaz. Bir test bunu her çalıştırmada denetler.
 
 ## 4. Firebase Emulator Suite ile çalıştırma
 
@@ -250,8 +260,9 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    FIREBASE_IOS_APP_ID=1:1234567890:ios:def456
    FIREBASE_IOS_BUNDLE_ID=com.arkadatakip.app
    ```
-8. `flutter run --dart-define-from-file=.env`, dağıtım için:
-   `flutter build apk --release --dart-define-from-file=.env`
+8. `flutter run --dart-define-from-file=.env`. Mağaza için (yalnız Firebase, demo kodu yok):
+   `flutter build appbundle -t lib/main_prod.dart --dart-define-from-file=.env`
+   (APK gerekirse `flutter build apk --release -t lib/main_prod.dart ...`).
 
 > **Spark plan sınırları:** günde 50.000 okuma / 20.000 yazma. Pil dostu yükleme politikası
 > (hareket varken ~15 sn, dururken 10 dk; arka plandayken arkadaşlar dinlenmez) ile 10-20 kişilik bir test grubu rahatça sığar.
@@ -404,7 +415,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 193 Dart testi (38'i erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 208 Dart testi (38'i erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, kontrast), 47 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
@@ -455,10 +466,13 @@ Harita kaynağı tek bir ayardan gelir (`TILE_SOURCE`). Stil OpenMapTiles şemas
 
 ```
 lib/
+  main.dart       geliştirme/demo giriş noktası (mock/emulator/firebase)
+  main_prod.dart  mağaza giriş noktası (yalnız Firebase, demo kodu yok; D61)
+  bootstrap.dart  ikisinin ortak açılışı
   core/        config, backend (mock/emulator/firebase), auth, geo, routing, location,
                navigation, map_style
   data/        modeller + Firestore repoları
-  demo/        seed verisi okuma + hareket eden sahte arkadaşlar (mock mod)
+  demo/        seed verisi okuma + hareket eden sahte arkadaşlar + mock arka uç (yalnız main.dart)
   features/    auth, map, friends, navigation, meetups, settings, sharing (izin akışı)
   state/       Riverpod provider'ları, ayarlar, konum takipçisi
   l10n/        app_en.arb, app_tr.arb (+ gen/)

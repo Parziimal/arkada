@@ -1,0 +1,35 @@
+Arkada, arkadaşlarının nerede olduğunu pastel renkli, sevimli bir haritada gösterir. "Neredesin?" diye yazmana gerek kalmaz: haritaya bak, buluşma noktası koy, yola çık.
+
+Arkadaşlarını haritada gör
+• Arkadaşların, avatarlarıyla haritada. Dokununca ne kadar uzakta olduğunu ve en son ne zaman güncellendiğini görürsün.
+• Arkadaş listesi yakından uzağa sıralı: "350 m kuzeydoğuda · 2 dk önce".
+• Yürüyüş modunda 3B binalar, araç modunda geniş görünüm.
+
+Buluş
+• Haritaya uzun bas, buluşma noktası koy, arkadaşlarını davet et.
+• Kimin geldiğini ve ne kadar kaldığını canlı gör.
+• Arkadaşına, buluşma noktasına ya da aradığın bir yere yürüyerek veya araçla yol tarifi al. Toplu taşıma için Google Maps'e tek dokunuşla geç.
+
+Ne yapıyorsun?
+• "Kitap okuyorum", "Ders çalışıyorum", "Yemekteyim", "Müsaitim, gelin!" ya da kendi yazdığın bir durum. Seçtiğin süre bitince kendiliğinden kalkar.
+
+Yakındaki yerler
+• Kafe, yemek, tatlı, bar, park, sinema kısayollarıyla ya da adıyla ara. Haritada baktığın bölgede de arayabilirsin.
+
+Gizlilik sende
+• Konumunu yalnızca kabul ettiğin arkadaşların görür; her arkadaş için ayrı ayrı kapatabilirsin.
+• Hayalet mod: tek dokunuşla görünmez ol, konumun sunucudan hemen silinir.
+• Konum geçmişi tutulmaz: yalnızca son konumun saklanır, 7 gün güncellenmezse kendiliğinden silinir.
+• E-posta adresini ve telefon numaranı kimse göremez. Seni yalnızca bunları tam olarak bilen biri bulabilir.
+• Engelle ve şikâyet et. Hesabını uygulamanın içinden tamamen sil.
+• Reklam yok, analitik ya da izleme aracı yok, verilerin satılmaz.
+
+Pil dostu
+• Hareket ederken sık, dururken seyrek güncellenir. Uygulama arka plandayken arkadaşlarının konumu dinlenmez.
+• Arka planda paylaşım isteğe bağlıdır ve açıkken bildirim çubuğunda görünür.
+
+Şifresiz giriş: telefonuna gelen SMS koduyla ya da e-postana gelen bağlantıyla.
+
+Arkada 13 yaş ve üzeri içindir.
+
+Harita: © OpenFreeMap, © OpenMapTiles, veri © OpenStreetMap katkıcıları.

@@ -106,6 +106,26 @@ class AppConfig {
   /// `ors` | `demo` (çevrimdışı, uçtan uca testler için).
   final String placeSearch;
 
+  /// Aynı ayarlar, farklı arka uçla. Mağaza giriş noktası `BACKEND` ne olursa
+  /// olsun gerçek Firebase'i zorlar (D61).
+  AppConfig withBackend(BackendMode mode) => AppConfig(
+        backend: mode,
+        emulatorHost: emulatorHost,
+        orsApiKey: orsApiKey,
+        osrmBaseUrl: osrmBaseUrl,
+        routingProvider: routingProvider,
+        tileSource: tileSource,
+        firebaseApiKey: firebaseApiKey,
+        firebaseProjectId: firebaseProjectId,
+        firebaseMessagingSenderId: firebaseMessagingSenderId,
+        firebaseAndroidAppId: firebaseAndroidAppId,
+        firebaseIosAppId: firebaseIosAppId,
+        firebaseIosBundleId: firebaseIosBundleId,
+        firebaseAuthDomain: firebaseAuthDomain,
+        privacyContact: privacyContact,
+        placeSearch: placeSearch,
+      );
+
   bool get hasOrsKey => orsApiKey.trim().isNotEmpty;
 
   bool get isDemoBackend => backend != BackendMode.firebase;

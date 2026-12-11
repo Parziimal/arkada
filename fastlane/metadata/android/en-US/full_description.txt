@@ -1,0 +1,35 @@
+Arkada shows where your friends are on a soft, pastel map. No more "where are you?" messages: look at the map, drop a meetup pin and go.
+
+See your friends on the map
+• Your friends appear on the map with their avatars. Tap one to see how far away they are and when they last updated.
+• The friends list is sorted nearest first: "350 m northeast · 2 min ago".
+• 3D buildings in walking mode, a wider view in driving mode.
+
+Meet up
+• Long-press the map to drop a meetup pin and invite friends.
+• See live who is coming and how far they still have to go.
+• Get walking or driving directions to a friend, a meetup pin or a place you searched for. Switch to Google Maps for public transport with one tap.
+
+What are you up to?
+• "Reading", "Studying", "Eating", "Available, come over!" or your own status. It disappears when the time you picked is up.
+
+Places nearby
+• Search by name or use the café, food, dessert, bar, park and cinema shortcuts. You can also search the area you are looking at on the map.
+
+You stay in control
+• Only friends you accepted can see your location, and you can turn it off for each friend separately.
+• Ghost mode: become invisible with one tap; your location is deleted from the server right away.
+• No location history: only your latest location is kept, and it is deleted automatically after 7 days without updates.
+• Nobody can see your email address or phone number. Only someone who already knows them exactly can find you.
+• Block and report. Delete your account completely from inside the app.
+• No ads, no analytics or tracking tools, your data is never sold.
+
+Easy on the battery
+• Updates often while you move and rarely while you stay put. Friends' locations are not followed while the app is in the background.
+• Background sharing is optional and shows a notification while it is on.
+
+Passwordless sign-in with an SMS code or an email link.
+
+Arkada is for people aged 13 and over.
+
+Map: © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors.

@@ -1,18 +1,28 @@
 import 'dart:io' show Platform;
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-import '../../demo/demo_world.dart';
 import '../../demo/seed_data.dart';
 import '../auth/auth_service.dart';
 import '../auth/firebase_auth_service.dart';
-import '../auth/mock_auth_service.dart';
 import '../config/app_config.dart';
+import '../geo/geo.dart';
+
+/// Demo modunda sahte arkadaşları yöneten dünya (`lib/demo/demo_world.dart`).
+/// Burada yalnız arayüzü var: üretim derlemesi demo koduna bağımlı olmasın
+/// (D61).
+abstract interface class DemoSimulation {
+  /// Gerçek konum demo merkezinden çok uzaksa sahte arkadaşları yanıma taşır.
+  Future<void> recenterIfFar(GeoPoint me);
+}
+
+/// Mock arka ucu kuran işlev (`lib/demo/demo_backend.dart`). Yalnız demo giriş
+/// noktası verir.
+typedef DemoBackendFactory = Future<Backend> Function(AppConfig config);
 
 /// Seçilen arka uca göre hazırlanmış servisler.
 class Backend {
@@ -29,7 +39,7 @@ class Backend {
   final AuthService auth;
 
   /// Sadece mock modunda: hareket eden sahte arkadaşlar.
-  final DemoWorld? demoWorld;
+  final DemoSimulation? demoWorld;
 
   /// mock ve emulator modunda giriş ekranında demo hesaplarını göstermek için.
   final SeedData? seed;
@@ -39,26 +49,20 @@ class Backend {
   static Future<SeedData> loadSeed() async =>
       SeedData.parse(await rootBundle.loadString('assets/seed/seed_data.json'));
 
-  static Future<Backend> init(AppConfig config) async {
+  /// Geliştirme/demo giriş noktası için: `BACKEND`'e göre. Mock modu yalnız
+  /// [demo] verilirse kurulabilir.
+  static Future<Backend> init(AppConfig config, {DemoBackendFactory? demo}) async {
     switch (config.backend) {
       case BackendMode.mock:
-        return _initMock(config);
+        if (demo == null) {
+          throw StateError('Bu derlemede demo (mock) arka ucu yok; BACKEND=firebase kullanın.');
+        }
+        return demo(config);
       case BackendMode.emulator:
         return _initEmulator(config);
       case BackendMode.firebase:
-        return _initFirebase(config);
+        return initFirebase(config);
     }
-  }
-
-  static Future<Backend> _initMock(AppConfig config) async {
-    final seed = await loadSeed();
-    final db = FakeFirebaseFirestore();
-    final auth = MockAuthService();
-    final world = DemoWorld(db, seed);
-    world.registerAccounts(auth);
-    await world.writeSeed();
-    world.start();
-    return Backend(config: config, db: db, auth: auth, demoWorld: world, seed: seed);
   }
 
   /// Emulator için sahte (demo-) proje ayarları. Gerçek anahtar değildir.
@@ -96,7 +100,10 @@ class Backend {
     );
   }
 
-  static Future<Backend> _initFirebase(AppConfig config) async {
+  /// Gerçek Firebase. Mağaza giriş noktası (`main_prod.dart`) yalnız bunu
+  /// kullanır.
+  static Future<Backend> initFirebase(AppConfig config) async {
+    config = config.withBackend(BackendMode.firebase);
     if (config.firebaseApiKey.isEmpty || config.firebaseProjectId.isEmpty) {
       throw StateError(
         'BACKEND=firebase ama FIREBASE_API_KEY / FIREBASE_PROJECT_ID boş. '

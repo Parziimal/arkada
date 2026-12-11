@@ -82,7 +82,7 @@ geçici çözüm (varsa) yazıyor.
     - **Password policy**'yi yine de en az 8 karakter + harf + rakam yap.
   - Kuralları ve indeksleri birlikte yükle: `npx firebase deploy --only firestore` (README §5,
     D37–D44 kuralları).
-    Bu, `locations`, `meetups`, `friendRequests` için **TTL politikalarını da açar** (D44,
+    Bu, `locations`, `meetups`, `friendRequests`, `statuses` için **TTL politikalarını da açar** (D44,
     `firestore.indexes.json`). Gizlilik politikası bu otomatik silmeleri yazıyor.
   - Gizlilik politikası ve hesap silme sayfasını yayınla: `.env`'e `PRIVACY_CONTACT` yaz,
     `npx firebase deploy --only hosting` (README §5, D42). Play Console'da bu iki adresi gir.
@@ -99,6 +99,12 @@ geçici çözüm (varsa) yazıyor.
     silip kurman gerekir.
   - Kalıcı anahtar okunamazsa CI önbellek anahtarına düşülüyor (D48).
   - Mağaza (Play Store) için yine kendi yükleme anahtarın gerekir.
+- **Mağaza derlemesi ve Play formları hazır, yükleme senin elinde (D61, D62):**
+  - `scripts/release/build_store.sh` AAB'yi üretiyor. Yerelde sahte Firebase değerleri ve hata
+    ayıklama anahtarıyla denendi.
+  - Gerçek Firebase'le açılış ve giriş, yalnız gerçek proje kurulunca denenebilir.
+  - Formların cevapları `docs/play/README.md`'de. Hesap, yükleme anahtarı, video ve ekran
+    görüntüleri 🧑.
 - ORS anahtarı derleme sırasında APK'ya gömülüyor (çıkarılabilir). Üretimde bir proxy ya da kendi OSRM sunucun önerilir.
 
 ## 8. Bu ortamda yaşanan altyapı sorunları (çözüldü)
@@ -119,7 +125,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan:** `flutter analyze` temiz, 193 birim/widget testi geçiyor, 47 kural
+- **Yerelde doğrulanan:** `flutter analyze` temiz, 208 birim/widget testi geçiyor, 47 kural
   testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:

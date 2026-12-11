@@ -1099,3 +1099,65 @@ onay → silme → çıkış.
     son konumu. Koruma kaldırılınca test kırılıyor (denendi: 3 gereksiz yazım).
   - Navigasyon: yaklaşık rotada 30 sn, gerçek rotada 2 dk; rotadan sapınca beklemeden.
   - Buluşma ilerlemesi: ilk/varış her zaman, yerinde beklerken yazılmıyor, 25 m / 1 dk / 5 dk.
+
+### D61 — Mağaza giriş noktası: demo kodu üretim derlemesine girmez
+- **Neden:** GELISTIRME_PLANI §12.2 (P1). Bugüne kadar tek giriş noktası vardı ve
+  `BACKEND` boşsa **mock**'a düşüyordu.
+  - Yanlış bir `.env` ile mağazaya, sahte Firestore'la çalışan bir uygulama gidebilirdi.
+  - Sahte Firestore, demo dünyası ve demo hesapları her derlemede vardı.
+- **Ne değişti:**
+  - `lib/bootstrap.dart`: ortak açılış. Demo koduna bağımlı değil.
+  - `lib/main.dart`: geliştirme/demo, eskisi gibi üç mod. Demo APK, uçtan uca testler ve
+    `flutter run` bunu kullanıyor; davranış değişmedi.
+  - `lib/main_prod.dart`: **mağaza**. `Backend.initFirebase` dışında bir yol yok; `BACKEND`
+    ne yazarsa yazsın gerçek Firebase (`AppConfig.withBackend`). Firebase ayarları eksikse
+    açılış hatası.
+  - Mock arka ucu kuran kod `lib/demo/demo_backend.dart`'a taşındı. `Backend` artık demo
+    dünyasını yalnız bir arayüz (`DemoSimulation`) üzerinden tanıyor.
+  - Demo işlevi verilmeyen bir derlemede `BACKEND=mock` açılış hatası veriyor (sessizce
+    sahte veriye düşmüyor).
+- **Doğrulama:**
+  - Test: `main_prod.dart`'ın içe aktarma zinciri sahte Firestore'a, demo dünyasına, demo
+    arka ucuna ve sahte oturuma ulaşmıyor. `main.dart`'ın zinciri ulaşıyor (tarayıcının
+    sağlaması).
+  - Gerçek derleme (arm64 release, yerelde):
+
+    | | `main.dart` (demo) | `main_prod.dart` (mağaza) |
+    |---|---|---|
+    | Dart kodu (`libapp.so`) | 8,26 MB | **7,54 MB** (−720 KB, −%9) |
+    | APK | 53,2 MB | 52,5 MB |
+    | İkili dosyada `FakeFirebaseFirestore` / `DemoWorld` / `MockAuthService` izi | 23 | **0** |
+
+  - APK'nın büyük kısmı harita motorunun yerel kütüphanesi; mağazada AAB ile her telefon
+    yalnız kendi mimarisini indiriyor.
+
+### D62 — Mağaza hazırlığı: derleme betiği, mağaza metinleri, Play formlarının cevapları
+- **Neden:** GELISTIRME_PLANI §13.1 madde 2. Play'de en uzun süren iş kapalı test (12 kişi ×
+  14 gün); hesap açılınca beklemeden başlanabilsin.
+- **Ne eklendi:**
+  - `scripts/release/build_store.sh`: mağaza AAB'si.
+    - `main_prod.dart` ile derler.
+    - `.env`'de Firebase ayarı eksikse, yükleme anahtarı yoksa ya da demo uygulama kimliği
+      (`ARKADA_DEMO_APP`) açıksa durur. Hata ayıklama anahtarıyla imzalı paket Play'e
+      yüklenemez; yalnız derlemeyi denemek için `ALLOW_DEBUG_SIGNING=1`.
+    - Sürüm kodu daldaki commit sayısı (hep artar), sürüm adı `pubspec.yaml`'dan.
+    - Kod karıştırılıyor (`--obfuscate`); çökme kayıtlarını çözmek için semboller ayrı
+      klasörde. Uygulamada tür adına dayanan kod yok (kontrol edildi), karıştırma davranışı
+      değiştirmez.
+  - `fastlane/metadata/android/{tr-TR,en-US}/`: başlık, kısa ve uzun açıklama. fastlane
+    düzeninde, ileride `fastlane supply` ile otomatik yüklenebilir.
+    - Yalnız uygulamada gerçekten olan özellikler yazıldı.
+    - Başka marka adı, "en iyi / #1 / ücretsiz" gibi Play'in yasakladığı ifadeler yok; bir
+      test hem bunu hem uzunluk sınırlarını (30/80/4000) denetliyor.
+  - `docs/play/README.md`: Play Console'a yapıştırılacak cevaplar.
+    - Adım sırası.
+    - İnceleme erişimi: Firebase test telefon numarasıyla.
+    - **Data safety:** gizlilik politikasıyla birebir. Hizmet sağlayıcılar (Firebase, ORS,
+      Photon) ve kullanıcının başlattığı Google Maps aktarımı Play'in tanımına göre "paylaşma"
+      sayılmıyor.
+    - Arka planda konum ve ön plan servisi beyan metni, 30 sn'lik video senaryosu.
+    - İçerik derecelendirmesi, hedef kitle (13+), reklam yok.
+- **Senin adımların (🧑):** Play hesabı, yükleme anahtarı, gerçek Firebase, AAB'yi kapalı teste
+  yükleme, video çekimi, ekran görüntüleri.
+- **Ertelenen:** CI'dan Play'e otomatik yükleme (`fastlane supply` + servis hesabı anahtarı):
+  Play hesabı ve kota açılınca.
