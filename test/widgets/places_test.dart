@@ -4,7 +4,7 @@ import 'package:arkada/core/places/place_search_service.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/places/place_sheet.dart';
 import 'package:arkada/state/providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';

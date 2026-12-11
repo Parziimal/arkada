@@ -126,11 +126,14 @@ repoya koyma (`.gitignore` `*.jks` dosyalarını zaten dışarıda tutar).
 
 | Araç | Sürüm (test edilen) |
 |---|---|
-| Flutter | 3.41.6 (Dart 3.11) |
+| Flutter | 3.50.3 (Dart 3.14) |
 | Android SDK | platform 36, build-tools 36, NDK 28.2 (Gradle otomatik indirir) |
-| JDK | 17 veya 21 |
-| Node.js | 20+ (sadece Firebase emulator, seed ve kural testleri için) |
-| Java | Firebase emulator için de gerekli (JDK 11+) |
+| Android derleme | Gradle 9.5, Android Gradle Plugin 9.3, Kotlin 2.4 (wrapper ile gelir) |
+| JDK | 25 (CI). 21 ile de derlenir; Firebase emulator'ın sonraki sürümü 25 isteyecek |
+| Node.js | 26 LTS (CI), 22+ çalışır (sadece Firebase emulator, seed ve kural testleri için) |
+| Xcode | 16+ (iOS derlemesi; CI `macos-15`) |
+
+Uygulama Android 7.0+ (API 24) ve iOS 15+ cihazlarda çalışır; hedef SDK 36.
 
 ```bash
 git clone https://github.com/Parziimal/arkada.git && cd arkada

@@ -4,7 +4,7 @@ import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/features/sharing/permission_flow.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/settings_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

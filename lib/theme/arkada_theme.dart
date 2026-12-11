@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Arkada'nın pastel paleti. Haritanın üstündeki denetimler ve harita
 /// işaretleri bu sabit renkleri kullanır (harita şimdilik hep açık renkli).

@@ -2,7 +2,7 @@ import 'package:arkada/app.dart';
 import 'package:arkada/features/auth/login_screen.dart';
 import 'package:arkada/features/auth/sign_in_flow.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

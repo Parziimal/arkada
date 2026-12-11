@@ -7,7 +7,7 @@ import 'package:arkada/features/settings/language_toggle.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/state/providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';

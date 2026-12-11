@@ -740,8 +740,11 @@ Demo APK **~90 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
   gerek:**
   - Düşük seviye bir Android (ör. 3 GB RAM) üzerinde `flutter run --profile`.
   - Harita açıkken alt pencere aç/kapa sırasında kare süreleri (DevTools).
-- Kötüyse: maplibre_gl'in yeni sürümleri izlenir (0.28 çıktı). TextureView donma hatası
-  düzelirse `MAP_VIEW=texture`'a dönülebilir.
+- Kötüyse: maplibre_gl'in yeni sürümleri izlenir. TextureView donma hatası düzelirse
+  `MAP_VIEW=texture`'a dönülebilir.
+- **maplibre_gl 0.28 geçişi (D81):** bozucu değişiklikleri var (mantıksal piksel, `androidView`,
+  `setLayerFilter` hata fırlatıyor, iOS'ta Swift Package Manager). İlk yeşil CI'dan sonra ayrı
+  adım; E2E piksel kontrolü ve API 36 emülatörüyle doğrulanır.
 
 ### 7.3 Pil: P1/P2
 Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10 sn.
@@ -959,6 +962,7 @@ denenecek (BLOCKERS §9).
 | 7 | ✅ **Yarış modu** (D67), **kullanım koşulları** (D68), **zorunlu güncelleme** (D69), **yatay ekran** (D70), **izleyici uyarıları** (D71), **sunucu saati ve iOS gizlilik bildirimi** (D72) | §15 taraması | Tam (iOS derlemesi CI'da) |
 | 8 | ✅ **Crashlytics** (D73), **simge ve açılış ekranı** (D74), **App Check kodu** (D75), **olay müdahale planı** (D76), **koyu tema** (D77) | Mağaza temeli (Sprint 1–2) | Tam (iOS derlemesi CI'da) |
 | 9 | ✅ **Açık repo hazırlığı** (D78), **kimliklerden "takip"** (D79), **commit yazarı** (D80) | Ücretsiz CI; paket kimliği Play'den önce son kez değişebilir | Tam |
+| 10 | ✅ **Araç ve bağımlılık güncellemesi** (D81): Flutter 3.50.3, Gradle 9.5 / AGP 9.3 / Kotlin 2.4, Firebase paketleri, JDK 25, Node 26, Actions | Açık repo öncesi; eski araçlarla ilk CI boşa gitmesin | Tam (iOS ve E2E CI'da) |
 | — | İlk tam CI çalıştırması, hata düzeltme, yeni APK | | |
 
 **Sıradaki (ilk CI çalıştırmasından sonra):**
@@ -967,6 +971,7 @@ denenecek (BLOCKERS §9).
 2. Karşılama sayfaları (§4.9): E2E'nin ilk adımlarını değiştirdiği için CI ile birlikte.
 3. Harita temaları ve otomatik gece (§4.5): harita stili değiştiği için E2E piksel
    kontrolüyle birlikte.
+4. maplibre_gl 0.28 geçişi ve API 36 emülatörü (§7.2, D81).
 
 **Sonraya kalanlar:**
 - Sesli navigasyon (§5.13): telefonda denenmesi gerekiyor.

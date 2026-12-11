@@ -25,7 +25,7 @@ import 'package:arkada/main.dart' as app;
 import 'package:arkada/state/location_tracker.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/settings_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

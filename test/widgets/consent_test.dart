@@ -6,7 +6,7 @@ import 'package:arkada/features/auth/login_screen.dart';
 import 'package:arkada/features/auth/profile_setup_screen.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/legal/privacy_policy_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';

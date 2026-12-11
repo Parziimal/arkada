@@ -4,17 +4,18 @@ Her önemli karar, gerekçesiyle. En yenisi en altta.
 
 ### D1 — Mevcut private repo kullanıldı
 `Parziimal/arkada-takip` zaten private olarak mevcuttu; yeni repo açmak yerine bu kullanıldı.
-Çalışma dalı: `ccr-08a1e7d4-np27ef`. (11.12.2026: repo herkese açıldı ve adı `Parziimal/arkada`
-oldu, D78–D79.)
+Çalışma dalı: `ccr-08a1e7d4-np27ef`. (11.12.2026: adı `Parziimal/arkada` oldu, D79. Herkese
+açılmaya hazır, D78; açma işlemi elle yapılır, BLOCKERS §9.)
 
 ### D2 — Flutter SDK kaynağı
 Geliştirme makinesinde `dl.google.com` erişime kapalı olduğu için Android SDK resmî yoldan indirilemedi.
 Flutter 3.41.6 + Android SDK 36 içeren `instrumentisto/flutter:3.41.6` Docker imajından SDK dosyaları
-çıkarıldı. Başka bir makinede normal `flutter` kurulumu kullanılır; bunun projeye etkisi yok.
+çıkarıldı. Başka bir makinede normal `flutter` kurulumu kullanılır; bunun projeye etkisi yok. (D81: Flutter 3.50.3'e geçildi.)
 
 ### D3 — Uygulama kimliği
 `applicationId` / bundle id: `com.arkadatakip.app` (**D79 ile `app.arkada` oldu**). Gerçek Firebase'e geçerken Firebase konsolunda bu
 kimlikle Android/iOS uygulaması eklenmeli. minSdk 23 (Firebase ve geolocator gereksinimi).
+(Bugün minSdk Flutter'ın varsayılanı 24, yani Android 7.0+; D81.)
 
 ### D4 — Üç arka uç modu, tek kod: `mock` | `emulator` | `firebase`
 Tüm veri kodu `FirebaseFirestore` / `FirebaseAuth` API'leri üzerine yazıldı.
@@ -911,7 +912,7 @@ onay → silme → çıkış.
   - Bir tam CI çalıştırması ≈ 80 Linux dakikası: analiz, test, APK, kural testi ve iki emülatör
     kolu.
 - **Kodla çözülemez:** faturalama ayarı hesap sahibinde. Seçenekler BLOCKERS §9'daydı; repo
-  herkese açıldı (D78).
+  herkese açılmaya karar verildi (D78; açık repoda standart koşucular ücretsiz).
 - **Kota yetene kadar doğrulama yerelde yapılıyor:**
   - Yerelde çalışan: `flutter analyze`, `flutter test`, kural testleri (Firestore emülatörü),
     `flutter build apk --debug` (Kotlin dahil derleniyor).
@@ -2174,3 +2175,59 @@ onay → silme → çıkış.
     için düştü.
   - Kalan 99 commit'in dosya ağacı, `.claude/` dışında eskisiyle birebir aynı (karşılaştırıldı).
   - Yerelde gerekirse `.git/info/exclude` ile repoya girmeden tutulur.
+
+### D81 — Araçlar ve bağımlılıklar güncellendi (11.12.2026)
+- **Neden:** Repo açılmadan önce "kullanılan her şey güncel mi" denetimi. Aşama aşama gidildi;
+  her aşamadan sonra analiz, testler ve derleme.
+- **Flutter 3.41.6 → 3.50.3 (Dart 3.14):**
+  - Flutter 3.47'den beri `package:flutter/material.dart` kullanımdan kalkıyor; Material
+    bileşenleri ayrı `material_ui` paketinde. `material_ui: ^1.13.0` eklendi, 52 dosyada içe
+    aktarma `package:material_ui/material_ui.dart` oldu.
+  - Yerelleştirme temsilcileri elle listelenmiyor: `AppLocalizations.localizationsDelegates`
+    (gen-l10n bunu `GlobalMaterialLocalizations.delegates` ile üretiyor).
+  - `cupertino_icons` kullanılmadığı için çıkarıldı. `analysis_options.yaml`'a Flutter'ın
+    önerdiği `build/`, `android/`, `ios/` hariç tutmaları eklendi.
+- **Pub paketleri** (`flutter pub upgrade --tighten`, hepsi aynı büyük sürümde): firebase_core
+  5.2, firebase_auth 7.1, cloud_firestore 7.2, firebase_crashlytics 6.1, firebase_app_check
+  0.5.2, geolocator 14.2, flutter_riverpod 3.5, http 1.7, app_links 7.2, intl 0.20.3, crypto
+  3.0.8.
+- **maplibre_gl 0.27.1'de kaldı (bilerek):**
+  - 0.28 bozucu değişiklikler getiriyor: Android'de ekran noktaları mantıksal piksel,
+    `useHybridComposition` yerine `androidView`, yeni hata kodları, `setLayerFilter` hata
+    fırlatıyor, method-channel sahteleri araya girmiyor, iOS'ta Swift Package Manager.
+  - Harita davranışı (piksel pin kontrolü, gömme modu D36) yalnız CI emülatöründe
+    doğrulanabiliyor. Geçiş, ilk yeşil CI'dan sonra ayrı bir adım (GELISTIRME_PLANI §7.2).
+- **Android derleme** (Flutter 3.50 şablonunun sürümleri): Gradle 8.14 → 9.5.0, Android Gradle
+  Plugin 8.13 → 9.3.1, Kotlin 2.4.10 → 2.4.20.
+  - AGP 9 için şablondaki gibi `android.newDsl=false` ve `android.builtInKotlin=false`.
+  - compileSdk/targetSdk 36, minSdk 24 (Android 7.0), NDK 28.2: Flutter'ın varsayılanları.
+- **Firebase araçları (`firebase/`):** firebase-tools 14 → 15.39, firebase-admin 13 → 14.6,
+  @firebase/rules-unit-testing 4 → 5.0.2, firebase (istemci) 11 → 12.19.
+  - İstemci 13 değil 12: rules-unit-testing 5 yalnız `firebase@^12` ile çalışıyor.
+  - `npm audit` uyarıları Firebase araçlarının alt bağımlılıklarında (grpc-js, glob, tar…).
+    Bunlar yalnız yerel emülatör ve test araçları, uygulamaya girmez. Önerilen "düzeltmeler"
+    sürüm düşürme ya da bağımlılık çakışması olduğu için yapılmadı.
+  - npm 11 (Node 26) onaylanmamış kurulum betiklerini çalıştırmıyor (`@firebase/util`,
+    `protobufjs`, `re2`); testler bunlarsız da geçiyor.
+- **CI:**
+  - Flutter 3.50.3; JDK 21 → 25 (firebase-tools 16 Java 25 isteyecek); Node 22 → 26 LTS;
+    Python 3.12 → 3.14 (bina yüksekliği aracı).
+  - Actions: checkout v7, setup-java v6, cache v6, upload-artifact v7, download-artifact v8,
+    setup-node v7, setup-python v7. flutter-action ve android-emulator-runner zaten v2'nin
+    son sürümünde.
+  - Sürüm notları okundu. Bozucu değişiklikler (fork PR checkout kısıtı, `adopt` dağıtımının
+    kalkması, `pip-install` girdisinin kalkması, hash uyuşmazlığında hata) bu iş akışlarını
+    etkilemiyor.
+  - Emülatör API 34 ve `macos-15` (Xcode 16) şimdilik aynı; Flutter 3.50 Xcode 15+ istiyor.
+    API 36 emülatörü maplibre adımıyla birlikte denenecek.
+  - E2E: önceki CI'ın demo APK'sı başka uygulama kimliğindeyse (D79 öncesi) güncelleme testi
+    atlanıyor. Eski kimlikli APK'lar da emülatörden kaldırılıyor.
+- **Yerelde doğrulandı:**
+  - `flutter analyze` temiz; 452 test geçti.
+  - Hata ayıklama APK'sı; demo APK (`app.arkada.demo`, imza doğrulandı); Play AAB
+    (`build_store.sh`: karıştırma ve semboller; `libapp.so`'da hata ayıklama bölümü yok).
+  - JDK 25 ile release APK; sdkmanager, avdmanager, apksigner JDK 25'te çalışıyor.
+  - Kural testleri 63/63: Node 22 + JDK 21 ve Node 26 + JDK 25. Site üretimi Node 26'da.
+  - İmza anahtarı seçimi senaryoları JDK 25 ile; yükseklik betiği Python 3.14 ile; actionlint.
+- **Yerelde doğrulanamayan:** iOS derlemesi (macOS yok) ve emülatör E2E'si; ikisi de ilk açık
+  CI çalıştırmasında.

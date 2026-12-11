@@ -6,7 +6,7 @@ import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/update/update_required_screen.dart';
 import 'package:arkada/state/location_tracker.dart';
 import 'package:arkada/state/providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

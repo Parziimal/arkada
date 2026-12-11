@@ -6,7 +6,7 @@ import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/widgets/avatar_renderer.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../integration_test/png_decode.dart';

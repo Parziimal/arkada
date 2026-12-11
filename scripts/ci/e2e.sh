@@ -40,6 +40,7 @@ shot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null || true; }
 # adb install sonucunun son anlamlı satırı (hata satırı sonda, boş satırlar olabiliyor)
 install_apk() { adb install "$@" 2>&1 | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -1; }
 cert_of() { "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}'; }
+pkg_of() { "$BT/aapt" dump badging "$1" 2>/dev/null | sed -nE "1s/^package: name='([^']+)'.*/\1/p"; }
 # Şimdiye kadarki sonuçları iş loguna yaz (makine yarıda kapanırsa kaybolmasın).
 dump_now() { bash scripts/ci/dump_results.sh "$OUT" partial || true; }
 cleanup() { for p in $GEO $DLG; do kill "$p" 2>/dev/null || true; done; }
@@ -284,16 +285,24 @@ if [ -n "$PREV_APK" ]; then
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   r=$(install_apk "$PREV_APK"); say "Önceki CI demo APK'sı ($(basename "$PREV_APK")) kuruldu → $r"
   r=$(install_apk -r "$NEW_APK")
-  if echo "$r" | grep -q Success; then
+  if [ "$(pkg_of "$PREV_APK")" != "$(pkg_of "$NEW_APK")" ]; then
+    # Uygulama kimliği değiştiyse (D79) bu bir güncelleme değil, yan yana kurulum.
+    say "⚠️ Önceki demo APK'nın uygulama kimliği farklı (\`$(pkg_of "$PREV_APK")\` → \`$(pkg_of "$NEW_APK")\`): güncelleme testi bu sefer atlandı → $r"
+  elif echo "$r" | grep -q Success; then
     pass "Yeni demo APK, bir öncekinin ÜSTÜNE güncelleme olarak kuruldu (imza sabit)"
   elif [ "$(cert_of "$PREV_APK")" != "$(cert_of "$NEW_APK")" ]; then
-    say "⚠️ Önceki demo APK farklı anahtarla imzalı (bir kerelik anahtar geçişi): $r"
+    say "⚠️ Önceki demo APK farklı anahtarla imzalı (anahtar geçişi ya da kalıcı anahtar yokken geçici anahtar, D78): $r"
   else
     fail "Aynı imzaya rağmen güncelleme kurulamadı: $r"
   fi
 fi
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb uninstall "$APP_PKG" >/dev/null 2>&1 || true
+# Eski kimlikli APK'lar da (ör. D79 öncesi) emülatörde kalmasın.
+for f in apk/run3/*.apk apk/run5/*.apk apk/prev/*.apk; do
+  [ -f "$f" ] || continue
+  p=$(pkg_of "$f"); [ -n "$p" ] && adb uninstall "$p" >/dev/null 2>&1 || true
+done
 
 dump_now
 

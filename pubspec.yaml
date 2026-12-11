@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.14.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -31,33 +31,32 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
   maplibre_gl: ^0.27.1
-  firebase_core: ^5.1.0
-  firebase_auth: ^7.0.1
-  cloud_firestore: ^7.1.0
-  geolocator: ^14.1.2
-  flutter_riverpod: ^3.3.2
-  http: ^1.6.0
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  geolocator: ^14.2.0
+  flutter_riverpod: ^3.5.0
+  http: ^1.7.0
   # Arkadaş bulma anahtarı: e-posta/telefonun SHA-256 özeti (DECISIONS D37)
-  crypto: ^3.0.6
+  crypto: ^3.0.8
   shared_preferences: ^2.5.6
   # Release derlemede çalışması için yamalı kopya
   # (bkz. third_party/fake_cloud_firestore/ARKADA_PATCH.md)
   fake_cloud_firestore:
     path: third_party/fake_cloud_firestore
   image_picker: ^1.2.4
-  intl: ^0.20.2
+  intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
-  app_links: ^7.0.0
+  # Flutter 3.47+: Material bileşenleri ve yerelleştirmeleri ayrı pakette (D81).
+  material_ui: ^1.13.0
+  app_links: ^7.2.2
   url_launcher: ^6.3.3
   qr_flutter: ^4.1.0
   share_plus: ^13.3.1
-  firebase_crashlytics: ^6.0.1
-  firebase_app_check: ^0.5.1
+  firebase_crashlytics: ^6.1.0
+  firebase_app_check: ^0.5.2
 
 dev_dependencies:
   flutter_test:
@@ -72,8 +71,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  plugin_platform_interface: any
-  cloud_firestore_platform_interface: any
+  plugin_platform_interface: ^2.1.8
+  cloud_firestore_platform_interface: ^8.2.0
   mocktail: ^1.0.5
 
 # For information on the generic Dart part of this file, see the
