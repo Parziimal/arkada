@@ -33,7 +33,7 @@ val authLinkHost2: String =
     if (firebaseProjectId.isNotEmpty()) "$firebaseProjectId.web.app" else "giris2.arkada.invalid"
 
 android {
-    namespace = "com.arkadatakip.app"
+    namespace = "app.arkada"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -45,7 +45,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = if (demoBuild) "com.arkadatakip.app.demo" else "com.arkadatakip.app"
+        applicationId = if (demoBuild) "app.arkada.demo" else "app.arkada"
         manifestPlaceholders["appLabel"] = if (demoBuild) "Arkada Demo" else "Arkada"
         // Demo derlemesi "DEMO" şeritli simgeyi kullanır (D74); o simge
         // src/demo/res'te durur ve yalnız demo derlemesine eklenir.

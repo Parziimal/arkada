@@ -2064,3 +2064,60 @@ onay → silme → çıkış.
   - Okuma çalışıyor: hesap repoda admin.
   - Dal koruması GitHub Free'de yalnız açık repoda var. Repo açılınca API ile denenecek:
     zorla push ve dal silme kapalı olacak, PR zorunluluğu olmayacak.
+
+### D79 — İsim Arkada kalıyor; kimliklerden "takip" çıktı: `app.arkada`
+- **Karar (kullanıcı, 11.12.2026):** uygulamanın adı **Arkada** kalıyor; "Arcada" düşünüldü,
+  vazgeçildi.
+  - Türkçede "Arcada" "Ar-ca-da" diye okunur.
+  - Duyan kişi "k" ile arar, bulamaz.
+  - "Arkadaş" çağrışımı kaybolur.
+  - İngilizcede "arcade" (oyun salonu) çağrışımı var.
+- **"takip" kimliklerden çıkarıldı.** "Arkadaş takip" bir konum uygulaması için gözetleme
+  (stalkerware) çağrışımı yapıyor; Play bu konuda sıkı (D71). Arayüzde "takip" kelimesi zaten
+  geçmiyordu. Yalnız kullanım koşullarındaki "ısrarlı takip" (yasak davranış) kaldı.
+- **Neden şimdi:** paket kimliği Play'e ilk yüklemeden sonra değiştirilemez. Uygulama henüz
+  mağazada değil, gerçek Firebase projesi de kurulmadı. Değiştirmenin bedelsiz olduğu tek zaman
+  bu.
+- **Değişenler:**
+
+  | | Eski | Yeni |
+  |---|---|---|
+  | Android `applicationId` / `namespace` | `com.arkadatakip.app` | `app.arkada` |
+  | Demo APK | `com.arkadatakip.app.demo` | `app.arkada.demo` |
+  | iOS bundle id | `com.arkadatakip.app` | `app.arkada` |
+  | iOS testleri | `com.arkadatakip.app.RunnerTests` | `app.arkada.RunnerTests` |
+  | Davet URL türü | `com.arkadatakip.app.invite` | `app.arkada.invite` |
+  | Kotlin paketi | `com.arkadatakip.app` | `app.arkada` |
+  | Dart paketi | `arkada_takip` | `arkada` |
+
+  - Ayrıca `CFBundleName`, `.env.example`, `app_config` varsayılanı, Firebase giriş
+    bağlantısındaki Android paket adı ve iOS bundle id değişti.
+  - Güncelleme ekranındaki Play adresi, `build-site.mjs` (mağaza bağlantısı, assetlinks) ve
+    `e2e.sh` (paket ve etkinlik adları) da yeni kimliğe geçti.
+  - Belgeler güncellendi. D1, D26 gibi eski kararlar tarih olarak olduğu gibi kaldı.
+- **`app.arkada` seçimi:**
+  - Kısa ve "arkada.app" alan adının tersi.
+  - Paket kimliği için alan adına sahip olmak gerekmez; Play yalnız benzersizlik ister.
+  - Play Console ilk yüklemede kimliği "kullanımda" derse yükleme öncesi yine bedelsiz
+    değiştirilir. Örneğin `io.github.parziimal.arkada` gibi kesin benzersiz bir kimlik seçilir.
+- **Demo APK'ya etkisi:**
+  - Yeni kimlik telefonda yeni bir uygulama demek. İlk yeni sürüm eski Arkada Demo'nun üstüne
+    değil, yanına kurulur; eskisi silinebilir.
+  - İmza anahtarı aynı.
+  - Yayın işi önceki APK'yla paket adını karşılaştırıyor (`aapt2 dump packagename`).
+    Değişmişse sürüm notuna bir kerelik "Uygulama kimliği değişti" uyarısı yazıyor; imza notu
+    yerine bu çıkıyor.
+- **Repo adı:**
+  - `Parziimal/arkada-takip` → `Parziimal/arkada` olacak. Bu ortam ayar yazamadığı için yeniden
+    adlandırma 🧑 (BLOCKERS §9).
+  - GitHub eski adresleri yeni ada yönlendirir.
+  - README'deki indirme adresi ve `cd` komutu repo adı değişince güncellenecek. O zamana kadar
+    eski adres her iki durumda da çalışıyor.
+  - `old-key-cache-cleanup.yml` artık repo adına değil sahibine bakıyor; fork'larda çalışmıyor.
+- **Doğrulama:**
+  - `flutter analyze` temiz; 452 test geçiyor.
+  - Debug APK `app.arkada`, demo debug APK `app.arkada.demo` (etkinlik
+    `app.arkada.MainActivity`); `aapt2` ile denetlendi.
+  - Web sitesi üretiliyor.
+  - actionlint temiz.
+  - iOS derlemesi CI'daki iOS işinde (Xcode yok).

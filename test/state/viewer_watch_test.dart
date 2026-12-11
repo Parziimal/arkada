@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:arkada_takip/data/models/friendship.dart';
-import 'package:arkada_takip/state/providers.dart';
-import 'package:arkada_takip/state/settings_controller.dart';
-import 'package:arkada_takip/state/viewer_watch.dart';
+import 'package:arkada/data/models/friendship.dart';
+import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
+import 'package:arkada/state/viewer_watch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

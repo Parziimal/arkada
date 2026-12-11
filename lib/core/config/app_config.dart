@@ -63,7 +63,7 @@ class AppConfig {
         firebaseIosAppId: const String.fromEnvironment('FIREBASE_IOS_APP_ID'),
         firebaseIosBundleId: const String.fromEnvironment(
           'FIREBASE_IOS_BUNDLE_ID',
-          defaultValue: 'com.arkadatakip.app',
+          defaultValue: 'app.arkada',
         ),
         firebaseAuthDomain: const String.fromEnvironment('FIREBASE_AUTH_DOMAIN'),
         privacyContact: const String.fromEnvironment('PRIVACY_CONTACT'),

@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:arkada_takip/data/models/app_user.dart';
-import 'package:arkada_takip/features/friends/friend_sheet.dart';
-import 'package:arkada_takip/features/friends/friends_screen.dart';
-import 'package:arkada_takip/features/status/status_sheet.dart';
-import 'package:arkada_takip/widgets/avatar_renderer.dart';
+import 'package:arkada/data/models/app_user.dart';
+import 'package:arkada/features/friends/friend_sheet.dart';
+import 'package:arkada/features/friends/friends_screen.dart';
+import 'package:arkada/features/status/status_sheet.dart';
+import 'package:arkada/widgets/avatar_renderer.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

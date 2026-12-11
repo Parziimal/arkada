@@ -1,7 +1,7 @@
-import 'package:arkada_takip/app.dart';
-import 'package:arkada_takip/features/auth/login_screen.dart';
-import 'package:arkada_takip/features/auth/sign_in_flow.dart';
-import 'package:arkada_takip/features/legal/consent_screen.dart';
+import 'package:arkada/app.dart';
+import 'package:arkada/features/auth/login_screen.dart';
+import 'package:arkada/features/auth/sign_in_flow.dart';
+import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

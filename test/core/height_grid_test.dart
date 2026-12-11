@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/map_style/height_grid.dart';
-import 'package:arkada_takip/core/map_style/map_style.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/map_style/height_grid.dart';
+import 'package:arkada/core/map_style/map_style.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

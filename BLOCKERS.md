@@ -27,7 +27,7 @@ geçici çözüm (varsa) yazıyor.
 - **Yapılan:** CI'daki iOS işi (macOS) uygulamayı iPhone simülatörü için derleyip uçtan uca testi
   çalıştırıyor (commit mesajında `[ios]` ile; macOS dakikaları pahalı olduğu için her push'ta değil).
   Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`, bundle id
-  `com.arkadatakip.app`, Podfile `platform :ios, '15.0'`.
+  `app.arkada`, Podfile `platform :ios, '15.0'`.
 - **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
   Capabilities) gerekiyor. iOS'ta test sürücüsünün dokunuşları yerel haritaya (UIKit) ulaşmadığı
   için haritaya dokunma/uzun basma iOS'ta elle denenmeli (akışın geri kalanı testte).
@@ -237,9 +237,12 @@ geçici çözüm (varsa) yazıyor.
           - **Private vulnerability reporting** → Enable (SECURITY.md bu yolu gösteriyor);
           - **Dependabot alerts** → Enable;
           - **Secret Protection** (secret scanning) ve **Push protection** → Enable.
-       4. İsteğe bağlı: **Actions →** soldaki **Caches →** `arkada-ci-keystore-v2` → çöp kutusu.
+       4. **Repo adı (D79):** Settings → General → **Repository name** → `arkada` → **Rename**.
+          Eski adresler yeni ada yönlenir. Bilgisayarında klon varsa:
+          `git remote set-url origin https://github.com/Parziimal/arkada.git`.
+       5. İsteğe bağlı: **Actions →** soldaki **Caches →** `arkada-ci-keystore-v2` → çöp kutusu.
           Yapmazsan `old-key-cache-cleanup` işi bir gün içinde siler.
-       5. Bana "açtım" yaz. Sonrası bende: dal koruması (API), CI'ı tetikleyen push, yeni APK,
+       6. Bana "açtım" yaz. Sonrası bende: dal koruması (API), CI'ı tetikleyen push, yeni APK,
           E2E sonuçları.
 - **Kota açılınca:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son commit
   test edilir, geçerse APK yayınlanır.

@@ -17,14 +17,14 @@
 
 import 'dart:async';
 
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/location/notification_permission.dart';
-import 'package:arkada_takip/features/legal/consent_screen.dart';
-import 'package:arkada_takip/features/map/home_map_screen.dart';
-import 'package:arkada_takip/main.dart' as app;
-import 'package:arkada_takip/state/location_tracker.dart';
-import 'package:arkada_takip/state/providers.dart';
-import 'package:arkada_takip/state/settings_controller.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/notification_permission.dart';
+import 'package:arkada/features/legal/consent_screen.dart';
+import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/main.dart' as app;
+import 'package:arkada/state/location_tracker.dart';
+import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -19,7 +19,8 @@ permissions:
 jobs:
   cleanup:
     name: Delete old signing key caches
-    if: github.repository == 'Parziimal/arkada-takip'
+    # Repo adı değişse de çalışsın (D79); fork'larda çalışmaz.
+    if: github.repository_owner == 'Parziimal' && !github.event.repository.fork
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

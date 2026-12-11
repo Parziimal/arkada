@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:arkada_takip/data/models/invite.dart';
-import 'package:arkada_takip/data/repositories/invite_repository.dart';
+import 'package:arkada/data/models/invite.dart';
+import 'package:arkada/data/repositories/invite_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

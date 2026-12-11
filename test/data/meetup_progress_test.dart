@@ -1,4 +1,4 @@
-import 'package:arkada_takip/data/models/meetup.dart';
+import 'package:arkada/data/models/meetup.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

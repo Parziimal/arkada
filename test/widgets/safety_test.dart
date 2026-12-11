@@ -1,5 +1,5 @@
-import 'package:arkada_takip/features/friends/friends_screen.dart';
-import 'package:arkada_takip/features/safety/blocked_users_screen.dart';
+import 'package:arkada/features/friends/friends_screen.dart';
+import 'package:arkada/features/safety/blocked_users_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-package com.arkadatakip.app
+package app.arkada
 
 import android.Manifest
 import android.content.pm.PackageManager

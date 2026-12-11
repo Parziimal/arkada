@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:arkada_takip/core/auth/auth_service.dart';
-import 'package:arkada_takip/core/auth/mock_auth_service.dart';
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/data/models/friendship.dart';
-import 'package:arkada_takip/data/models/meetup.dart';
-import 'package:arkada_takip/data/models/user_status.dart';
-import 'package:arkada_takip/data/repositories/friend_repository.dart';
-import 'package:arkada_takip/data/repositories/meetup_repository.dart';
-import 'package:arkada_takip/data/repositories/status_repository.dart';
-import 'package:arkada_takip/demo/demo_world.dart';
-import 'package:arkada_takip/demo/seed_data.dart';
+import 'package:arkada/core/auth/auth_service.dart';
+import 'package:arkada/core/auth/mock_auth_service.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/data/models/friendship.dart';
+import 'package:arkada/data/models/meetup.dart';
+import 'package:arkada/data/models/user_status.dart';
+import 'package:arkada/data/repositories/friend_repository.dart';
+import 'package:arkada/data/repositories/meetup_repository.dart';
+import 'package:arkada/data/repositories/status_repository.dart';
+import 'package:arkada/demo/demo_world.dart';
+import 'package:arkada/demo/seed_data.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

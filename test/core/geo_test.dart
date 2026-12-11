@@ -1,4 +1,4 @@
-import 'package:arkada_takip/core/geo/geo.dart';
+import 'package:arkada/core/geo/geo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

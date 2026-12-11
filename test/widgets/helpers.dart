@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:arkada_takip/app.dart';
-import 'package:arkada_takip/core/auth/mock_auth_service.dart';
-import 'package:arkada_takip/core/backend/backend.dart';
-import 'package:arkada_takip/core/config/app_config.dart';
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/demo/demo_world.dart';
-import 'package:arkada_takip/features/auth/sign_in_flow.dart';
-import 'package:arkada_takip/demo/seed_data.dart';
-import 'package:arkada_takip/l10n/gen/app_localizations.dart';
-import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada/app.dart';
+import 'package:arkada/core/auth/mock_auth_service.dart';
+import 'package:arkada/core/backend/backend.dart';
+import 'package:arkada/core/config/app_config.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/demo/demo_world.dart';
+import 'package:arkada/features/auth/sign_in_flow.dart';
+import 'package:arkada/demo/seed_data.dart';
+import 'package:arkada/l10n/gen/app_localizations.dart';
+import 'package:arkada/state/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';

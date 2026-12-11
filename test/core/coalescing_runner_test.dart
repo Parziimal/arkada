@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:arkada_takip/core/async/coalescing_runner.dart';
+import 'package:arkada/core/async/coalescing_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,4 +1,4 @@
-import 'package:arkada_takip/features/map/home_map_screen.dart';
+import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

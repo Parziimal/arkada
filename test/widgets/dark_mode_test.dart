@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
-import 'package:arkada_takip/app.dart';
-import 'package:arkada_takip/core/location/location_source.dart';
-import 'package:arkada_takip/core/location/upload_policy.dart';
-import 'package:arkada_takip/features/auth/login_screen.dart';
-import 'package:arkada_takip/features/auth/sign_in_flow.dart' show linkSourceProvider;
-import 'package:arkada_takip/features/map/home_map_screen.dart';
-import 'package:arkada_takip/features/places/place_search_screen.dart';
-import 'package:arkada_takip/features/settings/settings_screen.dart';
-import 'package:arkada_takip/state/providers.dart';
-import 'package:arkada_takip/state/settings_controller.dart';
+import 'package:arkada/app.dart';
+import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/features/auth/login_screen.dart';
+import 'package:arkada/features/auth/sign_in_flow.dart' show linkSourceProvider;
+import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/features/places/place_search_screen.dart';
+import 'package:arkada/features/settings/settings_screen.dart';
+import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';

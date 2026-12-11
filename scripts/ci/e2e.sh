@@ -21,9 +21,9 @@ set -uo pipefail
 SUITE="${1:-all}"   # main | firebase | all
 OUT="${E2E_OUT:-e2e-out}"
 NEW_APK="${NEW_APK:-$(ls apk/new/*.apk 2>/dev/null | head -1)}"
-PKG="com.arkadatakip.app.demo"   # release demo APK (kullanıcının kuracağı)
-APP_PKG="com.arkadatakip.app"    # entegrasyon testlerinin debug derlemesi
-ACT="com.arkadatakip.app.MainActivity"
+PKG="app.arkada.demo"   # release demo APK (kullanıcının kuracağı)
+APP_PKG="app.arkada"    # entegrasyon testlerinin debug derlemesi
+ACT="app.arkada.MainActivity"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
 REPORT="$OUT/report.md"
 FAIL=0

@@ -1,6 +1,6 @@
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/data/models/meetup.dart';
-import 'package:arkada_takip/data/repositories/meetup_repository.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/data/models/meetup.dart';
+import 'package:arkada/data/repositories/meetup_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

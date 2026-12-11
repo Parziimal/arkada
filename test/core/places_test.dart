@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/places/external_maps.dart';
-import 'package:arkada_takip/core/places/place.dart';
-import 'package:arkada_takip/core/places/place_search_service.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/places/external_maps.dart';
+import 'package:arkada/core/places/place.dart';
+import 'package:arkada/core/places/place_search_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

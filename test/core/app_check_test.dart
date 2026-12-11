@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:arkada_takip/core/backend/app_check_setup.dart';
-import 'package:arkada_takip/core/config/app_config.dart';
+import 'package:arkada/core/backend/app_check_setup.dart';
+import 'package:arkada/core/config/app_config.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter_test/flutter_test.dart';
 

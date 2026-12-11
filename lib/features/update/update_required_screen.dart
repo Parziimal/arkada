@@ -14,7 +14,7 @@ final storeLauncherProvider =
     Provider<Future<bool> Function(Uri)>((ref) => ExternalMaps.open);
 
 /// Android'de güncelleme adresi (config/app.storeUrl verilmemişse).
-const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.arkadatakip.app';
+const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.arkada';
 
 /// Bu sürüm artık desteklenmiyor (D69): `config/app.minBuild`'in altında.
 ///

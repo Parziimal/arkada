@@ -1,10 +1,10 @@
-import 'package:arkada_takip/core/location/location_source.dart';
-import 'package:arkada_takip/core/location/upload_policy.dart';
-import 'package:arkada_takip/data/models/user_status.dart';
-import 'package:arkada_takip/data/repositories/status_repository.dart';
-import 'package:arkada_takip/features/friends/friend_sheet.dart';
-import 'package:arkada_takip/features/map/home_map_screen.dart';
-import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/data/models/user_status.dart';
+import 'package:arkada/data/repositories/status_repository.dart';
+import 'package:arkada/features/friends/friend_sheet.dart';
+import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/state/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';

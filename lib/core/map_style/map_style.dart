@@ -21,7 +21,7 @@ class TileSource {
         );
 
   /// Cihazdaki ya da uzaktaki bir PMTiles arşivi. Örn:
-  /// `TileSource.pmtiles('file:///data/user/0/com.arkadatakip.app/files/turkey.pmtiles')`
+  /// `TileSource.pmtiles('file:///data/user/0/app.arkada/files/turkey.pmtiles')`
   /// Glyph'ler de çevrimdışı istenirse `asset://` / `file://` bir klasöre yönlendirilebilir.
   TileSource.pmtiles(
     String archiveUrl, {

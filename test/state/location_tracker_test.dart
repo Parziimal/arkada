@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/location/location_source.dart';
-import 'package:arkada_takip/core/location/upload_policy.dart';
-import 'package:arkada_takip/state/location_tracker.dart';
-import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/state/location_tracker.dart';
+import 'package:arkada/state/providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

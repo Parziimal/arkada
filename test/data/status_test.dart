@@ -1,6 +1,6 @@
-import 'package:arkada_takip/data/models/status_reply.dart';
-import 'package:arkada_takip/data/models/user_status.dart';
-import 'package:arkada_takip/data/repositories/status_repository.dart';
+import 'package:arkada/data/models/status_reply.dart';
+import 'package:arkada/data/models/user_status.dart';
+import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue, Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

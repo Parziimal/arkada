@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:ui' show ErrorCallback, PlatformDispatcher;
 
-import 'package:arkada_takip/core/auth/auth_service.dart';
-import 'package:arkada_takip/core/monitoring/crash_reporter.dart';
-import 'package:arkada_takip/core/monitoring/firebase_crash_reporter.dart';
-import 'package:arkada_takip/data/repositories/consent_repository.dart';
-import 'package:arkada_takip/state/crash_reporting.dart';
-import 'package:arkada_takip/state/providers.dart';
-import 'package:arkada_takip/state/settings_controller.dart';
+import 'package:arkada/core/auth/auth_service.dart';
+import 'package:arkada/core/monitoring/crash_reporter.dart';
+import 'package:arkada/core/monitoring/firebase_crash_reporter.dart';
+import 'package:arkada/data/repositories/consent_repository.dart';
+import 'package:arkada/state/crash_reporting.dart';
+import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

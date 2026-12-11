@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:arkada_takip/app.dart';
-import 'package:arkada_takip/data/repositories/consent_repository.dart';
-import 'package:arkada_takip/features/auth/login_screen.dart';
-import 'package:arkada_takip/features/auth/profile_setup_screen.dart';
-import 'package:arkada_takip/features/legal/consent_screen.dart';
-import 'package:arkada_takip/features/legal/privacy_policy_screen.dart';
+import 'package:arkada/app.dart';
+import 'package:arkada/data/repositories/consent_repository.dart';
+import 'package:arkada/features/auth/login_screen.dart';
+import 'package:arkada/features/auth/profile_setup_screen.dart';
+import 'package:arkada/features/legal/consent_screen.dart';
+import 'package:arkada/features/legal/privacy_policy_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

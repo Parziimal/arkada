@@ -96,7 +96,7 @@ jobs:
         run: bash scripts/ci/choose_signing_key.sh
 
       # Mock modda (varsayılan) demo APK: kurulum gerektirmeden denenebilir.
-      # Ayrı uygulama kimliği (com.arkadatakip.app.demo, "Arkada Demo") ve her
+      # Ayrı uygulama kimliği (app.arkada.demo, "Arkada Demo") ve her
       # çalıştırmada artan sürüm kodu → her zaman kurulabilir/güncellenebilir.
       - name: Android NDK (bozuk indirmede yeniden dene)
         run: bash scripts/ci/ensure_ndk.sh
@@ -420,7 +420,9 @@ jobs:
           cp "$APK" Arkada-Demo.apk
           BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* 2>/dev/null | sort -V | tail -1)
           cert() { [ -x "$BT/apksigner" ] && "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}'; }
+          pkg() { [ -x "$BT/aapt2" ] && "$BT/aapt2" dump packagename "$1" 2>/dev/null; }
           NEW_CERT=$(cert Arkada-Demo.apk || true)
+          NEW_PKG=$(pkg Arkada-Demo.apk || true)
           KIND=$(sed -n 1p apk/signing-kind.txt 2>/dev/null)
           KS_PROBLEM=$(sed -n 2p apk/signing-kind.txt 2>/dev/null)
           # Yalnız kalıcı anahtarla imzalı APK yayımlanır (D78): geçici anahtarlı
@@ -441,7 +443,13 @@ jobs:
             EXISTS=1
             if gh release download demo -R "$REPO" -p Arkada-Demo.apk -D prev 2>/dev/null; then
               PREV_CERT=$(cert prev/Arkada-Demo.apk || true)
-              if [ -n "$PREV_CERT" ] && [ -n "$NEW_CERT" ] && [ "$PREV_CERT" != "$NEW_CERT" ]; then
+              PREV_PKG=$(pkg prev/Arkada-Demo.apk || true)
+              # Uygulama kimliği değiştiyse (D79) yeni APK eskisinin yanına ayrı
+              # bir uygulama olarak kurulur; imza notu yerine bu yazılır.
+              if [ -n "$PREV_PKG" ] && [ -n "$NEW_PKG" ] && [ "$PREV_PKG" != "$NEW_PKG" ]; then
+                KEY_NOTE="> ⚠️ **Uygulama kimliği değişti** (\`$PREV_PKG\` → \`$NEW_PKG\`). Bu sürüm telefondaki eski **Arkada Demo**'nun üstüne değil, yanına ayrı bir uygulama olarak kurulur. Eskisini silebilirsin; demo verisi zaten her açılışta sıfırlanır. Sonraki sürümler bunun üstüne kurulur."
+                echo "::warning::Demo APK uygulama kimliği değişti ($PREV_PKG → $NEW_PKG)"
+              elif [ -n "$PREV_CERT" ] && [ -n "$NEW_CERT" ] && [ "$PREV_CERT" != "$NEW_CERT" ]; then
                 KEY_NOTE="> ⚠️ **Bu sürüm yeni bir imza anahtarıyla imzalandı.** Telefondaki **Arkada Demo**'nun üstüne kurulmaz (\"Uygulama yüklenmedi\"): önce onu sil, sonra bunu kur. Demo verisi zaten her açılışta sıfırlanır, bir şey kaybolmaz.$LAST_CHANGE"
                 echo "::warning::Demo APK imzası değişti ($PREV_CERT → $NEW_CERT)"
               fi

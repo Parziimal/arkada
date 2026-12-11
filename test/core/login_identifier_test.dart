@@ -1,4 +1,4 @@
-import 'package:arkada_takip/core/auth/login_identifier.dart';
+import 'package:arkada/core/auth/login_identifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

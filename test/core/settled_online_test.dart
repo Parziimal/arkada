@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:arkada_takip/core/async/settled_online.dart';
+import 'package:arkada/core/async/settled_online.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// D64: kısa kopmalar "çevrimdışı" şeridini yakmaz; uzun kopma yakar.

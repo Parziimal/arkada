@@ -1,7 +1,7 @@
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/navigation/navigation_session.dart';
-import 'package:arkada_takip/core/routing/route_service.dart';
-import 'package:arkada_takip/core/routing/straight_line_route_service.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/navigation/navigation_session.dart';
+import 'package:arkada/core/routing/route_service.dart';
+import 'package:arkada/core/routing/straight_line_route_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Üç seçenek öneren sahte servis (ilk en kısa).

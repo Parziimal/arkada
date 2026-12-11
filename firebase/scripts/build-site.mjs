@@ -37,7 +37,7 @@ export function normalizeFingerprint(s) {
 
 /** Android App Links doğrulama dosyası (yoksa null). */
 export function assetLinks(certs = setting('ANDROID_CERT_SHA256'),
-  pkg = setting('ANDROID_PACKAGE') || 'com.arkadatakip.app') {
+  pkg = setting('ANDROID_PACKAGE') || 'app.arkada') {
   const prints = certs.split(',').map((x) => x.trim()).filter(Boolean).map(normalizeFingerprint);
   if (!prints.length) return null;
   if (prints.includes(null)) throw new Error('ANDROID_CERT_SHA256: 64 onaltılık rakamlık SHA-256 olmalı (virgülle birden çok)');
@@ -166,7 +166,7 @@ This link should open in the **Arkada app**.
   // (firebase.json rewrite). Kod sayfadaki küçük betikle "Arkada'da aç"
   // bağlantısına (arkada://i/<kod>) konur; satır içi betik yok (CSP).
   cpSync(join(root, 'firebase', 'site', 'davet.js'), join(out, 'davet.js'));
-  const store = `https://play.google.com/store/apps/details?id=${setting('ANDROID_PACKAGE') || 'com.arkadatakip.app'}`;
+  const store = `https://play.google.com/store/apps/details?id=${setting('ANDROID_PACKAGE') || 'app.arkada'}`;
   writeFileSync(join(out, 'davet.html'), page({
     lang: 'tr',
     title: 'Arkada: Arkadaşlık daveti',

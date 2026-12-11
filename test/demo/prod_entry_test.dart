@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:arkada_takip/core/backend/backend.dart';
-import 'package:arkada_takip/core/config/app_config.dart';
+import 'package:arkada/core/backend/backend.dart';
+import 'package:arkada/core/config/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// D61: mağaza giriş noktasından (`lib/main_prod.dart`) erişilen kod demo
@@ -25,8 +25,8 @@ Set<String> reachableFrom(String entry) {
       final targets = [m.group(1)!, for (final c in conditional.allMatches(m.group(2)!)) c.group(1)!];
       for (final t in targets) {
         if (t.startsWith('dart:')) continue;
-        if (t.startsWith('package:arkada_takip/')) {
-          todo.add('lib/${t.substring('package:arkada_takip/'.length)}');
+        if (t.startsWith('package:arkada/')) {
+          todo.add('lib/${t.substring('package:arkada/'.length)}');
         } else if (t.startsWith('package:')) {
           seen.add(t.substring(0, t.indexOf('/')));
         } else {

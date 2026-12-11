@@ -1,8 +1,8 @@
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/data/models/user_location.dart';
-import 'package:arkada_takip/data/repositories/location_repository.dart';
-import 'package:arkada_takip/state/app_lifecycle.dart';
-import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/data/models/user_location.dart';
+import 'package:arkada/data/repositories/location_repository.dart';
+import 'package:arkada/state/app_lifecycle.dart';
+import 'package:arkada/state/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -49,9 +49,12 @@ orada her zaman doğrulanmış son sürüm durur. İstersen her çalıştırman�
 > **"Uygulama yüklenmedi" hatası alırsan:** Eski sürümlerde her CI çalıştırması APK'yı farklı
 > bir anahtarla imzalıyordu; Android, telefondaki uygulamayı başka imzalı bir dosyayla
 > güncellemeyi reddeder. Artık demo APK ayrı bir uygulama (**Arkada Demo**,
-> `com.arkadatakip.app.demo`) olarak, her seferinde **aynı** anahtarla ve artan sürüm
+> `app.arkada.demo`) olarak, her seferinde **aynı** anahtarla ve artan sürüm
 > numarasıyla derleniyor: eskisinin yanına kurulur, sonrakiler de üstüne güncelleme olarak kurulur.
 > Telefonda kalan eski **Arkada** uygulamasını silebilirsin (gerekli değil).
+> 11 Aralık'ta kimlik `com.arkadatakip.app.demo` → `app.arkada.demo` oldu (D79). O sürüm eski
+> Arkada Demo'nun yanına ayrı bir uygulama olarak kurulur; eskisini silebilirsin. Sonrakiler yine
+> üstüne kurulur.
 > Yine de hata alırsan **Arkada Demo**'yu kaldırıp tekrar kur (bkz.
 > [Kalıcı imza anahtarı](#kalıcı-imza-anahtarı)).
 
@@ -238,11 +241,11 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
      kullanıcı bağlantıyı kopyalayıp uygulamadaki **Kopyaladığım bağlantıyı kullan** düğmesine
      dokunur.
 5. **Proje ayarları → Uygulamalarınız → Android uygulaması ekle**
-   - Paket adı: `com.arkadatakip.app`
+   - Paket adı: `app.arkada`
    - `google-services.json` indirmen **gerekmez**. Ekrandaki değerleri `.env`'e yazacaksın.
    - Telefonla giriş için SHA-1 ve SHA-256 ekle (`cd android && ./gradlew signingReport`).
      SMS'ten önce Play Integrity ile uygulama doğrulanır.
-6. (iOS için) **iOS uygulaması ekle**, bundle id: `com.arkadatakip.app`.
+6. (iOS için) **iOS uygulaması ekle**, bundle id: `app.arkada`.
 7. `.env` dosyasını doldur (değerler: Proje ayarları → Genel → Uygulamalarınız → SDK yapılandırması):
    ```dotenv
    BACKEND=firebase
@@ -251,7 +254,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
    FIREBASE_MESSAGING_SENDER_ID=1234567890
    FIREBASE_ANDROID_APP_ID=1:1234567890:android:abc123
    FIREBASE_IOS_APP_ID=1:1234567890:ios:def456
-   FIREBASE_IOS_BUNDLE_ID=com.arkadatakip.app
+   FIREBASE_IOS_BUNDLE_ID=app.arkada
    ```
 8. `flutter run --dart-define-from-file=.env`. Mağaza için (yalnız Firebase, demo kodu yok):
    `flutter build appbundle -t lib/main_prod.dart --dart-define-from-file=.env`
@@ -521,7 +524,7 @@ Harita kaynağı tek bir ayardan gelir (`TILE_SOURCE`). Stil OpenMapTiles şemas
 1. OpenMapTiles şemasında bir Türkiye arşivi üret. Örneğin [Planetiler](https://github.com/onthegomap/planetiler)
    ile `turkey.osm.pbf` → `--output=turkey.pmtiles`.
 2. Dosyayı telefona koy (ör. uygulamanın dosya klasörüne indir).
-3. `.env` → `TILE_SOURCE=pmtiles://file:///data/user/0/com.arkadatakip.app/files/turkey.pmtiles`
+3. `.env` → `TILE_SOURCE=pmtiles://file:///data/user/0/app.arkada/files/turkey.pmtiles`
 4. Tam çevrimdışı için glyph'leri de yerel bir klasöre koyup `TileSource.pmtiles(..., glyphs: ...)` ile ver.
 
 ## 12. Proje yapısı

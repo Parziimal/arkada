@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:arkada_takip/core/config/app_config.dart';
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/routing/fallback_route_service.dart';
-import 'package:arkada_takip/core/routing/ors_route_service.dart';
-import 'package:arkada_takip/core/routing/osrm_route_service.dart';
-import 'package:arkada_takip/core/routing/route_service.dart';
-import 'package:arkada_takip/core/routing/straight_line_route_service.dart';
+import 'package:arkada/core/config/app_config.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/routing/fallback_route_service.dart';
+import 'package:arkada/core/routing/ors_route_service.dart';
+import 'package:arkada/core/routing/osrm_route_service.dart';
+import 'package:arkada/core/routing/route_service.dart';
+import 'package:arkada/core/routing/straight_line_route_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

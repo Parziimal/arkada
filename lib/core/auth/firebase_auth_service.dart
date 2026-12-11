@@ -13,7 +13,7 @@ class FirebaseAuthService implements AuthService {
     this.emulatorHost = '',
     this.projectId = '',
     this.authDomain = '',
-    this.androidPackageName = 'com.arkadatakip.app',
+    this.androidPackageName = 'app.arkada',
     this.iosBundleId = '',
     http.Client? client,
   }) : _http = client ?? http.Client();

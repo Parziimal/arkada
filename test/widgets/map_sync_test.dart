@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/location/location_source.dart';
-import 'package:arkada_takip/core/location/upload_policy.dart';
-import 'package:arkada_takip/data/models/user_location.dart';
-import 'package:arkada_takip/data/repositories/location_repository.dart';
-import 'package:arkada_takip/features/map/home_map_screen.dart';
-import 'package:arkada_takip/state/app_lifecycle.dart';
-import 'package:arkada_takip/state/location_tracker.dart';
-import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/data/models/user_location.dart';
+import 'package:arkada/data/repositories/location_repository.dart';
+import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/state/app_lifecycle.dart';
+import 'package:arkada/state/location_tracker.dart';
+import 'package:arkada/state/providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';

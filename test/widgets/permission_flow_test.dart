@@ -1,9 +1,9 @@
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/location/location_source.dart';
-import 'package:arkada_takip/core/location/upload_policy.dart';
-import 'package:arkada_takip/features/sharing/permission_flow.dart';
-import 'package:arkada_takip/state/providers.dart';
-import 'package:arkada_takip/state/settings_controller.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/features/sharing/permission_flow.dart';
+import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -112,7 +112,7 @@ yüzden demo derlemesi mock modda kalmalı; gerçek Firebase derlemesi Play iç 
 
 ### 2.2 Firebase API anahtarını kısıtlama: P0 · S · 🧑
 Google Cloud Console → APIs & Services → Credentials → anahtarı seç:
-- **Application restrictions:** Android apps → paket adı `com.arkadatakip.app` + imza SHA-1;
+- **Application restrictions:** Android apps → paket adı `app.arkada` + imza SHA-1;
   iOS apps → bundle id.
 - **API restrictions:** yalnızca Identity Toolkit, Token Service, Cloud Firestore, Firebase
   Installations, (ileride) FCM Registration, App Check.

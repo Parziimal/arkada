@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:arkada_takip/core/map_style/map_style.dart';
+import 'package:arkada/core/map_style/map_style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

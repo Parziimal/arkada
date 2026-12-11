@@ -76,7 +76,7 @@ class Backend {
           : '1:000000000000:android:0000000000000000',
       messagingSenderId: '000000000000',
       projectId: 'demo-arkada',
-      iosBundleId: ios ? 'com.arkadatakip.app' : null,
+      iosBundleId: ios ? 'app.arkada' : null,
     );
   }
 

@@ -1,6 +1,6 @@
-import 'package:arkada_takip/core/geo/geo.dart';
-import 'package:arkada_takip/core/location/sharing_engine.dart';
-import 'package:arkada_takip/core/location/upload_policy.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/sharing_engine.dart';
+import 'package:arkada/core/location/upload_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const base = GeoPoint(40.9876, 29.0287);
