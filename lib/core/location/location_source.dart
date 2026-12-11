@@ -27,6 +27,10 @@ abstract class LocationSource {
 
   Future<void> openSettings();
 
+  /// Telefonun konum servisi kapalıysa (uygulama izni değil) açılacak sistem
+  /// sayfası (D64).
+  Future<void> openLocationSettings();
+
   Future<LocationSample?> current();
 
   /// [background]: Android'de ön plan servisi bildirimiyle arka planda da
@@ -80,6 +84,11 @@ class GeolocatorLocationSource implements LocationSource {
   @override
   Future<void> openSettings() async {
     await Geolocator.openAppSettings();
+  }
+
+  @override
+  Future<void> openLocationSettings() async {
+    await Geolocator.openLocationSettings();
   }
 
   static LocationSample _sample(Position p) => LocationSample(

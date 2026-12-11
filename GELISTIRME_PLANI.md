@@ -523,7 +523,7 @@ Ayarlarda 6 renk noktası:
 - **Açılış ekranı** (P1): `flutter_native_splash`, açık/koyu, ortada simge. Şu an Flutter
   varsayılanı.
 
-### 4.9 Karşılama (onboarding): P1 · M
+### 4.9 Karşılama (onboarding): P1 · M (13 Aralık sonrasına ertelendi, D64)
 3–4 sayfalık kaydırmalı tanıtım:
 1. "Arkadaşların haritada": canlı avatar animasyonu.
 2. "Kontrol sende": hayalet mod ve kişi bazında gizleme.
@@ -532,12 +532,14 @@ Ayarlarda 6 renk noktası:
 
 Her sayfa tek cümle, büyük illüstrasyon, alt kısımda ilerleme noktaları.
 
-### 4.10 Boş ve hata durumları: P2 · S
+### 4.10 Boş ve hata durumları: ✅ (D64) · harita kartı P2
 Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
-- "Henüz arkadaşın yok → Arkadaş ekle / Davet bağlantısı paylaş" (§5.2).
-- Çevrimdışı şeridi.
-- Harita yüklenemedi kartı (yeniden dene).
-- Konum izni kapalı kartı (ayarlara git).
+- ✅ "Henüz arkadaşın yok → Arkadaş ekle / Davet bağlantısı paylaş" (§5.2): ana ekranda şerit,
+  Arkadaşlar ekranında iki düğme.
+- ✅ Çevrimdışı şeridi (5 sn'den uzun kopmalarda).
+- Harita yüklenemedi kartı (yeniden dene): ertelendi, stil uygulamanın içinden yükleniyor.
+- ✅ Konum izni kapalı şeridi: izin akışı, uygulama ayarları ya da telefonun konum ayarları;
+  dönünce paylaşım kendiliğinden başlar.
 
 ### 4.11 Gerçeğe yakın bina yükseklikleri: ✅ 1. ve 2. adım (D50, D54) · sonrası P2 · M–L
 - ✅ Bilgisi olmayan bina 5 m yerine 12 m (≈ 4 kat); `hide_3d` dış hatları 3B'de çizilmiyor.
@@ -943,7 +945,7 @@ CI çalıştırmasıyla emülatörde de denenecek.
 | 1 | ✅ **Demo kodunu üretimden ayırma** (§12.2, D61) | Yayın öncesi P1. Yanlışlıkla mock modda yayın riski kalkar, APK küçülür. | Tam |
 | 2 | ✅ **Mağaza hazırlığı** (§3.5, §10.2, D62): üretim AAB derlemesi ve sürüm numarası; TR/EN mağaza metinleri; Data safety cevapları; arka planda konum beyanı ve video senaryosu | Play tarafı en uzun süren iş: kapalı test 12 kişi × 14 gün. Data safety artık Photon/ORS/Google Maps aktarımlarını da kapsamalı. | Tam (yükleme hariç) |
 | 3 | ✅ **Davet bağlantısı ve QR** (§5.2, D63) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
-| 4 | **İlk açılış ve boş durumlar** (§4.9, §4.10): "Henüz arkadaşın yok → Davet gönder", konum izni kapalı kartı, çevrimdışı şeridi | Test kullanıcılarının ilk dakikası | Tam |
+| 4 | ✅ **Boş durumlar** (§4.10, D64): "Henüz arkadaşın yok → Davet et", konum izni kapalı şeridi, çevrimdışı şeridi. Karşılama sayfaları (§4.9) E2E'yi değiştirdiği için CI sonrasına kaldı. | Test kullanıcılarının ilk dakikası | Tam |
 | 5 | **"Geliyorum 👋" hızlı yanıtı** (§5.17): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
 | 6 | **Gerçek yazı tipiyle ekran görüntüsü testleri** | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |
 | — | 13 Aralık: tek CI çalıştırması, hata düzeltme, yeni APK | | |

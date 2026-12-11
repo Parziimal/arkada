@@ -902,4 +902,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteFailed => 'Could not send the request.';
+
+  @override
+  String get noFriendsPill => 'No friends yet · Invite someone';
+
+  @override
+  String get locationOffPill => 'Location permission is off · Turn on';
+
+  @override
+  String get locationServiceOffPill =>
+      'Your phone\'s location is off · Turn on';
+
+  @override
+  String get offlinePill =>
+      'Offline · changes will be sent when you\'re back online';
+
+  @override
+  String get noFriendsTitle => 'No friends yet';
+
+  @override
+  String get noFriendsBody =>
+      'Send your invite link or let the person next to you scan your QR code. If you know their exact email or phone number, you can search for that too.';
+
+  @override
+  String get addByEmailOrPhone => 'Search by email or phone';
+
+  @override
+  String get settingsAction => 'Settings';
 }

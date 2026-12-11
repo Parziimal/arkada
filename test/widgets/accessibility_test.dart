@@ -48,6 +48,8 @@ class _QuietLocation implements LocationSource {
   @override
   Future<void> openSettings() async {}
   @override
+  Future<void> openLocationSettings() async {}
+  @override
   Future<LocationSample?> current() async => null;
   @override
   Stream<LocationSample> samples({
@@ -84,9 +86,26 @@ const _mcd = Place(
   address: 'Bahariye Cd. 12, Kadıköy, İstanbul',
 );
 
+/// Konum izni kalıcı olarak reddedilmiş (boş durum taraması için).
+class _DeniedLocation extends _QuietLocation {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.deniedForever;
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.deniedForever;
+}
+
+/// Boş ve hata durumları (D64): arkadaşsız, konum izni kapalı, çevrimdışı.
+bool _isEmptyState(String name) => name.contains('(boş');
+
 /// (oturum açık mı, ekran)
 final _screens = <String, (bool, Widget Function())>{
   'harita': (true, () => const HomeMapScreen()),
+  // İlk açılışta haritanın üstünde "her zaman" izni açıklaması çıkar. Önceden
+  // "harita" kaydı yalnızca bu pencereyi tarıyordu; pencere altındaki
+  // düğmeler ekran okuyucudan gizli olduğu için ölçülmüyordu (D64).
+  'harita (ilk açılış izni)': (true, () => const HomeMapScreen()),
+  'harita (boş: arkadaşsız, izinsiz, çevrimdışı)': (true, () => const HomeMapScreen()),
   'navigasyon (arkadaş)': (true, () => const NavigationScreen.friend(uid: 'u_ayse')),
   'navigasyon (yer)': (true, () => const NavigationScreen.place(place: _mcd)),
   'giriş': (false, () => const LoginScreen()),
@@ -99,6 +118,7 @@ final _screens = <String, (bool, Widget Function())>{
   'açık rıza': (true, () => const ConsentScreen()),
   'gizlilik politikası': (false, () => const PrivacyPolicyScreen()),
   'arkadaşlar': (true, () => const FriendsScreen()),
+  'arkadaşlar (boş)': (true, () => const FriendsScreen()),
   'arkadaş ekle': (true, () => const Scaffold(body: AddFriendSheet())),
   'davet bağlantısı': (true, () => const Scaffold(body: InviteSheet())),
   'arkadaş kartı': (true, () => const Scaffold(body: FriendSheet(uid: 'u_ayse'))),
@@ -134,11 +154,21 @@ void main() {
         addTearDown(() => MapLibrePlatform.createInstance = previousMap);
 
         final env = await TestEnv.create();
+        final empty = _isEmptyState(name);
+        if (!name.contains('ilk açılış')) await env.prefs.setBool('onboardingDone', true);
+        if (empty) {
+          for (final d in (await env.db.collection('users/u_demo/friends').get()).docs) {
+            await d.reference.delete();
+          }
+        }
         if (signedIn) await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
         final semantics = tester.ensureSemantics();
         await tester.pumpWidget(env.wrap(
           build(),
-          overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+          overrides: [
+            locationSourceProvider.overrideWithValue(empty ? _DeniedLocation() : _QuietLocation()),
+            if (empty) onlineProvider.overrideWith((ref) => Stream.value(false)),
+          ],
         ));
         // Dosyadan okunan metinler (gizlilik politikası) gerçek zamanda yüklenir;
         // yüklenene kadar dönen gösterge pumpAndSettle'ı bitirmez. Test takımı
@@ -157,7 +187,18 @@ void main() {
         if (scale == 1.0) {
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
+        if (empty && build() is HomeMapScreen) {
+          for (final key in ['pill-no-friends', 'pill-location-off', 'pill-offline']) {
+            expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+          }
+        }
+        if (empty && build() is FriendsScreen) {
+          expect(find.byKey(const Key('friends-empty')), findsOneWidget);
+        }
+        if (name.contains('ilk açılış')) expect(find.text('🌙'), findsOneWidget);
         semantics.dispose();
+        // İzin reddi bildirimi (SnackBar) zamanlayıcısı bitsin.
+        if (empty) await tester.pump(const Duration(seconds: 10));
       });
     }
   }

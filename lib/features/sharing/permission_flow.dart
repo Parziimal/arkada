@@ -68,8 +68,11 @@ Future<void> runPermissionFlow(BuildContext context, WidgetRef ref) async {
             : context.l10n.permNeeded,
       ),
       action: SnackBarAction(
-        label: context.l10n.openSettings,
-        onPressed: source.openSettings,
+        // Kısa etiket: %200 yazıda "Ayarları aç" bildirime sığmıyordu (D64).
+        label: context.l10n.settingsAction,
+        onPressed: access == LocationAccess.serviceDisabled
+            ? source.openLocationSettings
+            : source.openSettings,
       ),
     ));
   }

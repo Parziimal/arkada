@@ -899,4 +899,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get inviteFailed => 'İstek gönderilemedi.';
+
+  @override
+  String get noFriendsPill => 'Henüz arkadaşın yok · Davet et';
+
+  @override
+  String get locationOffPill => 'Konum izni kapalı · Aç';
+
+  @override
+  String get locationServiceOffPill => 'Telefonun konumu kapalı · Aç';
+
+  @override
+  String get offlinePill =>
+      'Çevrimdışı · değişiklikler bağlantı gelince gönderilecek';
+
+  @override
+  String get noFriendsTitle => 'Henüz arkadaşın yok';
+
+  @override
+  String get noFriendsBody =>
+      'Davet bağlantını gönder ya da QR kodunu yanındakine okut. Tam e-posta adresini ya da telefon numarasını biliyorsan onunla da arayabilirsin.';
+
+  @override
+  String get addByEmailOrPhone => 'E-posta ya da telefonla ara';
+
+  @override
+  String get settingsAction => 'Ayarlar';
 }

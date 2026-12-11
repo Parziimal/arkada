@@ -256,5 +256,13 @@
   "inviteSendRequest": "İstek gönder",
   "inviteInvalid": "Davet bağlantısı geçersiz ya da süresi dolmuş. Arkadaşından yenisini iste.",
   "inviteOwn": "Bu senin davet bağlantın. Arkadaşına gönder.",
-  "inviteFailed": "İstek gönderilemedi."
+  "inviteFailed": "İstek gönderilemedi.",
+  "noFriendsPill": "Henüz arkadaşın yok · Davet et",
+  "locationOffPill": "Konum izni kapalı · Aç",
+  "locationServiceOffPill": "Telefonun konumu kapalı · Aç",
+  "offlinePill": "Çevrimdışı · değişiklikler bağlantı gelince gönderilecek",
+  "noFriendsTitle": "Henüz arkadaşın yok",
+  "noFriendsBody": "Davet bağlantını gönder ya da QR kodunu yanındakine okut. Tam e-posta adresini ya da telefon numarasını biliyorsan onunla da arayabilirsin.",
+  "addByEmailOrPhone": "E-posta ya da telefonla ara",
+  "settingsAction": "Ayarlar"
 }

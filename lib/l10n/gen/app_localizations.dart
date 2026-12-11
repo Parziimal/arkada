@@ -1639,6 +1639,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not send the request.'**
   String get inviteFailed;
+
+  /// No description provided for @noFriendsPill.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet · Invite someone'**
+  String get noFriendsPill;
+
+  /// No description provided for @locationOffPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is off · Turn on'**
+  String get locationOffPill;
+
+  /// No description provided for @locationServiceOffPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s location is off · Turn on'**
+  String get locationServiceOffPill;
+
+  /// No description provided for @offlinePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · changes will be sent when you\'re back online'**
+  String get offlinePill;
+
+  /// No description provided for @noFriendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet'**
+  String get noFriendsTitle;
+
+  /// No description provided for @noFriendsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your invite link or let the person next to you scan your QR code. If you know their exact email or phone number, you can search for that too.'**
+  String get noFriendsBody;
+
+  /// No description provided for @addByEmailOrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by email or phone'**
+  String get addByEmailOrPhone;
+
+  /// No description provided for @settingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsAction;
 }
 
 class _AppLocalizationsDelegate

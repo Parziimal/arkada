@@ -50,6 +50,8 @@ class _NoLocation implements LocationSource {
   @override
   Future<void> openSettings() async {}
   @override
+  Future<void> openLocationSettings() async {}
+  @override
   Future<LocationSample?> current() async => null;
   @override
   Stream<LocationSample> samples({

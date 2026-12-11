@@ -15,6 +15,7 @@ class StepLocationSource implements LocationSource {
   LocationAccess access = LocationAccess.denied;
   final requests = <bool>[];
   int settingsOpened = 0;
+  int locationSettingsOpened = 0;
 
   @override
   Future<LocationAccess> checkAccess() async => access;
@@ -28,6 +29,8 @@ class StepLocationSource implements LocationSource {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+  @override
+  Future<void> openLocationSettings() async => locationSettingsOpened++;
 
   @override
   Future<LocationSample?> current() async =>

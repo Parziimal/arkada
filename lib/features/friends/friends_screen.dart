@@ -77,11 +77,7 @@ class FriendsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
           _Header(l.friends),
-          if (friends.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(l.noFriends, textAlign: TextAlign.center),
-            ),
+          if (friends.isEmpty) const _NoFriends(),
           for (final f in friends)
             Card(
               child: ListTile(
@@ -374,6 +370,53 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                       child: Text(l.sendRequest),
                     ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Boş liste: ne yapılacağını söyler ve iki yolu da tek dokunuşa koyar (D64).
+class _NoFriends extends StatelessWidget {
+  const _NoFriends();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    void open(Widget sheet) => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => sheet,
+        );
+    return Padding(
+      key: const Key('friends-empty'),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Column(
+        children: [
+          const Text('👋', style: TextStyle(fontSize: 40)),
+          const SizedBox(height: 8),
+          Text(
+            l.noFriendsTitle,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(l.noFriendsBody, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            key: const Key('friends-empty-invite'),
+            onPressed: () => open(const InviteSheet()),
+            icon: const Icon(Icons.qr_code_2_rounded),
+            label: Text(l.inviteByLink),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            key: const Key('friends-empty-search'),
+            onPressed: () => open(const AddFriendSheet()),
+            icon: const Icon(Icons.search_rounded),
+            label: Text(l.addByEmailOrPhone),
+          ),
         ],
       ),
     );

@@ -20,6 +20,15 @@ class UserRepository {
       .snapshots()
       .map((s) => s.exists ? AppUser.fromDoc(s) : null);
 
+  /// Sunucuya bağlı mıyız (D64)? Kendi profil belgemin anlık görüntüsü
+  /// önbellekten geliyorsa çevrimdışıyız. Firestore aynı belgeye açılmış
+  /// dinleyicileri tek bağlantıda birleştirir; ek ağ trafiği yok.
+  Stream<bool> watchOnline(String uid) => _users
+      .doc(uid)
+      .snapshots(includeMetadataChanges: true)
+      .map((s) => !s.metadata.isFromCache)
+      .handleError((Object _) {});
+
   Future<AppUser?> getUser(String uid) async {
     final s = await _users.doc(uid).get();
     return s.exists ? AppUser.fromDoc(s) : null;

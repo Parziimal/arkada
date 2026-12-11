@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/async/settled_online.dart';
 import '../core/auth/auth_service.dart';
 import '../core/backend/backend.dart';
 import '../core/config/app_config.dart';
@@ -210,6 +211,14 @@ final liveStatusProvider = Provider.family<UserStatus?, String>((ref, uid) {
 final myStatusProvider = Provider<UserStatus?>((ref) {
   final uid = ref.watch(currentUidProvider);
   return uid == null ? null : ref.watch(liveStatusProvider(uid));
+});
+
+/// Sunucuya bağlı mı (D64)? "Çevrimdışı" ancak 5 sn sürerse bildirilir.
+/// Arka planda dinlenmez (D59).
+final onlineProvider = StreamProvider<bool>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) return Stream.value(true);
+  return whileVisible(ref, () => settledOnline(ref.watch(userRepoProvider).watchOnline(uid)));
 });
 
 final incomingRequestsProvider = StreamProvider<List<FriendRequest>>((ref) {

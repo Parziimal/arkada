@@ -433,5 +433,13 @@
   "inviteSendRequest": "Send request",
   "inviteInvalid": "This invite link is invalid or has expired. Ask your friend for a new one.",
   "inviteOwn": "This is your own invite link. Send it to a friend.",
-  "inviteFailed": "Could not send the request."
+  "inviteFailed": "Could not send the request.",
+  "noFriendsPill": "No friends yet · Invite someone",
+  "locationOffPill": "Location permission is off · Turn on",
+  "locationServiceOffPill": "Your phone's location is off · Turn on",
+  "offlinePill": "Offline · changes will be sent when you're back online",
+  "noFriendsTitle": "No friends yet",
+  "noFriendsBody": "Send your invite link or let the person next to you scan your QR code. If you know their exact email or phone number, you can search for that too.",
+  "addByEmailOrPhone": "Search by email or phone",
+  "settingsAction": "Settings"
 }

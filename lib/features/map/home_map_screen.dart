@@ -10,6 +10,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../app.dart';
 import '../../core/async/coalescing_runner.dart';
 import '../../core/geo/geo.dart';
+import '../../core/location/location_source.dart' show LocationAccess;
 import '../../core/map_style/height_grid.dart';
 import '../../core/map_style/map_style.dart';
 import '../../core/places/external_maps.dart';
@@ -73,6 +74,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @override
   void initState() {
     super.initState();
+    // Ayarlardan konum izni verilip dönülünce paylaşım kendiliğinden başlasın
+    // (D64). İzin penceresi açıkken de "resumed" gelir; akış o sırada
+    // çalışıyorsa karışılmaz.
+    _lifecycle = AppLifecycleListener(onResume: _refreshPermissionOnResume);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startSharing();
       // Giriş yapılmadan açılmış bir davet bağlantısı bekliyor olabilir (D63).
@@ -90,18 +95,59 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   void dispose() {
     _syncDebounce?.cancel();
     _heightsDebounce?.cancel();
+    _lifecycle?.dispose();
     _layers?.dispose();
     super.dispose();
   }
+
+  AppLifecycleListener? _lifecycle;
+  bool _permissionFlowRunning = false;
 
   Future<void> _startSharing() async {
     final l = context.l10n;
     final tracker = ref.read(locationTrackerProvider.notifier)
       ..notificationTitle = l.notifTitle
       ..notificationText = l.notifText;
-    await runPermissionFlow(context, ref);
-    await tracker.start();
+    _permissionFlowRunning = true;
+    try {
+      await runPermissionFlow(context, ref);
+      await tracker.start();
+    } finally {
+      _permissionFlowRunning = false;
+    }
   }
+
+  Future<void> _refreshPermissionOnResume() async {
+    if (_permissionFlowRunning || !mounted) return;
+    final before = ref.read(locationTrackerProvider);
+    if (before.access == null || before.hasPermission) return;
+    final notifier = ref.read(locationTrackerProvider.notifier);
+    await notifier.refreshAccess();
+    if (!mounted || _permissionFlowRunning) return;
+    final now = ref.read(locationTrackerProvider);
+    if (now.hasPermission && !now.tracking) await notifier.start();
+  }
+
+  /// Konum şeridine dokunulunca: izin hiç sorulmadıysa açıklamalı izin akışı;
+  /// kalıcı retteyse uygulamanın, telefonun konumu kapalıysa telefonun konum
+  /// ayarları doğrudan açılır (araya bildirim girmez, D64).
+  Future<void> _fixLocation(LocationAccess access) async {
+    final source = ref.read(locationSourceProvider);
+    switch (access) {
+      case LocationAccess.deniedForever:
+        await source.openSettings();
+      case LocationAccess.serviceDisabled:
+        await source.openLocationSettings();
+      default:
+        await _startSharing();
+    }
+  }
+
+  void _openInvite() => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => const InviteSheet(),
+      );
 
   void _onMapCreated(MapLibreMapController c) {
     _controller = c;
@@ -446,6 +492,14 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
     final invites = ref.watch(pendingInvitesCountProvider);
     final myStatus = ref.watch(myStatusProvider);
+    // Boş ve hata durumları (D64).
+    final access = ref.watch(locationTrackerProvider.select((s) => s.access));
+    final locationOff = access == LocationAccess.denied ||
+        access == LocationAccess.deniedForever ||
+        access == LocationAccess.serviceDisabled;
+    final offline = ref.watch(onlineProvider).value == false;
+    final noFriends = ref.watch(friendsProvider.select((a) => a.hasValue && a.value!.isEmpty)) &&
+        (ref.watch(outgoingRequestsProvider).value?.isEmpty ?? false);
 
     // Veri değiştikçe haritayı güncelle.
     ref.listen(friendViewsProvider, (_, _) => _scheduleSync());
@@ -543,6 +597,29 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                           ),
                         ),
                       ),
+                    if (locationOff)
+                      _ActionPill(
+                        key: const Key('pill-location-off'),
+                        color: const Color(0xFFFFF3E0),
+                        text: '📍 ${access == LocationAccess.serviceDisabled ? l.locationServiceOffPill : l.locationOffPill}',
+                        onTap: () => _fixLocation(access!),
+                      ),
+                    if (offline)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _Pill(
+                          key: const Key('pill-offline'),
+                          color: const Color(0xFFE3F2FD),
+                          child: Text('☁️ ${l.offlinePill}'),
+                        ),
+                      ),
+                    if (noFriends)
+                      _ActionPill(
+                        key: const Key('pill-no-friends'),
+                        color: const Color(0xFFE8F5E9),
+                        text: '👋 ${l.noFriendsPill}',
+                        onTap: _openInvite,
+                      ),
                     const Spacer(),
                     // Düğmeler esnek: dar ekranda ya da büyük yazıda her biri payına
                     // düşen genişliğe kadar daralır, etiket "…" ile kısalır (D57).
@@ -630,11 +707,13 @@ class _ModeSelector extends ConsumerWidget {
       color: Colors.white,
       shape: const StadiumBorder(),
       elevation: 2,
+      // Standart yoğunluk: dilimler 40 dp görünür, dokunma alanı 48 dp (D64;
+      // eski "compact" ayarı alanı 40 dp'ye indiriyordu). Toplam yükseklik
+      // değişmedi: eski 4 dp iç boşluğun yerini dokunma payı alıyor.
       child: Padding(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: SegmentedButton<MapMode>(
           showSelectedIcon: false,
-          style: const ButtonStyle(visualDensity: VisualDensity.compact),
           segments: [
             ButtonSegment(
               value: MapMode.walking,
@@ -672,9 +751,16 @@ class _GhostButton extends ConsumerWidget {
             key: const Key('ghost-toggle'),
             customBorder: const CircleBorder(),
             onTap: () => ref.read(settingsProvider.notifier).setGhostMode(!on),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(on ? '👻' : '🙂', style: const TextStyle(fontSize: 22)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(on ? '👻' : '🙂', style: const TextStyle(fontSize: 22)),
+                ),
+              ),
             ),
           ),
         ),
@@ -824,7 +910,8 @@ class _SearchBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     context.l10n.searchPlacesHint,
-                    style: TextStyle(color: AppColors.ink.withValues(alpha: 0.6)),
+                    // %75: beyaz üstünde 4,8:1 kontrast (WCAG AA, D64).
+                    style: TextStyle(color: AppColors.ink.withValues(alpha: 0.75)),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -835,8 +922,44 @@ class _SearchBar extends StatelessWidget {
       );
 }
 
+/// Dokunulabilen bilgi şeridi: en az 48 dp yüksek (dokunma hedefi, D57).
+class _ActionPill extends StatelessWidget {
+  const _ActionPill({super.key, required this.text, required this.color, required this.onTap});
+
+  final String text;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Material(
+          color: color,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(text)),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right_rounded, size: 18),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 class _Pill extends StatelessWidget {
-  const _Pill({required this.child, required this.color});
+  const _Pill({super.key, required this.child, required this.color});
 
   final Widget child;
   final Color color;

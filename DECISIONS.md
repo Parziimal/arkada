@@ -1219,3 +1219,62 @@ onay → silme → çıkış.
     doğrulandı.
 - **Yalnız telefonda/CI'da doğrulanabilen:** bağlantıya dokununca uygulamanın gerçekten
   açılması (BLOCKERS §5b).
+
+### D64 — Boş ve hata durumları; karşılama ekranları ertelendi
+
+- **Bağlam:** GELISTIRME_PLANI §4.9–§4.10, §13.1 4. sıra. Kapalı testteki kişilerin ilk
+  dakikası: arkadaşı yok, konum izni vermemiş olabilir, bağlantısı kopuk olabilir. Önceden
+  ekran bunları söylemiyordu; boş harita "uygulama çalışmıyor" gibi görünüyordu.
+- **Karar: ana ekranda üç bilgi şeridi** (arama çubuğunun altında, hayalet/durum şeritlerinin
+  yanında):
+  - **"Henüz arkadaşın yok · Davet et":** arkadaş ve bekleyen giden istek yoksa. Dokununca
+    davet sayfası (QR + bağlantı, D63) açılır.
+  - **"Konum izni kapalı · Aç":** dokununca neye göre davranır:
+    - izin hiç sorulmadıysa: açıklamalı izin akışı;
+    - kalıcı olarak reddedildiyse: uygulamanın ayarları;
+    - telefonun konumu kapalıysa: telefonun **konum** ayarları. Önceden açılıştaki bildirim
+      bu durumda da uygulama ayarlarını açıyordu; orada konum servisi açılamaz. Düzeltildi
+      (`LocationSource.openLocationSettings`).
+  - **"Çevrimdışı · değişiklikler bağlantı gelince gönderilecek":** Firestore'un kendi
+    bağlantı bilgisinden (`users/<ben>` dinleyicisinde `isFromCache`); ayrı istek ya da paket
+    yok.
+    - Yalnız 5 sn'den uzun kopmalarda görünür. Açılıştaki ilk önbellek görüntüsünde ve kısa
+      kopmalarda yanıp sönmez (`settledOnline`).
+    - Uygulama arka plandayken dinlenmez (D59).
+- **Ayarlardan dönünce:** kullanıcı izni verip uygulamaya dönünce izin yeniden okunur ve
+  paylaşım kendiliğinden başlar. Önceden uygulamayı kapatıp açmak gerekiyordu. İzin penceresi
+  açıkken gelen "ön plana döndü" olayına karışılmaz.
+- **Arkadaşlar ekranı boşken:** tek satırlık yazı yerine başlık, açıklama ve iki düğme:
+  **Davet bağlantısı / QR kod** ve **E-posta ya da telefonla ara**.
+- **Erişilebilirlik taramasında bulunan eski hatalar:**
+  - Taramadaki "harita" kaydı ilk açılıştaki izin penceresinin altında kalıyordu. Pencerenin
+    altındaki düğmeler ekran okuyucudan gizli olduğu için hiç ölçülmüyordu (D57'deki eksik).
+    Artık harita pencere kapalıyken taranıyor; pencere ayrı bir kayıt.
+  - Bu tarama üç gerçek sorun buldu, düzeltildi:
+    - Yürüyüş/araç seçicinin dokunma alanı 40 dp'ydi; artık 48 dp. Görünen yükseklik aynı.
+    - Hayalet mod düğmesi test yazı tipinde 46 dp genişliğindeydi; artık en az 48 dp.
+    - Arama çubuğundaki ipucu yazısının kontrastı 3,3:1'di; artık 4,8:1 (WCAG AA).
+  - %200 yazıda "Ayarları aç" bildirim düğmesi taşıyordu. Etiket "Ayarlar" oldu.
+- **Ertelenen: karşılama (onboarding) sayfaları (§4.9).** Girişten önce 3–4 sayfalık tanıtım,
+  emülatördeki uçtan uca testin ilk adımlarını değiştirir. Bu test 13 Aralık'a kadar
+  çalıştırılamıyor (D55). Yeni şeritler ve boş durumlar ilk dakikanın asıl ihtiyacını
+  karşılıyor. Tanıtım sayfaları CI döndükten sonra, E2E ile birlikte yapılacak.
+- **Ertelenen: "harita yüklenemedi" kartı (§4.10).** Harita stili uygulamanın içinden
+  yükleniyor, yani pratikte hata vermiyor. Karolar ağdan gelmezse çevrimdışı şeridi zaten
+  görünüyor. Karo hatalarını ayırt etmek telefonda denenmeli.
+- **Testler:**
+  - `settledOnline`: hemen çevrimiçi; çevrimdışı ancak süre dolunca; tekrar yok; kapanınca
+    bekleyen zamanlayıcı yazmıyor.
+  - Ana ekran:
+    - arkadaşsızken şerit davet sayfasını açıyor, arkadaşı varken şerit yok;
+    - kalıcı retteyse şerit uygulama ayarlarını açıyor; izin verilip dönülünce şerit
+      kayboluyor ve paylaşım başlıyor (bu kod kapatılınca test başarısız oluyor);
+    - telefonun konumu kapalıyken hem bildirim hem şerit konum ayarlarını açıyor;
+    - çevrimdışı şeridi.
+  - Arkadaşlar ekranı boşken iki düğme doğru sayfaları açıyor.
+  - Erişilebilirlik (%100 ve %200 yazı): üç şeridin birlikte göründüğü harita, boş arkadaş
+    listesi, ilk açılış penceresi.
+  - Toplam 234 Dart testi.
+- **Yalnız telefonda/CI'da doğrulanabilen:**
+  - gerçek bağlantı kopmasında şeridin görünmesi;
+  - Android ayarlarından dönüşte paylaşımın başlaması.
