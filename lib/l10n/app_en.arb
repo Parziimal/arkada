@@ -557,5 +557,61 @@
   "consentTerms": "I have read and accept the terms of use.",
   "updateRequiredTitle": "Update required",
   "updateRequiredBody": "This version of Arkada is no longer supported. Your location sharing is paused until you update the app.",
-  "updateOpenStore": "Update in the store"
+  "updateOpenStore": "Update in the store",
+  "viewerNewOne": "{name} can now see your location",
+  "@viewerNewOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerNewTwo": "{a} and {b} can now see your location",
+  "@viewerNewTwo": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerNewMany": "{name} and {count} more can now see your location",
+  "@viewerNewMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerReminder": "{count, plural, =1{1 person can see your location} other{{count} people can see your location}} · review",
+  "@viewerReminder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerDismiss": "Dismiss",
+  "viewerAddedOn": "added {date}",
+  "@viewerAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerNewBadge": "New",
+  "whoSeesMeCount": "{count, plural, =0{Nobody} =1{1 person} other{{count} people}}",
+  "@whoSeesMeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

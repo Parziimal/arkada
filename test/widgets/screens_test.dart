@@ -91,7 +91,8 @@ void main() {
     await tester.pumpAndSettle();
     final doc = await env.db.doc('users/u_demo/friends/u_ayse').get();
     expect(doc.data()!['shareLocation'], isFalse);
-    expect(find.text('Hidden from them'), findsOneWidget);
+    // Alt satırda eklenme tarihi de var (D71).
+    expect(find.textContaining(RegExp(r'^Hidden from them · added ')), findsOneWidget);
   });
 
   testWidgets('hesabımı sil: onaydan sonra bütün veriler ve hesap silinir', (tester) async {

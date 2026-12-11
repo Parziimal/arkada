@@ -1027,4 +1027,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateOpenStore => 'Update in the store';
+
+  @override
+  String viewerNewOne(String name) {
+    return '$name can now see your location';
+  }
+
+  @override
+  String viewerNewTwo(String a, String b) {
+    return '$a and $b can now see your location';
+  }
+
+  @override
+  String viewerNewMany(String name, int count) {
+    return '$name and $count more can now see your location';
+  }
+
+  @override
+  String viewerReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people can see your location',
+      one: '1 person can see your location',
+    );
+    return '$_temp0 · review';
+  }
+
+  @override
+  String get viewerDismiss => 'Dismiss';
+
+  @override
+  String viewerAddedOn(String date) {
+    return 'added $date';
+  }
+
+  @override
+  String get viewerNewBadge => 'New';
+
+  @override
+  String whoSeesMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'Nobody',
+    );
+    return '$_temp0';
+  }
 }

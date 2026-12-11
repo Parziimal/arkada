@@ -112,10 +112,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   key: const Key('who-sees-me'),
                   leading: const Icon(Icons.visibility_outlined),
                   title: Text(l.whoSeesMe),
+                  // Kaç kişinin gördüğü bir bakışta (D71).
+                  subtitle: Text(l.whoSeesMeCount(
+                    settings.ghostMode
+                        ? 0
+                        : (ref.watch(friendsProvider).value ?? const [])
+                            .where((f) => f.shareLocation)
+                            .length,
+                  )),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const VisibilityScreen()),
-                  ),
+                  onTap: () => VisibilityScreen.open(context),
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.nightlight_outlined),

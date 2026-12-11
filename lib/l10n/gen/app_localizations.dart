@@ -1831,6 +1831,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update in the store'**
   String get updateOpenStore;
+
+  /// No description provided for @viewerNewOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now see your location'**
+  String viewerNewOne(String name);
+
+  /// No description provided for @viewerNewTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b} can now see your location'**
+  String viewerNewTwo(String a, String b);
+
+  /// No description provided for @viewerNewMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count} more can now see your location'**
+  String viewerNewMany(String name, int count);
+
+  /// No description provided for @viewerReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person can see your location} other{{count} people can see your location}} · review'**
+  String viewerReminder(int count);
+
+  /// No description provided for @viewerDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get viewerDismiss;
+
+  /// No description provided for @viewerAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'added {date}'**
+  String viewerAddedOn(String date);
+
+  /// No description provided for @viewerNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get viewerNewBadge;
+
+  /// No description provided for @whoSeesMeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody} =1{1 person} other{{count} people}}'**
+  String whoSeesMeCount(int count);
 }
 
 class _AppLocalizationsDelegate

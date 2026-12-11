@@ -1600,3 +1600,55 @@ onay → silme → çıkış.
 - **Testler:** 336 Dart testi (68'i gerçek yazı tipiyle ekran görüntüsü).
 - **Sınır:** yatay düzen yalnız testte görüldü; 🧑 gerçek telefonda araç tutucusunda bakılacak
   (§15.7 saha testi).
+
+### D71 — Israrlı takibe karşı uyarılar: yeni izleyici ve dönemsel hatırlatma
+
+- **Bağlam:** GELISTIRME_PLANI §15.4. Konum paylaşan uygulamaların en büyük riski şu: biri
+  telefonu bir anlığına alıp kendini arkadaş ekler, ya da gizlediğin birine paylaşımı yeniden
+  açar. Sahibi bunu fark etmez.
+- **Karar:**
+  - **Yeni izleyici şeridi.** Konumunu görebilen biri eklendiğinde haritanın en üstünde bir
+    şerit çıkar: "👀 Ayşe artık konumunu görebilir" (birden çok kişiyse "… ve 2 kişi daha").
+    - Kapsam: yeni arkadaş, ya da kapatılmış paylaşımın yeniden açılması.
+    - Şerit kendiliğinden kaybolmaz.
+    - Şeride dokununca "Konumumu kimler görüyor" açılır ve yeni kişiler orada "Yeni"
+      etiketiyle görünür. ✕ yalnızca kapatır.
+  - **Kapatılan uyarının takibi.** Yeni izleyici şeridi kapatılınca en geç 7 gün sonra bir
+    hatırlatma daha gelir. Şeridi telefonu alan kişi kapatmış olsa bile sahibinin haberi
+    olur.
+  - **Dönemsel hatırlatma.** 30 günde bir şerit çıkar: "🔒 Konumunu N kişi görebiliyor ·
+    gözden geçir".
+    - Hayalet modda beklemeye alınır, çünkü o sırada kimse görmüyor.
+    - Uygulama haftalarca açık kalsa da ön plana her dönüşte yeniden bakılır.
+  - **Ayarlar ve liste.**
+    - Ayarlar'da "Konumumu kimler görüyor" satırı kaç kişinin gördüğünü yazar. Hayalet modda
+      "Kimse" yazar.
+    - Listede her arkadaşın eklenme tarihi görünür.
+  - **Saklama.** Bilinen izleyiciler hesaba göre yalnızca cihazda (SharedPreferences)
+    saklanır. Sunucuya hiçbir şey yazılmaz, kural değişmedi, okuma maliyeti yok.
+    - Hesap silinince bu kayıtlar da silinir.
+    - Gizlilik politikasının "cihazdaki ayarlar" maddesine eklendi.
+  - **İlk açılış.** Bir cihazda bir hesapla ilk açılışta mevcut arkadaşlar sessizce bilinir
+    sayılır; ilk dönemsel hatırlatma bir ay sonra gelir.
+    - İlk yüklemede önbellekten eksik gelmiş eski bir arkadaşlık sonradan görünebilir. İlk
+      açılıştan en az 1 gün önce kurulmuşsa yeni sayılmaz.
+    - Bir günlük pay, telefon saati ileri olsa da yeni izleyicinin kaçmaması için.
+  - **Anlık bildirim yok.** Bu, yerel bildirim eklentisi, Android 13 bildirim izni ve yeni
+    yerel kod demek. Ayrıca arka planda arkadaş listesi zaten dinlenmiyor (D59). Bunun yerine
+    uyarı uygulama açılınca, kapatılana kadar görünür.
+- **Test sırasında bulunan hata:** girişte arkadaş listesi önce çıkış yapılmış halin boş
+  listesiyle geliyordu. Bu yüzden bütün arkadaşlar "yeni" görünüyordu. Çözüm:
+  - liste yeniden yüklenirken karar verilmez;
+  - başka hesabın listesi yok sayılır.
+- **Testler:**
+  - 9 birim testi: ilk açılış, yeni izleyici, sıralama, yeniden açılan paylaşım, eski
+    arkadaşlık, hayalet mod, kimse görmüyor, hesap ayrımı ve silme.
+  - 4 ekran testi: şerit, "Yeni" etiketi, ✕ ve bir hafta sonra hatırlatma, Ayarlar'daki
+    sayı.
+  - Erişilebilirlik: 2 yeni ekran, %100 ve %200 yazı.
+  - Gerçek yazı tipli yeni görüntü: `18_yeni_izleyici`, dikey ve yatay.
+  - E2E: Deniz kabul edilince şerit haritada görünüyor ve kapatılıyor.
+  - Mutasyon denemeleri yakalandı: yükleme koruması, budama, 7 günlük takip, hayalet mod.
+- **Sınır:** telefonu alan kişi şeridi kapatıp 7 gün içinde arkadaşlığı da silerse iz
+  kalmaz. Sunucuda kayıt tutan bir "son eklenenler" geçmişi Spark'ta Cloud Functions
+  olmadan güvenilir yazılamaz; ileride bakılabilir.

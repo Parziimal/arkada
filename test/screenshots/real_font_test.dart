@@ -36,6 +36,8 @@ import 'package:arkada_takip/features/settings/settings_screen.dart';
 import 'package:arkada_takip/features/status/status_sheet.dart';
 import 'package:arkada_takip/state/location_tracker.dart';
 import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada_takip/state/viewer_watch.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -176,6 +178,22 @@ Future<void> _allPills(TestEnv env) async {
       .set('u_demo', emoji: '🙋', preset: StatusPreset.available, hours: 3);
 }
 
+/// Deniz ve Burak yeni izleyici: haritada uyarı şeridi (D71).
+Future<void> _newViewers(TestEnv env) async {
+  final seeded = (await env.db.collection('users/u_demo/friends').get()).docs;
+  await env.prefs.setStringList(ViewerWatch.knownKey('u_demo'), [for (final d in seeded) d.id]);
+  await env.prefs.setInt(
+    ViewerWatch.sinceKey('u_demo'),
+    DateTime.now().subtract(const Duration(days: 2)).millisecondsSinceEpoch,
+  );
+  for (final uid in ['u_deniz', 'u_burak']) {
+    await env.db.doc('users/u_demo/friends/$uid').set({
+      'since': Timestamp.now(),
+      'shareLocation': true,
+    });
+  }
+}
+
 /// Bazı görüntülerin kendine özgü ortamı.
 final _shotOverrides = <String, List<Override> Function()>{
   '16_harita_seritler': () => [
@@ -236,6 +254,7 @@ final _shots = <String, _Shot>{
     build: () => const _AsSheet(CreateMeetupSheet(point: _kadikoy)),
     prepare: null,
   ),
+  '18_yeni_izleyici': (signedIn: true, build: () => const HomeMapScreen(), prepare: _newViewers),
 };
 
 /// Flutter SDK'nın kökü: `flutter test` FLUTTER_ROOT'u verir; yoksa test

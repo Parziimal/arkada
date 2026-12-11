@@ -1555,6 +1555,25 @@ void main() {
           checks.check('gelen arkadaşlık isteği görünüyor', false);
         }
         await back(tester);
+        // D71: konumunu görebilen yeni biri haritada şeritte bildirilir;
+        // kapatılınca gider (sonraki adımların görüntüsünü de kapatmasın).
+        checks.check(
+          'yeni izleyici uyarısı haritada',
+          await waitUntil(
+            tester,
+            () => find.byKey(const Key('viewer-notice-new')).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 10),
+          ),
+        );
+        await tapIfPresent(tester, find.byKey(const Key('viewer-notice-dismiss')));
+        checks.check(
+          'yeni izleyici uyarısı kapatıldı',
+          await waitUntil(
+            tester,
+            () => find.byKey(const Key('viewer-notice-new')).evaluate().isEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
+        );
       });
 
       await section(tester, checks, 'ayarlar + dil', () async {
@@ -1601,6 +1620,9 @@ void main() {
         );
         await checkpoint(tester, '15_settings_tr');
         await back(tester);
+        // Ayşe'ye paylaşım kapatılıp yeniden açıldı: yeni izleyici sayılır
+        // (D71); şerit harita görüntüsünü kapatmasın.
+        await tapIfPresent(tester, find.byKey(const Key('viewer-notice-dismiss')));
         checks.check(
           'harita ekranı Türkçe',
           find.text('Yürüyüş').evaluate().isNotEmpty,

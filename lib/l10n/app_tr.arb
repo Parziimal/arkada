@@ -288,5 +288,13 @@
   "consentTerms": "Kullanım koşullarını okudum ve kabul ediyorum.",
   "updateRequiredTitle": "Güncelleme gerekiyor",
   "updateRequiredBody": "Arkada'nın bu sürümü artık desteklenmiyor. Konum paylaşımın, uygulamayı güncelleyene kadar duraklatıldı.",
-  "updateOpenStore": "Mağazada güncelle"
+  "updateOpenStore": "Mağazada güncelle",
+  "viewerNewOne": "{name} artık konumunu görebilir",
+  "viewerNewTwo": "{a} ve {b} artık konumunu görebilir",
+  "viewerNewMany": "{name} ve {count} kişi daha artık konumunu görebilir",
+  "viewerReminder": "Konumunu {count} kişi görebiliyor · gözden geçir",
+  "viewerDismiss": "Kapat",
+  "viewerAddedOn": "eklendi: {date}",
+  "viewerNewBadge": "Yeni",
+  "whoSeesMeCount": "{count, plural, =0{Kimse} other{{count} kişi}}"
 }

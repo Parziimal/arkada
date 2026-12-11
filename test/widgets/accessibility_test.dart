@@ -29,6 +29,8 @@ import 'package:arkada_takip/features/settings/settings_screen.dart';
 import 'package:arkada_takip/features/settings/visibility_screen.dart';
 import 'package:arkada_takip/features/status/status_sheet.dart';
 import 'package:arkada_takip/state/providers.dart';
+import 'package:arkada_takip/state/viewer_watch.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -126,6 +128,12 @@ final _screens = <String, (bool, Widget Function())>{
   // Mehmet "🙋 Müsaitim": "Geliyorum 👋" düğmesi (D65).
   'arkadaş kartı (Müsaitim)': (true, () => const Scaffold(body: FriendSheet(uid: 'u_mehmet'))),
   'konumumu kimler görüyor': (true, () => const VisibilityScreen()),
+  // Yeni izleyici şeridi ve "Yeni" etiketi (D71).
+  'harita (yeni izleyici)': (true, () => const HomeMapScreen()),
+  'konumumu kimler görüyor (yeni izleyici)': (
+    true,
+    () => const VisibilityScreen(highlight: {'u_ayse', 'u_selin'}),
+  ),
   'ayarlar': (true, () => const SettingsScreen()),
   'engellenenler': (true, () => const BlockedUsersScreen()),
   'buluşmalar': (true, () => const MeetupsScreen()),
@@ -167,6 +175,23 @@ void main() {
           }
         }
         if (name.contains('yarış')) await seedRaceMeetup(env);
+        if (name == 'harita (yeni izleyici)') {
+          final seeded = (await env.db.collection('users/u_demo/friends').get()).docs;
+          await env.prefs.setStringList(
+            ViewerWatch.knownKey('u_demo'),
+            [for (final d in seeded) d.id],
+          );
+          await env.prefs.setInt(
+            ViewerWatch.sinceKey('u_demo'),
+            DateTime.now().subtract(const Duration(days: 2)).millisecondsSinceEpoch,
+          );
+          for (final uid in ['u_deniz', 'u_burak']) {
+            await env.db.doc('users/u_demo/friends/$uid').set({
+              'since': Timestamp.now(),
+              'shareLocation': true,
+            });
+          }
+        }
         if (signedIn) await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
         final semantics = tester.ensureSemantics();
         await tester.pumpWidget(env.wrap(
@@ -202,6 +227,12 @@ void main() {
           expect(find.byKey(const Key('friends-empty')), findsOneWidget);
         }
         if (name.contains('ilk açılış')) expect(find.text('🌙'), findsOneWidget);
+        if (name == 'harita (yeni izleyici)') {
+          expect(find.byKey(const Key('viewer-notice-new')), findsOneWidget);
+        }
+        if (name.contains('kimler görüyor (yeni')) {
+          expect(find.byKey(const Key('viewer-new-u_ayse')), findsOneWidget);
+        }
         if (name.contains('Müsaitim')) expect(find.byKey(const Key('reply-coming')), findsOneWidget);
         // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
         // ekranın, QR kodun ölçüldüğünden emin ol (D66).

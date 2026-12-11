@@ -1023,4 +1023,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get updateOpenStore => 'Mağazada güncelle';
+
+  @override
+  String viewerNewOne(String name) {
+    return '$name artık konumunu görebilir';
+  }
+
+  @override
+  String viewerNewTwo(String a, String b) {
+    return '$a ve $b artık konumunu görebilir';
+  }
+
+  @override
+  String viewerNewMany(String name, int count) {
+    return '$name ve $count kişi daha artık konumunu görebilir';
+  }
+
+  @override
+  String viewerReminder(int count) {
+    return 'Konumunu $count kişi görebiliyor · gözden geçir';
+  }
+
+  @override
+  String get viewerDismiss => 'Kapat';
+
+  @override
+  String viewerAddedOn(String date) {
+    return 'eklendi: $date';
+  }
+
+  @override
+  String get viewerNewBadge => 'Yeni';
+
+  @override
+  String whoSeesMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kişi',
+      zero: 'Kimse',
+    );
+    return '$_temp0';
+  }
 }

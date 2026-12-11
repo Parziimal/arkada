@@ -21,7 +21,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları, buluşmaya kalan mesafe ile tahmini varış süresi ve noktaya varış zamanın. Varış zamanı, kabul ettiğin buluşmanın noktasına 75 metre yaklaşınca bir kez kaydedilir ve buluşmadakilere görünür; hayalet moddayken kaydedilmez. **Yarış modundaki** bir buluşmayı kabul ettiysen yoldayken kalan mesafen ve tahmini varış süren, arka planda konum paylaşımın açıksa uygulama arka plandayken de buluşmadakilerle paylaşılır. Konumunun kendisi (koordinat) buluşmada paylaşılmaz.
 - **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
 - **Rıza kaydı:** bu metni hangi sürümde, ne zaman ve hangi dilde onayladığın ve en az 13 yaşında olduğunu beyan ettiğin.
-- **Cihazdaki ayarlar:** dil, harita görünümü ve arka planda paylaşım tercihi yalnızca telefonunda saklanır. Hayalet modun açık olup olmadığı profilinde de tutulur, böylece arkadaşların seni göremeyeceklerini bilir.
+- **Cihazdaki ayarlar:** dil, harita görünümü, arka planda paylaşım tercihi ve konumunu görebildiğini bildiğin arkadaşların listesi (biri yeni eklenince seni uyarmak için) yalnızca telefonunda saklanır. Hayalet modun açık olup olmadığı profilinde de tutulur, böylece arkadaşların seni göremeyeceklerini bilir.
 
 Reklam, analitik ya da izleme aracı kullanmıyoruz. Verilerini satmıyor ve reklam amacıyla paylaşmıyoruz.
 

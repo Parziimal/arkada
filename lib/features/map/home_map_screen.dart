@@ -35,6 +35,7 @@ import '../navigation/navigation_screen.dart';
 import '../places/place_search_screen.dart';
 import '../places/place_sheet.dart';
 import '../settings/settings_screen.dart';
+import '../settings/visibility_screen.dart';
 import '../sharing/permission_flow.dart';
 import '../status/status_sheet.dart';
 import 'map_layers.dart';
@@ -653,6 +654,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              // Konumunu kim görüyor: yeni izleyici ya da
+                              // dönemsel hatırlatma; en üstte (D71).
+                              const ViewerNoticePill(),
                               if (settings.ghostMode)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8),

@@ -21,7 +21,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Meetups:** title, meeting point, end time, invitees, their answers, the remaining distance and estimated arrival time, and when you arrived at the point. Your arrival time is recorded once when you come within 75 meters of the point of a meetup you accepted, and the people in the meetup can see it; it is not recorded in ghost mode. If you accept a meetup in **race mode**, your remaining distance and estimated arrival time are shared with the people in it while you're on the way, also with the app in the background if background sharing is on. Your location itself (coordinates) is never shared in a meetup.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
-- **Settings on your device:** language, map view and background sharing preference stay on your phone. Whether ghost mode is on is also stored in your profile, so your friends know they can't see you.
+- **Settings on your device:** language, map view, background sharing preference and the list of friends you know can see your location (to warn you when someone new is added) stay on your phone. Whether ghost mode is on is also stored in your profile, so your friends know they can't see you.
 
 We use no advertising, analytics or tracking tools. We don't sell your data or share it for advertising.
 
