@@ -2168,3 +2168,9 @@ onay → silme → çıkış.
   - Eski kararlara (D18, D24, D26, D27, D30, D33, D48) yerlerine geçen kararı gösteren kısa
     notlar eklendi.
   - Dil nötr proje diline çevrildi. Elle yapılacak adımlar 🧑 işaretiyle duruyor.
+- **`.claude/` repodan çıkarıldı (aynı gün):**
+  - Claude Code'un yerel izin ayarı (`.claude/settings.json`) proje dosyası değil.
+  - Geçmişten de silindi (`git filter-repo --invert-paths`). Yalnız onu ekleyen commit boşaldığı
+    için düştü.
+  - Kalan 99 commit'in dosya ağacı, `.claude/` dışında eskisiyle birebir aynı (karşılaştırıldı).
+  - Yerelde gerekirse `.git/info/exclude` ile repoya girmeden tutulur.

@@ -175,7 +175,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   başlamadı. Çözüm olarak repo herkese açılıyor (D78): açık repolarda standart Actions
   dakikaları (Linux ve macOS) ücretsiz.
 - **Bu yüzden 10 Aralık öğleden sonraki işler henüz yayınlanmış APK'da yok.** İndirme
-  bağlantısındaki APK, CI #35'in sürümü (commit `2a8ae51`). Eksik olanlar: normal modun
+  bağlantısındaki APK, CI #35'in sürümü (commit `6415b91`). Eksik olanlar: normal modun
   kaldırılması, yer arama ve kategori çipleri, yol tarifi seçenekleri ve toplu taşıma, durum,
   GHSL bina yükseklikleri ve D57–D80'deki her şey.
 - **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 452 birim/widget testi geçiyor,
