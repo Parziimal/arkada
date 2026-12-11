@@ -15,9 +15,12 @@ import '../../core/map_style/height_grid.dart';
 import '../../core/map_style/map_style.dart';
 import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
+import '../../data/models/meetup.dart';
 import '../../data/models/user_status.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../state/app_lifecycle.dart';
 import '../../state/location_tracker.dart';
+import '../../state/meetup_reporter.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/avatar_renderer.dart';
@@ -214,6 +217,50 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   /// (görünmeyen harita için yerel kanala avatar/GeoJSON taşımak boşuna
   /// işlemci, D60); ön plana dönünce tek seferde eşitlenir.
   bool _syncWhenVisible = false;
+
+  /// Yarış modundaki buluşmalarımda yeni varanları bildirir (D67). Yeni
+  /// görünen buluşmanın eski varışları bildirilmez.
+  Future<void> _announceArrivals(
+    AppLocalizations l,
+    List<Meetup> previous,
+    List<Meetup> next,
+  ) async {
+    final me = ref.read(currentUidProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final before = {for (final m in previous) m.id: m};
+    for (final m in next) {
+      final old = before[m.id];
+      if (!m.race || old == null) continue;
+      final standings = m.standings(DateTime.now());
+      for (final s in standings) {
+        if (s.kind != StandingKind.arrived || old.arrivedAt(s.uid) != null) continue;
+        final String text;
+        if (s.uid == me) {
+          text = l.raceYouArrivedSnack(s.place!);
+        } else {
+          final name = await _nameOf(m, s.uid);
+          if (!mounted) return;
+          text = l.raceArrivedSnack(name, s.place!);
+        }
+        messenger.showSnackBar(SnackBar(
+          key: const Key('race-snack'),
+          content: Text(text),
+        ));
+      }
+    }
+  }
+
+  /// Arkadaşım olmayan yarışçının adı da gösterilebilsin (profil okunabilir).
+  Future<String> _nameOf(Meetup m, String uid) async {
+    if (uid == m.ownerId && m.ownerName.isNotEmpty) return m.ownerName;
+    final known = ref.read(friendViewProvider(uid))?.user?.displayName;
+    if (known != null) return known;
+    try {
+      return (await ref.read(userRepoProvider).getUser(uid))?.displayName ?? '…';
+    } catch (_) {
+      return '…';
+    }
+  }
 
   void _scheduleSync() {
     if (!ref.read(appForegroundProvider)) {
@@ -503,6 +550,12 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
         key: const Key('coming-snack'),
         content: Text('👋 ${comingText(l, fresh)}'),
       ));
+    });
+    // Varış kaydı ve yarış modunda yoldayken ETA yayını (D67); yarışta biri
+    // varınca kısa bildirim.
+    ref.watch(meetupReporterProvider);
+    ref.listen(acceptedMeetupsProvider, (previous, next) {
+      if (previous != null) _announceArrivals(l, previous, next);
     });
     // Boş ve hata durumları (D64).
     final access = ref.watch(locationTrackerProvider.select((s) => s.access));

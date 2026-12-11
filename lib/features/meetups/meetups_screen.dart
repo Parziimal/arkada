@@ -33,6 +33,7 @@ class MeetupsScreen extends ConsumerWidget {
                       leading: const Text('📍', style: TextStyle(fontSize: 28)),
                       title: Text(m.title),
                       subtitle: Text([
+                        if (m.race) l.raceMode,
                         if (m.ownerId != uid) l.invitedBy(m.ownerName),
                         l.expiresIn(formatDuration(
                           m.expiresAt.difference(DateTime.now()).inSeconds.toDouble(),

@@ -318,13 +318,37 @@ service cloud.firestore {
     }
 
     // ---------------- Buluşmalar ----------------
+    // Buluşmaya varış zamanları (D67). Eski belgelerde alan yok.
+    function arrivalsOf(d) {
+      return d.get('arrivals', {});
+    }
+
+    // Varış zamanları değişmedi ya da yalnız benimki EKLENDİ: bir kez, sunucu
+    // saatiyle, buluşmayı kabul etmişsem ve buluşma sürüyorsa. Kimse başkasını
+    // "vardı" yapamaz, kendi zamanını sonradan değiştiremez/silemez.
+    function ownArrivalOnly() {
+      let before = arrivalsOf(resource.data);
+      let after = arrivalsOf(request.resource.data);
+      let change = after.diff(before);
+      return change.affectedKeys().size() == 0
+        // Yalnız EKLEME: var olanın üzerine yazmak da "değişiklik" sayılır.
+        || (change.addedKeys() == [me()].toSet()
+            && change.affectedKeys() == [me()].toSet()
+            && after[me()] == request.time
+            && (me() == resource.data.ownerId
+                || request.resource.data.participants[me()] == 'accepted')
+            && resource.data.active == true
+            && resource.data.expiresAt > request.time);
+    }
+
     match /meetups/{id} {
       allow read: if signedIn() && me() in resource.data.invitees;
 
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
           'ownerId', 'ownerName', 'title', 'lat', 'lng', 'createdAt', 'expiresAt',
-          'active', 'invitees', 'participants', 'progress', 'expireAt'
+          'active', 'invitees', 'participants', 'progress', 'expireAt',
+          'arrivals', 'race'
         ])
         && optionalExpireAt(request.resource.data)
         && request.resource.data.ownerId == me()
@@ -349,13 +373,18 @@ service cloud.firestore {
         && request.resource.data.participants[me()] == 'accepted'
         && request.resource.data.participants.values().removeAll(['invited']).size() == 1
         && request.resource.data.progress is map
-        && request.resource.data.progress.size() == 0;
+        && request.resource.data.progress.size() == 0
+        // Varış zamanları boş başlar; yarış modu isteğe bağlı (D67).
+        && request.resource.data.get('arrivals', {}) is map
+        && request.resource.data.get('arrivals', {}).size() == 0
+        && request.resource.data.get('race', false) is bool;
 
       allow update: if signedIn() && (
         // Sahibi: bitirebilir / başlık-süre değiştirebilir
         (me() == resource.data.ownerId
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['active', 'title', 'expiresAt', 'progress', 'expireAt'])
+              .hasOnly(['active', 'title', 'expiresAt', 'progress', 'expireAt', 'arrivals'])
+          && ownArrivalOnly()
           && optionalExpireAt(request.resource.data)
           && request.resource.data.active is bool
           && request.resource.data.title is string
@@ -367,7 +396,8 @@ service cloud.firestore {
         ||
         // Davetli: SADECE kendi katılım durumunu ve kendi mesafe/ETA'sını
         (me() in resource.data.invitees
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants', 'progress'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants', 'progress', 'arrivals'])
+          && ownArrivalOnly()
           && request.resource.data.participants.diff(resource.data.participants).affectedKeys().hasOnly([me()])
           && request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([me()])
           && request.resource.data.participants[me()] in ['invited', 'accepted', 'declined'])
@@ -377,8 +407,10 @@ service cloud.firestore {
         (me() in resource.data.invitees
           && me() != resource.data.ownerId
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['invitees', 'participants', 'progress'])
+              .hasOnly(['invitees', 'participants', 'progress', 'arrivals'])
           && request.resource.data.invitees == resource.data.invitees.removeAll([me()])
+          && !(me() in arrivalsOf(request.resource.data))
+          && arrivalsOf(request.resource.data).diff(arrivalsOf(resource.data)).affectedKeys().hasOnly([me()])
           && !(me() in request.resource.data.participants)
           && request.resource.data.participants.diff(resource.data.participants).affectedKeys().hasOnly([me()])
           && !(me() in request.resource.data.progress)

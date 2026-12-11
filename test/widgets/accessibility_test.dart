@@ -129,6 +129,8 @@ final _screens = <String, (bool, Widget Function())>{
   'engellenenler': (true, () => const BlockedUsersScreen()),
   'buluşmalar': (true, () => const MeetupsScreen()),
   'buluşma ayrıntısı': (true, () => const MeetupDetailScreen(meetupId: 'm_kahve')),
+  // Yarış modu: madalyalı sıralama, varış saatleri, güvenlik notu (D67).
+  'buluşma ayrıntısı (yarış)': (true, () => const MeetupDetailScreen(meetupId: 'r1')),
   'buluşma oluştur': (true, () => const Scaffold(body: CreateMeetupSheet(point: _kadikoy))),
   'yer arama': (
     true,
@@ -163,6 +165,7 @@ void main() {
             await d.reference.delete();
           }
         }
+        if (name.contains('yarış')) await seedRaceMeetup(env);
         if (signedIn) await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
         final semantics = tester.ensureSemantics();
         await tester.pumpWidget(env.wrap(

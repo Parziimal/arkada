@@ -959,4 +959,49 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get inviteLoadFailed =>
       'Davet bağlantısı oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get raceMode => '🏁 Yarış modu';
+
+  @override
+  String get raceModeHint =>
+      'Herkesin varış saati ve sırası görünür. Yoldayken mesafen ve tahmini varışın arka planda da paylaşılır.';
+
+  @override
+  String get raceSafety => 'Güvenli sür: hız yapma, kurallara uy.';
+
+  @override
+  String raceArrivedCount(int arrived, int total) {
+    return '$total kişiden $arrived kişi vardı';
+  }
+
+  @override
+  String raceWinner(String name, String time) {
+    return '🥇 İlk $name geldi · $time';
+  }
+
+  @override
+  String raceWinnerYou(String time) {
+    return '🥇 İlk sen geldin · $time';
+  }
+
+  @override
+  String arrivedAtTime(String time) {
+    return 'Varış $time';
+  }
+
+  @override
+  String placeNth(int place) {
+    return '$place.';
+  }
+
+  @override
+  String raceArrivedSnack(String name, int place) {
+    return '🏁 $name vardı — $place.';
+  }
+
+  @override
+  String raceYouArrivedSnack(int place) {
+    return '🏁 Vardın — $place. sıradasın';
+  }
 }

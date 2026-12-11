@@ -1735,6 +1735,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t create your invite link. Check your connection and try again.'**
   String get inviteLoadFailed;
+
+  /// No description provided for @raceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'🏁 Race mode'**
+  String get raceMode;
+
+  /// No description provided for @raceModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone\'s arrival time and place are shown. On the way, your distance and ETA are shared in the background too.'**
+  String get raceModeHint;
+
+  /// No description provided for @raceSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive safely: no speeding, follow traffic rules.'**
+  String get raceSafety;
+
+  /// No description provided for @raceArrivedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{arrived} of {total} arrived'**
+  String raceArrivedCount(int arrived, int total);
+
+  /// No description provided for @raceWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'🥇 {name} arrived first · {time}'**
+  String raceWinner(String name, String time);
+
+  /// No description provided for @raceWinnerYou.
+  ///
+  /// In en, this message translates to:
+  /// **'🥇 You arrived first · {time}'**
+  String raceWinnerYou(String time);
+
+  /// No description provided for @arrivedAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived {time}'**
+  String arrivedAtTime(String time);
+
+  /// No description provided for @placeNth.
+  ///
+  /// In en, this message translates to:
+  /// **'#{place}'**
+  String placeNth(int place);
+
+  /// No description provided for @raceArrivedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'🏁 {name} arrived — #{place}'**
+  String raceArrivedSnack(String name, int place);
+
+  /// No description provided for @raceYouArrivedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'🏁 You arrived — #{place}'**
+  String raceYouArrivedSnack(int place);
 }
 
 class _AppLocalizationsDelegate

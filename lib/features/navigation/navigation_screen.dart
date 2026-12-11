@@ -14,6 +14,7 @@ import '../../core/routing/route_service.dart';
 import '../../data/models/meetup.dart';
 import '../../state/app_lifecycle.dart';
 import '../../state/location_tracker.dart';
+import '../../state/meetup_reporter.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/avatar_renderer.dart';
@@ -86,6 +87,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       if (t != null) _session.updateTarget(t);
     });
     if (widget.meetupId != null) {
+      ActiveMeetupNavigation.enter(widget.meetupId!);
       _progressTimer = Timer.periodic(
         const Duration(seconds: 30),
         (_) => _publishMeetupProgress(),
@@ -97,6 +99,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   void dispose() {
     _sub?.cancel();
     _progressTimer?.cancel();
+    if (widget.meetupId != null) ActiveMeetupNavigation.leave(widget.meetupId!);
     _layers?.dispose();
     _session.dispose();
     super.dispose();

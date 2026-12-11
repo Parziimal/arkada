@@ -483,5 +483,73 @@
       }
     }
   },
-  "inviteLoadFailed": "Couldn't create your invite link. Check your connection and try again."
+  "inviteLoadFailed": "Couldn't create your invite link. Check your connection and try again.",
+  "raceMode": "🏁 Race mode",
+  "raceModeHint": "Everyone's arrival time and place are shown. On the way, your distance and ETA are shared in the background too.",
+  "raceSafety": "Drive safely: no speeding, follow traffic rules.",
+  "raceArrivedCount": "{arrived} of {total} arrived",
+  "@raceArrivedCount": {
+    "placeholders": {
+      "arrived": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "raceWinner": "🥇 {name} arrived first · {time}",
+  "@raceWinner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "raceWinnerYou": "🥇 You arrived first · {time}",
+  "@raceWinnerYou": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivedAtTime": "Arrived {time}",
+  "@arrivedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "placeNth": "#{place}",
+  "@placeNth": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "raceArrivedSnack": "🏁 {name} arrived — #{place}",
+  "@raceArrivedSnack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "raceYouArrivedSnack": "🏁 You arrived — #{place}",
+  "@raceYouArrivedSnack": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  }
 }

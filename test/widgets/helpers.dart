@@ -5,11 +5,13 @@ import 'package:arkada_takip/app.dart';
 import 'package:arkada_takip/core/auth/mock_auth_service.dart';
 import 'package:arkada_takip/core/backend/backend.dart';
 import 'package:arkada_takip/core/config/app_config.dart';
+import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/demo/demo_world.dart';
 import 'package:arkada_takip/features/auth/sign_in_flow.dart';
 import 'package:arkada_takip/demo/seed_data.dart';
 import 'package:arkada_takip/l10n/gen/app_localizations.dart';
 import 'package:arkada_takip/state/providers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -109,4 +111,44 @@ class FakeLinkSource implements LinkSource {
 
   @override
   Stream<Uri> get links => _c.stream;
+}
+
+const raceMeetupPoint = GeoPoint(40.9900, 29.0300);
+// Geçmişte sabit bir an (testteki gerçek "şimdi"den önce, saat metni sabit).
+final _t0 = DateTime(2026, 1, 1, 18, 42);
+
+/// 5 kişilik yarış: Ayşe ilk, Mehmet 3 dk 20 sn sonra vardı; Can yolda;
+/// ben (bilgi yok), Deniz gelmiyor.
+Future<void> seedRaceMeetup(TestEnv env, {bool race = true}) async {
+  await env.db.doc('meetups/r1').set({
+    'ownerId': 'u_demo',
+    'ownerName': 'Demo Kullanıcı',
+    'title': 'Moda sahil',
+    'lat': raceMeetupPoint.lat,
+    'lng': raceMeetupPoint.lng,
+    'createdAt': Timestamp.now(),
+    'expiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(hours: 2))),
+    'active': true,
+    'invitees': ['u_demo', 'u_deniz', 'u_can', 'u_mehmet', 'u_ayse'],
+    'participants': {
+      'u_demo': 'accepted',
+      'u_ayse': 'accepted',
+      'u_mehmet': 'accepted',
+      'u_can': 'accepted',
+      'u_deniz': 'declined',
+    },
+    'progress': {
+      'u_can': {
+        'distanceM': 1200,
+        'etaS': 180,
+        'updatedAt': Timestamp.now(),
+        'arrived': false,
+      },
+    },
+    'arrivals': {
+      'u_mehmet': Timestamp.fromDate(_t0.add(const Duration(minutes: 3, seconds: 20))),
+      'u_ayse': Timestamp.fromDate(_t0),
+    },
+    'race': race,
+  });
 }

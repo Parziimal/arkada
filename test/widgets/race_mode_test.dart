@@ -1,0 +1,214 @@
+import 'package:arkada_takip/core/location/location_source.dart';
+import 'package:arkada_takip/core/location/upload_policy.dart';
+import 'package:arkada_takip/data/repositories/meetup_repository.dart';
+import 'package:arkada_takip/features/map/home_map_screen.dart';
+import 'package:arkada_takip/features/meetups/create_meetup_sheet.dart';
+import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
+import 'package:arkada_takip/features/meetups/meetups_screen.dart';
+import 'package:arkada_takip/state/providers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
+
+import 'helpers.dart';
+
+class _QuietLocation implements LocationSource {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.whileInUse;
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async =>
+      LocationAccess.whileInUse;
+  @override
+  Future<void> openSettings() async {}
+  @override
+  Future<void> openLocationSettings() async {}
+  @override
+  Future<LocationSample?> current() async => null;
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      const Stream.empty();
+}
+
+class _NoMap extends MapLibreMethodChannel {
+  @override
+  Widget buildView(
+    Map<String, dynamic> creationParams,
+    OnPlatformViewCreatedCallback onPlatformViewCreated,
+    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
+  ) =>
+      const ColoredBox(color: Color(0xFFEDE7F6));
+
+  @override
+  // ignore: must_call_super
+  void dispose() {}
+}
+
+Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
+  for (var i = 0; i < rounds; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const _point = raceMeetupPoint;
+
+/// D67: yarış modu — oluşturma, sıralama, bildirim.
+void main() {
+  setUp(rootBundle.clear);
+
+  Future<TestEnv> signedIn(WidgetTester tester, {String locale = 'en'}) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final env = await TestEnv.create(locale: locale);
+    await env.prefs.setBool('onboardingDone', true);
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    return env;
+  }
+
+  double top(WidgetTester tester, String uid) =>
+      tester.getTopLeft(find.byKey(Key('participant-$uid'))).dy;
+
+  testWidgets('oluştururken yarış modu seçilir ve güvenlik notu görünür', (tester) async {
+    final env = await signedIn(tester);
+    await tester.pumpWidget(env.wrap(Builder(
+      builder: (context) => Scaffold(
+        body: Center(
+          child: TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const Scaffold(body: CreateMeetupSheet(point: _point)),
+            )),
+            child: const Text('aç'),
+          ),
+        ),
+      ),
+    )));
+    await tester.tap(find.text('aç'));
+    await _settle(tester);
+    expect(find.text('Drive safely: no speeding, follow traffic rules.', findRichText: true),
+        findsNothing);
+
+    await tester.tap(find.byKey(const Key('invite-u_ayse')));
+    await tester.ensureVisible(find.byKey(const Key('race-mode')));
+    await tester.tap(find.byKey(const Key('race-mode')));
+    await tester.pump();
+    expect(find.textContaining('Drive safely'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('create-meetup')));
+    await tester.tap(find.byKey(const Key('create-meetup')));
+    await _settle(tester);
+
+    final docs = (await env.db.collection('meetups').where('ownerId', isEqualTo: 'u_demo').get()).docs;
+    expect(docs, hasLength(1));
+    expect(docs.single.data()['race'], isTrue);
+    expect(docs.single.data()['arrivals'], isEmpty);
+  });
+
+  testWidgets('yarış sıralaması: madalyalar, varış saati, ilkine fark, yoldakiler ETA\'ya göre',
+      (tester) async {
+    final env = await signedIn(tester);
+    await seedRaceMeetup(env);
+    await tester.pumpWidget(env.wrap(
+      const MeetupDetailScreen(meetupId: 'r1'),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    await _settle(tester);
+
+    expect(find.text('2 of 4 arrived'), findsOneWidget);
+    expect(find.text('🥇 Ayşe Yılmaz arrived first · 6:42 PM'), findsOneWidget);
+    expect(find.text('Drive safely: no speeding, follow traffic rules.'), findsOneWidget);
+    expect(find.text('🥇 Ayşe Yılmaz'), findsOneWidget);
+    expect(find.text('Arrived 6:42 PM'), findsOneWidget);
+    expect(find.text('🥈 Mehmet Kaya'), findsOneWidget);
+    expect(find.text('Arrived 6:45 PM · +3 min 20 s'), findsOneWidget);
+    expect(find.text('1.2 km · 3 min'), findsOneWidget);
+    expect(find.text('No info yet'), findsOneWidget);
+    expect(find.text('Declined'), findsOneWidget);
+
+    // Sıra: Ayşe, Mehmet, Can (yolda), ben (bilgi yok), Deniz (gelmiyor).
+    final order = ['u_ayse', 'u_mehmet', 'u_can', 'u_demo', 'u_deniz'];
+    for (var i = 1; i < order.length; i++) {
+      await tester.ensureVisible(find.byKey(Key('participant-${order[i]}')));
+      await tester.pump();
+      expect(top(tester, order[i - 1]) < top(tester, order[i]), isTrue,
+          reason: '${order[i - 1]} ${order[i]}\'den önce');
+    }
+
+    // Can varınca 3. olur.
+    await MeetupRepository(env.db).markArrived('r1', 'u_can');
+    await _settle(tester);
+    expect(find.text('3 of 4 arrived'), findsOneWidget);
+    expect(find.textContaining('🥉 Can Öztürk'), findsOneWidget);
+  });
+
+  testWidgets('Türkçe: varış saati 24 saat, fark "dk sn"', (tester) async {
+    final env = await signedIn(tester, locale: 'tr');
+    await seedRaceMeetup(env);
+    await tester.pumpWidget(env.wrap(
+      const MeetupDetailScreen(meetupId: 'r1'),
+      locale: 'tr',
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    await _settle(tester);
+    expect(find.text('4 kişiden 2 kişi vardı'), findsOneWidget);
+    expect(find.text('🥇 İlk Ayşe Yılmaz geldi · 18:42'), findsOneWidget);
+    expect(find.text('Varış 18:45 · +3 dk 20 sn'), findsOneWidget);
+  });
+
+  testWidgets('normal buluşmada varış saati görünür ama madalya ve yarış kartı yok', (tester) async {
+    final env = await signedIn(tester);
+    await seedRaceMeetup(env, race: false);
+    await tester.pumpWidget(env.wrap(
+      const MeetupDetailScreen(meetupId: 'r1'),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    await _settle(tester);
+    expect(find.byKey(const Key('race-card')), findsNothing);
+    expect(find.text('Ayşe Yılmaz'), findsOneWidget);
+    expect(find.text('Arrived 6:42 PM'), findsOneWidget);
+    expect(find.text('Arrived 6:45 PM'), findsOneWidget);
+    expect(top(tester, 'u_ayse') < top(tester, 'u_mehmet'), isTrue);
+  });
+
+  testWidgets('listede yarış etiketi; ana ekranda biri varınca kısa bildirim', (tester) async {
+    final env = await signedIn(tester);
+    final previousMap = MapLibrePlatform.createInstance;
+    MapLibrePlatform.createInstance = _NoMap.new;
+    addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+    await seedRaceMeetup(env);
+
+    await tester.pumpWidget(env.wrap(
+      const MeetupsScreen(),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    await _settle(tester);
+    expect(find.textContaining('🏁 Race mode'), findsOneWidget);
+
+    await tester.pumpWidget(env.wrap(
+      const HomeMapScreen(),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    await _settle(tester, rounds: 20);
+    // Açılışta eski varışlar bildirilmez.
+    expect(find.byKey(const Key('race-snack')), findsNothing);
+
+    await MeetupRepository(env.db).markArrived('r1', 'u_can');
+    await _settle(tester);
+    expect(find.text('🏁 Can Öztürk arrived — #3'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await MeetupRepository(env.db).markArrived('r1', 'u_demo');
+    await _settle(tester);
+    expect(find.text('🏁 You arrived — #4'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+}

@@ -31,6 +31,7 @@ class MeetupRepository {
     required GeoPoint point,
     required List<String> inviteeUids,
     required Duration duration,
+    bool race = false,
   }) async {
     final doc = _meetups.doc();
     final invitees = {ownerId, ...inviteeUids}.toList();
@@ -52,6 +53,8 @@ class MeetupRepository {
         for (final u in invitees) u: u == ownerId ? 'accepted' : 'invited',
       },
       'progress': <String, dynamic>{},
+      'arrivals': <String, dynamic>{},
+      if (race) 'race': true,
     });
     return doc.id;
   }
@@ -68,6 +71,13 @@ class MeetupRepository {
     MeetupProgress progress,
   ) =>
       _meetups.doc(meetupId).update({'progress.$uid': progress.toMap()});
+
+  /// Noktaya vardığım an (sunucu saati). Kurallar bunu bir kez, yalnız
+  /// kabul etmiş katılımcının kendisi için ve buluşma sürerken kabul eder (D67).
+  Future<void> markArrived(String meetupId, String uid) =>
+      _meetups.doc(meetupId).update({
+        'arrivals.$uid': FieldValue.serverTimestamp(),
+      });
 
   /// Sadece sahibi bitirebilir.
   Future<void> end(String meetupId) =>

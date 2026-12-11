@@ -963,4 +963,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteLoadFailed =>
       'Couldn\'t create your invite link. Check your connection and try again.';
+
+  @override
+  String get raceMode => '🏁 Race mode';
+
+  @override
+  String get raceModeHint =>
+      'Everyone\'s arrival time and place are shown. On the way, your distance and ETA are shared in the background too.';
+
+  @override
+  String get raceSafety => 'Drive safely: no speeding, follow traffic rules.';
+
+  @override
+  String raceArrivedCount(int arrived, int total) {
+    return '$arrived of $total arrived';
+  }
+
+  @override
+  String raceWinner(String name, String time) {
+    return '🥇 $name arrived first · $time';
+  }
+
+  @override
+  String raceWinnerYou(String time) {
+    return '🥇 You arrived first · $time';
+  }
+
+  @override
+  String arrivedAtTime(String time) {
+    return 'Arrived $time';
+  }
+
+  @override
+  String placeNth(int place) {
+    return '#$place';
+  }
+
+  @override
+  String raceArrivedSnack(String name, int place) {
+    return '🏁 $name arrived — #$place';
+  }
+
+  @override
+  String raceYouArrivedSnack(int place) {
+    return '🏁 You arrived — #$place';
+  }
 }

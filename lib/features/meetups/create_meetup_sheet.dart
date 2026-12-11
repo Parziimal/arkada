@@ -24,6 +24,7 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
   final _title = TextEditingController();
   final _selected = <String>{};
   int _hours = 2;
+  bool _race = false;
   bool _busy = false;
   String? _error;
 
@@ -61,6 +62,7 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
             point: widget.point,
             inviteeUids: _selected.toList(),
             duration: Duration(hours: _hours),
+            race: _race,
           );
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -77,6 +79,9 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final friends = ref.watch(friendViewsProvider);
+    // [_create] profili okur; dinlenmeyen sağlayıcı duraklatılır (ana ekran
+    // dışından açılırsa "Oluştur" sessizce hiçbir şey yapmasın).
+    ref.watch(myProfileProvider);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -129,6 +134,15 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
                 secondary: UserAvatar(user: f.user, radius: 18),
                 title: Text(f.user?.displayName ?? '…'),
               ),
+            // Yarış modu (D67): varış sırası + yoldayken arka planda ETA.
+            SwitchListTile(
+              key: const Key('race-mode'),
+              contentPadding: EdgeInsets.zero,
+              value: _race,
+              onChanged: (v) => setState(() => _race = v),
+              title: Text(l.raceMode),
+              subtitle: Text(_race ? '${l.raceModeHint} ${l.raceSafety}' : l.raceModeHint),
+            ),
             if (_error != null)
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 12),

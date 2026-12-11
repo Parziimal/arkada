@@ -272,5 +272,15 @@
   "comingOne": "{name} geliyor",
   "comingTwo": "{a} ve {b} geliyor",
   "comingMany": "{name} ve {count} kişi daha geliyor",
-  "inviteLoadFailed": "Davet bağlantısı oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene."
+  "inviteLoadFailed": "Davet bağlantısı oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene.",
+  "raceMode": "🏁 Yarış modu",
+  "raceModeHint": "Herkesin varış saati ve sırası görünür. Yoldayken mesafen ve tahmini varışın arka planda da paylaşılır.",
+  "raceSafety": "Güvenli sür: hız yapma, kurallara uy.",
+  "raceArrivedCount": "{total} kişiden {arrived} kişi vardı",
+  "raceWinner": "🥇 İlk {name} geldi · {time}",
+  "raceWinnerYou": "🥇 İlk sen geldin · {time}",
+  "arrivedAtTime": "Varış {time}",
+  "placeNth": "{place}.",
+  "raceArrivedSnack": "🏁 {name} vardı — {place}.",
+  "raceYouArrivedSnack": "🏁 Vardın — {place}. sıradasın"
 }

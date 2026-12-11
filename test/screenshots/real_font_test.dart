@@ -27,6 +27,7 @@ import 'package:arkada_takip/features/friends/friends_screen.dart';
 import 'package:arkada_takip/features/friends/invite_sheet.dart';
 import 'package:arkada_takip/features/legal/consent_screen.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
+import 'package:arkada_takip/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada_takip/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada_takip/features/meetups/meetups_screen.dart';
 import 'package:arkada_takip/features/places/place_search_screen.dart';
@@ -153,6 +154,16 @@ final _shots = <String, _Shot>{
   '10_ayarlar': (signedIn: true, build: () => const SettingsScreen(), prepare: null),
   '11_acik_riza': (signedIn: true, build: () => const ConsentScreen(), prepare: null),
   '12_arkadaslar_bos': (signedIn: true, build: () => const FriendsScreen(), prepare: _noFriends),
+  '13_yaris': (
+    signedIn: true,
+    build: () => const MeetupDetailScreen(meetupId: 'r1'),
+    prepare: seedRaceMeetup,
+  ),
+  '14_bulusma_olustur': (
+    signedIn: true,
+    build: () => const _AsSheet(CreateMeetupSheet(point: _kadikoy)),
+    prepare: null,
+  ),
 };
 
 /// Flutter SDK'nın kökü: `flutter test` FLUTTER_ROOT'u verir; yoksa test

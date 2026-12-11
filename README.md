@@ -391,6 +391,10 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   E-posta/telefon paylaşılmaz, bağlantı 48 saat geçerli, "Yeni bağlantı" eskisini iptal eder
 - **"Geliyorum 👋"** (D65): arkadaşın durumu "🙋 Müsaitim" ise kartından tek dokunuşla yanıt
   ver; o, haritadaki durum şeridinde "Ayşe geliyor" görür (uygulama açıkken; anlık bildirim yok)
+- **Buluşmaya varış sırası ve 🏁 yarış modu** (D67): katılımcılar noktaya varış sırasıyla
+  dizilir ("Varış 18:42"). Oluştururken "Yarış modu" seçilirse ilk gelen 🥇, diğerleri
+  "+3 dk 20 sn"; yoldakilerin mesafe/ETA'sı uygulama arka plandayken de güncellenir, biri
+  varınca bildirim çıkar. Sürerken bakılmasın diye navigasyonda canlı sıra yok
 - **Boş ve hata durumları** (D64): arkadaşın yoksa haritada "Davet et" şeridi; konum izni
   kapalıysa "Aç" şeridi (ayarlardan dönünce paylaşım kendiliğinden başlar); bağlantı uzun süre
   koparsa "Çevrimdışı" şeridi
@@ -425,8 +429,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 266 Dart testi (48'i erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast; 24'ü gerçek yazı tipiyle ekran görüntüsü), 53 kural testi, Android APK
+- `flutter analyze` temiz, 288 Dart testi (50'si erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, kontrast; 28'i gerçek yazı tipiyle ekran görüntüsü), 57 kural testi, Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

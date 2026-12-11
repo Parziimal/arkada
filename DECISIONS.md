@@ -1396,3 +1396,98 @@ onay → silme → çıkış.
     sıkışmıştı. "Yanına git"in hemen üstüne taşındı: önce haber ver, sonra git.
 - **Testler:** 24 ekran görüntüsü testi ve 2 davet testi (oturum yüklenirken açılan sayfa,
   bağlantıyla soğuk açılış). Toplam 266 Dart testi.
+
+### D67 — Buluşmaya varış sırası ve 🏁 yarış modu
+
+- **Bağlam:** Kullanıcının sorusu: 5 arkadaş aynı noktaya arabayla gidiyor. Birbirlerini anlık
+  görüyorlar mı? Kim kaçta vardı, ilk varandan son varana sıralanabilir mi ("yarış modu")?
+- **Önceki durum:**
+  - **Haritada birbirini görme:** araçtayken her telefon 5–10 sn'de bir (≥50 m) konum yazar
+    (D59). Diğerlerinin haritası Firestore dinleyicisiyle yaklaşık 1 sn içinde güncellenir.
+    İşaretçiler arada kaydırılmıyor, atlıyor.
+  - Haritada yalnız arkadaş olan ve konumunu paylaşanlar görünür; hayalet moddaki kişi
+    görünmez. Arkadaş olmayan katılımcılar birbirinin konumunu görmez, yalnız mesafe/ETA'sını
+    görür.
+  - **Mesafe/ETA** yalnız yol tarifi ya da buluşma ayrıntısı ekranı açıkken (30 sn'de bir)
+    yazılıyordu. Google Haritalar'la giden kişi listede "bilgi yok" kalıyordu.
+- **Karar — varış zamanı (her buluşmada):**
+  - `meetups/{id}.arrivals.{uid}` = sunucu saati. Kabul ettiğim ve süren bir buluşmanın
+    noktasına kuş uçuşu 75 m (`Meetup.arrivalRadiusM`) yaklaşınca **bir kez** yazılır.
+  - Yarıçap navigasyondaki 30 m'den geniş: park yeri ve GPS sapması için. Konum doğruluğu
+    50 m'den kötüyse (baz istasyonu konumu) varış sayılmaz.
+  - Yazan, uygulama genelindeki `MeetupReporter` (ana ekran izler). Konum takibinin her
+    örneğini dinler: hangi ekran açık olursa olsun çalışır, arka planda konum alınıyorsa arka
+    planda da.
+  - Normal buluşmada da katılımcılar varış sırasıyla dizilir ve "Varış 18:42" görünür.
+    Madalya, fark ve arka plan yayını yok.
+- **Karar — yarış modu (isteğe bağlı):** oluştururken "🏁 Yarış modu" anahtarı, `race: true`.
+  - Kabul eden katılımcı yoldayken mesafe/ETA'sını **arka planda da** yayınlar:
+    - Tahmin: kuş uçuşu ×1,3, ortalama hıza bölünür.
+    - Hız: bir kez ≥18 km/sa görülünce ya da harita modu "araba" ise araba hızı. Kırmızı
+      ışıkta durunca ETA yürüyüşe dönüp fırlamaz.
+    - Sıklık: en çok 15 sn'de bir, yalnız anlamlı değişince (D60 kuralı).
+  - Yol tarifi ekranı açıksa o ekran rotaya göre daha doğru yayınlıyor; arka plan tahmini o
+    buluşma için susar (`ActiveMeetupNavigation`).
+  - Buluşma ayrıntısında:
+    - "🏁 Yarış modu · 4 kişiden 2 kişi vardı" ve "🥇 İlk Ayşe geldi · 18:42".
+    - 🥇🥈🥉, sonra "4.". Her varanın saati ve ilkinden farkı saniyesiyle ("+3 dk 20 sn").
+    - Yoldakiler tahmini varışa göre dizilir.
+  - Ana ekranda biri varınca kısa bildirim: "🏁 Can vardı — 3.", "🏁 Vardın — 2. sıradasın".
+    Uygulama açıkken çalışır; anlık bildirim yok (Spark, §5.1).
+- **Sıralama** (`Meetup.standings`):
+  1. Varanlar, varış saatine göre.
+  2. Son 10 dk'da bilgi yayınlamış yoldakiler: ETA'ya, eşitse mesafeye göre.
+  3. Kabul edip bilgisi olmayanlar.
+  4. Davetliler.
+  5. Gelmeyenler.
+  - Varış kaydı yoksa "vardı" diye yayınlanmış ilerleme de varış sayılır (ekrandan gelen eski
+    bilgi).
+- **Güvenlik:** yarış "hızlı gelen kazanır" demek. Trafikte hızı teşvik etmemek için:
+  - Oluştururken ve yarış kartında "Güvenli sür: hız yapma, kurallara uy." yazar.
+  - Navigasyon ekranında canlı sıra ya da rakip gösterilmez; sürerken bakılacak bir şey yok.
+    Sıralama yalnız buluşma ayrıntısında ve varınca çıkan bildirimde.
+- **Hayalet mod:** otomatik hiçbir şey yazılmaz; ne varış ne yarış mesafesi. Ekranı açıp yol
+  tarifi almak bilinçli bir eylem; o ekranlar eskisi gibi yayın yapar.
+- **Kurallar:**
+  - Oluştururken `arrivals` boş olmalı; `race` isteğe bağlı bir bool. Sonradan
+    değiştirilemez.
+  - `ownArrivalOnly()`:
+    - Kişi yalnız kendi girişini ekleyebilir, bir kez: üzerine yazamaz, silemez.
+    - Değer `request.time` olmalı; kendi saatini yazıp öne geçemez.
+    - Buluşmayı kabul etmiş olmalı ve buluşma sürüyor olmalı.
+  - Hesap silinince (ayrılma yolu) kendi varışı da silinir; başkasınınkine dokunamaz.
+  - Kural testi ilk denemede bir açık yakaladı: `addedKeys().hasOnly([me])` boş küme için de
+    doğru olduğundan var olan varışın üzerine yazılabiliyordu. Küme eşitliğiyle düzeltildi.
+- **Demo:** yarış buluşmasına davet edilen botlar bulundukları yerden noktaya düz çizgide
+  "sürer". Süre 60 sn'nin 1–3 katı ve uid'e göre sabit, yani sıra hep aynı. Botlar haritada
+  hareket eder, yolda ETA yayınlar, varınca varışı yazar. Buluşma bitince her zamanki
+  hareketlerine döner.
+- **Bilinen sınırlar (BLOCKERS §5c):**
+  - Varış zamanını kişinin telefonu bildirir; sahte GPS ile hile mümkün. Arkadaşlar arası
+    eğlence için kabul edildi.
+  - Uygulama tamamen kapalıysa (§4) varış, uygulama noktada açıldığında yazılır.
+- **Maliyet:** yarışta katılımcı başına en çok yaklaşık 4 yazım/dk. 5 kişilik 30 dakikalık
+  bir yarış birkaç bin okuma tutar; Spark kotasının (50 bin/gün) içinde.
+- **Gizlilik:** metin (TR/EN) ve Play Data safety notu güncellendi. Rıza sürümü artırılmadı:
+  buluşma verisinin uzantısı, koordinat paylaşılmıyor. Rıza sürümü 2 zaten henüz yayınlanmış
+  bir APK'da yok (D55).
+- **Ayrıca düzeltildi:** "Buluşma oluştur" sayfası artık profili kendisi dinliyor. Ana ekran
+  dışından açılırsa "Oluştur" sessizce hiçbir şey yapmıyordu (yeni test yakaladı).
+- **Testler:**
+  - 5 model/sıralama testi.
+  - 5 yayıncı testi: bir kez varış, kötü doğruluk, hayalet mod, 15 sn sınırı ve kırmızı ışık,
+    navigasyon açıkken susma, kabul etmeden yazmama.
+  - 5 arayüz testi: oluşturma, TR/EN sıralama, normal buluşma, liste etiketi ve bildirim.
+  - 1 demo yarışı testi ve 4 yeni kural testi (toplam 57).
+  - Erişilebilirlik ve ekran görüntüsü listelerine yarış ekranı ile oluşturma sayfası eklendi.
+  - Toplam 288 Dart testi.
+  - Koruyucu kontroller tek tek bozularak denendi. Testler şunları yakaladı: bir kez varış,
+    doğruluk sınırı, hayalet mod, navigasyon açıkken susma, kırmızı ışık, 15 sn sınırı, eski
+    bilgiyi "yolda" saymama.
+    - "Kırmızı ışık" önce kaçtı: varsayılan harita modu "araba" olduğu için test her durumda
+      geçiyordu. Test "yürüyüş" moduna alındı.
+    - Yayıncıdaki "kabul etmiş mi" kontrolü bozulunca test düşmüyor: yayıncı zaten yalnız
+      kabul edilmiş buluşmaları alıyor (`acceptedMeetupsProvider`), kurallar da reddediyor.
+      Bu kontrol üçüncü katman olarak kaldı.
+    - "Bir kez varış" bozulunca yazım sonsuz döngüye giriyor (her yazım belgeyi değiştirip
+      yeniden tetikliyor). Bu kontrolün önemini gösteriyor.

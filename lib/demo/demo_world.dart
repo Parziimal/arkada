@@ -29,6 +29,8 @@ class DemoWorld implements DemoSimulation {
     this.seed, {
     this.tick = const Duration(seconds: 3),
     this.replyDelay = const Duration(seconds: 20),
+    this.acceptDelay = const Duration(seconds: 5),
+    this.raceTime = const Duration(seconds: 60),
   });
 
   final FirebaseFirestore db;
@@ -39,6 +41,14 @@ class DemoWorld implements DemoSimulation {
   /// birkaç saniyede kaldırır; yanıt o teste karışmasın diye uzun.
   final Duration replyDelay;
   final _answeredStatuses = <DateTime>{};
+
+  /// Bot buluşma davetini bu kadar "düşünüp" kabul eder.
+  final Duration acceptDelay;
+
+  /// Yarış modunda (D67) botun noktaya varma süresinin tabanı; her bot
+  /// bunun 1–3 katında varır (sıralama her seferinde aynı).
+  final Duration raceTime;
+  final _races = <String, _BotRace>{};
 
   late GeoPoint center = seed.center;
   final _start = DateTime.now();
@@ -201,22 +211,46 @@ class DemoWorld implements DemoSimulation {
 
   double get _t => DateTime.now().difference(_start).inMilliseconds / 1000;
 
-  GeoPoint botPosition(SeedUser u) => u.movement.positionAt(center, _t);
+  GeoPoint botPosition(SeedUser u) =>
+      _raceOf(u.uid)?.position(DateTime.now()) ?? u.movement.positionAt(center, _t);
+
+  _BotRace? _raceOf(String uid) {
+    for (final r in _races.values) {
+      if (r.uid == uid) return r;
+    }
+    return null;
+  }
+
+  Duration _raceDuration(String uid) {
+    final spread = uid.codeUnits.fold(0, (a, b) => a + b) % 21;
+    return raceTime * (1 + spread / 10);
+  }
 
   Future<void> _publishBotLocations() async {
     final t = _t;
     final batch = db.batch();
     for (final u in bots) {
       if (u.ghost) continue;
+      final race = _raceOf(u.uid);
+      final now = DateTime.now();
       final m = u.movement.at(t);
-      final loc = UserLocation(
-        uid: u.uid,
-        point: offsetMeters(center, m.east, m.north),
-        updatedAt: DateTime.now(),
-        accuracyM: 8,
-        heading: m.heading,
-        speedMps: m.speed,
-      );
+      final loc = race != null
+          ? UserLocation(
+              uid: u.uid,
+              point: race.position(now),
+              updatedAt: now,
+              accuracyM: 8,
+              heading: bearingDegrees(race.start, race.target),
+              speedMps: race.done(now) ? 0 : race.speedMps,
+            )
+          : UserLocation(
+              uid: u.uid,
+              point: offsetMeters(center, m.east, m.north),
+              updatedAt: now,
+              accuracyM: 8,
+              heading: m.heading,
+              speedMps: m.speed,
+            );
       batch.set(db.collection('locations').doc(u.uid), loc.toMap());
     }
     await batch.commit();
@@ -240,18 +274,25 @@ class DemoWorld implements DemoSimulation {
     final repo = MeetupRepository(db);
     final snap =
         await db.collection('meetups').where('active', isEqualTo: true).get();
+    // Biten buluşmanın yarışçıları her zamanki hareketlerine döner.
+    final active = {for (final d in snap.docs) d.id};
+    _races.removeWhere((key, _) => !active.contains(key.split('/').first));
     for (final doc in snap.docs) {
       final m = Meetup.fromDoc(doc);
       for (final uid in m.invitees.where(isBot)) {
         final status = m.statusOf(uid);
         if (status == ParticipantStatus.invited &&
-            DateTime.now().difference(m.createdAt ?? DateTime.now()) >
-                const Duration(seconds: 5)) {
+            DateTime.now().difference(m.createdAt ?? DateTime.now()) >=
+                acceptDelay) {
           await repo.respond(m.id, uid, true);
         }
         if (status == ParticipantStatus.accepted) {
           final u = seed.user(uid);
           if (u.ghost) continue;
+          if (m.race) {
+            await _race(repo, m, uid, u);
+            continue;
+          }
           final d = haversineMeters(botPosition(u), m.point) * 1.3;
           await repo.publishProgress(
             m.id,
@@ -268,10 +309,72 @@ class DemoWorld implements DemoSimulation {
     }
   }
 
+  /// Yarış modu: bot bulunduğu yerden noktaya düz bir çizgide "sürer",
+  /// yolda mesafe/ETA yayınlar, varınca varışını kaydeder.
+  Future<void> _race(MeetupRepository repo, Meetup m, String uid, SeedUser u) async {
+    final now = DateTime.now();
+    final race = _races['${m.id}/$uid'] ??= _BotRace(
+      uid: uid,
+      start: botPosition(u),
+      target: m.point,
+      startedAt: now,
+      duration: _raceDuration(uid),
+    );
+    if (race.done(now)) {
+      if (m.arrivedAt(uid) == null) await repo.markArrived(m.id, uid);
+      return;
+    }
+    final left = haversineMeters(race.position(now), m.point) * 1.3;
+    await repo.publishProgress(
+      m.id,
+      uid,
+      MeetupProgress(
+        distanceM: left,
+        etaS: race.remaining(now).inMilliseconds / 1000,
+        updatedAt: now,
+      ),
+    );
+  }
+
   void dispose() {
     _timer?.cancel();
     for (final s in _subs) {
       s.cancel();
     }
+  }
+}
+
+/// Yarış modunda bir botun noktaya gidişi (D67).
+class _BotRace {
+  _BotRace({
+    required this.uid,
+    required this.start,
+    required this.target,
+    required this.startedAt,
+    required this.duration,
+  });
+
+  final String uid;
+  final GeoPoint start;
+  final GeoPoint target;
+  final DateTime startedAt;
+  final Duration duration;
+
+  double _fraction(DateTime now) =>
+      (now.difference(startedAt).inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
+
+  bool done(DateTime now) => _fraction(now) >= 1;
+
+  Duration remaining(DateTime now) => duration * (1 - _fraction(now));
+
+  double get speedMps =>
+      haversineMeters(start, target) / (duration.inMilliseconds / 1000);
+
+  GeoPoint position(DateTime now) {
+    final f = _fraction(now);
+    return GeoPoint(
+      start.lat + (target.lat - start.lat) * f,
+      start.lng + (target.lng - start.lng) * f,
+    );
   }
 }

@@ -123,6 +123,24 @@ String formatDuration(double seconds, {String locale = 'tr'}) {
   return tr ? '$h sa $m dk' : '$h h $m min';
 }
 
+/// Varış farkı (saniye hassasiyetinde; yarış modu, D67): +45 sn,
+/// +3 dk 20 sn, +1 sa 5 dk.
+String formatGap(Duration gap, {String locale = 'tr'}) {
+  final tr = locale.startsWith('tr');
+  final s = gap.inSeconds;
+  if (s < 60) return tr ? '+$s sn' : '+$s s';
+  final m = s ~/ 60;
+  final rs = s % 60;
+  if (m < 60) {
+    if (rs == 0) return tr ? '+$m dk' : '+$m min';
+    return tr ? '+$m dk $rs sn' : '+$m min $rs s';
+  }
+  final h = m ~/ 60;
+  final rm = m % 60;
+  if (rm == 0) return tr ? '+$h sa' : '+$h h';
+  return tr ? '+$h sa $rm dk' : '+$h h $rm min';
+}
+
 /// Merkeze göre doğu/kuzey metre ofsetiyle nokta.
 GeoPoint offsetMeters(GeoPoint center, double east, double north) {
   const r = 6371000.0;

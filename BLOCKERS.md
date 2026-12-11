@@ -79,6 +79,15 @@ geçici çözüm (varsa) yazıyor.
 - **Emülatörde uçtan uca deneme:** yok (kota). İlk CI çalıştırmasında bağlantının uygulamayı
   açtığı `adb shell am start -d 'arkada://i/<kod>'` ile denenebilir.
 
+## 5c. Yarış modu: varış zamanını kişinin telefonu bildiriyor (D67)
+- Varış zamanı sunucu saatiyle ve bir kez yazılıyor (kurallar zorluyor), ama "noktaya vardım"
+  kararını telefon veriyor. Sahte GPS uygulamasıyla hile mümkün. Arkadaşlar arası eğlence
+  olduğu için kabul edildi; sunucuda doğrulama Cloud Functions (Blaze) gerektirir.
+- Uygulama tamamen kapatılmışsa (§4) ya da arka planda paylaşım kapalıysa varış, uygulama
+  noktada açıldığında yazılır (gerçekte daha önce varılmış olabilir).
+- Arka plan tahmini kuş uçuşu ×1,3; yol tarifi ekranı açık değilse ETA kaba.
+- Uçtan uca (emülatör) testi CI kotası dönünce eklenecek (13 Aralık).
+
 ## 6. Sesli/adım adım navigasyon yok
 - Rota, kalan mesafe, tahmini varış süresi ve (ORS varsa) sıradaki talimat metni var. Sesli yönlendirme
   ve şerit bilgisi yok.

@@ -77,6 +77,7 @@ class AccountRepository {
           'invitees': FieldValue.arrayRemove([uid]),
           'participants.$uid': FieldValue.delete(),
           'progress.$uid': FieldValue.delete(),
+          'arrivals.$uid': FieldValue.delete(),
         });
       }
     }

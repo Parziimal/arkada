@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 
@@ -14,3 +14,10 @@ String timeAgo(BuildContext context, DateTime t) {
   if (d.inMinutes < 60) return l.minutesAgo(d.inMinutes.toString());
   return l.hoursAgo(d.inHours.toString());
 }
+
+/// Saat (yerel, cihazın 12/24 saat tercihine göre): 18:42 / 6:42 PM.
+String clockTime(BuildContext context, DateTime t) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(t.toLocal()),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );

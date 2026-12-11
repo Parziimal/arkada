@@ -515,6 +515,76 @@ describe('buluşmalar', () => {
   });
 });
 
+describe('buluşmaya varış ve yarış modu (D67)', () => {
+  const arrive = (uid, id = 'r1', at = serverTimestamp()) =>
+    updateDoc(doc(db(uid), `meetups/${id}`), { [`arrivals.${uid}`]: at });
+
+  beforeEach(async () => {
+    // Eski belge biçimi: arrivals alanı yok.
+    await seed((f) => setDoc(doc(f, 'meetups/r1'), meetup('ali', ['ali', 'banu', 'cem'])));
+  });
+
+  test('yarış modu ve boş varış listesiyle oluşturulur; başka değer olmaz', async () => {
+    const ok = meetup('ali', ['ali', 'cem']);
+    await assertSucceeds(setDoc(doc(db('ali'), 'meetups/r2'), { ...ok, race: true, arrivals: {} }));
+    await assertSucceeds(setDoc(doc(db('ali'), 'meetups/r3'), { ...ok, race: false }));
+    await assertFails(setDoc(doc(db('ali'), 'meetups/r4'), { ...ok, race: 'evet' }));
+    await assertFails(setDoc(doc(db('ali'), 'meetups/r4'), { ...ok, arrivals: { ali: Timestamp.now() } }));
+    await assertFails(setDoc(doc(db('ali'), 'meetups/r4'), { ...ok, arrivals: 'yok' }));
+    // Yarış modu sonradan açılıp kapatılamaz.
+    await assertFails(updateDoc(doc(db('ali'), 'meetups/r2'), { race: false }));
+  });
+
+  test('yalnız kabul eden kendi varışını, bir kez ve sunucu saatiyle yazar', async () => {
+    // Davetli (henüz kabul etmedi) varış yazamaz.
+    await assertFails(arrive('banu'));
+    await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/r1'), { 'participants.banu': 'accepted' }));
+    // Kendi saatini yazamaz (sıralamayı öne çekmek için).
+    await assertFails(arrive('banu', 'r1', Timestamp.fromMillis(Date.now() - 600e3)));
+    // Başkasını "vardı" yapamaz.
+    await assertFails(updateDoc(doc(db('banu'), 'meetups/r1'), { 'arrivals.ali': serverTimestamp() }));
+    await assertSucceeds(arrive('banu'));
+    // İkinci kez yazamaz, silemez.
+    await assertFails(arrive('banu'));
+    await assertFails(updateDoc(doc(db('banu'), 'meetups/r1'), { 'arrivals.banu': deleteField() }));
+    // Sahibi zaten kabul etmiş sayılır; başkasının varışını silemez.
+    await assertFails(updateDoc(doc(db('ali'), 'meetups/r1'), { 'arrivals.banu': deleteField() }));
+    await assertSucceeds(arrive('ali'));
+    // Gelmeyen varış yazamaz.
+    await assertSucceeds(updateDoc(doc(db('cem'), 'meetups/r1'), { 'participants.cem': 'declined' }));
+    await assertFails(arrive('cem'));
+    // İlerleme yazımı varışla birlikte de, ayrı da olur.
+    await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/r1'), {
+      'progress.banu': { distanceM: 0, etaS: 0, updatedAt: Timestamp.now(), arrived: true },
+    }));
+  });
+
+  test('biten ya da süresi dolan buluşmaya varış yazılmaz', async () => {
+    await seed(async (f) => {
+      await setDoc(doc(f, 'meetups/r5'), { ...meetup('ali', ['ali', 'banu']), active: false });
+      await setDoc(doc(f, 'meetups/r6'), {
+        ...meetup('ali', ['ali', 'banu']), expiresAt: Timestamp.fromMillis(Date.now() - 1000),
+      });
+    });
+    await assertFails(arrive('ali', 'r5'));
+    await assertFails(arrive('ali', 'r6'));
+  });
+
+  test('ayrılan kendi varışını da siler, başkasınınkine dokunamaz', async () => {
+    await seed((f) => setDoc(doc(f, 'meetups/r7'), {
+      ...meetup('ali', ['ali', 'banu', 'cem']),
+      participants: { ali: 'accepted', banu: 'accepted', cem: 'accepted' },
+      arrivals: { banu: Timestamp.now(), cem: Timestamp.now() },
+    }));
+    const leave = { invitees: arrayRemove('banu'), 'participants.banu': deleteField(), 'progress.banu': deleteField() };
+    await assertFails(updateDoc(doc(db('banu'), 'meetups/r7'), leave));
+    await assertFails(updateDoc(doc(db('banu'), 'meetups/r7'), {
+      ...leave, 'arrivals.banu': deleteField(), 'arrivals.cem': deleteField(),
+    }));
+    await assertSucceeds(updateDoc(doc(db('banu'), 'meetups/r7'), { ...leave, 'arrivals.banu': deleteField() }));
+  });
+});
+
 describe('durumlar (D53)', () => {
   const status = (extra = {}) => ({
     emoji: '📖', preset: 'reading', hours: 3, updatedAt: serverTimestamp(),
@@ -691,7 +761,11 @@ describe('hesabı silme', () => {
       await setDoc(doc(f, 'friendRequests/banu_x'), { from: 'banu', to: 'x', fromName: 'Banu' });
       await setDoc(doc(f, 'friendRequests/y_banu'), { from: 'y', to: 'banu', fromName: 'Y' });
       await setDoc(doc(f, 'meetups/own'), meetup('banu', ['banu', 'ali']));
-      await setDoc(doc(f, 'meetups/inv'), meetup('cem', ['cem', 'banu']));
+      await setDoc(doc(f, 'meetups/inv'), {
+        ...meetup('cem', ['cem', 'banu']),
+        participants: { cem: 'accepted', banu: 'accepted' },
+        arrivals: { banu: Timestamp.now() },
+      });
       await setDoc(doc(f, `lookup/${phoneKey('+905551112233')}`), { uid: 'banu' });
       await setDoc(doc(f, 'users/banu/private/consent'), { version: 1, locale: 'tr', ageConfirmed: true });
       await setDoc(doc(f, 'users/banu/blocked/x'), { createdAt: Timestamp.now() });
@@ -727,6 +801,7 @@ describe('hesabı silme', () => {
       if (d.data().ownerId === 'banu') await assertSucceeds(deleteDoc(d.ref));
       else await assertSucceeds(updateDoc(d.ref, {
         invitees: arrayRemove('banu'), 'participants.banu': deleteField(), 'progress.banu': deleteField(),
+        'arrivals.banu': deleteField(),
       }));
     }
     // 5) arama kaydı, rıza kaydı ve profil
@@ -755,6 +830,7 @@ describe('hesabı silme', () => {
       const inv = (await getDoc(doc(a, 'meetups/inv'))).data();
       assert.deepEqual(inv.invitees, ['cem']);
       assert.equal('banu' in inv.participants, false);
+      assert.equal('banu' in inv.arrivals, false);
     });
   });
 });

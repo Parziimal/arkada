@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
-import '../../core/routing/route_service.dart';
 import '../../data/models/meetup.dart';
 import '../../state/location_tracker.dart';
+import '../../state/meetup_reporter.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
 
-/// Buluşma detayı: katılımcılar, noktaya uzaklıkları ve tahmini varış süreleri.
+/// Buluşma detayı: katılımcılar varış sırasıyla; yoldakiler noktaya
+/// uzaklıkları ve tahmini varış süreleriyle (D10, D67).
 ///
-/// Her katılımcı kendi mesafe/ETA'sını yayınlar (DECISIONS D10). Benim satırım
-/// canlı konumumdan hesaplanır ve ekran açıkken periyodik olarak yayınlanır.
+/// Her katılımcı kendi mesafe/ETA'sını yayınlar. Benim satırım canlı
+/// konumumdan hesaplanır; normal buluşmada ekran açıkken periyodik olarak
+/// yayınlanır, yarış modunda bunu uygulama geneli [MeetupReporter] yapar.
 class MeetupDetailScreen extends ConsumerStatefulWidget {
   const MeetupDetailScreen({super.key, required this.meetupId});
 
@@ -26,27 +28,16 @@ class MeetupDetailScreen extends ConsumerStatefulWidget {
 class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
   DateTime? _lastPublished;
 
-  Future<void> _maybePublishMine(Meetup m, GeoPoint me) async {
-    final uid = ref.read(currentUidProvider);
-    if (uid == null || m.statusOf(uid) != ParticipantStatus.accepted) return;
-    final now = DateTime.now();
+  Future<void> _maybePublishMine(Meetup m, String uid, MeetupProgress mine) async {
+    if (m.race) return;
+    final now = mine.updatedAt;
     if (_lastPublished != null &&
         now.difference(_lastPublished!) < const Duration(seconds: 30)) {
       return;
     }
     _lastPublished = now;
-    final d = haversineMeters(me, m.point) * 1.3;
     try {
-      await ref.read(meetupRepoProvider).publishProgress(
-            m.id,
-            uid,
-            MeetupProgress(
-              distanceM: d,
-              etaS: d / TravelMode.walking.averageSpeedMps,
-              updatedAt: now,
-              arrived: d < 40,
-            ),
-          );
+      await ref.read(meetupRepoProvider).publishProgress(m.id, uid, mine);
     } catch (_) {}
   }
 
@@ -54,7 +45,9 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final uid = ref.watch(currentUidProvider);
-    final me = ref.watch(locationTrackerProvider.select((s) => s.point));
+    final sample = ref.watch(locationTrackerProvider.select((s) => s.me));
+    final reporter = ref.watch(meetupReporterProvider);
+    final me = sample?.point;
     Meetup? meetup;
     for (final m in ref.watch(liveMeetupsProvider)) {
       if (m.id == widget.meetupId) meetup = m;
@@ -66,9 +59,20 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
         body: Center(child: Text(l.noMeetups, textAlign: TextAlign.center)),
       );
     }
-    if (me != null) _maybePublishMine(m, me);
     final status = m.statusOf(uid);
     final isOwner = m.ownerId == uid;
+    final now = DateTime.now();
+    MeetupProgress? mine;
+    if (sample != null && status == ParticipantStatus.accepted) {
+      mine = straightLineProgress(
+        from: sample.point,
+        to: m.point,
+        mode: reporter.modeFor(m.id, sample),
+        at: now,
+      );
+      _maybePublishMine(m, uid, mine);
+    }
+    final standings = m.standings(now, me: uid, mine: mine);
 
     return Scaffold(
       appBar: AppBar(title: Text(m.title)),
@@ -83,7 +87,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 children: [
                   Text(l.invitedBy(m.ownerName)),
                   Text(l.expiresIn(formatDuration(
-                    m.expiresAt.difference(DateTime.now()).inSeconds.toDouble(),
+                    m.expiresAt.difference(now).inSeconds.toDouble(),
                     locale: context.lang,
                   ))),
                   if (me != null)
@@ -127,9 +131,14 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
               ),
             ),
           ),
+          if (m.race) ...[
+            const SizedBox(height: 12),
+            _RaceCard(meetup: m, standings: standings, me: uid),
+          ],
           const SizedBox(height: 12),
           Text(l.participants, style: Theme.of(context).textTheme.titleMedium),
-          for (final p in m.invitees) _ParticipantTile(meetup: m, uid: p, me: me),
+          for (final s in standings)
+            _ParticipantTile(meetup: m, standing: s, isMe: s.uid == uid),
           if (isOwner) ...[
             const SizedBox(height: 24),
             OutlinedButton.icon(
@@ -166,52 +175,125 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
   }
 }
 
-class _ParticipantTile extends ConsumerWidget {
-  const _ParticipantTile({required this.meetup, required this.uid, this.me});
+/// Yarış özeti: kaç kişi vardı, ilk kim geldi, güvenlik notu (D67).
+class _RaceCard extends ConsumerWidget {
+  const _RaceCard({required this.meetup, required this.standings, required this.me});
 
   final Meetup meetup;
-  final String uid;
-  final GeoPoint? me;
+  final List<Standing> standings;
+  final String me;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final arrived = standings.where((s) => s.kind == StandingKind.arrived).length;
+    final first = standings.firstOrNull;
+    String? winner;
+    if (first != null && first.kind == StandingKind.arrived) {
+      final time = clockTime(context, first.arrivedAt!);
+      winner = first.uid == me
+          ? l.raceWinnerYou(time)
+          : l.raceWinner(
+              ref.watch(userProfileProvider(first.uid)).value?.displayName ?? '…',
+              time,
+            );
+    }
+    return Card(
+      key: const Key('race-card'),
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.raceMode, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              l.raceArrivedCount(arrived, meetup.acceptedUids.length),
+              key: const Key('race-count'),
+            ),
+            if (winner != null)
+              Text(
+                winner,
+                key: const Key('race-winner'),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.health_and_safety_outlined, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(l.raceSafety, style: theme.textTheme.bodySmall)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ParticipantTile extends ConsumerWidget {
+  const _ParticipantTile({
+    required this.meetup,
+    required this.standing,
+    required this.isMe,
+  });
+
+  final Meetup meetup;
+  final Standing standing;
+  final bool isMe;
+
+  static const _medals = ['🥇', '🥈', '🥉'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final lang = context.lang;
-    final isMe = uid == ref.watch(currentUidProvider);
-    final user = ref.watch(userProfileProvider(uid)).value;
-    final status = meetup.statusOf(uid);
-    final progress = meetup.progress[uid];
+    final s = standing;
+    final user = ref.watch(userProfileProvider(s.uid)).value;
+    final name = isMe ? l.you : (user?.displayName ?? '…');
 
-    String info;
-    if (status != ParticipantStatus.accepted) {
-      info = status == ParticipantStatus.declined ? l.statusDeclined : l.statusInvited;
-    } else if (isMe && me != null) {
-      final d = haversineMeters(me!, meetup.point) * 1.3;
-      info = d < 40
-          ? l.arrivedShort
-          : '${formatDistance(d, locale: lang)} · ${formatDuration(d / TravelMode.walking.averageSpeedMps, locale: lang)}';
-    } else if (progress != null) {
-      info = progress.arrived
-          ? l.arrivedShort
-          : '${formatDistance(progress.distanceM, locale: lang)} · ${formatDuration(progress.etaS, locale: lang)}';
-    } else {
-      info = l.noEta;
-    }
+    final info = switch (s.kind) {
+      StandingKind.arrived => [
+          l.arrivedAtTime(clockTime(context, s.arrivedAt!)),
+          if (meetup.race && s.place! > 1) formatGap(s.behind!, locale: lang),
+        ].join(' · '),
+      StandingKind.enRoute =>
+        '${formatDistance(s.progress!.distanceM, locale: lang)} · '
+            '${formatDuration(s.progress!.etaS, locale: lang)}',
+      StandingKind.noInfo => l.noEta,
+      StandingKind.invited => l.statusInvited,
+      StandingKind.declined => l.statusDeclined,
+    };
+    final place = s.place;
+    final medal = !meetup.race || place == null
+        ? null
+        : place <= _medals.length
+            ? _medals[place - 1]
+            : l.placeNth(place);
     return Card(
+      key: Key('participant-${s.uid}'),
       child: ListTile(
         leading: UserAvatar(user: user, radius: 20),
-        title: Text(isMe ? l.you : (user?.displayName ?? '…')),
+        title: Text(medal == null ? name : '$medal $name'),
         subtitle: Text(info),
         trailing: Icon(
-          switch (status) {
-            ParticipantStatus.accepted => Icons.check_circle,
-            ParticipantStatus.declined => Icons.cancel,
-            ParticipantStatus.invited => Icons.schedule,
+          switch (s.kind) {
+            StandingKind.arrived => Icons.sports_score,
+            StandingKind.enRoute || StandingKind.noInfo => Icons.check_circle,
+            StandingKind.declined => Icons.cancel,
+            StandingKind.invited => Icons.schedule,
           },
-          color: switch (status) {
-            ParticipantStatus.accepted => const Color(0xFF7BC67E),
-            ParticipantStatus.declined => Colors.grey,
-            ParticipantStatus.invited => const Color(0xFFE6B84D),
+          color: switch (s.kind) {
+            StandingKind.arrived ||
+            StandingKind.enRoute ||
+            StandingKind.noInfo =>
+              const Color(0xFF7BC67E),
+            StandingKind.declined => Colors.grey,
+            StandingKind.invited => const Color(0xFFE6B84D),
           },
         ),
       ),

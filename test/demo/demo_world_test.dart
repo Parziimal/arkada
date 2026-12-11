@@ -4,8 +4,10 @@ import 'package:arkada_takip/core/auth/auth_service.dart';
 import 'package:arkada_takip/core/auth/mock_auth_service.dart';
 import 'package:arkada_takip/core/geo/geo.dart';
 import 'package:arkada_takip/data/models/friendship.dart';
+import 'package:arkada_takip/data/models/meetup.dart';
 import 'package:arkada_takip/data/models/user_status.dart';
 import 'package:arkada_takip/data/repositories/friend_repository.dart';
+import 'package:arkada_takip/data/repositories/meetup_repository.dart';
 import 'package:arkada_takip/data/repositories/status_repository.dart';
 import 'package:arkada_takip/demo/demo_world.dart';
 import 'package:arkada_takip/demo/seed_data.dart';
@@ -95,6 +97,53 @@ void main() {
     await statuses.clear(seed.meUid);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect((await db.collection('statuses/${seed.meUid}/replies').get()).docs, isEmpty);
+    world.dispose();
+  });
+
+  test('yarış modunda botlar noktaya "sürer", yolda ETA yayınlar, varınca varışı yazar (D67)',
+      () async {
+    final db = FakeFirebaseFirestore();
+    // Mehmet 1,1 sn'de, Ayşe 1,3 sn'de varır (uid'e göre sabit).
+    final world = DemoWorld(db, seed,
+        tick: const Duration(milliseconds: 50),
+        acceptDelay: Duration.zero,
+        raceTime: const Duration(milliseconds: 500));
+    await world.writeSeed();
+    final point = offsetMeters(seed.center, 600, 400);
+    final id = await MeetupRepository(db).create(
+      ownerId: seed.meUid,
+      ownerName: 'Demo',
+      title: 'Yarış',
+      point: point,
+      inviteeUids: ['u_ayse', 'u_mehmet'],
+      duration: const Duration(hours: 1),
+      race: true,
+    );
+    world.start();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    var m = Meetup.fromDoc(await db.doc('meetups/$id').get());
+    expect(m.acceptedUids, containsAll(['u_ayse', 'u_mehmet']));
+    expect(m.arrivals, isEmpty);
+    final midway = m.progress['u_ayse']!;
+    expect(midway.distanceM, greaterThan(0));
+    expect(midway.etaS, greaterThan(0));
+
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    m = Meetup.fromDoc(await db.doc('meetups/$id').get());
+    expect(m.arrivals.keys, containsAll(['u_ayse', 'u_mehmet']));
+    expect(m.arrivals['u_mehmet']!.isBefore(m.arrivals['u_ayse']!), isTrue);
+    expect(m.standings(DateTime.now()).first.uid, 'u_mehmet');
+    // Haritada da noktadalar.
+    final loc = (await db.doc('locations/u_ayse').get()).data()!;
+    expect(haversineMeters(GeoPoint(loc['lat'] as double, loc['lng'] as double), point),
+        lessThan(5));
+
+    // Buluşma bitince her zamanki hareketlerine dönerler.
+    await MeetupRepository(db).end(id);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final after = (await db.doc('locations/u_ayse').get()).data()!;
+    expect(haversineMeters(GeoPoint(after['lat'] as double, after['lng'] as double), point),
+        greaterThan(50));
     world.dispose();
   });
 
