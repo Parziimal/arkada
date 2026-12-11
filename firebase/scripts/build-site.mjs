@@ -157,6 +157,39 @@ This link should open in the **Arkada app**.
 - On your phone, long-press the link in the email → **Copy link**.
 - Open Arkada → tap **Use the link I copied** on the sign-in screen.`, raw),
   }));
+  // Davet bağlantısı (D63) tarayıcıda açılırsa: /i/<kod> → davet.html
+  // (firebase.json rewrite). Kod sayfadaki küçük betikle "Arkada'da aç"
+  // bağlantısına (arkada://i/<kod>) konur; satır içi betik yok (CSP).
+  cpSync(join(root, 'firebase', 'site', 'davet.js'), join(out, 'davet.js'));
+  const store = `https://play.google.com/store/apps/details?id=${setting('ANDROID_PACKAGE') || 'com.arkadatakip.app'}`;
+  writeFileSync(join(out, 'davet.html'), page({
+    lang: 'tr',
+    title: 'Arkada: Arkadaşlık daveti',
+    body: markdownToHtml(`# Arkadaşlık daveti 👋
+
+Bir arkadaşın seni **Arkada**'da arkadaş olarak eklemek istiyor.
+
+- [ac-tr]
+- Uygulama yüklü değilse: [indir-tr], sonra bu bağlantıyı yeniden aç.
+
+Bağlantıyı açınca arkadaşına bir istek gider; o kabul edince birbirinizi haritada görürsünüz. Bağlantı 48 saat geçerlidir.
+
+---
+
+# Friend invite 👋
+
+A friend wants to add you on **Arkada**.
+
+- [ac-en]
+- If the app is not installed: [indir-en], then open this link again.
+
+Opening the link sends your friend a request; once they accept, you see each other on the map. The link is valid for 48 hours.`, raw)
+      .replace('[ac-tr]', '<a data-invite href="/">Arkada\'da aç</a>')
+      .replace('[ac-en]', '<a data-invite href="/">Open in Arkada</a>')
+      .replace('[indir-tr]', `<a href="${store}">Google Play'den indir</a>`)
+      .replace('[indir-en]', `<a href="${store}">get it on Google Play</a>`),
+  }).replace('</body>', '<script src="/davet.js"></script>\n</body>'));
+
   const links = assetLinks();
   if (links) {
     mkdirSync(join(out, '.well-known'), { recursive: true });

@@ -18,6 +18,7 @@ import '../data/models/user_status.dart';
 import '../data/repositories/account_repository.dart';
 import '../data/repositories/consent_repository.dart';
 import '../data/repositories/friend_repository.dart';
+import '../data/repositories/invite_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../data/repositories/meetup_repository.dart';
 import '../data/repositories/safety_repository.dart';
@@ -66,6 +67,35 @@ final safetyRepoProvider =
     Provider((ref) => SafetyRepository(ref.watch(backendProvider).db));
 final statusRepoProvider =
     Provider((ref) => StatusRepository(ref.watch(backendProvider).db));
+final inviteRepoProvider =
+    Provider((ref) => InviteRepository(ref.watch(backendProvider).db));
+
+/// Davet bağlantılarının alan adı (D63): Firebase Hosting, `<proje>.web.app`.
+/// Bağlantı uygulamayı açar (Android App Links); uygulama yoksa oradaki
+/// sayfa indirme bağlantısı gösterir. Demo/emulator modunda gerçek bir site
+/// yok: yer tutucu ad (bağlantı yine uygulama içinde çalışır).
+final inviteHostProvider = Provider<String>((ref) {
+  final project = ref.watch(backendProvider).config.firebaseProjectId.trim();
+  return project.isEmpty ? 'arkada-demo.web.app' : '$project.web.app';
+});
+
+/// Açılan ama henüz işlenmemiş davet kodu (D63). Bağlantı giriş yapılmadan
+/// gelirse giriş ve rıza bitince ana ekran onu işler.
+class PendingInvite extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void open(String code) => state = code;
+
+  /// Kodu alır ve temizler (aynı davet iki kez sorulmasın).
+  String? take() {
+    final code = state;
+    state = null;
+    return code;
+  }
+}
+
+final pendingInviteProvider = NotifierProvider<PendingInvite, String?>(PendingInvite.new);
 
 /// Engellediğim kişilerin uid'leri (D43).
 final blockedUidsProvider = StreamProvider<Set<String>>((ref) {

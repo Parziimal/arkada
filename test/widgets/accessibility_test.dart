@@ -14,6 +14,7 @@ import 'package:arkada_takip/features/auth/login_screen.dart';
 import 'package:arkada_takip/features/auth/profile_setup_screen.dart';
 import 'package:arkada_takip/features/friends/friend_sheet.dart';
 import 'package:arkada_takip/features/friends/friends_screen.dart';
+import 'package:arkada_takip/features/friends/invite_sheet.dart';
 import 'package:arkada_takip/features/legal/consent_screen.dart';
 import 'package:arkada_takip/features/legal/privacy_policy_screen.dart';
 import 'package:arkada_takip/features/map/home_map_screen.dart';
@@ -99,6 +100,7 @@ final _screens = <String, (bool, Widget Function())>{
   'gizlilik politikası': (false, () => const PrivacyPolicyScreen()),
   'arkadaşlar': (true, () => const FriendsScreen()),
   'arkadaş ekle': (true, () => const Scaffold(body: AddFriendSheet())),
+  'davet bağlantısı': (true, () => const Scaffold(body: InviteSheet())),
   'arkadaş kartı': (true, () => const Scaffold(body: FriendSheet(uid: 'u_ayse'))),
   'konumumu kimler görüyor': (true, () => const VisibilityScreen()),
   'ayarlar': (true, () => const SettingsScreen()),

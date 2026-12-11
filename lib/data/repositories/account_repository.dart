@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/auth/auth_service.dart';
 import 'consent_repository.dart';
+import 'invite_repository.dart';
 import 'safety_repository.dart';
 import 'user_repository.dart';
 
@@ -79,6 +80,9 @@ class AccountRepository {
     // Takip durdurulmadan hemen önce yola çıkmış bir konum yazımı belgeyi
     // yeniden oluşturmuş olabilir: bir kez daha sil.
     await location.delete();
+
+    // Davet bağlantılarım (D63): açan kişi artık olmayan birine istek göndermesin.
+    await InviteRepository(_db).deleteAllOf(uid);
 
     // 5) Arama kayıtları ve rıza kaydı, 6) profil.
     final users = UserRepository(_db);

@@ -388,5 +388,50 @@
       "distance": {},
       "direction": {}
     }
-  }
+  },
+  "inviteByLink": "Invite link / QR code",
+  "inviteTitle": "Your invite link",
+  "inviteExplain": "Send the link, or let the person next to you scan the QR code with their phone camera. Whoever opens it sends you a friend request; once you accept, you see each other on the map. No email or phone number is shared.",
+  "inviteValidUntil": "Valid until {time}",
+  "@inviteValidUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteCopy": "Copy",
+  "inviteCopied": "Link copied",
+  "inviteShare": "Share",
+  "inviteShareText": "Let's be friends on Arkada: {link}",
+  "@inviteShareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRenew": "Create a new link",
+  "inviteRenewNote": "The old link stops working. Use this if the link reached the wrong person.",
+  "inviteQrLabel": "QR code of your invite link",
+  "inviteFromTitle": "{name} is inviting you",
+  "@inviteFromTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteFromBody": "Send {name} a friend request? Once they accept, you see each other on the map.",
+  "@inviteFromBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteSendRequest": "Send request",
+  "inviteInvalid": "This invite link is invalid or has expired. Ask your friend for a new one.",
+  "inviteOwn": "This is your own invite link. Send it to a friend.",
+  "inviteFailed": "Could not send the request."
 }

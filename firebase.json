@@ -9,6 +9,12 @@
       "node firebase/scripts/build-site.mjs"
     ],
     "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/i/**",
+        "destination": "/davet.html"
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/node_modules/**"

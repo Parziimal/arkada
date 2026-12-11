@@ -261,6 +261,29 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // ---------------- Davet bağlantıları (D63) ----------------
+    // Kodu bilen (bağlantıyı ya da QR'ı alan) giriş yapmış herkes tek tek
+    // okuyabilir: sahibinin kimliği ve adı. Kod 10 karakter, tahmin edilemez;
+    // listeleme yalnız sahibine (kendi bağlantısını bulmak, hesabı silerken
+    // temizlemek). Bağlantı arkadaş yapmaz, yalnız istek göndermeyi sağlar.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.ownerUid == me();
+      allow create: if signedIn()
+        && code.matches('^[A-Za-z0-9]{10}$')
+        && request.resource.data.keys().hasOnly(['ownerUid', 'ownerName', 'createdAt', 'expiresAt'])
+        && request.resource.data.ownerUid == me()
+        && shortString(request.resource.data.ownerName, 60)
+        && request.resource.data.ownerName.size() > 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        // 48 saat (+1 saat saat farkı payı).
+        && request.resource.data.expiresAt <= request.time + duration.value(49, 'h');
+      allow delete: if signedIn() && resource.data.ownerUid == me();
+      allow update: if false;
+    }
+
     // ---------------- Buluşmalar ----------------
     match /meetups/{id} {
       allow read: if signedIn() && me() in resource.data.invitees;

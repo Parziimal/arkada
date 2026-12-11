@@ -580,7 +580,10 @@ uygulamaya konmaz.
 - Bildirim izni akışı zaten var.
 - Ayarlarda bildirim türlerine göre aç/kapa.
 
-### 5.2 Davet bağlantısı ve QR kod: P1 · M
+### 5.2 Davet bağlantısı ve QR kod: ✅ D63
+Yapılan: bağlantı + QR gösterme + paylaş/kopyala, `arkada://` şeması, Hosting'de davet sayfası,
+kurallar ve testleri. Uygulama içi QR okuyucu yerine telefonun kamerası kullanılıyor (ek izin
+yok). Kalan: iOS Universal Links (Apple ekibi gerekiyor).
 E-posta/telefon paylaşmadan arkadaş ekleme. Gizlilik için en iyisi.
 
 **Veri ve kurallar:**
@@ -939,7 +942,7 @@ CI çalıştırmasıyla emülatörde de denenecek.
 | 0 | ✅ **Pil** (§7.3, D59): arka planda arkadaş dinleyicileri kapalı; bina içi GPS sapması; 10 dk kalp atışı | Kullanıcı isteği | Tam (uyarlamalı GPS hariç: telefonda) |
 | 1 | ✅ **Demo kodunu üretimden ayırma** (§12.2, D61) | Yayın öncesi P1. Yanlışlıkla mock modda yayın riski kalkar, APK küçülür. | Tam |
 | 2 | ✅ **Mağaza hazırlığı** (§3.5, §10.2, D62): üretim AAB derlemesi ve sürüm numarası; TR/EN mağaza metinleri; Data safety cevapları; arka planda konum beyanı ve video senaryosu | Play tarafı en uzun süren iş: kapalı test 12 kişi × 14 gün. Data safety artık Photon/ORS/Google Maps aktarımlarını da kapsamalı. | Tam (yükleme hariç) |
-| 3 | **Davet bağlantısı ve QR** (§5.2) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
+| 3 | ✅ **Davet bağlantısı ve QR** (§5.2, D63) | Arkadaş eklemenin en kolay ve en gizli yolu; kapalı testte 12 kişiyi eklemek için de gerekli. | Bağlantı, kurallar, QR gösterme tam; kamerayla tarama telefonda/CI'da. |
 | 4 | **İlk açılış ve boş durumlar** (§4.9, §4.10): "Henüz arkadaşın yok → Davet gönder", konum izni kapalı kartı, çevrimdışı şeridi | Test kullanıcılarının ilk dakikası | Tam |
 | 5 | **"Geliyorum 👋" hızlı yanıtı** (§5.17): 🙋 Müsaitim diyen arkadaşa tek dokunuşla | Durum özelliğinin asıl amacı: buluşmayı başlatmak. Bildirim olmadan da uygulamada görünür. | Tam (kural testleri dahil) |
 | 6 | **Gerçek yazı tipiyle ekran görüntüsü testleri** | Emülatör yokken görsel kontrol; mağaza ekran görüntüleri için taslak | Tam |

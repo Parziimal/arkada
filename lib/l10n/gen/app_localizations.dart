@@ -1537,6 +1537,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} {direction}'**
   String distanceDirection(Object distance, Object direction);
+
+  /// No description provided for @inviteByLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link / QR code'**
+  String get inviteByLink;
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite link'**
+  String get inviteTitle;
+
+  /// No description provided for @inviteExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link, or let the person next to you scan the QR code with their phone camera. Whoever opens it sends you a friend request; once you accept, you see each other on the map. No email or phone number is shared.'**
+  String get inviteExplain;
+
+  /// No description provided for @inviteValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {time}'**
+  String inviteValidUntil(String time);
+
+  /// No description provided for @inviteCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get inviteCopy;
+
+  /// No description provided for @inviteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get inviteCopied;
+
+  /// No description provided for @inviteShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get inviteShare;
+
+  /// No description provided for @inviteShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s be friends on Arkada: {link}'**
+  String inviteShareText(String link);
+
+  /// No description provided for @inviteRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new link'**
+  String get inviteRenew;
+
+  /// No description provided for @inviteRenewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The old link stops working. Use this if the link reached the wrong person.'**
+  String get inviteRenewNote;
+
+  /// No description provided for @inviteQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of your invite link'**
+  String get inviteQrLabel;
+
+  /// No description provided for @inviteFromTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is inviting you'**
+  String inviteFromTitle(String name);
+
+  /// No description provided for @inviteFromBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {name} a friend request? Once they accept, you see each other on the map.'**
+  String inviteFromBody(String name);
+
+  /// No description provided for @inviteSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get inviteSendRequest;
+
+  /// No description provided for @inviteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite link is invalid or has expired. Ask your friend for a new one.'**
+  String get inviteInvalid;
+
+  /// No description provided for @inviteOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own invite link. Send it to a friend.'**
+  String get inviteOwn;
+
+  /// No description provided for @inviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request.'**
+  String get inviteFailed;
 }
 
 class _AppLocalizationsDelegate

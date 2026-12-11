@@ -54,6 +54,16 @@
                 <data android:host="${authLinkHost}" />
                 <data android:host="${authLinkHost2}" />
                 <data android:pathPrefix="/__/auth/" />
+                <!-- Arkadaşlık davet bağlantısı (D63): https://<proje>.web.app/i/<kod> -->
+                <data android:pathPrefix="/i/" />
+            </intent-filter>
+            <!-- Davet sayfasındaki "Arkada'da aç" düğmesi (App Links doğrulanmamışsa
+                 bağlantı tarayıcıda açılır, oradan buraya gelir): arkada://i/<kod> -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="arkada" android:host="i" />
             </intent-filter>
             <!-- Bağlantıları Flutter'ın yönlendiricisi değil app_links işler. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />

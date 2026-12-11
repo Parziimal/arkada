@@ -64,6 +64,21 @@ geçici çözüm (varsa) yazıyor.
 - Türkiye `.pmtiles` dosyası (OpenMapTiles şemasında, yüzlerce MB) repoya/APK'ya gömülmedi.
   Fontlar (glyph) hâlâ çevrimiçi. Adımlar README > "Çevrimdışı harita".
 
+## 5b. Davet bağlantısı: uygulamayı doğrudan açması için kurulum gerekiyor (D63)
+- **Durum:** Davet bağlantısı (`https://<proje>.web.app/i/<kod>`) ve QR kodu çalışıyor; açan kişi
+  sahibine istek gönderiyor. Testler ve kurallar yerelde doğrulandı.
+- **Android:** bağlantının tarayıcı yerine doğrudan uygulamada açılması için Hosting'de
+  `/.well-known/assetlinks.json` gerekiyor (e-posta giriş bağlantısıyla aynı dosya;
+  `ANDROID_CERT_SHA256` ile üretilir, README §5).
+  - **Geçici çözüm:** dosya yoksa bağlantı tarayıcıda davet sayfasını açar. Oradaki
+    "Arkada'da aç" düğmesi `arkada://i/<kod>` ile uygulamayı açar.
+- **iOS:** Universal Links için Apple geliştirici ekibi ve "Associated Domains" yetkisi gerekiyor
+  (BLOCKERS §2). Şimdilik yalnız `arkada://` şeması var: davet sayfasındaki düğme çalışır.
+- **QR okuma:** uygulamada ayrı okuyucu yok; telefonun kendi kamerası bağlantıyı açıyor (kamera
+  izni istemiyoruz). Kamerası QR okumayan eski telefonlarda bağlantı paylaşılır.
+- **Emülatörde uçtan uca deneme:** yok (kota). İlk CI çalıştırmasında bağlantının uygulamayı
+  açtığı `adb shell am start -d 'arkada://i/<kod>'` ile denenebilir.
+
 ## 6. Sesli/adım adım navigasyon yok
 - Rota, kalan mesafe, tahmini varış süresi ve (ORS varsa) sıradaki talimat metni var. Sesli yönlendirme
   ve şerit bilgisi yok.
@@ -82,7 +97,7 @@ geçici çözüm (varsa) yazıyor.
     - **Password policy**'yi yine de en az 8 karakter + harf + rakam yap.
   - Kuralları ve indeksleri birlikte yükle: `npx firebase deploy --only firestore` (README §5,
     D37–D44 kuralları).
-    Bu, `locations`, `meetups`, `friendRequests`, `statuses` için **TTL politikalarını da açar** (D44,
+    Bu, `locations`, `meetups`, `friendRequests`, `statuses`, `invites` için **TTL politikalarını da açar** (D44,
     `firestore.indexes.json`). Gizlilik politikası bu otomatik silmeleri yazıyor.
   - Gizlilik politikası ve hesap silme sayfasını yayınla: `.env`'e `PRIVACY_CONTACT` yaz,
     `npx firebase deploy --only hosting` (README §5, D42). Play Console'da bu iki adresi gir.
@@ -125,7 +140,7 @@ geçici çözüm (varsa) yazıyor.
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
   - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
-- **Yerelde doğrulanan:** `flutter analyze` temiz, 208 birim/widget testi geçiyor, 47 kural
+- **Yerelde doğrulanan:** `flutter analyze` temiz, 220 birim/widget testi geçiyor, 50 kural
   testi geçiyor, APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
   - CI #36'nın bulduğu iki sorun düzeltildi; düzeltmeler bu testi bekliyor:

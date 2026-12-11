@@ -1161,3 +1161,61 @@ onay → silme → çıkış.
   yükleme, video çekimi, ekran görüntüleri.
 - **Ertelenen:** CI'dan Play'e otomatik yükleme (`fastlane supply` + servis hesabı anahtarı):
   Play hesabı ve kota açılınca.
+
+### D63 — Davet bağlantısı ve QR kod: e-posta/telefon paylaşmadan arkadaş ekleme
+- **Neden:** GELISTIRME_PLANI §5.2 ve §13.1 madde 3.
+  - Bugüne kadar arkadaş eklemenin tek yolu karşı tarafın tam e-postasını ya da telefonunu
+    bilmekti.
+  - Kapalı testte 12 kişiyi eklemek için de en kolay yol bu.
+- **Nasıl çalışır:**
+  - Arkadaşlar → Ekle → **Davet bağlantısı / QR kod**. Uygulama `invites/{kod}` belgesini
+    oluşturur: sahibinin kimliği ve görünen adı, 48 saat geçerli.
+  - Kod 10 karakter, kriptografik rastgele, karıştırılan harfler (0/O, 1/l/I) yok: 57^10
+    olasılık.
+  - Bağlantı `https://<proje>.web.app/i/<kod>`, QR aynı bağlantı. Kopyala ve sistemin paylaş
+    menüsü (`share_plus`) var.
+  - Açılış yolları:
+    - Bağlantı Android'de uygulamayı açar (App Links; e-posta giriş bağlantısıyla aynı alan adı
+      ve `assetlinks.json`).
+    - Uygulama yoksa ya da doğrulama yoksa Hosting'deki davet sayfası açılır: "Arkada'da aç"
+      (`arkada://i/<kod>`) ve Google Play bağlantısı.
+  - Açan kişiye "X seni davet ediyor, istek gönderilsin mi?" diye sorulur. Onaylarsa sahibine
+    normal bir **arkadaşlık isteği** gider; sahibi kabul edince arkadaş olurlar.
+  - Bağlantı giriş yapılmadan açılırsa bekletilir; giriş ve rıza bitince ana ekran sorar.
+  - Tekrar açılan sayfada aynı bağlantı görünür. Bitmesine 6 saatten az kaldıysa yenisi
+    oluşturulur. **Yeni bağlantı** eskisini hemen siler (yanlış yere gittiyse).
+- **Gizlilik ve güvenlik kararları:**
+  - **Bağlantı kendiliğinden arkadaş yapmaz**, yalnız istek gönderdirir. Sızan bir bağlantıyla
+    yabancı biri haritada göremez; sahibi her isteği görüp reddedebilir. Daha hızlı "otomatik
+    arkadaş" seçeneği bu yüzden seçilmedi; kuralları da karmaşıklaştırırdı.
+  - Kurallar:
+    - Okuma koduyla tek tek, giriş yapmış herkes.
+    - Listeleme yalnız sahibine (kendi bağlantısını bulmak, hesabı silerken temizlemek).
+    - Oluşturma yalnız kendi adına; kod biçimi, alanlar, ad uzunluğu, en çok 48 (+1) saat
+      geçerlilik denetleniyor.
+    - Değiştirme yok, silme yalnız sahibinden.
+  - Engellenen biri bağlantıyı açsa da istek kuralı reddeder (D43); uygulama "İstek
+    gönderilemedi" der.
+  - Süresi dolan bağlantı Firestore TTL ile silinir (`invites.expiresAt`). Hesap silinince
+    bütün davetler silinir. Gizlilik politikasına (TR/EN) eklendi.
+  - Uygulama içi QR okuyucu yok: telefonun kamerası bağlantıyı açıyor. Böylece kamera izni ve
+    yerel tarayıcı kütüphanesi gerekmiyor.
+- **Bulunan hata:** "Yeni bağlantı" düğmesi `setState`'e Future döndüren bir kısa işlev
+  veriyordu. Hata ayıklama derlemesinde bu bir istisna, düğme hiçbir şey yapmıyordu. Widget
+  testi yakaladı, düzeltildi.
+- **Testler:**
+  - Model: kod biçimi, rastgelelik ve karıştırılan harfler; bağlantı oluşturma ve geri okuma;
+    sahte yollar.
+  - Depo: aynı bağlantının yeniden kullanımı, 6 saat kala yenisi, "yeni bağlantı" eskisini
+    siler, süre dolumu, ad kırpma, hesap silme.
+  - Ekran: QR ve bağlantı, kopyalama, yenileme; erişilebilirlik denetimi (%100 ve %200 yazı).
+  - Ana ekranda gelen davet: soruluyor; onaylanınca istek gidiyor (arkadaşlık oluşmuyor),
+    vazgeçince gitmiyor. Geçersiz bağlantı, kendi bağlantım ve zaten arkadaş olduğum kişi
+    için uyarı.
+  - Kurallar (+3, toplam 50): oluşturma sınırları, okuma/listeleme/silme, açanın istek
+    gönderebilmesi ama arkadaş listesine yazamaması, engellenenin gönderememesi, hesap
+    silmede davetlerin temizlenmesi.
+  - Android derlemesinde (birleştirilmiş manifest) `/i/` yolu ve `arkada://i` şeması
+    doğrulandı.
+- **Yalnız telefonda/CI'da doğrulanabilen:** bağlantıya dokununca uygulamanın gerçekten
+  açılması (BLOCKERS §5b).

@@ -15,6 +15,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Friend lookup record:** a one-way hash (SHA-256) of your verified email and phone. Only someone who knows your exact address or number can find you. The user list is not open to anyone.
 - **Location:** while sharing is on, **only your latest location**: latitude, longitude, accuracy, heading, speed and time. No location history is kept on the server; each new location overwrites the previous one.
 - **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
+- **Your invite links:** the code of the invite link you create, your user ID and your display name. Whoever receives the link (or QR code) sees these and can send you a friend request; the link does not make anyone your friend by itself.
 - **Status:** your optional "what I'm doing" status (for example "Reading", "Free, come join!" or your own text of up to 80 characters), its emoji and duration.
 - **Meetups:** title, meeting point, end time, invitees, their answers, and the remaining distance and estimated arrival time.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
@@ -53,6 +54,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 - **Status:** hidden from friends when the time you chose (at most 24 hours) is up, and deleted from the server automatically. Deleted immediately when you clear it, sign out or delete your account.
 - **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
 - **Reports about you:** kept until the review of possible abuse is finished. Meetups are deleted automatically 1 day after they end, and unanswered friend requests after 30 days.
+- **Invite links:** valid for 48 hours, then deleted automatically. Deleted immediately when you create a new link or delete your account.
 - **Settings on your device:** removed when you uninstall the app.
 - App data is not included in your phone's cloud backup.
 

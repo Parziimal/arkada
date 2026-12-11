@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/login_identifier.dart';
+import '../../data/models/invite.dart';
 import '../../state/providers.dart';
 
 /// Şifresiz giriş akışı (D47): tek alan → telefona SMS kodu ya da e-postaya
@@ -260,8 +261,15 @@ final linkSourceProvider = Provider<LinkSource>((ref) => AppLinksSource());
 /// açıkken bir kez kurulur).
 final incomingLinkHandlerProvider = Provider<void>((ref) {
   final source = ref.watch(linkSourceProvider);
-  void handle(Uri u) =>
-      unawaited(ref.read(signInFlowProvider.notifier).handleLink(u.toString()));
+  void handle(Uri u) {
+    // Arkadaşlık daveti (D63): ana ekran giriş/rıza bitince işler.
+    final invite = InviteLink.codeFrom(u);
+    if (invite != null) {
+      ref.read(pendingInviteProvider.notifier).open(invite);
+      return;
+    }
+    unawaited(ref.read(signInFlowProvider.notifier).handleLink(u.toString()));
+  }
   final sub = source.links.listen(handle);
   ref.onDispose(sub.cancel);
   unawaited(source.initial().then((u) {

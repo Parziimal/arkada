@@ -12,6 +12,7 @@ import '../../widgets/time_format.dart';
 import '../safety/safety_actions.dart';
 import '../status/status_sheet.dart';
 import 'friend_sheet.dart';
+import 'invite_sheet.dart';
 
 /// Arkadaşlar yakından uzağa; konumu görünmeyenler sonda, ada göre. Liste,
 /// ekran okuyucu kullananlar için haritanın yerini de tutar (D58).
@@ -340,6 +341,18 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             child: Text(
               l.searchPrivacyNote,
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          const SizedBox(height: 8),
+          // E-posta/telefon paylaşmadan: bağlantı ya da QR (D63).
+          OutlinedButton.icon(
+            key: const Key('invite-open'),
+            icon: const Icon(Icons.qr_code_2_rounded),
+            label: Text(l.inviteByLink),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => const InviteSheet(),
             ),
           ),
           if (_busy) const LinearProgressIndicator(),

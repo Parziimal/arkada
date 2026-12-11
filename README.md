@@ -384,6 +384,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - Konumumu kimler görüyor ekranı (kişi bazında kapatma)
 - Arkadaş listesi yakından uzağa: "Ayşe · 350 m kuzeydoğuda · 3 dk önce" (D58; ekran okuyucuyla
   haritanın yerini de tutar)
+- **Davet bağlantısı ve QR kod** (D63): Arkadaşlar → Ekle → "Davet bağlantısı / QR kod". Bağlantıyı
+  gönder ya da QR'ı yanındakinin kamerasına okut; açan kişi sana istek gönderir, sen kabul edersin.
+  E-posta/telefon paylaşılmaz, bağlantı 48 saat geçerli, "Yeni bağlantı" eskisini iptal eder
 - Uygulama içi navigasyon: canlı hedef, periyodik/sapma/hedef kayması ile yeniden hesaplama, kalan mesafe ve ETA
 - **Yer arama** (D51, D56): üstteki arama çubuğuna "mcdonalds" yaz → yakındakiler mesafesiyle
   listelenir. Yazmadan ☕ Kafe, 🍔 Yemek, 🌳 Park… çiplerine de dokunabilirsin. Harita başka
@@ -415,8 +418,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     Engellenenler (D43).
   - 7 gün güncellenmeyen konum, biten buluşma ve eski istekler kendiliğinden silinir (TTL, D44).
   - Her push'ta gizli bilgi taraması (D45).
-- `flutter analyze` temiz, 208 Dart testi (38'i erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, kontrast), 47 kural testi, Android APK derleniyor
+- `flutter analyze` temiz, 220 Dart testi (40'ı erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, kontrast), 50 kural testi, Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
   hayalet mod, durum, yer arama → yer kartı → yol tarifi, arka planda paylaşım, arka plandan

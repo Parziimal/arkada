@@ -840,4 +840,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String distanceDirection(Object distance, Object direction) {
     return '$distance $direction';
   }
+
+  @override
+  String get inviteByLink => 'Invite link / QR code';
+
+  @override
+  String get inviteTitle => 'Your invite link';
+
+  @override
+  String get inviteExplain =>
+      'Send the link, or let the person next to you scan the QR code with their phone camera. Whoever opens it sends you a friend request; once you accept, you see each other on the map. No email or phone number is shared.';
+
+  @override
+  String inviteValidUntil(String time) {
+    return 'Valid until $time';
+  }
+
+  @override
+  String get inviteCopy => 'Copy';
+
+  @override
+  String get inviteCopied => 'Link copied';
+
+  @override
+  String get inviteShare => 'Share';
+
+  @override
+  String inviteShareText(String link) {
+    return 'Let\'s be friends on Arkada: $link';
+  }
+
+  @override
+  String get inviteRenew => 'Create a new link';
+
+  @override
+  String get inviteRenewNote =>
+      'The old link stops working. Use this if the link reached the wrong person.';
+
+  @override
+  String get inviteQrLabel => 'QR code of your invite link';
+
+  @override
+  String inviteFromTitle(String name) {
+    return '$name is inviting you';
+  }
+
+  @override
+  String inviteFromBody(String name) {
+    return 'Send $name a friend request? Once they accept, you see each other on the map.';
+  }
+
+  @override
+  String get inviteSendRequest => 'Send request';
+
+  @override
+  String get inviteInvalid =>
+      'This invite link is invalid or has expired. Ask your friend for a new one.';
+
+  @override
+  String get inviteOwn => 'This is your own invite link. Send it to a friend.';
+
+  @override
+  String get inviteFailed => 'Could not send the request.';
 }

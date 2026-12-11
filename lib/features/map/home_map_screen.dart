@@ -23,6 +23,7 @@ import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../friends/friend_sheet.dart';
 import '../friends/friends_screen.dart';
+import '../friends/invite_sheet.dart';
 import '../meetups/create_meetup_sheet.dart';
 import '../meetups/meetup_detail_screen.dart';
 import '../meetups/meetups_screen.dart';
@@ -72,7 +73,17 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startSharing());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startSharing();
+      // Giriş yapılmadan açılmış bir davet bağlantısı bekliyor olabilir (D63).
+      _openPendingInvite();
+    });
+  }
+
+  void _openPendingInvite() {
+    if (!mounted) return;
+    final code = ref.read(pendingInviteProvider.notifier).take();
+    if (code != null) handleIncomingInvite(context, ref, code);
   }
 
   @override
@@ -441,6 +452,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
     ref.listen(myProfileProvider, (_, _) => _scheduleSync());
     ref.listen(myStatusProvider, (_, _) => _scheduleSync());
+    ref.listen(pendingInviteProvider, (_, code) {
+      if (code != null) _openPendingInvite();
+    });
     ref.listen(appForegroundProvider, (_, visible) {
       if (visible && _syncWhenVisible) {
         _syncWhenVisible = false;

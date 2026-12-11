@@ -837,4 +837,66 @@ class AppLocalizationsTr extends AppLocalizations {
   String distanceDirection(Object distance, Object direction) {
     return '$distance $direction';
   }
+
+  @override
+  String get inviteByLink => 'Davet bağlantısı / QR kod';
+
+  @override
+  String get inviteTitle => 'Davet bağlantın';
+
+  @override
+  String get inviteExplain =>
+      'Bağlantıyı gönder ya da QR kodu yanındaki kişinin telefon kamerasına okut. Açan kişi sana arkadaşlık isteği gönderir; sen kabul edince birbirinizi haritada görürsünüz. E-posta ya da telefon numarası paylaşılmaz.';
+
+  @override
+  String inviteValidUntil(String time) {
+    return '$time saatine kadar geçerli';
+  }
+
+  @override
+  String get inviteCopy => 'Kopyala';
+
+  @override
+  String get inviteCopied => 'Bağlantı kopyalandı';
+
+  @override
+  String get inviteShare => 'Paylaş';
+
+  @override
+  String inviteShareText(String link) {
+    return 'Arkada\'da arkadaş olalım: $link';
+  }
+
+  @override
+  String get inviteRenew => 'Yeni bağlantı oluştur';
+
+  @override
+  String get inviteRenewNote =>
+      'Eski bağlantı artık çalışmaz. Bağlantı yanlış birine gittiyse kullan.';
+
+  @override
+  String get inviteQrLabel => 'Davet bağlantısının QR kodu';
+
+  @override
+  String inviteFromTitle(String name) {
+    return '$name seni davet ediyor';
+  }
+
+  @override
+  String inviteFromBody(String name) {
+    return '$name kişisine arkadaşlık isteği gönderilsin mi? O kabul edince birbirinizi haritada görürsünüz.';
+  }
+
+  @override
+  String get inviteSendRequest => 'İstek gönder';
+
+  @override
+  String get inviteInvalid =>
+      'Davet bağlantısı geçersiz ya da süresi dolmuş. Arkadaşından yenisini iste.';
+
+  @override
+  String get inviteOwn => 'Bu senin davet bağlantın. Arkadaşına gönder.';
+
+  @override
+  String get inviteFailed => 'İstek gönderilemedi.';
 }

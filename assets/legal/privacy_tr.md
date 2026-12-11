@@ -15,6 +15,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Arkadaş bulma kaydı:** doğrulanmış e-postanın ve telefonunun geri çevrilemez özeti (SHA-256). Yalnızca adresini ya da numaranı tam olarak bilen biri seni bulabilir. Kullanıcı listesi kimseye açık değildir.
 - **Konum:** paylaşım açıkken **yalnızca son konumun**: enlem, boylam, doğruluk, yön, hız ve zaman. Konum geçmişi sunucuda tutulmaz; her yeni konum bir öncekinin üzerine yazılır.
 - **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
+- **Davet bağlantıların:** oluşturduğun davet bağlantısının kodu, kullanıcı kimliğin ve görünen adın. Bağlantıyı (ya da QR kodunu) alan kişi bunları görür ve sana arkadaşlık isteği gönderebilir; bağlantı kendiliğinden arkadaş yapmaz.
 - **Durum:** isteğe bağlı "ne yapıyorum" durumun (ör. "Kitap okuyorum", "Müsaitim, gelin!" ya da kendi yazdığın en çok 80 karakterlik metin), emojisi ve süresi.
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları ve buluşmaya kalan mesafe ile tahmini varış süresi.
 - **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
@@ -53,6 +54,7 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 - **Durum:** seçtiğin süre (en çok 24 saat) bitince arkadaşlarına görünmez ve sunucudan kendiliğinden silinir. Kaldırdığında, çıkış yaptığında ve hesabını sildiğinde hemen silinir.
 - **Profil, arkadaşlıklar, buluşmalar, istekler, engel listesi, gönderdiğin şikâyetler ve rıza kaydı:** hesabın açık olduğu sürece saklanır, hesabını sildiğinde silinir.
 - **Senin hakkında yapılan şikâyetler:** kötüye kullanımı incelemek için, inceleme bitene kadar saklanır. Buluşmalar bitişlerinden 1 gün sonra, yanıtlanmayan arkadaşlık istekleri 30 gün sonra kendiliğinden silinir.
+- **Davet bağlantıları:** 48 saat geçerlidir, sonra kendiliğinden silinir. Yeni bağlantı oluşturduğunda ve hesabını sildiğinde hemen silinir.
 - **Cihazdaki ayarlar:** uygulamayı silince silinir.
 - Uygulama verileri telefonun bulut yedeğine alınmaz.
 

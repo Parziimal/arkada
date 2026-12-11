@@ -239,5 +239,22 @@
   "searchScopeMapArea": "Haritadaki bölgede",
   "showWholeRoute": "Tüm rotayı göster",
   "compassDir": "{dir, select, n{kuzeyde} ne{kuzeydoğuda} e{doğuda} se{güneydoğuda} s{güneyde} sw{güneybatıda} w{batıda} nw{kuzeybatıda} other{}}",
-  "distanceDirection": "{distance} {direction}"
+  "distanceDirection": "{distance} {direction}",
+  "inviteByLink": "Davet bağlantısı / QR kod",
+  "inviteTitle": "Davet bağlantın",
+  "inviteExplain": "Bağlantıyı gönder ya da QR kodu yanındaki kişinin telefon kamerasına okut. Açan kişi sana arkadaşlık isteği gönderir; sen kabul edince birbirinizi haritada görürsünüz. E-posta ya da telefon numarası paylaşılmaz.",
+  "inviteValidUntil": "{time} saatine kadar geçerli",
+  "inviteCopy": "Kopyala",
+  "inviteCopied": "Bağlantı kopyalandı",
+  "inviteShare": "Paylaş",
+  "inviteShareText": "Arkada'da arkadaş olalım: {link}",
+  "inviteRenew": "Yeni bağlantı oluştur",
+  "inviteRenewNote": "Eski bağlantı artık çalışmaz. Bağlantı yanlış birine gittiyse kullan.",
+  "inviteQrLabel": "Davet bağlantısının QR kodu",
+  "inviteFromTitle": "{name} seni davet ediyor",
+  "inviteFromBody": "{name} kişisine arkadaşlık isteği gönderilsin mi? O kabul edince birbirinizi haritada görürsünüz.",
+  "inviteSendRequest": "İstek gönder",
+  "inviteInvalid": "Davet bağlantısı geçersiz ya da süresi dolmuş. Arkadaşından yenisini iste.",
+  "inviteOwn": "Bu senin davet bağlantın. Arkadaşına gönder.",
+  "inviteFailed": "İstek gönderilemedi."
 }
