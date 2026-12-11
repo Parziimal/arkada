@@ -2121,3 +2121,28 @@ onay → silme → çıkış.
   - Web sitesi üretiliyor.
   - actionlint temiz.
   - iOS derlemesi CI'daki iOS işinde (Xcode yok).
+
+### D80 — Commit geçmişinde yazar: Parziimal
+- **Karar (11.12.2026, repo açılmadan önce):**
+  - Geçmişteki 97 commit'in yazarı ve commit edeni artık
+    `Parziimal <102554785+Parziimal@users.noreply.github.com>`. Bu, GitHub'ın gizli adresi; gerçek
+    ad ya da e-posta yok.
+  - `Co-Authored-By: Claude` satırları kaldı: proje birlikte yazıldı.
+  - Oturum bağlantısı satırları silindi.
+  - Bina verisini yükleyen bot commit'i olduğu gibi.
+- **Yöntem ve doğrulama:**
+  - `git filter-repo` kullanıldı; öncesinde tüm geçmişin yedeği (bundle) alındı.
+  - 98 commit'in hepsinde dosya ağacı (tree) eskisiyle birebir aynı, yani içerik değişmedi.
+  - Commit mesajlarındaki kısa kimlikleri filter-repo kendisi güncelledi. Belgelerdeki iki eski
+    kimlik (BLOCKERS) elle düzeltildi.
+- **`demo` etiketi buradan taşınamadı:** proxy etiket yazmayı reddediyor (HTTP 403).
+  - Yayın işi artık her yayında etiketi test edilen commit'e taşıyor (`git/refs/tags/demo`).
+    Taşınamazsa yalnız uyarı verir.
+  - İlk açık CI yayınına kadar etiket eski geçmişi gösteriyor; eski commit'ler etiket üzerinden
+    görülebilir. Uygulamaya ve indirme bağlantısına etkisi yok.
+- **Kalanlar:**
+  - Eski CI çalıştırmalarının sayfaları eski commit kimliklerini ve mesajlarını göstermeye devam
+    eder; istenirse Actions'tan elle silinebilir.
+  - Eski bir klon `git fetch && git reset --hard origin/ccr-08a1e7d4-np27ef` ile güncellenir ya
+    da yeniden klonlanır.
+- **Bundan sonra:** commit'ler aynı yazarla; sonda yalnız `Co-Authored-By` satırı; mesajlar kısa.

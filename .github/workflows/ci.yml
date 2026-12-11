@@ -406,8 +406,8 @@ jobs:
       # Önce silip sonra oluşturmuyoruz: oluşturma başarısız olursa (ör.
       # GITHUB_TOKEN, iş akışı dosyaları varsayılan daldakinden farklı bir
       # commit'e etiket açamıyor: HTTP 403) indirme bağlantısı yok olmasın
-      # (D46). Sürüm varsa yalnızca dosya ve notlar güncellenir; etiket yerinde
-      # kalır, test edilen commit notlarda yazar.
+      # (D46). Sürüm varsa dosya ve notlar güncellenir, etiket test edilen
+      # commit'e taşınır (D80).
       - name: GitHub Release "demo"
         env:
           GH_TOKEN: ${{ github.token }}
@@ -484,6 +484,15 @@ jobs:
                 --title "$TITLE" --notes-file notes.md --latest \
               || gh release create demo Arkada-Demo.apk -R "$REPO" --target "$BRANCH" \
                 --title "$TITLE" --notes-file notes.md --latest
+          fi
+          # Etiket her yayında test edilen commit'e taşınır (D80). Taşınamazsa
+          # yayın yine geçerli: dosya ve notlar güncellendi, notlar commit'i yazar.
+          if [ -n "$EXISTS" ]; then
+            if gh api -X PATCH "repos/$REPO/git/refs/tags/demo" -f sha="$SHA" -F force=true >/dev/null 2>&1; then
+              echo "demo etiketi ${SHA:0:7} commit'ine taşındı."
+            else
+              echo "::warning::demo etiketi ${SHA:0:7} commit'ine taşınamadı; APK ve notlar yine güncellendi."
+            fi
           fi
           gh release view demo -R "$REPO" --json url,assets --jq '.url, (.assets[].name)'  || true
 

@@ -178,7 +178,7 @@ geçici çözüm (varsa) yazıyor.
     - durum;
     - GHSL bina yükseklikleri;
     - yer aramada kategori çipleri ve "Haritadaki bölgede" (D56).
-  - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `72f505f`).
+  - İndirme bağlantısındaki APK, CI #35'in sürümü (commit `2a8ae51`).
 - **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 452 birim/widget testi geçiyor,
   63 Firebase testi geçiyor (59 kural + 4 yönetici silme betiği), APK derleniyor.
 - **Yalnız CI'da doğrulanabilen:** Android emülatöründe uçtan uca test.
@@ -225,7 +225,7 @@ geçici çözüm (varsa) yazıyor.
      - CI açık repo için sertleştirildi (önbellekte anahtar yok, dışarıdan gelen PR yayımlayamaz).
      - macOS (iOS işi) dakikası açık repoda da ücretsiz; yine de yalnız `[ios]` ile çalışıyor.
      - 🧑 **Repoyu açmak ve ayarlar senin elinde.** Bu ortam GitHub ayarlarını değiştiremiyor
-       (proxy ayar yazmayı kapatıyor). Hazırlık commit'i (`d02e7eb`) push edildi; sırayla:
+       (proxy ayar yazmayı kapatıyor). Hazırlık commit'i (`539d513`) push edildi; sırayla:
        1. **Settings → General →** en altta **Danger Zone → Change repository visibility →
           Change to public.** Onay kutularını işaretle ve repo adını yaz.
        2. **Settings → Actions → General:**
