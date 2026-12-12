@@ -235,6 +235,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final me = ref.read(currentUidProvider);
     final messenger = ScaffoldMessenger.of(context);
     final before = {for (final m in previous) m.id: m};
+    var buzzed = false;
     for (final m in next) {
       final old = before[m.id];
       if (!m.race || old == null) continue;
@@ -248,6 +249,12 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
           final name = await _nameOf(m, s.uid);
           if (!mounted) return;
           text = l.raceArrivedSnack(name, s.place!);
+        }
+        // Varış bildirimi hissedilsin (§4.7, D100); aynı anda birkaç kişi
+        // varsa tek titreşim.
+        if (!buzzed) {
+          buzzed = true;
+          unawaited(HapticFeedback.mediumImpact());
         }
         messenger.showSnackBar(SnackBar(
           key: const Key('race-snack'),

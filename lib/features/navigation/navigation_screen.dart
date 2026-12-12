@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -79,6 +80,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     );
     _sub = _session.stream.listen((s) {
       if (!mounted) return;
+      // Varış anı hissedilsin (§4.7, D100): yalnız "vardın"a geçişte bir kez.
+      if (s.arrived && !_snap.arrived) unawaited(HapticFeedback.heavyImpact());
       setState(() => _snap = s);
       _syncMap();
     });

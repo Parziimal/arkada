@@ -524,7 +524,8 @@ birlikte), mevsimsel tema ve 4–10. temalar.
   - Alt pencereler yay (spring) eğrisiyle açılır.
   - Avatarlar dokununca hafif zıplar.
   - Ağır işlem bitince küçük bir konfeti (buluşmaya herkes varınca).
-- **Dokunsal geri bildirim:** istek kabul, buluşmaya varış, uzun basma (buluşma oluştur).
+- ✅ **Dokunsal geri bildirim** (D90, D100): istek kabul, "Geliyorum", uzun basma (buluşma
+  oluştur), navigasyonda varış, yarışta biri varınca.
 - **Hareket azaltma:** sistem ayarı açıksa (`MediaQuery.disableAnimations`) animasyonlar kısa ve
   sade.
 

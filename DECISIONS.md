@@ -2677,3 +2677,17 @@ onay → silme → çıkış.
   mağazanın "Bu sürümdeki yenilikler" alanı için ayrıca yazılacak (`docs/play/`).
 - Yerelde sahte `gh` ile 3 ve 25 commit için denendi; gerçek repoda karşılaştırma API'si de
   denendi (16 commit).
+
+### D100 — Varışta titreşim (uygulama açıkken)
+- D90'da buluşmaya varış titreşimi bilerek bırakılmıştı: varış arka planda da algılanıyor.
+  Uygulama açıkken varış anı yine de hissedilmeli (GELISTIRME_PLANI §4.7).
+- **Navigasyon:** "🎉 Vardın"a geçişte bir kez güçlü titreşim (`heavyImpact`). Hedefte durdukça
+  tekrar etmiyor.
+- **Yarış modu:** ana ekrandaki "🏁 Can geldi — #3" bildirimiyle orta titreşim. Aynı anda birkaç
+  kişi varırsa tek titreşim.
+- **Arka plan:** iki yerde de titreşim ekrandaki görünüm üzerinden isteniyor. Uygulama arka
+  plandayken Android ve iOS titretmiyor; arkadaş dinleyicileri de 30 sn sonra duruyor (D59).
+  Arka planda varış titreşimi, anlık bildirimler (§5.1) gelince bildirimle birlikte
+  düşünülecek.
+- Test: `haptics_test.dart` (navigasyonda 30 m içindeki hedefe varınca tek `heavyImpact`),
+  `race_mode_test.dart` (varış bildirimiyle tek `mediumImpact`).

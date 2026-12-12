@@ -183,10 +183,22 @@ void main() {
     await _settle(tester, rounds: 20);
     // Açılışta eski varışlar bildirilmez.
     expect(find.byKey(const Key('race-snack')), findsNothing);
+    // Varış bildirimiyle birlikte orta titreşim (D100).
+    final haptics = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') haptics.add(call.arguments);
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
 
     await MeetupRepository(env.db).markArrived('r1', 'u_can');
     await _settle(tester);
     expect(find.text('🏁 Can Öztürk arrived — #3'), findsOneWidget);
+    expect(haptics, ['HapticFeedbackType.mediumImpact']);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
