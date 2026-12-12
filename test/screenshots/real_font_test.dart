@@ -2,8 +2,8 @@
 //
 // Diğer widget testleri Flutter'ın test yazı tipini kullanır: her harf tam kare
 // çizilir, emoji çizilmez. Taşmayı yakalamak için iyi, ama ekranın gerçekte nasıl
-// göründüğünü göstermez. Burada Flutter SDK'nın içindeki Roboto (Android'in
-// yazı tipi) ve Noto Color Emoji yüklenir; ana ekranlar telefon boyutunda
+// göründüğünü göstermez. Burada uygulamanın yazı tipi Nunito (D103), Flutter
+// SDK'nın içindeki Roboto ve Noto Color Emoji yüklenir; ana ekranlar telefon boyutunda
 // (1080×2400 px, 411×914 dp) Türkçe ve İngilizce çizilir:
 // - Hata ya da taşma olmamalı.
 // - Normal yazı boyutunda hiçbir metin "…" ile kesilmemeli (gerçek harf
@@ -287,6 +287,10 @@ Future<String?> _loadFonts() async {
   final material = '$root/bin/cache/artifacts/material_fonts';
   final emoji = '$root/engine/src/flutter/txt/third_party/fonts/NotoColorEmoji.ttf';
   final families = {
+    // Uygulamanın yazı tipi (D103): repodaki sabit kalınlıklar.
+    'Nunito': [
+      for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) 'assets/fonts/Nunito-$w.ttf',
+    ],
     'Roboto': [
       for (final w in ['Thin', 'Light', 'Regular', 'Medium', 'Bold', 'Black']) '$material/Roboto-$w.ttf',
     ],

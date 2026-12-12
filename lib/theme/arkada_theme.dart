@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Uygulamanın yazı tipi (pubspec.yaml, D103).
+const appFontFamily = 'Nunito';
+
 /// Arkada'nın pastel paleti. Harita işaretleri ve haritanın üstündeki pastel
 /// şeritler bu sabit renkleri kullanır.
 class AppColors {
@@ -90,6 +93,9 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
   return ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
+    // Yuvarlak, sıcak yazı tipi (§4.8, D103). Emoji ve Türkçe dışı yazılar
+    // sistemin yedek yazı tiplerinden gelir.
+    fontFamily: appFontFamily,
     scaffoldBackgroundColor: background,
     appBarTheme: AppBarTheme(
       backgroundColor: background,

@@ -534,9 +534,9 @@ birlikte), mevsimsel tema ve 4–10. temalar.
   sade.
 
 ### 4.8 Yazı tipi ve simge: P1/P2 · S
-- Yuvarlak, sıcak bir yazı tipi: **Nunito** ya da **Baloo 2** (OFL lisansı, uygulamaya gömülür).
-  Türkçe karakterler tam. Haritadaki yazılar için glyph sunucusunda aynı yazı tipi yoksa haritada
-  Noto Sans kalır.
+- ✅ Yuvarlak, sıcak bir yazı tipi (D103): **Nunito** (OFL lisansı, uygulamaya gömülü, 5
+  kalınlık, ~650 KB). Türkçe karakterler tam. Haritadaki yazılar glyph sunucusundan geldiği için
+  haritada Noto Sans kalıyor. Ayarlar'da "Açık kaynak lisansları" sayfası.
 - ✅ **Uygulama simgesi** (P1, D74): `scripts/brand/make_icons.py` ile üretiliyor.
   - ✅ Uyarlanabilir simge.
   - ✅ Android 13 "temalı simge" için tek renkli katman.

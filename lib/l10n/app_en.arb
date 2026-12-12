@@ -564,6 +564,7 @@
     }
   },
   "termsOfUse": "Terms of use",
+  "openSourceLicenses": "Open source licenses",
   "readTerms": "Read the terms of use",
   "consentTerms": "I have read and accept the terms of use.",
   "updateRequiredTitle": "Update required",

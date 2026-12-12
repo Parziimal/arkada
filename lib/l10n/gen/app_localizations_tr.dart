@@ -1024,6 +1024,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get termsOfUse => 'Kullanım koşulları';
 
   @override
+  String get openSourceLicenses => 'Açık kaynak lisansları';
+
+  @override
   String get readTerms => 'Kullanım koşullarını oku';
 
   @override

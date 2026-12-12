@@ -246,6 +246,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          // Açık kaynak lisansları: paketler ve gömülü yazı tipi (D103).
+          Card(
+            child: ListTile(
+              key: const Key('open-source-licenses'),
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l.openSourceLicenses),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(context: context, applicationName: 'Arkada'),
+            ),
+          ),
+          const SizedBox(height: 12),
           Card(
             child: ListTile(
               key: const Key('delete-account'),

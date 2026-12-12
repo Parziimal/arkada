@@ -1028,6 +1028,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsOfUse => 'Terms of use';
 
   @override
+  String get openSourceLicenses => 'Open source licenses';
+
+  @override
   String get readTerms => 'Read the terms of use';
 
   @override

@@ -2732,3 +2732,25 @@ onay → silme → çıkış.
   dalı, iki yönü de test edilmeden CI'dan geçemez.
 - Denetim yerelde iki yönde denendi: tam takımda geçti; yalnız konum testleriyle 39 eksik ifade
   listeleyip düştü.
+
+### D103 — Uygulamanın yazı tipi: Nunito
+- GELISTIRME_PLANI §4.8: yuvarlak, sıcak bir yazı tipi. Önceden telefonun yazı tipi (Android'de
+  Roboto) kullanılıyordu.
+- **Neden Nunito:** yuvarlak uçlu, Zenly'nin sıcak havasına yakın. Baloo 2 daha gösterişli ama
+  uzun Türkçe metinlerde (gizlilik, açık rıza) yorucu. Türkçe karakterlerin hepsi var. Lisansı
+  SIL OFL 1.1: uygulamaya gömülüp dağıtılabilir, lisans metni yanında durmalı.
+- **Nasıl:**
+  - Google Fonts'un değişken yazı tipinden (`Nunito[wght].ttf`) fontTools ile sabit kalınlıklar
+    üretildi: 400, 500, 600, 700, 800. Uygulamada kullanılan kalınlıklar bunlar.
+  - Flutter'da kalınlık değişken yazı tipinin eksenine her platformda kendiliğinden geçmediği için
+    sabit dosyalar seçildi. Toplam ~650 KB.
+  - `ThemeData.fontFamily` = `Nunito` (açık ve koyu tema). Emoji ve diğer yazılar sistemin yedek
+    yazı tiplerinden geliyor.
+  - Lisans `assets/fonts/OFL.txt`; uygulamanın lisans listesine ekleniyor.
+  - Ayarlar'a "Açık kaynak lisansları" satırı eklendi (Flutter'ın lisans sayfası): paketlerin ve
+    yazı tipinin lisansları. Önceden uygulamada böyle bir sayfa yoktu.
+- **Harita yazıları** değişmedi: MapLibre etiketleri glyph sunucusundan (OpenFreeMap, Noto Sans)
+  geliyor. Nunito'nun glyph dosyaları ayrıca üretilip barındırılmalı; şimdilik yok.
+- **Denetim:** gerçek yazı tipiyle ekran görüntüsü testleri (D66) artık Nunito'yu yüklüyor. 120
+  görüntüde (TR/EN, dikey, yatay, koyu) taşma ve "…" ile kesilen metin yok. %200 yazı
+  testleri (D57) test yazı tipiyle çalıştığı için değişmedi.

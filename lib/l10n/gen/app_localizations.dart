@@ -1823,6 +1823,12 @@ abstract class AppLocalizations {
   /// **'Terms of use'**
   String get termsOfUse;
 
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get openSourceLicenses;
+
   /// No description provided for @readTerms.
   ///
   /// In en, this message translates to:
