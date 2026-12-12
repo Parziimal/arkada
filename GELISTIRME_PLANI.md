@@ -326,9 +326,11 @@ Silmeler kotadan sayılır; Spark'ta kullanılabilirliği konsolda kontrol edilm
 
 Kod değişikliği küçük: yazımlara `expireAt` alanı eklenir, kurallarda alan listesine girer.
 
-### 3.4 "Verilerimi indir": P2 · S
+### 3.4 "Verilerimi indir": ✅ D104
 Ayarlar → Verilerimi indir: profil, arkadaş listesi, istekler, buluşmalar ve son konum tek bir JSON
 dosyasında, paylaşım menüsüyle. KVKK md. 11 / GDPR md. 15 ve 20 (erişim ve taşınabilirlik).
+Hesap silmenin dokunduğu bütün yollar okunuyor; başkalarının verisi (konumu, hakkımdaki şikâyet)
+yok. Gizlilik politikasının "Hakların" bölümünde anlatılıyor.
 
 ### 3.5 Google Play şartları: P0 · 🧑
 | Şart | Durum / yapılacak |

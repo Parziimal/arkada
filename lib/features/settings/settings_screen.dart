@@ -257,6 +257,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          // KVKK md. 11 / GDPR md. 15, 20: bütün verim tek dosyada (D104).
+          Card(
+            child: ListTile(
+              key: const Key('export-data'),
+              leading: const Icon(Icons.download_rounded),
+              title: Text(l.exportData),
+              subtitle: Text(l.exportDataDesc),
+              onTap: () => exportMyData(context, ref),
+            ),
+          ),
+          const SizedBox(height: 12),
           Card(
             child: ListTile(
               key: const Key('delete-account'),

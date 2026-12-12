@@ -69,6 +69,7 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 KVKK md. 11 ve GDPR kapsamında şu haklara sahipsin: verilerinin işlenip işlenmediğini öğrenmek, bilgi istemek, düzeltilmesini ya da silinmesini istemek, aktarıldığı üçüncü kişileri öğrenmek, itiraz etmek, zararın giderilmesini istemek ve rızanı geri almak.
 
 - **Düzeltme:** Ayarlar ekranında adını, fotoğrafını ve emojini değiştirebilirsin.
+- **Erişim ve taşınabilirlik:** Ayarlar → **Verilerimi indir** ile sunucudaki bütün verini (profil, arkadaşlar, istekler, buluşmalar, son konum, durum) tek bir dosyada (JSON) alabilirsin. Dosya yalnız telefonunda oluşur; nereye göndereceğini sen seçersin.
 - **Silme:** Ayarlar → **Hesabımı sil** ile bütün verilerin ve hesabın kalıcı olarak silinir.
 - **Rızayı geri alma:** hayalet modu açarak ya da arkadaş bazında paylaşımı kapatarak konum paylaşımını hemen durdurabilirsin. Çökme raporlarını Ayarlar'dan kapatabilirsin. Rızanı tamamen geri almak için hesabını silebilirsin.
 - Diğer talepler için: {{contact}}. Başvurunu en geç 30 gün içinde yanıtlarız. Kişisel Verileri Koruma Kurulu'na şikâyet hakkın saklıdır.

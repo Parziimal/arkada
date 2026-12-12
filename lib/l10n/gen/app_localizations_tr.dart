@@ -1027,6 +1027,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openSourceLicenses => 'Açık kaynak lisansları';
 
   @override
+  String get exportData => 'Verilerimi indir';
+
+  @override
+  String get exportDataDesc =>
+      'Sunucudaki bütün verin tek bir dosyada (JSON): profil, arkadaşlar, istekler, buluşmalar, son konum ve durum.';
+
+  @override
+  String get exportPreparing => 'Verilerin hazırlanıyor…';
+
+  @override
+  String get exportFailed =>
+      'Veriler alınamadı. İnternet bağlantını kontrol edip tekrar dene.';
+
+  @override
   String get readTerms => 'Kullanım koşullarını oku';
 
   @override

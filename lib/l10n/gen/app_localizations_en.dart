@@ -1031,6 +1031,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSourceLicenses => 'Open source licenses';
 
   @override
+  String get exportData => 'Download my data';
+
+  @override
+  String get exportDataDesc =>
+      'All your data on the server in one file (JSON): profile, friends, requests, meetups, last location and status.';
+
+  @override
+  String get exportPreparing => 'Preparing your data…';
+
+  @override
+  String get exportFailed =>
+      'Couldn\'t get your data. Check your internet connection and try again.';
+
+  @override
   String get readTerms => 'Read the terms of use';
 
   @override

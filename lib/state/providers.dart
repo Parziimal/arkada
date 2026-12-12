@@ -19,6 +19,7 @@ import '../data/models/user_location.dart';
 import '../data/models/status_reply.dart';
 import '../data/models/user_status.dart';
 import '../data/repositories/account_repository.dart';
+import '../data/repositories/data_export_repository.dart';
 import '../data/repositories/consent_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/invite_repository.dart';
@@ -110,6 +111,8 @@ final meetupRepoProvider =
     Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
 final accountRepoProvider =
     Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
+final dataExportRepoProvider =
+    Provider((ref) => DataExportRepository(ref.watch(backendProvider).db));
 final safetyRepoProvider =
     Provider((ref) => SafetyRepository(ref.watch(backendProvider).db));
 final statusRepoProvider =

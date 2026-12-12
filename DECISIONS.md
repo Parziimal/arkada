@@ -2754,3 +2754,26 @@ onay → silme → çıkış.
 - **Denetim:** gerçek yazı tipiyle ekran görüntüsü testleri (D66) artık Nunito'yu yüklüyor. 120
   görüntüde (TR/EN, dikey, yatay, koyu) taşma ve "…" ile kesilen metin yok. %200 yazı
   testleri (D57) test yazı tipiyle çalıştığı için değişmedi.
+
+### D104 — "Verilerimi indir"
+- GELISTIRME_PLANI §3.4. KVKK md. 11 (bilgi talep etme) ile GDPR md. 15 (erişim) ve 20
+  (taşınabilirlik): kişi sunucudaki verisini e-postayla istemeden, kendisi alabilmeli.
+- **Ayarlar → Verilerimi indir:** veriler sunucudan okunuyor (çevrimdışıysa hata; önbellekteki
+  eksik bir kopya "bütün verin" diye verilmiyor), girintili JSON'a çevriliyor, paylaşım menüsü
+  açılıyor (`arkada-verilerim-YYYY-AA-GG.json`). Dosya yalnız telefonda oluşuyor; hiçbir
+  sunucuya kendiliğinden gitmiyor.
+- **İçerik** (`lib/data/repositories/data_export_repository.dart`, biçim `arkada-export-1`):
+  hesap (uid, e-posta, telefon), profil, rıza kaydı, son konum, durum, durumuma gelen ve
+  arkadaşlarımın durumuna verdiğim yanıtlar, arkadaşlar (uid, görünen ad, paylaşım ayarı), gelen
+  ve giden istekler, davetli olduğum buluşmalar, engellediklerim, gönderdiğim şikâyetler, davet
+  bağlantılarım, arama kayıtlarımın anahtarları. Yani hesap silmenin (D38) sildiği her şey.
+- **Dışarıda kalan:** arkadaşların konumu ve durumu, davetli olmadığım buluşmalar, başkalarının
+  hakkımdaki şikâyetleri (D43: şikâyet edilen göremez). Başkasından yalnız uygulamada zaten
+  gördüğüm şey var: arkadaşın uid'si ve görünen adı.
+- Zamanlar ISO 8601 (UTC). Firestore türleri düz JSON'a çevriliyor.
+- Kurallar değişmedi: okunan her yolu sahibi zaten okuyabiliyordu (hesap silme de okuyor).
+- Gizlilik politikası (TR/EN) "Hakların" bölümüne "Erişim ve taşınabilirlik" maddesi eklendi.
+  Yeni bir veri işlenmediği için rıza sürümü değişmedi.
+- Test: `test/data/data_export_test.dart` (bütün alanlar; başkalarının konumu, buluşması, arama
+  anahtarı ve hakkımdaki şikâyet yok; yeni hesapta boş alanlar), `screens_test.dart` (Ayarlar'dan
+  dokununca demo hesabının JSON'u paylaşım menüsüne gidiyor).

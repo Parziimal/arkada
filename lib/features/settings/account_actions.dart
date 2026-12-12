@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/auth/auth_service.dart';
+import '../../data/repositories/data_export_repository.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/viewer_watch.dart';
@@ -208,3 +212,48 @@ class _EmailVerificationTileState extends ConsumerState<EmailVerificationTile> {
     );
   }
 }
+
+/// "Verilerimi indir" (D104): sunucudaki bütün verim tek bir JSON dosyasında,
+/// paylaşım menüsüyle (kaydet, e-postayla gönder…). Dosya yalnız telefonda
+/// oluşur; hiçbir yere kendiliğinden gönderilmez.
+///
+/// Dışa aktarılan dosyayı paylaşım menüsüyle açar; testte değiştirilir.
+typedef ShareJsonFile = Future<void> Function(String fileName, String json);
+
+final shareJsonFileProvider = Provider<ShareJsonFile>((ref) => _shareJson);
+
+Future<void> exportMyData(BuildContext context, WidgetRef ref) async {
+  final l = context.l10n;
+  final user = ref.read(authServiceProvider).currentUser;
+  if (user == null) return;
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(SnackBar(
+    key: const Key('export-progress'),
+    content: Text(l.exportPreparing),
+  ));
+  try {
+    final data = await ref
+        .read(dataExportRepoProvider)
+        .collect(user)
+        .timeout(const Duration(seconds: 30));
+    final json = DataExportRepository.encode(data);
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    final name = 'arkada-verilerim-$day.json';
+    messenger.hideCurrentSnackBar();
+    await ref.read(shareJsonFileProvider)(name, json);
+  } catch (_) {
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      key: const Key('export-failed'),
+      content: Text(l.exportFailed),
+    ));
+  }
+}
+
+Future<void> _shareJson(String fileName, String json) => SharePlus.instance.share(
+      ShareParams(
+        files: [XFile.fromData(utf8.encode(json), mimeType: 'application/json')],
+        fileNameOverrides: [fileName],
+      ),
+    );
+

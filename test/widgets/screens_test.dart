@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/features/auth/login_screen.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
+import 'package:arkada/features/settings/account_actions.dart';
 import 'package:arkada/features/settings/language_toggle.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
@@ -93,6 +96,37 @@ void main() {
     expect(doc.data()!['shareLocation'], isFalse);
     // Alt satırda eklenme tarihi de var (D71).
     expect(find.textContaining(RegExp(r'^Hidden from them · added ')), findsOneWidget);
+  });
+
+  testWidgets('verilerimi indir: JSON dosyası paylaşım menüsüne gider (D104)', (tester) async {
+    final env = await TestEnv.create(locale: 'tr');
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    final shared = <(String, String)>[];
+    await tester.pumpWidget(env.wrap(
+      const SettingsScreen(),
+      overrides: [
+        locationSourceProvider.overrideWithValue(_QuietLocationSource()),
+        shareJsonFileProvider.overrideWithValue((name, json) async => shared.add((name, json))),
+      ],
+    ));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('export-data'));
+    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Verilerimi indir'), findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    expect(shared, hasLength(1));
+    final (name, text) = shared.single;
+    expect(name, matches(RegExp(r'^arkada-verilerim-\d{4}-\d{2}-\d{2}\.json$')));
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    expect(json['account']['uid'], 'u_demo');
+    expect(json['profile']['displayName'], 'Demo Kullanıcı');
+    expect((json['friends'] as List).map((f) => f['id']), containsAll(['u_ayse', 'u_mehmet', 'u_zeynep']));
+    expect((json['meetups'] as List).map((m) => m['id']), contains('m_kahve'));
+    expect(find.byKey(const Key('export-failed')), findsNothing);
   });
 
   testWidgets('hesabımı sil: onaydan sonra bütün veriler ve hesap silinir', (tester) async {

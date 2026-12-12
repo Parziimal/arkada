@@ -1829,6 +1829,30 @@ abstract class AppLocalizations {
   /// **'Open source licenses'**
   String get openSourceLicenses;
 
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my data'**
+  String get exportData;
+
+  /// No description provided for @exportDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'All your data on the server in one file (JSON): profile, friends, requests, meetups, last location and status.'**
+  String get exportDataDesc;
+
+  /// No description provided for @exportPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your data…'**
+  String get exportPreparing;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your data. Check your internet connection and try again.'**
+  String get exportFailed;
+
   /// No description provided for @readTerms.
   ///
   /// In en, this message translates to:

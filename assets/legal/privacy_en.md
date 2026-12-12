@@ -69,6 +69,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 Under KVKK art. 11 and the GDPR you can: learn whether your data is processed, request information, ask for correction or deletion, learn which third parties receive it, object, claim compensation for damage, and withdraw consent.
 
 - **Correction:** change your name, photo and emoji in Settings.
+- **Access and portability:** Settings → **Download my data** gives you all your data on the server (profile, friends, requests, meetups, last location, status) in one file (JSON). The file is created only on your phone; you choose where to send it.
 - **Deletion:** Settings → **Delete my account** permanently deletes all your data and your account.
 - **Withdrawing consent:** turn on ghost mode or stop sharing per friend to stop location sharing at once. You can turn off crash reports in Settings. To withdraw consent entirely, delete your account.
 - Other requests: {{contact}}. We answer within 30 days. You may also complain to the Turkish Personal Data Protection Authority or your local data protection authority.
