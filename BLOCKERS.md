@@ -272,5 +272,21 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        deneniyor.
      - Yerelde tam test takımında arkadaş kartı yatay ekranda 19 px taştı (D96'nın yeni
        satırı); kart artık kaydırılabiliyor.
+  14. CI #45 (12.12.2026, D91–D97): **geçti, demo 0.1.45 yayınlandı.**
+     - Ana kol 281 denetimin hepsi geçti: koyu tema seçicisi, iğnenin koyu çerçevesi ve
+       boşluksuz damla (piksel), hesap silme dahil.
+     - Firebase kolu 95/95. Hesap silindikten sonra yönetici denetimi Auth kaydını ve bütün
+       verinin gittiğini doğruladı. Takılma olmadı; bekçi (D97) hiç devreye girmedi.
+     - iOS 85/85.
+     - `main-api36` (deneme kolu): yalnız izin testi düştü. Arka plan izni istenince bir pencere
+       19:34:19'da uygulamanın önüne geçip bir saniye içinde kapandı. Pencere betiği ekrana
+       2–3 sn'de bir baktığı için yazısını yakalayamadı; izin "uygulama kullanılırken" kaldı.
+       Ana koldaki (API 34) aynı akış geçiyor. Android 16'da sayfanın neden kendiliğinden
+       kapandığı gerçek bir telefonda denenmeli. Kol deneme olarak kalıyor.
+     - **`demo` etiketi taşınamadı.** GitHub, iş akışı dosyaları varsayılan dalın ucundakinden
+       farklı bir commit'e `GITHUB_TOKEN` ile etiket taşımayı reddediyor. CI #45 sürerken dala
+       `ci.yml` değişikliği (D98, D99) gönderildi. APK ve notlar yine güncellendi; etiket bir
+       önceki yayının commit'inde (o da bugünkü geçmişte). Bir CI sürerken iş akışı dosyası
+       değiştirilmezse sonraki yayında taşınır.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
