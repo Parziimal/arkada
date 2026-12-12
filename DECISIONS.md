@@ -2624,3 +2624,19 @@ onay → silme → çıkış.
 - **Veri:** hız zaten konum belgesinde vardı (arkadaşlar okuyabiliyordu); yeni bir şey
   paylaşılmıyor.
 - Test: `test/widgets/friend_motion_test.dart` (eşikler, tazelik, kartta satır).
+
+### D97 — Android uçtan uca testlerinde takılma bekçisi
+- **Neden:** CI #44 Firebase kolunda testin 5. saniyesinde uygulamanın ekranı (Activity)
+  yeniden yaratıldı (logcat: Geolocator "detaching from activity", ardından aynı başlatma
+  niyetiyle yeni ekran). Test eski motora bağlı kaldı; `pump` hiç gelmeyecek kareyi bekledi ve
+  23 dakika tek satır yazmadı. İş 25 dk'lık test sınırında kesildi, Firebase kolunun bütün
+  denetimleri kayboldu. Ana kolda aynı adım geçti; nedeni uygulamada değil, emülatörde ya da
+  test aracında görünüyor. iOS'taki benzer sorun için D82'de bekçi eklenmişti.
+- **Ne değişti:** `scripts/ci/e2e.sh` `run_flutter_test`:
+  - Test başladıktan sonra (ilk "00:00 +0" satırı) 8 dk (`E2E_STALL_SECS`) çıktı gelmezse
+    flutter test durduruluyor. Derleme sırasında sınır 30 dk. Test her adımda satır yazıyor; en
+    uzun sessizlik (arka plan izni denetimi) ~3 dk.
+  - Akış testleri (`it_`, `fb_`) uygulama verisi silinip bir kez baştan deneniyor; raporda
+    "⚠️ takıldı" ve "↻ baştan" satırları kalıyor. İkinci kez takılırsa hata.
+  - İzin testi (`perm_`) yeniden denenmiyor: sistem pencereleri betiği o sırada durmuş olabilir.
+- Yerelde sahte bir süreçle denendi: sınır aşılınca süreç durduruldu, neden dosyaya yazıldı.

@@ -243,7 +243,51 @@ wait_system() {
 # Süre sınırı: emülatörün Android sistemi çökünce ("The system died", CI #27)
 # test bir saat takılıp işin tamamını zaman aşımına düşürüyordu. Normal süre
 # 5–10 dk; sınır E2E_TEST_TIMEOUT saniye (varsayılan 25 dk). Aşılırsa çıkış 124.
+# Takılma bekçisi (CI #44 firebase): uygulamanın ekranı testin 5. saniyesinde
+# yeniden yaratıldı; test eski ekrana bağlı kalıp kare beklerken 23 dk hiç çıktı
+# vermedi. Test başladıktan sonra E2E_STALL_SECS (8 dk) çıktı gelmezse durdurulur
+# ($2 dosyasına neden yazılır). Test her adımda satır yazar; derleme sırasında
+# (ilk test satırından önce) sınır 30 dk.
+stall_watch() {
+  local log="$1" flag="$2" lim age
+  while sleep 20; do
+    [ -f "$log" ] || continue
+    if grep -qE '^[0-9]{2}:[0-9]{2} \+' "$log"; then lim="${E2E_STALL_SECS:-480}"; else lim=1800; fi
+    age=$(( $(date +%s) - $(stat -c %Y "$log") ))
+    if [ "$age" -gt "$lim" ]; then
+      echo "$age sn çıktı yok; son satır: $(grep -v '^[[:space:]]*$' "$log" | tail -1 | cut -c1-160)" > "$flag"
+      pkill -f "flutter_tools.snapshot test" 2>/dev/null || true
+      return
+    fi
+  done
+}
+
+# Akış testleri (it_, fb_) takılırsa uygulama verisi silinip bir kez baştan
+# denenir; izin testi (perm_) denenmez: sistem pencereleri betiği o sırada
+# durmuş olabilir.
 run_flutter_test() {
+  local prefix="$1" pkg="$2" log="$3" rc flag="$OUT/hang_$1.txt" try
+  for try in 1 2; do
+    rm -f "$flag"
+    stall_watch "$log" "$flag" &
+    local watch=$!
+    run_flutter_test_once "$@"
+    rc=$?
+    kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null
+    [ -f "$flag" ] || return "$rc"
+    say "⚠️ $prefix akış testi takıldı ($(cat "$flag")); durduruldu"
+    if [ "$try" = 2 ] || [ "$prefix" = perm_ ]; then
+      fail "${prefix} akış testi takıldı ve durduruldu ($(cat "$flag"))"
+      return "$rc"
+    fi
+    adb shell am force-stop "$pkg" >/dev/null 2>&1 || true
+    adb shell pm clear "$pkg" >/dev/null 2>&1 || true
+    say "↻ $prefix akış testi baştan bir kez daha deneniyor"
+  done
+  return "$rc"
+}
+
+run_flutter_test_once() {
   local prefix="$1" pkg="$2" log="$3"; shift 3
   : > "$log"
   timeout -k 30 "${E2E_TEST_TIMEOUT:-1500}" \

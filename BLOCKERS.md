@@ -265,5 +265,12 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        zaman izin ver"e dokunulamadı. Android 16'nın sayfasında ne yazdığı görülsün diye
        betik artık tanımadığı sistem pencerelerinin yazılarını ve ekran görüntüsünü
        kaydediyor. Kol deneme olarak kalıyor.
+     - Firebase kolu: testin 5. saniyesinde uygulamanın ekranı (Activity) yeniden yaratıldı;
+       test eski ekrana bağlı kalıp kare beklerken 23 dk hiç çıktı vermedi, 25 dk sınırında
+       kesildi. Ana kolda aynı adım geçti; tek seferlik bir emülatör aksaklığı gibi. Artık
+       takılma bekçisi var (D97): 8 dk çıktı gelmezse test durduruluyor ve bir kez baştan
+       deneniyor.
+     - Yerelde tam test takımında arkadaş kartı yatay ekranda 19 px taştı (D96'nın yeni
+       satırı); kart artık kaydırılabiliyor.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
