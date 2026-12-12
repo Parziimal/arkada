@@ -2510,6 +2510,10 @@ onay → silme → çıkış.
   - Release duman testi: haritanın ekran görüntüsünden önce aynı pencereye bakıp kapatıyor
     (`dismiss_accuracy`).
 - Deneme kolu bir tur daha `continue-on-error` kalıyor. Yeşile dönerse kalıcı kola alınacak.
+- **CI #44 sonucu:** doğruluk penceresi kapandı, izin akışı ilerledi. Yeni engel: Android 16'nın
+  arka plan konumu ayar sayfası açılıyor ama betiğin kuralları eşleşmiyor. Betik artık kural
+  eşleşmeyen sistem pencerelerinin yazılarını ve ekran görüntüsünü (`perm_sys_unknown_*`)
+  kaydediyor; kural bir sonraki çalıştırmada bunlara göre eklenecek.
 
 ### D90 — Dokunsal geri bildirim
 - GELISTIRME_PLANI §4.7: önemli anlarda kısa titreşim.

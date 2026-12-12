@@ -254,5 +254,16 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - `main-swangle`: emülatör yine "Illegal instruction" ile çöktü (3 kez); kol kaldırıldı.
      - `main-api36`: akış testi geçti; izin ve duman testine Google "Location Accuracy"
        penceresi engel oldu (D89). Pencereye dokunma eklendi; bir tur daha deneme kolunda.
+  13. CI #44 (12.12.2026, D85–D90): kural testleri, analiz, birim testleri ve APK geçti.
+     Ana kolda 84 denetimden 83'ü geçti: karşılama, yarış modu, "Geliyorum", konum şeridi,
+     Gece harita teması ve iki yeni piksel denetimi (koyu temada açık harita, Gece renkleri),
+     release duman testindeki karşılamayı atlama dahil. Tek hata testin kendisinde: Ayarlar
+     uzadığı için tema seçicisi ekran dışında kaldı, dokunuş boşa gitti. iOS'ta aynı yer
+     "No element" verdi. Test artık seçiciye kaydırarak ulaşıyor.
+     - `main-api36`: Location Accuracy penceresi artık kapanıyor (D89 çalıştı). Bu kez arka
+       plan konumu ayar sayfası açıldı ama pencere betiğinin hiçbir kuralı eşleşmedi; "Her
+       zaman izin ver"e dokunulamadı. Android 16'nın sayfasında ne yazdığı görülsün diye
+       betik artık tanımadığı sistem pencerelerinin yazılarını ve ekran görüntüsünü
+       kaydediyor. Kol deneme olarak kalıyor.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

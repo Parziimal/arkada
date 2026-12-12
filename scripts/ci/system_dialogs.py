@@ -178,6 +178,41 @@ def find(xml):
     return None
 
 
+_unknown_seen = set()
+
+
+def note_unknown(xml):
+    """Kural eşleşmeyen bir sistem penceresi: yazılarını ve ekranı bir kez kaydet.
+
+    CI #44 main-api36: Android 16'da arka plan konum sayfası açıldı ama hiçbir
+    kural eşleşmedi; ne gösterdiği bilinmiyordu. Bir sonraki çalıştırmada
+    görünsün diye.
+    """
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return
+    texts, pkgs = [], set()
+    for n in root.iter('node'):
+        pkg = n.get('package') or ''
+        if not any(p in pkg for p in SYSTEM_PACKAGES):
+            continue
+        pkgs.add(pkg)
+        t = (n.get('text') or n.get('content-desc') or '').strip()
+        if t and t not in texts:
+            texts.append(t)
+    if not pkgs:
+        return
+    key = (tuple(sorted(pkgs)), tuple(texts[:12]))
+    if key in _unknown_seen:
+        return
+    _unknown_seen.add(key)
+    n = len(_unknown_seen)
+    log(f'tanınmayan sistem penceresi {n}: {",".join(sorted(pkgs))}: {" | ".join(texts[:25])[:600]}')
+    with open(os.path.join(SHOTS, f'perm_sys_unknown_{n:02d}.png'), 'wb') as f:
+        f.write(adb('exec-out', 'screencap', '-p', timeout=30).stdout)
+
+
 counts = {}
 last_focus = None
 while True:
@@ -193,6 +228,8 @@ while True:
         time.sleep(2)
         continue
     if not hit:
+        if xml:
+            note_unknown(xml)
         time.sleep(1)
         continue
     name, x, y, back, checked, pkg = hit
