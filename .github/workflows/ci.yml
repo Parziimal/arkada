@@ -167,6 +167,23 @@ jobs:
           name: signing-cert
           path: dist/signing-cert-sha256.txt
           retention-days: 30
+      # Küçük indirme (D98): aynı APK'dan yalnız arm64 kütüphaneleriyle ~33 MB
+      # (yeniden derleme yok; sürüm kodu, paket ve imza aynı). Bu adım başarısız
+      # olursa evrensel APK'nın yolu etkilenmez; yayın onsuz yapılır.
+      - name: arm64-only APK (smaller download)
+        id: arm64
+        continue-on-error: true
+        run: |
+          N="${{ steps.apk.outputs.name }}"
+          mkdir -p dist-arm64
+          bash scripts/ci/arm64_apk.sh "dist/$N" "dist-arm64/${N%.apk}-arm64.apk" \
+            || { echo "::warning title=Küçük APK üretilemedi::Yayın yalnız evrensel APK ile yapılacak."; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: steps.arm64.outcome == 'success'
+        with:
+          name: Arkada-Demo-APK-arm64
+          path: dist-arm64/*.apk
+          retention-days: 30
 
   rules:
     name: Firestore rules tests
@@ -417,6 +434,12 @@ jobs:
         with:
           name: Arkada-Demo-APK
           path: apk
+      # Küçük arm64 APK'sı (D98) isteğe bağlı: yoksa yalnız evrensel yayımlanır.
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: Arkada-Demo-APK-arm64
+          path: apk-arm64
       # Önce silip sonra oluşturmuyoruz: oluşturma başarısız olursa (ör.
       # GITHUB_TOKEN, iş akışı dosyaları varsayılan daldakinden farklı bir
       # commit'e etiket açamıyor: HTTP 403) indirme bağlantısı yok olmasın
@@ -437,6 +460,22 @@ jobs:
           pkg() { [ -x "$BT/aapt2" ] && "$BT/aapt2" dump packagename "$1" 2>/dev/null; }
           NEW_CERT=$(cert Arkada-Demo.apk || true)
           NEW_PKG=$(pkg Arkada-Demo.apk || true)
+          # Küçük arm64 APK'sı (D98) yalnız evrenselle aynı imza ve sürüm kodundaysa
+          # yayımlanır; yoksa eski kopyası silinir (iki dosyanın sürümü ayrışmasın).
+          vcode() { [ -x "$BT/aapt2" ] && "$BT/aapt2" dump badging "$1" 2>/dev/null | head -1 | grep -o "versionCode='[0-9]*'"; }
+          ASSETS=(Arkada-Demo.apk); SMALL_TEXT=""
+          ARM=$(ls apk-arm64/*.apk 2>/dev/null | head -1 || true)
+          if [ -n "$ARM" ]; then
+            cp "$ARM" Arkada-Demo-arm64.apk
+            ARM_CERT=$(cert Arkada-Demo-arm64.apk || true)
+            ARM_V=$(vcode Arkada-Demo-arm64.apk || true); NEW_V=$(vcode Arkada-Demo.apk || true)
+            if [ -n "$NEW_CERT" ] && [ "$ARM_CERT" = "$NEW_CERT" ] && [ -n "$NEW_V" ] && [ "$ARM_V" = "$NEW_V" ]; then
+              ASSETS+=(Arkada-Demo-arm64.apk)
+              SMALL_TEXT=$'\n   **Daha küçük indirme:** **Arkada-Demo-arm64.apk** (~'"$(( $(stat -c %s Arkada-Demo-arm64.apk) / 1048576 ))"$' MB, büyüğü ~'"$(( $(stat -c %s Arkada-Demo.apk) / 1048576 ))"$' MB)\n   son yıllardaki hemen bütün telefonlarda çalışır (64 bit ARM). Kurulmazsa büyük olanı al.\n   İkisi aynı sürüm ve aynı imza; birbirinin üstüne kurulur.'
+            else
+              echo "::warning::arm64 APK evrenselle eşleşmedi (imza ${ARM_CERT:-?}, sürüm ${ARM_V:-?} / ${NEW_V:-?}); yalnız evrensel yayımlanıyor."
+            fi
+          fi
           KIND=$(sed -n 1p apk/signing-kind.txt 2>/dev/null)
           KS_PROBLEM=$(sed -n 2p apk/signing-kind.txt 2>/dev/null)
           # Yalnız kalıcı anahtarla imzalı APK yayımlanır (D78): geçici anahtarlı
@@ -477,7 +516,7 @@ jobs:
 
           1. Aşağıdaki **Arkada-Demo.apk** dosyasına telefondan dokun, indir, aç → **Yükle**.
              ("Bilinmeyen uygulamaları yükle" izni istenirse ver; Play Protect sorarsa
-             "Yine de yükle".)
+             "Yine de yükle".)$SMALL_TEXT
           2. Uygulamanın adı **Arkada Demo**. Giriş ekranında **Demo** çipine dokun; şifre yok.
              Kendi e-postanı/numaranı da yazabilirsin: gerçek e-posta/SMS gitmez, ekrandaki
              **Demo** düğmesi kodu doldurur ya da bağlantıyı açar.
@@ -491,12 +530,15 @@ jobs:
           NOTES
           TITLE="Arkada Demo — son doğrulanmış sürüm"
           if [ -n "$EXISTS" ]; then
-            gh release upload demo Arkada-Demo.apk -R "$REPO" --clobber
+            gh release upload demo "${ASSETS[@]}" -R "$REPO" --clobber
             gh release edit demo -R "$REPO" --title "$TITLE" --notes-file notes.md --latest
+            if [ -z "$SMALL_TEXT" ]; then
+              gh release delete-asset demo Arkada-Demo-arm64.apk -R "$REPO" -y 2>/dev/null || true
+            fi
           else
-            gh release create demo Arkada-Demo.apk -R "$REPO" --target "$SHA" \
+            gh release create demo "${ASSETS[@]}" -R "$REPO" --target "$SHA" \
                 --title "$TITLE" --notes-file notes.md --latest \
-              || gh release create demo Arkada-Demo.apk -R "$REPO" --target "$BRANCH" \
+              || gh release create demo "${ASSETS[@]}" -R "$REPO" --target "$BRANCH" \
                 --title "$TITLE" --notes-file notes.md --latest
           fi
           # Etiket her yayında test edilen commit'e taşınır (D80). Taşınamazsa

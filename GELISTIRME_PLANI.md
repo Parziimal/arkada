@@ -748,8 +748,9 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 ### 7.1 APK boyutu: P1 · S
 Demo APK **~90 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
 - Play'e **App Bundle (AAB)** yüklenince her telefon yalnız kendi mimarisini indirir (~25–35 MB).
-- GitHub'daki demo için `--split-per-abi`: `arm64-v8a` APK'sı tek başına ~30 MB. README'de
-  "çoğu telefon için bu" denir.
+- ✅ GitHub'daki demo için arm64 APK'sı (D98): **~33 MB**, evrenselin yanında ikinci dosya.
+  `--split-per-abi` yerine test edilen APK'dan başka mimariler çıkarılıp aynı anahtarla
+  imzalanıyor; sürüm kodu aynı kalıyor, iki dosya birbirinin üstüne kurulabiliyor.
 - ✅ `fake_cloud_firestore` ve demo seed üretim derlemesinden çıkarıldı (§12.2, D61).
 
 ### 7.2 Harita gömme modu (D36): P1 · S (ölçüm)

@@ -2640,3 +2640,27 @@ onay → silme → çıkış.
     "⚠️ takıldı" ve "↻ baştan" satırları kalıyor. İkinci kez takılırsa hata.
   - İzin testi (`perm_`) yeniden denenmiyor: sistem pencereleri betiği o sırada durmuş olabilir.
 - Yerelde sahte bir süreçle denendi: sınır aşılınca süreç durduruldu, neden dosyaya yazıldı.
+
+### D98 — Demo için ikinci, küçük APK: yalnız arm64 (~33 MB)
+- GELISTIRME_PLANI §7.1. Demo APK'sı ~91 MB: arm64, armeabi-v7a ve x86_64 kütüphaneleri bir
+  arada. Telefonların hemen hepsi arm64; x86_64 yalnız emülatör için.
+- **Nasıl:** `scripts/ci/arm64_apk.sh` testlerden geçen evrensel APK'yı alıyor:
+  - Diğer mimarilerin kütüphanelerini siliyor; geri kalan her dosya aynı (CRC ile denetleniyor).
+  - Dosyayı 16 KB sayfaya hizalıyor (Android 15+, Play şartı).
+  - Aynı anahtarla, evrensel gibi yalnız v2 şemasıyla imzalıyor.
+  - Sonra denetliyor: imza sertifikası, paket adı, sürüm kodu ve adı evrenselle aynı; içinde
+    yalnız `lib/arm64-v8a`.
+- **Neden `--split-per-abi` değil:** Flutter o modda sürüm koduna mimari başına 1000/2000/4000
+  ekliyor. arm64 APK'sını (ör. 2046) kuran telefona sonraki evrensel APK (47) "düşük sürüm"
+  diye kurulamazdı: ilk günlerdeki "Uygulama yüklenmedi" sorunu (D46) geri gelirdi. Yeniden
+  derlemek de gereksiz: kod zaten test edilen dosyadakiyle aynı. Süre ~2 sn.
+- **CI:** `flutter` işinde ayrı adım, `continue-on-error`: başarısız olsa da evrensel APK'nın yolu
+  (E2E, yayın) değişmiyor. Ayrı yapıt `Arkada-Demo-APK-arm64`; `Arkada-Demo-APK` yapıtı eskisi gibi
+  tek APK (E2E betiği ilk APK'yı alıyor).
+- **Yayın:** arm64 APK yalnız evrenselle aynı imza ve sürüm kodundaysa `Arkada-Demo-arm64.apk`
+  olarak eklenir ve notlarda bir satır çıkar. Yoksa ya da eşleşmezse eski kopyası silinir; iki
+  dosyanın sürümü hiç ayrışmaz.
+- **Sınır:** emülatörler x86_64; arm64 kütüphaneleri CI'da çalıştırılamıyor. Evrensel APK'daki
+  arm64 kütüphaneleri de zaten aynı durumda: değişen bir şey yok, yalnız diğer mimariler eksik.
+- Yerelde denendi: 91 → 33 MB; yanlış anahtarla imza denetimi düşüyor; yayın adımı sahte `gh` ile
+  üç durumda (eşleşiyor, yok, yanlış imza) çalıştırıldı.

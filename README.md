@@ -38,6 +38,9 @@ Varsayılan mod **`mock`**: Firebase'in sahtesi uygulamanın içinde çalışır
    `https://github.com/Parziimal/arkada/releases/latest`
 2. **Arkada-Demo.apk**'ya dokun → indir → aç → **Yükle** ("bilinmeyen uygulamaları yükleme"
    izni istenirse ver; Play Protect sorarsa **Yine de yükle**). Zip açmaya gerek yok.
+   Daha küçük indirme: **Arkada-Demo-arm64.apk** (~33 MB, büyüğü ~90 MB) son yıllardaki
+   hemen bütün telefonlarda çalışır; kurulmazsa büyük olanı al. İkisi aynı sürüm ve aynı
+   imza, birbirinin üstüne kurulur (D98).
 3. Uygulamanın adı **Arkada Demo**. Giriş ekranındaki **Demo hesaplar** çiplerinden birine dokun
    (ör. *Demo*); şifre gerekmez. İstersen kendi e-postanı/numaranı yaz: gerçek e-posta/SMS
    gitmez, ekrandaki **Demo** düğmesi kodu doldurur ya da bağlantıyı açar.
@@ -68,8 +71,10 @@ flutter build apk --release        # çıktı: build/app/outputs/flutter-apk/app
 ARKADA_DEMO_APP=true flutter build apk --release   # CI'daki gibi "Arkada Demo"
 ```
 
-> Daha küçük APK için: `flutter build apk --release --split-per-abi`. Çoğu telefon
-> `app-arm64-v8a-release.apk` kullanır.
+> Daha küçük APK için: `flutter build apk --release --target-platform android-arm64`
+> (çoğu telefon) ya da hazır APK'dan `scripts/ci/arm64_apk.sh` (CI böyle yapıyor, D98).
+> `--split-per-abi` sürüm koduna mimari başına 1000–4000 ekler: o APK'yı kuran telefona
+> sonra normal APK kurulamaz.
 >
 > Mağaza (Google Play) derlemesi ayrı: `scripts/release/build_store.sh` (yalnız gerçek Firebase,
 > demo kodu yok, yükleme anahtarıyla imzalı AAB; D61, D62). Play Console formlarının
