@@ -800,7 +800,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Çevrimdışı şeridi | ✅ D64 | Bağlantı yokken üstte "Çevrimdışı: konumun bağlantı gelince gönderilecek". Firestore bekleyen yazımları zaten kuyrukta tutuyor. |
 | Çevrimdışı harita indirme | P2 · L | BLOCKERS §5. "Bu bölgeyi indir": MapLibre offline region API (ya da şehir PMTiles dosyası). Glyph ve sprite da yerel. Boyut uyarısı. |
 | Rota yedeği | ✅ | ORS yoksa düz çizgi (D16). |
-| Hata sınırları | P2 · S | Beklenmeyen hata ekranı + "yeniden dene"; hata Crashlytics'e. |
+| Hata sınırları | ✅ D95 | Sürümde bir ekran parçası çizilemezse gri kutu yerine "Bu bölüm gösterilemedi" kartı: "Tekrar dene" (aynı parçayı yeniden çizer) ve "Ana ekrana dön"; hata Crashlytics'e (D73). |
 
 ---
 
@@ -816,7 +816,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 |---|---|---|
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
-| Tema testleri | P2 · S | §4.5: kontrast + golden. |
+| Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
 | Kural kapsamı | P2 · S | §2.11. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | P2 · S | Her release'te TR/EN kısa notlar (GitHub Release gövdesi). |

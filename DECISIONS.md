@@ -2590,3 +2590,20 @@ onay → silme → çıkış.
   alt koleksiyonları, gelen/giden istekler, sahibi ya da davetlisi olduğu buluşmalar, davet
   bağlantıları, şikâyetler. Yerelde emulator'de denendi: tohum verisinde 18 kalıntı buluyor,
   olmayan bir kimlikte temiz.
+
+### D95 — Hata sınırı: gri kutu yerine "Bu bölüm gösterilemedi"
+- GELISTIRME_PLANI §8, P2. Sürüm derlemesinde bir widget'ın `build`'i hata verirse Flutter o
+  parçanın yerine boş gri bir kutu koyuyordu: kullanıcı ne olduğunu ve ne yapacağını bilmiyordu.
+- **Ne değişti:** `lib/widgets/friendly_error.dart`, `bootstrap` içinde
+  `ErrorWidget.builder`'a bağlanıyor (yalnız sürüm ve profil derlemesinde; hata ayıklamada
+  Flutter'ın ayrıntılı kırmızı ekranı kalıyor).
+  - Kart: "😕 Bu bölüm gösterilemedi · Bir hata oldu. Kayıt edildi; tekrar deneyebilirsin."
+  - **Tekrar dene:** hata veren üst öğeyi yeniden çiziyor (geçici veri hatalarında yeter).
+  - **Ana ekrana dön:** yalnız geri gidilebiliyorsa.
+  - Dar bir yerde (180×120'den küçük) yalnız bir simge, taşma yok.
+  - Uygulamanın çevirilerine, temasına ya da Material atasına dayanmıyor; bozuk bir ortamda da
+    çizilsin diye metinler kartın içinde (TR, cihaz İngilizceyse EN).
+- Hata Crashlytics'e zaten gidiyor (D73, rızaya bağlı); bu kart yalnız kullanıcıya görünen
+  yüz.
+- Test: `test/widgets/friendly_error_test.dart` (tekrar dene gerçekten yeniden çiziyor, alt
+  ekrandan ana ekrana dönüş, dar alan, MaterialApp dışında çizim, dokunma alanı ve kontrast).

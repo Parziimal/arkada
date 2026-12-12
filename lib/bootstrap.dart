@@ -10,6 +10,7 @@ import 'core/monitoring/crash_reporter.dart';
 import 'core/monitoring/firebase_crash_reporter.dart';
 import 'state/crash_reporting.dart';
 import 'state/providers.dart';
+import 'widgets/friendly_error.dart';
 
 /// Uygulamayı verilen arka uçla başlatır. İki giriş noktası bunu kullanır:
 /// - `main.dart`: geliştirme ve demo (mock / emulator / firebase),
@@ -40,6 +41,8 @@ Future<void> bootstrap(
       ? FirebaseCrashReporter()
       : const NoopCrashReporter();
   if (crashReporter is! NoopCrashReporter) installCrashHandlers(crashReporter);
+  // Sürümde gri kutu yerine "Bu bölüm gösterilemedi · Tekrar dene" (D95).
+  installFriendlyErrorWidget();
   runApp(
     ProviderScope(
       overrides: [
