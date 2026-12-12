@@ -94,6 +94,10 @@ final _screens = <String, (bool, Widget Function())>{
   'harita (boş: arkadaşsız, izinsiz, çevrimdışı)': (true, () => const HomeMapScreen()),
   'navigasyon (arkadaş)': (true, () => const NavigationScreen.friend(uid: 'u_ayse')),
   'navigasyon (yer)': (true, () => const NavigationScreen.place(place: _mcd)),
+  // Gece harita teması: denetimler koyu, pastel şeritler koyu mürekkep (D88).
+  'harita (gece teması)': (true, () => const HomeMapScreen()),
+  'harita (gece teması, yeni izleyici)': (true, () => const HomeMapScreen()),
+  'navigasyon (gece teması)': (true, () => const NavigationScreen.friend(uid: 'u_ayse')),
   // Karşılama (D85): çizimler sürekli oynar; pumpAndSettle bitsin diye
   // "hareketi azalt" açık.
   for (var p = 0; p < IntroScreen.pageCount; p++)
@@ -177,7 +181,8 @@ void main() {
           }
         }
         if (name.contains('yarış')) await seedRaceMeetup(env);
-        if (name == 'harita (yeni izleyici)') {
+        if (name.contains('gece teması')) await env.prefs.setString('mapTheme', 'night');
+        if (name.contains('yeni izleyici') && build() is HomeMapScreen) {
           final seeded = (await env.db.collection('users/u_demo/friends').get()).docs;
           await env.prefs.setStringList(
             ViewerWatch.knownKey('u_demo'),
@@ -230,8 +235,13 @@ void main() {
           expect(find.byKey(const Key('friends-empty')), findsOneWidget);
         }
         if (name.contains('ilk açılış')) expect(find.text('🌙'), findsOneWidget);
-        if (name == 'harita (yeni izleyici)') {
+        if (name.contains('yeni izleyici') && build() is HomeMapScreen) {
           expect(find.byKey(const Key('viewer-notice-new')), findsOneWidget);
+        }
+        if (name.contains('gece teması')) {
+          // Denetimler haritanın koyuluğunu izliyor (D88).
+          final screen = find.byType(Scaffold);
+          expect(Theme.of(tester.element(screen.first)).brightness, Brightness.dark);
         }
         if (name.contains('kimler görüyor (yeni')) {
           expect(find.byKey(const Key('viewer-new-u_ayse')), findsOneWidget);

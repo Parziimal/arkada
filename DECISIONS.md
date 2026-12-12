@@ -2468,3 +2468,41 @@ onay → silme → çıkış.
 - **Kalanlar (plan):** temaya özel dokunuşlar (gece pencereleri, neon parıltı vb.), iğne
   çerçevesi, koyu denetimler, mevsimsel tema, 4–10. temalar.
 
+### D88 — Gece haritasında haritanın üstündeki denetimler de koyu
+- **Ne:** `MapChromeTheme` artık haritanın koyuluğunu izliyor (D77'de söylendiği gibi). Harita
+  Gece temasındaysa ana ekran ve navigasyon ekranındaki denetimler uygulamanın koyu temasında.
+  - Arama çubuğu, mod seçici, hayalet / durum / alt düğmeler, "konumum" düğmesi ve yol tarifi
+    panelleri koyu kart (`#342D47`) ve açık mürekkep alıyor. Kart rengi gece zemininden
+    (`#1E1B2E`) ayrışsın diye uygulamanın koyu kartından biraz açık.
+  - İki yardımcı: `mapChromeSurface` ve `mapChromeInk`. Açık haritada eskisi gibi beyaz ve
+    `AppColors.ink` döndürüyorlar; Pastel ve Kâğıt'ta görünüm birebir aynı.
+  - **Pastel şeritler pastel kalıyor:** hayalet mod, durum, konum kapalı, çevrimdışı, arkadaşın
+    yok, izleyici şeridi, "yaklaşık rota". Yazıları iki durumda da sabit koyu mürekkep. Bu,
+    D77'deki pastel etiket kuralının aynısı; koyu denetimler arasında etiket gibi duruyorlar.
+  - Uygulama koyu temada ama harita Pastel'deyse denetimler yine açık (D77 değişmedi).
+- **Hata yakalandı:** "konumum" düğmesi rengini `MapChromeTheme`'in dışındaki bağlamdan okuyordu;
+  gece haritasında beyaz kalıyordu. `Builder` ile içeriden okunuyor. Gerçek yazı tipiyle çekilen
+  görüntüde fark edildi.
+- **Testler:**
+  - Erişilebilirlik testine "harita (gece teması)", "harita (gece teması, yeni izleyici)" ve
+    "navigasyon (gece teması)" eklendi. Her biri ×1, ×2 yazı ve koyu tema; kontrast ve dokunma
+    hedefi denetleniyor. Ekranın koyu temada olduğu da denetleniyor.
+  - Gerçek yazı tipiyle görüntü: `20_harita_gece`. Sahte haritanın zemini temanın rengini
+    alıyor.
+
+### D89 — Android 16 deneme kolu: Google "Location Accuracy" penceresi
+- **Bulgu (CI #43 `main-api36`):** akış testi (mock) geçti; izin testi ve release duman testi
+  kaldı. Log'a gömülü ekran görüntülerinde Google Play hizmetlerinin "For a better experience,
+  your device will need to use Location Accuracy" penceresi haritanın üstünde açık duruyordu.
+  Sistem pencereleri günlüğünde odak 3 dakika boyunca
+  `com.google.android.gms/.../LocationSettingsCheckerActivity`'deydi. Android 16 emülatör
+  görüntüsünde konum doğruluğu kapalı geliyor; API 34'te açık.
+- **Bu uygulamanın hatası değil:** geolocator, cihazın konum ayarı yetersizse Google'ın kendi
+  penceresini açtırıyor. Gerçek telefonda kullanıcı bir kez "Turn on" der.
+- **Düzeltme:**
+  - `system_dialogs.py`: yalnız "location accuracy" yazan Play hizmetleri penceresinde
+    "Turn on"a dokunuyor. Başka Play hizmetleri pencerelerine dokunmuyor.
+  - Release duman testi: haritanın ekran görüntüsünden önce aynı pencereye bakıp kapatıyor
+    (`dismiss_accuracy`).
+- Deneme kolu bir tur daha `continue-on-error` kalıyor. Yeşile dönerse kalıcı kola alınacak.
+

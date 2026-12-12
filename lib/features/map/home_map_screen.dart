@@ -599,8 +599,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final seedCenter = ref.read(backendProvider).seed?.center ??
         const GeoPoint(41.0082, 28.9784);
 
-    // Harita hep açık renkli: üstündeki denetimler de açık temada (D77).
+    // Denetimler haritanın koyuluğunu izler: Gece temasında koyu (D77, D88).
     return MapChromeTheme(
+      dark: MapPalette.of(ref.watch(effectiveMapThemeProvider)).dark,
       child: Scaffold(
       // Klavye açılınca (ör. buluşma adı yazılırken) harita küçülmesin: yerel
       // harita görünümünü her klavye açılıp kapanışında yeniden boyutlamak hem
@@ -771,12 +772,15 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        FloatingActionButton(
-                          heroTag: 'recenter',
-                          tooltip: l.myLocation,
-                          backgroundColor: Colors.white,
-                          onPressed: _recenter,
-                          child: const Icon(Icons.my_location_rounded),
+                        // Renk MapChromeTheme'in içinden okunsun (D88).
+                        Builder(
+                          builder: (context) => FloatingActionButton(
+                            heroTag: 'recenter',
+                            tooltip: l.myLocation,
+                            backgroundColor: mapChromeSurface(context),
+                            onPressed: _recenter,
+                            child: const Icon(Icons.my_location_rounded),
+                          ),
                         ),
                       ],
                     ),
@@ -811,7 +815,7 @@ class _ModeSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     return Material(
-      color: Colors.white,
+      color: mapChromeSurface(context),
       shape: const StadiumBorder(),
       elevation: 2,
       // Standart yoğunluk: dilimler 40 dp görünür, dokunma alanı 48 dp (D64;
@@ -851,7 +855,7 @@ class _GhostButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Tooltip(
         message: context.l10n.ghostMode,
         child: Material(
-          color: on ? const Color(0xFFCDB4DB) : Colors.white,
+          color: on ? const Color(0xFFCDB4DB) : mapChromeSurface(context),
           shape: const CircleBorder(),
           elevation: 2,
           child: InkWell(
@@ -905,7 +909,7 @@ class _RoundButton extends StatelessWidget {
               isLabelVisible: badge > 0,
               label: Text('$badge'),
               child: Material(
-                color: Colors.white,
+                color: mapChromeSurface(context),
                 shape: const CircleBorder(),
                 elevation: 2,
                 child: InkWell(
@@ -913,14 +917,15 @@ class _RoundButton extends StatelessWidget {
                   onTap: onTap,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
-                    child: Icon(icon, color: AppColors.ink),
+                    child: Icon(icon, color: mapChromeInk(context)),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 4),
             _Pill(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: mapChromeSurface(context).withValues(alpha: 0.85),
+              pastel: false,
               // Uzun çevirilerde de satır taşmasın (D57).
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 84),
@@ -954,7 +959,7 @@ class _MyStatusButton extends ConsumerWidget {
     return Tooltip(
       message: context.l10n.setStatus,
       child: Material(
-        color: Colors.white,
+        color: mapChromeSurface(context),
         shape: const CircleBorder(),
         elevation: 2,
         child: InkWell(
@@ -974,10 +979,10 @@ class _MyStatusButton extends ConsumerWidget {
                     width: 22,
                     height: 22,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: mapChromeSurface(context),
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 2)],
+                      boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 2)],
                     ),
                     child: Text(
                       status?.emoji ?? '💬',
@@ -1001,7 +1006,7 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: mapChromeSurface(context),
         elevation: 2,
         shape: const StadiumBorder(),
         child: InkWell(
@@ -1012,13 +1017,14 @@ class _SearchBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                const Icon(Icons.search_rounded, color: AppColors.ink),
+                Icon(Icons.search_rounded, color: mapChromeInk(context)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     context.l10n.searchPlacesHint,
-                    // %75: beyaz üstünde 4,8:1 kontrast (WCAG AA, D64).
-                    style: TextStyle(color: AppColors.ink.withValues(alpha: 0.75)),
+                    // %75: beyaz üstünde 4,8:1 kontrast (WCAG AA, D64);
+                    // gece kartında da 4,5:1'in üstünde (D88).
+                    style: TextStyle(color: mapChromeInk(context).withValues(alpha: 0.75)),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1052,10 +1058,11 @@ class _ActionPill extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  // Pastel şerit: iki temada da koyu mürekkep (D77, D88).
                   children: [
-                    Flexible(child: Text(text)),
+                    Flexible(child: Text(text, style: const TextStyle(color: AppColors.ink))),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, size: 18),
+                    const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.ink),
                   ],
                 ),
               ),
@@ -1066,10 +1073,14 @@ class _ActionPill extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({super.key, required this.child, required this.color});
+  const _Pill({super.key, required this.child, required this.color, this.pastel = true});
 
   final Widget child;
   final Color color;
+
+  /// Pastel şerit: yazı iki temada da koyu mürekkep (D77, D88). Denetim
+  /// zemininde (yarı saydam kart) temanın yazı rengi.
+  final bool pastel;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1078,6 +1089,14 @@ class _Pill extends StatelessWidget {
           color: color,
           borderRadius: BorderRadius.circular(99),
         ),
-        child: child,
+        child: pastel
+            ? IconTheme.merge(
+                data: const IconThemeData(color: AppColors.ink),
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(color: AppColors.ink),
+                  child: child,
+                ),
+              )
+            : child,
       );
 }

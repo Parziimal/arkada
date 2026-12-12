@@ -147,7 +147,12 @@ class ViewerNoticePill extends ConsumerWidget {
         color: isNew ? const Color(0xFFFFE0B2) : const Color(0xFFFFF8E1),
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
-        child: Row(
+        // Pastel şerit: gece haritasının koyu denetimleri arasında da koyu
+        // mürekkep (D88).
+        textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.ink),
+        child: IconTheme.merge(
+          data: const IconThemeData(color: AppColors.ink),
+          child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
@@ -188,6 +193,7 @@ class ViewerNoticePill extends ConsumerWidget {
               icon: const Icon(Icons.close_rounded, size: 18),
             ),
           ],
+          ),
         ),
       ),
     );

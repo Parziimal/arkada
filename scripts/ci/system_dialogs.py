@@ -11,6 +11,9 @@ uiautomator ile ekrana bakar ve yalnızca izin denetleyicisinin
   - arka plan ayar sayfası → "Allow all the time", sonra GERİ
   - bildirim diyaloğu     → "Allow"
   - "... isn't responding" (yavaş emülatörde sistem ANR penceresi) → "Wait"
+  - Google Play hizmetlerinin "Location Accuracy" penceresi → "Turn on"
+    (Android 16 emülatöründe konum doğruluğu kapalı geliyor; pencere izin
+    akışının önüne geçip her şeyi durduruyordu, CI #43 main-api36)
 Her dokunuştan önce ekran görüntüsü alır, ne yaptığını system_dialogs.txt'ye yazar.
 
 Yavaş emülatörde iki tuzak var, ikisi de önlenir:
@@ -146,6 +149,15 @@ def find(xml):
             c = bounds_center(n)
             if c:
                 return 'anr_wait', c[0], c[1], False, False, n.get('package') or ''
+    # Yalnız konum doğruluğu penceresi: başka Play hizmetleri pencerelerine
+    # dokunulmaz.
+    if 'location accuracy' in xml.lower():
+        for n in root.iter('node'):
+            pkg = n.get('package') or ''
+            if 'com.google.android.gms' in pkg and (n.get('text') or '').strip().lower() == 'turn on':
+                c = bounds_center(n)
+                if c:
+                    return 'location_accuracy_on', c[0], c[1], False, False, pkg
     for name, texts, ids, back in RULES:
         for n in root.iter('node'):
             pkg = n.get('package') or ''

@@ -30,6 +30,8 @@ import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/settings/appearance_setting.dart';
+import 'package:arkada/core/map_style/map_theme.dart';
+import 'package:arkada/widgets/map_theme_preview.dart' show hexColor;
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
@@ -167,6 +169,12 @@ Future<void> _allPills(TestEnv env) async {
 }
 
 /// Deniz ve Burak yeni izleyici: haritada uyarı şeridi (D71).
+/// Gece harita teması (D87, D88) + durum ve "Geliyorum" şeridi.
+Future<void> _nightMap(TestEnv env) async {
+  await env.prefs.setString('mapTheme', 'night');
+  await _availableWithReply(env);
+}
+
 Future<void> _newViewers(TestEnv env) async {
   final seeded = (await env.db.collection('users/u_demo/friends').get()).docs;
   await env.prefs.setStringList(ViewerWatch.knownKey('u_demo'), [for (final d in seeded) d.id]);
@@ -250,6 +258,7 @@ final _shots = <String, _Shot>{
     prepare: null,
   ),
   '18_yeni_izleyici': (signedIn: true, build: () => const HomeMapScreen(), prepare: _newViewers),
+  '20_harita_gece': (signedIn: true, build: () => const HomeMapScreen(), prepare: _nightMap),
   // Ayarlar → Görünüm: uygulama teması, harita teması kartları, otomatik gece (D87).
   '19_gorunum': (
     signedIn: true,
@@ -371,7 +380,9 @@ Future<void> _shoot(
         FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
         addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
         final previousMap = MapLibrePlatform.createInstance;
-        MapLibrePlatform.createInstance = () => FakeMapPlatform(background: const Color(0xFFF3EEE4));
+        // Harita yerine düz zemin: haritanın temasının zemin rengi (D87).
+        final ground = name.endsWith('_gece') ? MapPalette.night.background : '#F3EEE4';
+        MapLibrePlatform.createInstance = () => FakeMapPlatform(background: hexColor(ground));
         addTearDown(() => MapLibrePlatform.createInstance = previousMap);
 
         final env = await TestEnv.create(locale: lang);

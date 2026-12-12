@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Arkada'nın pastel paleti. Haritanın üstündeki denetimler ve harita
-/// işaretleri bu sabit renkleri kullanır (harita şimdilik hep açık renkli).
+/// Arkada'nın pastel paleti. Harita işaretleri ve haritanın üstündeki pastel
+/// şeritler bu sabit renkleri kullanır.
 class AppColors {
   static const pink = Color(0xFFFF8FAB);
   static const lavender = Color(0xFFCDB4DB);
@@ -15,6 +15,10 @@ class AppColors {
   static const nightInput = Color(0xFF2A2438);
   static const nightInk = Color(0xFFEDE7F6);
   static const nightMuted = Color(0xFFB9AFC8);
+
+  /// Gece haritasının üstündeki kartlar: harita zemininden (#1E1B2E) ayrışsın
+  /// diye uygulamanın koyu kartından biraz açık (D88).
+  static const nightChrome = Color(0xFF342D47);
 }
 
 /// Temaya göre değişen, Material renk şemasında karşılığı olmayan renkler
@@ -127,20 +131,36 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
 /// Açık tema bir kez kurulur: haritalı ekranlar her karede yeniden kurmasın.
 final ThemeData arkadaLightTheme = buildTheme();
 
-/// Haritanın üstündeki denetimler açık temada kalır (D77). Gece harita
-/// temasında da (D87): denetimlerde hâlâ sabit açık renkler var; koyu
-/// denetimler ayrı bir adım.
+/// Koyu tema bir kez kurulur (gece haritasının denetimleri için).
+final ThemeData arkadaDarkTheme = buildTheme(Brightness.dark);
+
+/// Haritanın üstündeki denetimler uygulamanın temasını değil haritanın
+/// koyuluğunu izler (D77, D88): açık haritada açık, Gece harita temasında
+/// koyu. Uygulama koyu temadayken pastel harita üstünde denetimler açık kalır.
 ///
 /// Buradan açılan alt pencereler ve sayfalar, çağıranın bağlamı bu
 /// sarmalayıcının dışında olduğu sürece uygulamanın temasını kullanır.
 class MapChromeTheme extends StatelessWidget {
-  const MapChromeTheme({super.key, required this.child});
+  const MapChromeTheme({super.key, required this.child, this.dark = false});
 
   final Widget child;
 
+  /// Harita koyu temada mı (Gece).
+  final bool dark;
+
   @override
-  Widget build(BuildContext context) => Theme(data: arkadaLightTheme, child: child);
+  Widget build(BuildContext context) =>
+      Theme(data: dark ? arkadaDarkTheme : arkadaLightTheme, child: child);
 }
+
+/// Harita üstündeki kart ve düğmelerin zemini: açık haritada beyaz, gece
+/// haritasında koyu kart (D88).
+Color mapChromeSurface(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? AppColors.nightChrome : Colors.white;
+
+/// Harita üstündeki simge ve yazıların rengi.
+Color mapChromeInk(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? AppColors.nightInk : AppColors.ink;
 
 /// "Görünüm" ayarının kayıtlı değeri.
 ThemeMode parseThemeMode(String? raw) => switch (raw) {

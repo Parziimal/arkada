@@ -111,6 +111,17 @@ check_resume_map() {
   fi
 }
 
+# Android 16 (API 36) emülatöründe Google Play hizmetlerinin "Location Accuracy"
+# penceresi haritanın üstünde açık kalıyor (CI #43 main-api36). İzin testinde
+# sistem pencereleri betiği "Turn on"a basar; duman testinde de bakılır.
+dismiss_accuracy() {
+  if python3 scripts/ci/ui_tap.py "location accuracy" "$OUT/ui_accuracy.xml" --check >/dev/null 2>&1; then
+    python3 scripts/ci/ui_tap.py "Turn on" "$OUT/ui_accuracy.xml" --exact >/dev/null 2>&1 \
+      && say "Google \"Location Accuracy\" penceresi: \"Turn on\"a dokunuldu"
+    sleep 3
+  fi
+}
+
 # Koyu temada çekilen harita görüntüsü: harita yine açık pastel renklerle çizili mi
 # (D77: koyu tema haritayı etkilemez). map_check.py açık paletin renklerini arar.
 check_dark_map() {
@@ -518,6 +529,7 @@ for k in consent_age consent_accept consent_terms consent_continue; do
 done
 say "Rıza ekranında üç kutu işaretlenip \"Kabul ediyorum\"a dokunuldu"
 sleep 25
+dismiss_accuracy
 shot smoke_02_map
 if python3 scripts/ci/map_check.py "$OUT/shots/smoke_02_map.png" > "$OUT/map_check_normal.json"; then
   pass "Release APK: giriş yapıldı, harita piksel olarak çizildi — $(cat "$OUT/map_check_normal.json")"

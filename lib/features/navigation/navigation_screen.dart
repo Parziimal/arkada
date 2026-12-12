@@ -7,6 +7,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../app.dart';
 import '../../core/geo/geo.dart';
+import '../../core/map_style/map_theme.dart';
 import '../../core/navigation/navigation_session.dart';
 import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
@@ -15,6 +16,7 @@ import '../../data/models/meetup.dart';
 import '../../state/app_lifecycle.dart';
 import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
+import '../../state/map_theme_provider.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/avatar_renderer.dart';
@@ -300,8 +302,9 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
         ref.read(backendProvider).seed?.center ??
         const GeoPoint(41.0082, 28.9784);
 
-    // Harita hep açık renkli: üstündeki denetimler de açık temada (D77).
+    // Denetimler haritanın koyuluğunu izler: Gece temasında koyu (D77, D88).
     return MapChromeTheme(
+      dark: MapPalette.of(ref.watch(effectiveMapThemeProvider)).dark,
       child: Scaffold(
       // Harita klavye yüzünden yeniden boyutlanmasın (bkz. HomeMapScreen).
       resizeToAvoidBottomInset: false,
@@ -342,14 +345,14 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                 final fit = FloatingActionButton.small(
                   heroTag: 'fit',
                   tooltip: l.showWholeRoute,
-                  backgroundColor: Colors.white,
+                  backgroundColor: mapChromeSurface(context),
                   onPressed: _fitAll,
                   child: const Icon(Icons.zoom_out_map),
                 );
                 final follow = FloatingActionButton.small(
                   heroTag: 'follow',
                   tooltip: l.myLocation,
-                  backgroundColor: Colors.white,
+                  backgroundColor: mapChromeSurface(context),
                   onPressed: () {
                     setState(() => _followMe = true);
                     _syncMap();
@@ -441,7 +444,7 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: mapChromeSurface(context),
       elevation: 3,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
@@ -495,7 +498,8 @@ class _InfoChip extends StatelessWidget {
           color: const Color(0xFFFFF3D6),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Text(text, style: const TextStyle(fontSize: 12)),
+        // Pastel şerit: iki temada da koyu mürekkep (D88).
+        child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.ink)),
       );
 }
 
@@ -557,7 +561,7 @@ class _BottomPanel extends StatelessWidget {
       );
     }
     return Material(
-      color: Colors.white,
+      color: mapChromeSurface(context),
       elevation: 4,
       borderRadius: BorderRadius.circular(28),
       child: Padding(
