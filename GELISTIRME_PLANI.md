@@ -732,7 +732,7 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 | Hareket azaltma | P2 · S | §4.7 |
 | Renk körlüğü | P2 · S | §4.6: şekil + renk. |
 | Dokunma hedefleri | ✅ D57 | En az 48×48 dp; harita üstü düğmeler dahil testli. |
-| Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. CI'da eksik çeviri kontrolü (P2 · S): `untranslated-messages-file` boş olmalı. |
+| Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. Eksik çeviri kontrolü ✅: `test/core/l10n_test.dart` iki dosyada aynı anahtarları, boş metin olmamasını ve aynı yer tutucuları denetliyor. |
 
 ---
 
@@ -953,7 +953,7 @@ Firestore (tek bölge, yaklaşık):
 |---|---|---|---|
 | **0** ✅ | 8 Aralık | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
-| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama tarafı ✅ D77, harita tarafı kalan) · ~~koyu mod (§4.3)~~ ✅ · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · ~~karşılama ekranları (§4.9)~~ ✅ · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
+| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama ✅ D77, harita ✅ D87) · ~~koyu mod (§4.3)~~ ✅ · ~~harita temaları 1–3 + otomatik gece (§4.5)~~ ✅ D87 · iğne çerçevesi (kontrast) · ~~karşılama ekranları (§4.9)~~ ✅ · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | ~~Davet bağlantısı + QR (§5.2)~~ ✅ · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
