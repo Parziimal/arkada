@@ -434,7 +434,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   Bina içi GPS sapması "yürüyor" sayılmaz; uygulama arka plandayken arkadaş konumları dinlenmez (D59)
 - Konumumu kimler görüyor ekranı (kişi bazında kapatma)
 - Arkadaş listesi yakından uzağa: "Ayşe · 350 m kuzeydoğuda · 3 dk önce" (D58; ekran okuyucuyla
-  haritanın yerini de tutar)
+  haritanın yerini de tutar). Ekran okuyucu açıkken haritada en yakın arkadaşı söyleyen ve
+  listeyi açan bir şerit var; buluşmalar listesinde de uzaklık ve yön yazar (D92)
 - **Davet bağlantısı ve QR kod** (D63): Arkadaşlar → Ekle → "Davet bağlantısı / QR kod". Bağlantıyı
   gönder ya da QR'ı yanındakinin kamerasına okut; açan kişi sana istek gönderir, sen kabul edersin.
   E-posta/telefon paylaşılmaz, bağlantı 48 saat geçerli, "Yeni bağlantı" eskisini iptal eder

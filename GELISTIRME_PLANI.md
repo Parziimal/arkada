@@ -725,7 +725,7 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 
 | İş | Öncelik | Ayrıntı |
 |---|---|---|
-| Ekran okuyucu için harita alternatifi | ✅ D58 / P2 | Arkadaş listesi yakından uzağa, "Ayşe, 1,2 km kuzeydoğuda, 3 dk önce"; karttan "Yanına git". Kalan (P2): haritadan listeye tek dokunuşla geçiş düğmesi, buluşmalar için aynı satır. |
+| Ekran okuyucu için harita alternatifi | ✅ D58, D92 | Arkadaş listesi yakından uzağa, "Ayşe, 1,2 km kuzeydoğuda, 3 dk önce"; karttan "Yanına git". Ekran okuyucu açıkken haritada en yakın arkadaşı söyleyen ve listeyi açan şerit; buluşmalar listesinde de uzaklık ve yön (D92). |
 | Anlamlı etiketler | ✅ D57 | Bütün düğmelerin ekran okuyucu etiketi var; `accessibility_test.dart` her ekranda denetliyor. |
 | Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
 | Kontrast | ✅ uygulama / P2 harita | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Kalan: yüksek kontrast harita teması (§4.5 #4). |
@@ -953,7 +953,7 @@ Firestore (tek bölge, yaklaşık):
 |---|---|---|---|
 | **0** ✅ | 8 Aralık | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
-| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama ✅ D77, harita ✅ D87) · ~~koyu mod (§4.3)~~ ✅ · ~~harita temaları 1–3 + otomatik gece (§4.5)~~ ✅ D87 · ~~iğne çerçevesi (kontrast)~~ ✅ D91 · ~~karşılama ekranları (§4.9)~~ ✅ · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
+| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama ✅ D77, harita ✅ D87) · ~~koyu mod (§4.3)~~ ✅ · ~~harita temaları 1–3 + otomatik gece (§4.5)~~ ✅ D87 · ~~iğne çerçevesi (kontrast)~~ ✅ D91 · ~~karşılama ekranları (§4.9)~~ ✅ · ~~liste görünümü (§6)~~ ✅ D92 | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | ~~Davet bağlantısı + QR (§5.2)~~ ✅ · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |

@@ -2535,3 +2535,21 @@ onay → silme → çıkış.
   bir hilal. Üçgen de saat yönüne çevrildi; Dart ve Android (yerel) çizimi aynı.
 - Test: `test/widgets/meetup_pin_test.dart` (gövde rengi, çerçeve, birleşimde boşluk yok,
   kontrast). Cihazda E2E aynı iki noktayı yerel çizimde de denetliyor.
+
+### D92 — Ekran okuyucu için haritadan listeye tek dokunuş, buluşmalarda uzaklık ve yön
+- GELISTIRME_PLANI §6'da P2 olarak kalan iki madde (D58'in devamı).
+- **Harita:** ekran okuyucu (TalkBack / VoiceOver) açıkken şeritlerin başında bir şerit daha
+  çıkıyor: "📋 En yakın: Ayşe, 1,2 km kuzeydoğuda · Listeyi aç". Dokununca yakından uzağa
+  sıralı Arkadaşlar listesi açılıyor. Konumum bilinmiyorsa "Arkadaş listesi, yakından uzağa · Aç".
+  - Neden yalnız ekran okuyucuda: harita bir platform görünümü, ekran okuyucu avatarları
+    okuyamıyor. Görenler için "Arkadaşlar" düğmesi zaten haritada; şerit onlara kalabalık olurdu.
+  - Ölçüt Flutter'ın `MediaQuery.accessibleNavigation` değeri (sistem, ekran okuyucu
+    açıkken bildiriyor).
+- **Buluşmalar listesi:** satırın başında arkadaş listesindeki gibi uzaklık ve yön
+  ("1,2 km kuzeydoğuda · Süresi 45 dk"). Konumum bilinmiyorsa yazılmıyor.
+- **Veri:** yeni bir şey okunmuyor ya da gönderilmiyor; hesap telefonda, zaten görünen
+  konumlardan.
+- Test: `test/widgets/screen_reader_list_test.dart` (şerit ekran okuyucuda var, yokken yok, en
+  yakın arkadaşın adı ve yönü doğru, dokununca liste; buluşma satırında uzaklık ve yön).
+  Erişilebilirlik denetimine "harita (ekran okuyucu)" ve gece teması hâli eklendi (kontrast,
+  dokunma alanı, %200 yazı).

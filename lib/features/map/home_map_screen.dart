@@ -416,6 +416,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ).whenComplete(() => _sheetOpen = false);
   }
 
+  void openFriends() => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
+      );
+
   DateTime _lastMeetupOpen = DateTime(2000);
 
   void _openMeetup(String id) {
@@ -670,6 +674,11 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                               // Konumunu kim görüyor: yeni izleyici ya da
                               // dönemsel hatırlatma; en üstte (D71).
                               const ViewerNoticePill(),
+                              // Ekran okuyucu açıkken haritadan listeye tek
+                              // dokunuş (D92): harita bir platform görünümü,
+                              // avatarlar okunmuyor.
+                              if (MediaQuery.accessibleNavigationOf(context))
+                                _NearestFriendPill(onTap: openFriends),
                               if (settings.ghostMode)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8),
@@ -744,9 +753,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                                   icon: Icons.people_alt_rounded,
                                   label: l.friends,
                                   badge: requests,
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
-                                  ),
+                                  onTap: openFriends,
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -1041,6 +1048,40 @@ class _SearchBar extends StatelessWidget {
 }
 
 /// Dokunulabilen bilgi şeridi: en az 48 dp yüksek (dokunma hedefi, D57).
+/// Ekran okuyucu açıkken harita üstünde: en yakın arkadaş ve listeye tek
+/// dokunuş (D92). Görenler için "Arkadaşlar" düğmesi zaten var; ekran okuyucu
+/// ise haritadaki avatarları okuyamıyor.
+class _NearestFriendPill extends ConsumerWidget {
+  const _NearestFriendPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final me = ref.watch(locationTrackerProvider.select((s) => s.point));
+    final friends = ref.watch(friendViewsProvider);
+    if (friends.isEmpty) return const SizedBox.shrink();
+    final nearest = sortByDistance(friends, me).first;
+    final at = nearest.location?.point;
+    final text = me != null && at != null
+        ? l.nearestFriendPill(
+            nearest.user?.displayName ?? '…',
+            l.distanceDirection(
+              formatDistance(haversineMeters(me, at), locale: context.lang),
+              l.compassDir(compassPoint(bearingDegrees(me, at))),
+            ),
+          )
+        : l.friendsListPill;
+    return _ActionPill(
+      key: const Key('pill-nearby-list'),
+      color: const Color(0xFFF3E5F5),
+      text: '📋 $text',
+      onTap: onTap,
+    );
+  }
+}
+
 class _ActionPill extends StatelessWidget {
   const _ActionPill({super.key, required this.text, required this.color, required this.onTap});
 

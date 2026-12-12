@@ -98,6 +98,9 @@ final _screens = <String, (bool, Widget Function())>{
   'harita (gece teması)': (true, () => const HomeMapScreen()),
   'harita (gece teması, yeni izleyici)': (true, () => const HomeMapScreen()),
   'navigasyon (gece teması)': (true, () => const NavigationScreen.friend(uid: 'u_ayse')),
+  // Ekran okuyucu açıkken haritada "en yakın arkadaş · listeyi aç" şeridi (D92).
+  'harita (ekran okuyucu)': (true, () => const HomeMapScreen()),
+  'harita (gece teması, ekran okuyucu)': (true, () => const HomeMapScreen()),
   // Karşılama (D85): çizimler sürekli oynar; pumpAndSettle bitsin diye
   // "hareketi azalt" açık.
   for (var p = 0; p < IntroScreen.pageCount; p++)
@@ -168,6 +171,11 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        if (name.contains('ekran okuyucu')) {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(accessibleNavigation: true);
+          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        }
         final previousMap = MapLibrePlatform.createInstance;
         MapLibrePlatform.createInstance = FakeMapPlatform.new;
         addTearDown(() => MapLibrePlatform.createInstance = previousMap);
@@ -233,6 +241,9 @@ void main() {
         }
         if (empty && build() is FriendsScreen) {
           expect(find.byKey(const Key('friends-empty')), findsOneWidget);
+        }
+        if (name.contains('ekran okuyucu')) {
+          expect(find.byKey(const Key('pill-nearby-list')), findsOneWidget);
         }
         if (name.contains('ilk açılış')) expect(find.text('🌙'), findsOneWidget);
         if (name.contains('yeni izleyici') && build() is HomeMapScreen) {

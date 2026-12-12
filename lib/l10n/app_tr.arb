@@ -258,6 +258,8 @@
   "inviteOwn": "Bu senin davet bağlantın. Arkadaşına gönder.",
   "inviteFailed": "İstek gönderilemedi.",
   "noFriendsPill": "Henüz arkadaşın yok · Davet et",
+  "nearestFriendPill": "En yakın: {name}, {where} · Listeyi aç",
+  "friendsListPill": "Arkadaş listesi, yakından uzağa · Aç",
   "locationOffPill": "Konum izni kapalı · Aç",
   "locationServiceOffPill": "Telefonun konumu kapalı · Aç",
   "offlinePill": "Çevrimdışı · değişiklikler bağlantı gelince gönderilecek",

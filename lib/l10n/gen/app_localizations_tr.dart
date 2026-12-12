@@ -905,6 +905,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noFriendsPill => 'Henüz arkadaşın yok · Davet et';
 
   @override
+  String nearestFriendPill(Object name, Object where) {
+    return 'En yakın: $name, $where · Listeyi aç';
+  }
+
+  @override
+  String get friendsListPill => 'Arkadaş listesi, yakından uzağa · Aç';
+
+  @override
   String get locationOffPill => 'Konum izni kapalı · Aç';
 
   @override

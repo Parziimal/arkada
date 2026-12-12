@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
 import '../../data/models/meetup.dart';
+import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
 import 'meetup_detail_screen.dart';
@@ -16,6 +17,9 @@ class MeetupsScreen extends ConsumerWidget {
     final l = context.l10n;
     final uid = ref.watch(currentUidProvider);
     final meetups = ref.watch(liveMeetupsProvider);
+    // Arkadaş listesindeki gibi uzaklık ve yön (D92): ekran okuyucu haritayı
+    // göremez; satırda "1,2 km kuzeydoğuda" okunur.
+    final me = ref.watch(locationTrackerProvider.select((s) => s.point));
     return Scaffold(
       appBar: AppBar(title: Text(l.meetups)),
       body: meetups.isEmpty
@@ -33,7 +37,12 @@ class MeetupsScreen extends ConsumerWidget {
                     child: ListTile(
                       leading: const Text('📍', style: TextStyle(fontSize: 28)),
                       title: Text(m.title),
-                      subtitle: Text([
+                      subtitle: Text(key: Key('meetup-where-${m.id}'), [
+                        if (me != null)
+                          l.distanceDirection(
+                            formatDistance(haversineMeters(me, m.point), locale: context.lang),
+                            l.compassDir(compassPoint(bearingDegrees(me, m.point))),
+                          ),
                         if (m.race) l.raceMode,
                         if (m.ownerId != uid) l.invitedBy(m.ownerName),
                         l.expiresIn(formatDuration(

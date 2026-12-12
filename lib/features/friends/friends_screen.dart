@@ -17,8 +17,8 @@ import 'invite_sheet.dart';
 import '../../theme/arkada_theme.dart';
 
 /// Arkadaşlar yakından uzağa; konumu görünmeyenler sonda, ada göre. Liste,
-/// ekran okuyucu kullananlar için haritanın yerini de tutar (D58).
-@visibleForTesting
+/// ekran okuyucu kullananlar için haritanın yerini de tutar (D58). Haritadaki
+/// "en yakın" şeridi de bunu kullanır (D92).
 List<FriendView> sortByDistance(List<FriendView> friends, GeoPoint? me) {
   double? dist(FriendView f) =>
       (me == null || f.location == null) ? null : haversineMeters(me, f.location!.point);

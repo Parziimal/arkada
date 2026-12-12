@@ -1643,6 +1643,18 @@ abstract class AppLocalizations {
   /// **'No friends yet · Invite someone'**
   String get noFriendsPill;
 
+  /// Map strip shown only while a screen reader is on (D92).
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest: {name}, {where} · Open list'**
+  String nearestFriendPill(Object name, Object where);
+
+  /// No description provided for @friendsListPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends list, nearest first · Open'**
+  String get friendsListPill;
+
   /// No description provided for @locationOffPill.
   ///
   /// In en, this message translates to:
