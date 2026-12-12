@@ -905,6 +905,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noFriendsPill => 'Henüz arkadaşın yok · Davet et';
 
   @override
+  String get motionWalking => '🚶 yürüyor';
+
+  @override
+  String get motionDriving => '🚗 araçta';
+
+  @override
   String nearestFriendPill(Object name, Object where) {
     return 'En yakın: $name, $where · Listeyi aç';
   }

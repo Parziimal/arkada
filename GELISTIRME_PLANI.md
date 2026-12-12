@@ -515,7 +515,9 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 - **Kümeleme:** çok yakın arkadaşlar üst üste binince "+3" balonu; dokununca yakınlaşır.
 - **Renk körlüğü:** iğne türleri yalnız renkle değil şekille de ayrılır (buluşma: damla;
   ev/iş: kare; ben: ok).
-- **Durum yazısı:** "5 dk önce · 1,2 km · yürüyor" tek satırda, avatar dokununca.
+- ✅ **Durum yazısı** (D96): avatar dokununca açılan kartta "1,2 km kuzeydoğuda · 🚶 yürüyor"
+  (ya da "🚗 araçta"), altında "3 dk önce güncellendi". Hareket yalnız konum 2 dakikadan
+  tazeyse yazılır.
 
 ### 4.7 Hareket ve etkileşim: P2 · M
 - Zenly'nin sevilen "zıplayan" hissi:

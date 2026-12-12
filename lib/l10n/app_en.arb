@@ -435,6 +435,8 @@
   "inviteOwn": "This is your own invite link. Send it to a friend.",
   "inviteFailed": "Could not send the request.",
   "noFriendsPill": "No friends yet · Invite someone",
+  "motionWalking": "🚶 walking",
+  "motionDriving": "🚗 driving",
   "nearestFriendPill": "Nearest: {name}, {where} · Open list",
   "@nearestFriendPill": {
     "description": "Map strip shown only while a screen reader is on (D92).",

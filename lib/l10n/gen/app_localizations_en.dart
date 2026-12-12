@@ -908,6 +908,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noFriendsPill => 'No friends yet · Invite someone';
 
   @override
+  String get motionWalking => '🚶 walking';
+
+  @override
+  String get motionDriving => '🚗 driving';
+
+  @override
   String nearestFriendPill(Object name, Object where) {
     return 'Nearest: $name, $where · Open list';
   }

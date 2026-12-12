@@ -2607,3 +2607,16 @@ onay → silme → çıkış.
   yüz.
 - Test: `test/widgets/friendly_error_test.dart` (tekrar dene gerçekten yeniden çiziyor, alt
   ekrandan ana ekrana dönüş, dar alan, MaterialApp dışında çizim, dokunma alanı ve kontrast).
+
+### D96 — Arkadaş kartında uzaklık, yön ve "yürüyor / araçta"
+- GELISTIRME_PLANI §4.6 "durum yazısı". Kart önceden yalnız "1,2 km uzakta" diyordu.
+- **Şimdi:** "1,2 km kuzeydoğuda · 🚶 yürüyor" ("🚗 araçta"). Yön, arkadaş listesindekiyle
+  aynı 8 yönlü pusula (D58). Altında "3 dk önce güncellendi" aynen kalıyor.
+- **Hareket kuralı** (`lib/core/location/motion.dart`):
+  - Araçta: hız ≥ 5 m/sn (yükleme politikasının araç eşiği, `UploadPolicy.drivingSpeedMps`).
+  - Yürüyor: hız ≥ 0,8 m/sn. Masadaki telefonda GPS 0,5 m/sn'ye kadar oynayabiliyor (D59).
+  - Konum 2 dakikadan eskiyse hareket yazılmıyor. Duran kişi bir süre yükleme yapmadığı için
+    son kayıt hâlâ "yürüyor" diyebilir; hareket edenler 10–15 sn'de bir yüklüyor.
+- **Veri:** hız zaten konum belgesinde vardı (arkadaşlar okuyabiliyordu); yeni bir şey
+  paylaşılmıyor.
+- Test: `test/widgets/friend_motion_test.dart` (eşikler, tazelik, kartta satır).

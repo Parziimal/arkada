@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
+import '../../core/location/motion.dart';
 import '../../data/models/user_status.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
@@ -29,6 +30,19 @@ class FriendSheet extends ConsumerWidget {
     final loc = view?.location;
     final distance =
         me != null && loc != null ? haversineMeters(me, loc.point) : null;
+    final where = <String>[
+      if (me != null && loc != null)
+        l.distanceDirection(
+          formatDistance(distance!, locale: context.lang),
+          l.compassDir(compassPoint(bearingDegrees(me, loc.point))),
+        ),
+      if (loc != null)
+        ?switch (motionOf(loc, DateTime.now())) {
+          Motion.walking => l.motionWalking,
+          Motion.driving => l.motionDriving,
+          null => null,
+        },
+    ];
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -61,8 +75,9 @@ class FriendSheet extends ConsumerWidget {
             if (loc == null)
               Text(l.locationHidden)
             else ...[
-              if (distance != null)
-                Text(l.distanceAway(formatDistance(distance, locale: context.lang))),
+              // "1,2 km kuzeydoğuda · 🚶 yürüyor" (GELISTIRME_PLANI §4.6, D96).
+              if (where.isNotEmpty)
+                Text(key: const Key('friend-sheet-where'), where.join(' · ')),
               Text(
                 l.updatedAgo(timeAgo(context, loc.updatedAt)),
                 style: Theme.of(context).textTheme.bodySmall,

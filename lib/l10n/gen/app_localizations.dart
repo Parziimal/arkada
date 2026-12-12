@@ -1643,6 +1643,18 @@ abstract class AppLocalizations {
   /// **'No friends yet · Invite someone'**
   String get noFriendsPill;
 
+  /// No description provided for @motionWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'🚶 walking'**
+  String get motionWalking;
+
+  /// No description provided for @motionDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'🚗 driving'**
+  String get motionDriving;
+
   /// Map strip shown only while a screen reader is on (D92).
   ///
   /// In en, this message translates to:
