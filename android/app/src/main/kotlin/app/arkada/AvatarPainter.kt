@@ -38,6 +38,7 @@ object AvatarPainter {
         highlight: Boolean,
         faded: Boolean,
         badge: String? = null,
+        highlightColor: Int = HIGHLIGHT,
     ): ByteArray {
         val s = sizePx.toFloat()
         val k = s / BASE
@@ -46,7 +47,7 @@ object AvatarPainter {
         val cx = s / 2
         val cy = s / 2 - 4 * k
         val r = s / 2 - 14 * k
-        val ring = if (highlight) HIGHLIGHT else Color.WHITE
+        val ring = if (highlight) highlightColor else Color.WHITE
 
         // Yumuşak gölge
         val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {

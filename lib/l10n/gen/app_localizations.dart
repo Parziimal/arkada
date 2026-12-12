@@ -1979,6 +1979,54 @@ abstract class AppLocalizations {
   /// **'App colors. The map has its own theme below.'**
   String get appearanceDesc;
 
+  /// No description provided for @accentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get accentColor;
+
+  /// No description provided for @accentColorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons, selections and the ring around your avatar on the map.'**
+  String get accentColorDesc;
+
+  /// No description provided for @accentPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentPink;
+
+  /// No description provided for @accentLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get accentLavender;
+
+  /// No description provided for @accentMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get accentMint;
+
+  /// No description provided for @accentPeach.
+  ///
+  /// In en, this message translates to:
+  /// **'Peach'**
+  String get accentPeach;
+
+  /// No description provided for @accentSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get accentSky;
+
+  /// No description provided for @accentLemon.
+  ///
+  /// In en, this message translates to:
+  /// **'Lemon'**
+  String get accentLemon;
+
   /// No description provided for @introSkip.
   ///
   /// In en, this message translates to:

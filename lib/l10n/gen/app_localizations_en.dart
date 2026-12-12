@@ -1136,6 +1136,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceDesc => 'App colors. The map has its own theme below.';
 
   @override
+  String get accentColor => 'Accent color';
+
+  @override
+  String get accentColorDesc =>
+      'Buttons, selections and the ring around your avatar on the map.';
+
+  @override
+  String get accentPink => 'Pink';
+
+  @override
+  String get accentLavender => 'Lavender';
+
+  @override
+  String get accentMint => 'Mint';
+
+  @override
+  String get accentPeach => 'Peach';
+
+  @override
+  String get accentSky => 'Sky';
+
+  @override
+  String get accentLemon => 'Lemon';
+
+  @override
   String get introSkip => 'Skip';
 
   @override

@@ -425,11 +425,12 @@ Bütün tema işlerinin temeli. Tek seferde yapılır, sonra her tema yalnız bi
 `ColorScheme.fromSeed(seedColor: accent, brightness: ...)` kullanılır, sonra yüzeyler bu tabloyla
 ezilir. Sistem modunda harita teması da otomatik "Gece"ye geçebilir (§4.5).
 
-### 4.4 Vurgu rengi seçimi: P2 · S
+### 4.4 Vurgu rengi seçimi: P2 · S ✅ D106 (Material You hariç)
 Ayarlarda 6 renk noktası:
 - Pembe `#FF8FAB`, Lavanta `#B79CED`, Nane `#5FD3A0`, Şeftali `#FFA987`, Gökyüzü `#6EC1FF`,
   Limon `#F7D35C`.
-- Android 12+'da "Sistem renkleri" (Material You, `dynamic_color` paketi) seçeneği.
+- Android 12+'da "Sistem renkleri" (Material You, `dynamic_color` paketi) seçeneği. *Yapılmadı:*
+  yeni bir paket ve iOS'ta karşılığı yok; altı renk şimdilik yeterli (D106).
 - Vurgu rengi düğmeleri, seçili sekmeyi ve kendi avatarımın halkasını boyar. Arkadaşların
   avatarları kendi seçtikleri rengi korur.
 

@@ -24,11 +24,12 @@ class ArkadaApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(settingsProvider.select((s) => s.locale));
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    final accent = ref.watch(settingsProvider.select((s) => s.accent));
     return MaterialApp(
       title: 'Arkada',
       debugShowCheckedModeBanner: false,
-      theme: arkadaLightTheme,
-      darkTheme: buildTheme(Brightness.dark),
+      theme: themeFor(Brightness.light, accent),
+      darkTheme: themeFor(Brightness.dark, accent),
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

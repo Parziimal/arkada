@@ -1126,6 +1126,31 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulamanın renkleri. Haritanın teması aşağıda ayrı seçilir.';
 
   @override
+  String get accentColor => 'Vurgu rengi';
+
+  @override
+  String get accentColorDesc =>
+      'Düğmeler, seçimler ve haritada senin avatarının halkası.';
+
+  @override
+  String get accentPink => 'Pembe';
+
+  @override
+  String get accentLavender => 'Lavanta';
+
+  @override
+  String get accentMint => 'Nane';
+
+  @override
+  String get accentPeach => 'Şeftali';
+
+  @override
+  String get accentSky => 'Gökyüzü';
+
+  @override
+  String get accentLemon => 'Limon';
+
+  @override
   String get introSkip => 'Atla';
 
   @override

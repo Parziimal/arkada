@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'accent.dart';
+
+export 'accent.dart';
+
 /// Uygulamanın yazı tipi (pubspec.yaml, D103).
 const appFontFamily = 'Nunito';
 
@@ -66,15 +70,41 @@ class ArkadaColors extends ThemeExtension<ArkadaColors> {
   }
 }
 
-/// Uygulama teması: açık (pastel krem) ya da koyu (gece moru).
-ThemeData buildTheme([Brightness brightness = Brightness.light]) {
+/// Seçili vurgu rengi (D106). Haritanın üstündeki denetimler
+/// ([MapChromeTheme]) uygulamanın temasından değil haritadan renk alır; vurgu
+/// rengini buradan okur.
+@immutable
+class AccentTheme extends ThemeExtension<AccentTheme> {
+  const AccentTheme(this.accent);
+
+  final AccentColor accent;
+
+  static AccentColor of(BuildContext context) =>
+      Theme.of(context).extension<AccentTheme>()?.accent ?? AccentColor.pink;
+
+  @override
+  AccentTheme copyWith({AccentColor? accent}) => AccentTheme(accent ?? this.accent);
+
+  @override
+  AccentTheme lerp(AccentTheme? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+/// Uygulama teması: açık (pastel krem) ya da koyu (gece moru), seçili vurgu
+/// rengiyle (D106). Açık temada vurgu rengi Material'ın tohum rengidir:
+/// düğmeler aynı tonun okunaklı koyusu olur. Koyu temada düğme pastel tonun
+/// kendisidir, üstündeki yazı aynı tonun çok koyusu.
+ThemeData buildTheme([
+  Brightness brightness = Brightness.light,
+  AccentColor accent = AccentColor.pink,
+]) {
   final dark = brightness == Brightness.dark;
   final scheme = dark
       ? ColorScheme.fromSeed(
-          seedColor: AppColors.pink,
+          seedColor: accent.color,
           brightness: Brightness.dark,
-          primary: AppColors.pink,
-          onPrimary: const Color(0xFF3A1027),
+          primary: accent.color,
+          onPrimary: accent == AccentColor.pink ? const Color(0xFF3A1027) : accent.onColor,
           secondary: const Color(0xFFB79CED),
           tertiary: const Color(0xFF7EDC9B),
           error: const Color(0xFFFF6B81),
@@ -84,7 +114,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
           onSurfaceVariant: AppColors.nightMuted,
         )
       : ColorScheme.fromSeed(
-          seedColor: AppColors.pink,
+          seedColor: accent.color,
           brightness: Brightness.light,
           surface: const Color(0xFFFFFBF7),
         );
@@ -130,15 +160,21 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       ),
     ),
     chipTheme: const ChipThemeData(shape: StadiumBorder()),
-    extensions: [dark ? ArkadaColors.dark : ArkadaColors.light],
+    extensions: [dark ? ArkadaColors.dark : ArkadaColors.light, AccentTheme(accent)],
   );
 }
 
-/// Açık tema bir kez kurulur: haritalı ekranlar her karede yeniden kurmasın.
-final ThemeData arkadaLightTheme = buildTheme();
+final _themes = <(Brightness, AccentColor), ThemeData>{};
 
-/// Koyu tema bir kez kurulur (gece haritasının denetimleri için).
-final ThemeData arkadaDarkTheme = buildTheme(Brightness.dark);
+/// Her tema bir kez kurulur: haritalı ekranlar her karede yeniden kurmasın.
+ThemeData themeFor(Brightness brightness, [AccentColor accent = AccentColor.pink]) =>
+    _themes.putIfAbsent((brightness, accent), () => buildTheme(brightness, accent));
+
+/// Varsayılan (pembe) açık tema.
+final ThemeData arkadaLightTheme = themeFor(Brightness.light);
+
+/// Varsayılan (pembe) koyu tema.
+final ThemeData arkadaDarkTheme = themeFor(Brightness.dark);
 
 /// Haritanın üstündeki denetimler uygulamanın temasını değil haritanın
 /// koyuluğunu izler (D77, D88): açık haritada açık, Gece harita temasında
@@ -155,8 +191,10 @@ class MapChromeTheme extends StatelessWidget {
   final bool dark;
 
   @override
-  Widget build(BuildContext context) =>
-      Theme(data: dark ? arkadaDarkTheme : arkadaLightTheme, child: child);
+  Widget build(BuildContext context) => Theme(
+        data: themeFor(dark ? Brightness.dark : Brightness.light, AccentTheme.of(context)),
+        child: child,
+      );
 }
 
 /// Harita üstündeki kart ve düğmelerin zemini: açık haritada beyaz, gece

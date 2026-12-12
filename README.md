@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 560 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 575 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -441,7 +441,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Engelle / şikâyet et | Arkadaşlar → bir arkadaşın yanındaki ⋮ → Engelle ya da Şikâyet et. Gelen istekte de ⋮ var. Geri almak için Ayarlar → Engellenenler |
 | Davet bağlantısı / QR | Arkadaşlar → Ekle → **Davet bağlantısı / QR kod** → paylaş ya da QR'ı göster |
 | Yarış modu | Buluşma oluştururken **🏁 Yarış modu**. Arkadaşlar noktaya vardıkça varış sırası ve farkları listelenir |
-| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu |
+| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) |
 | Dil | Giriş ekranı veya Ayarlar → TR / EN |
 
 ## 9. Ne çalışıyor, ne eksik?
@@ -490,6 +490,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - TR / EN arayüz, uygulama içinden değiştirilebilir
 - **Görünüm** (D77): Ayarlar → Görünüm → Sistem / Açık / Koyu. Koyu tema gece moru zemin;
   haritanın üstündeki denetimler açık kalır. Açılış ekranı telefonun gece moduna uyar
+- **Vurgu rengi** (D106): Ayarlar → Görünüm → Pembe (varsayılan), Lavanta, Nane, Şeftali,
+  Gökyüzü, Limon. Düğmeleri, seçimleri ve haritada kendi avatarının halkasını boyar
 - **Harita temaları** (D87): Ayarlar → Görünüm → Harita teması: Pastel (varsayılan), Gece,
   Kâğıt; önizlemeli kartlar. **Otomatik gece haritası** (varsayılan kapalı): güneş battıktan
   30 dk sonra Gece, doğduktan 30 dk sonra seçili tema; saatler konumdan telefonda hesaplanır

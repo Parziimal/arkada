@@ -47,11 +47,16 @@ class AvatarRenderer {
 
   static bool get _nativeAvailable => useNative && !kIsWeb && Platform.isAndroid;
 
+  /// Kendi avatarımın varsayılan halkası (pembe vurgu rengi).
+  static const defaultHighlight = Color(0xFFFF8FAB);
+
   /// [badge]: sağ üstte beyaz daire içinde küçük emoji (durum, D53).
+  /// [highlightColor]: [highlight] açıkken halkanın rengi (vurgu rengi, D106).
   static Future<Uint8List> render(
     AppUser user, {
     bool faded = false,
     bool highlight = false,
+    Color highlightColor = defaultHighlight,
     String? badge,
   }) async {
     final b = (badge?.isNotEmpty ?? false) ? badge : null;
@@ -68,6 +73,7 @@ class AvatarRenderer {
           'emoji': hasEmoji,
           'photo': photo,
           'highlight': highlight,
+          'ring': highlightColor.toARGB32(),
           'faded': faded,
           'badge': b,
         });
@@ -76,7 +82,13 @@ class AvatarRenderer {
         // Yerel çizim yoksa Dart'a düş.
       }
     }
-    return renderInDart(user, faded: faded, highlight: highlight, badge: b);
+    return renderInDart(
+      user,
+      faded: faded,
+      highlight: highlight,
+      highlightColor: highlightColor,
+      badge: b,
+    );
   }
 
   /// Rozet dairesinin merkezi, yarıçapı ve emoji boyu (128'lik tuval).
@@ -92,6 +104,7 @@ class AvatarRenderer {
     AppUser user, {
     bool faded = false,
     bool highlight = false,
+    Color highlightColor = defaultHighlight,
     String? badge,
   }) async {
     final recorder = ui.PictureRecorder();
@@ -112,7 +125,7 @@ class AvatarRenderer {
     canvas.drawCircle(
       center,
       radius + 6,
-      Paint()..color = highlight ? const Color(0xFFFF8FAB) : Colors.white,
+      Paint()..color = highlight ? highlightColor : Colors.white,
     );
     // Küçük işaretçi üçgeni (altta)
     final tri = Path()
@@ -122,7 +135,7 @@ class AvatarRenderer {
       ..close();
     canvas.drawPath(
       tri,
-      Paint()..color = highlight ? const Color(0xFFFF8FAB) : Colors.white,
+      Paint()..color = highlight ? highlightColor : Colors.white,
     );
 
     final bg = avatarColor(user);

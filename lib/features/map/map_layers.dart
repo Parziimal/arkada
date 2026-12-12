@@ -18,6 +18,7 @@ class PersonMarker {
     this.isMe = false,
     this.stale = false,
     this.statusEmoji,
+    this.ring = AvatarRenderer.defaultHighlight,
   });
 
   final AppUser user;
@@ -27,6 +28,9 @@ class PersonMarker {
 
   /// Avatarın sağ üstündeki küçük durum rozeti (D53), yoksa null.
   final String? statusEmoji;
+
+  /// Kendi avatarımın ([isMe]) halka rengi: seçili vurgu rengi (D106).
+  final Color ring;
 
   String get imageId => 'avatar-${user.uid}-${stale ? 's' : 'f'}${isMe ? '-me' : ''}';
 
@@ -39,6 +43,7 @@ class PersonMarker {
         stale,
         isMe,
         statusEmoji,
+        if (isMe) ring.toARGB32(),
       ].join('|');
 }
 
@@ -271,6 +276,7 @@ class MapLayers {
             p.user,
             faded: p.stale,
             highlight: p.isMe,
+            highlightColor: p.ring,
             badge: p.statusEmoji,
           ),
         );

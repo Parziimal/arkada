@@ -328,6 +328,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
           // Hayalet moddayken kendi avatarımda 👻 (yalnız bende görünür, D101).
           statusEmoji: ref.read(myStatusProvider)?.emoji ??
               (ref.read(settingsProvider).ghostMode ? '👻' : null),
+          // Halka seçili vurgu renginde (D106).
+          ring: ref.read(settingsProvider).accent.color,
         ),
     ];
     final meetups = [
@@ -595,7 +597,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
     ref.listen(myProfileProvider, (_, _) => _scheduleSync());
     ref.listen(myStatusProvider, (_, _) => _scheduleSync());
-    ref.listen(settingsProvider.select((s) => s.ghostMode), (_, _) => _scheduleSync());
+    // Kendi avatarım: 👻 rozeti ve vurgu rengindeki halka (D101, D106).
+    ref.listen(settingsProvider.select((s) => (s.ghostMode, s.accent)), (_, _) => _scheduleSync());
     ref.listen(pendingInviteProvider, (_, code) {
       if (code != null) _openPendingInvite();
     });
@@ -922,6 +925,9 @@ class _RoundButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: badge > 0 ? '$label ($badge)' : label,
+      // excludeSemantics alttaki dokunma eylemini de dışlar: ekran okuyucuda
+      // çift dokunma bu eylemle çalışır (D106).
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

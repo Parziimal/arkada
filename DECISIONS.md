@@ -2790,3 +2790,32 @@ onay → silme → çıkış.
   normal büyütme. Ad büyük harfle yazılmışsa olduğu gibi kalıyor ("Ian" → "I").
 - `characters` zaten Flutter'la geliyordu; pubspec'e doğrudan bağımlılık olarak yazıldı.
 - Test: `test/data/app_user_initials_test.dart`.
+
+### D106 — Vurgu rengi seçimi
+- GELISTIRME_PLANI §4.4. Ayarlar → Görünüm'de, tema seçiminin altında altı pastel daire: Pembe
+  (varsayılan), Lavanta, Nane, Şeftali, Gökyüzü, Limon. Seçim telefonda saklanıyor (`accent`);
+  bilinmeyen değer pembeye düşüyor.
+- **Neyi boyuyor:**
+  - Uygulamanın teması. Açık temada renk Material'ın tohum rengi: düğme aynı tonun okunaklı
+    koyusu oluyor. Koyu temada düğme pastel tonun kendisi, üstündeki yazı aynı tonun çok koyusu.
+  - Harita üstündeki denetimler (`MapChromeTheme`) de seçili rengi izliyor.
+  - Haritada kendi avatarımın halkası (ana harita ve yol tarifi). Arkadaşların halkası beyaz
+    kalıyor. Avatar Android'de yerelde çiziliyor (D29); kanala halka rengi eklendi.
+- **Boyamadığı:** buluşma iğnesi, rota çizgisi ve harita yazıları. Haritada herkes için aynı
+  anlamı taşıyorlar, pembe kalıyor.
+- Pembe seçiliyken tema önceki temanın birebir aynısı. E2E ve ekran görüntüsü testleri
+  değişmiyor.
+- **Material You yapılmadı:** yeni bir paket gerektiriyor ve iOS'ta karşılığı yok.
+- **Kontrast:** her rengin açık ve koyu temasında düğme ile tonal düğme yazısı en az 4,5:1.
+  Seçicideki tik ile pastel daire arasında da en az 4,5:1. Testte ölçülüyor.
+- **Ekran okuyucu:**
+  - Her daire 52 dp; ekran okuyucu rengin adını ve seçili olup olmadığını söylüyor.
+  - Yolda bulunan hata: harita teması kartları ile haritadaki Arkadaşlar/Buluşmalar/Ayarlar
+    düğmelerinde `Semantics(excludeSemantics: true)` alttaki dokunma eylemini de dışlıyordu.
+    TalkBack "düğme" diyordu ama çift dokunma bir şey yapmıyordu.
+  - Eylem artık `Semantics.onTap` ile veriliyor. Erişilebilirlik taraması (D57), "düğme" denen
+    her etkin öğede dokunma eylemi arıyor. Eski kodda bu üç düğmeyi yakaladığı denendi.
+- Test: `test/widgets/accent_color_test.dart` (kontrast, varsayılan, kalıcılık, seçici, gerçek
+  uygulama kabuğu, halka pikseli), `avatar_badge_test.dart` (renk değişince kendi avatarım yeni
+  halkayla yeniden çiziliyor).
+

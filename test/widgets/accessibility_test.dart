@@ -3,8 +3,11 @@
 // - Taşma ya da başka bir hata olmamalı.
 // - Dokunma hedefleri en az 48×48 dp, her düğmenin ekran okuyucu etiketi var.
 // - Normal yazıda metin kontrastı yeterli (WCAG AA); açık ve koyu temada (D77).
+// - Ekran okuyucunun "düğme" dediği her şeyde çift dokunma çalışır (D106).
 // Test yazı tipi her harfi tam kare çizdiği için gerçek yazı tipinden geniştir:
 // burada sığan bir satır telefonda da sığar.
+import 'dart:ui' show SemanticsAction, Tristate;
+
 import 'package:arkada/app.dart' show buildTheme;
 import 'package:arkada/core/auth/auth_service.dart';
 import 'package:arkada/core/geo/geo.dart';
@@ -34,6 +37,7 @@ import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
@@ -231,6 +235,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'taşma ya da hata');
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        _expectButtonsTappable(tester);
         if (scale == 1.0) {
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
@@ -267,4 +272,29 @@ void main() {
       });
     }
   }
+}
+
+/// Ekran okuyucunun "düğme" dediği her etkin öğenin dokunma eylemi olmalı.
+/// `Semantics(excludeSemantics: true)` alttaki InkWell'in eylemini de
+/// dışlıyordu: TalkBack "Arkadaşlar, düğme" diyor ama çift dokunma bir şey
+/// yapmıyordu (D106).
+void _expectButtonsTappable(WidgetTester tester) {
+  final missing = <String>[];
+  void visit(SemanticsNode node) {
+    final d = node.getSemanticsData();
+    final disabled = d.flagsCollection.isEnabled == Tristate.isFalse;
+    if (d.flagsCollection.isButton && !disabled && !node.isInvisible && !d.hasAction(SemanticsAction.tap)) {
+      missing.add('"${d.label}"');
+    }
+    node.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  for (final view in tester.binding.renderViews) {
+    final root = view.owner?.semanticsOwner?.rootSemanticsNode;
+    if (root != null) visit(root);
+  }
+  expect(missing, isEmpty, reason: 'dokunma eylemi olmayan düğmeler');
 }

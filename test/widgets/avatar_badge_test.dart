@@ -8,6 +8,7 @@ import 'package:arkada/data/models/user_location.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/settings_controller.dart';
+import 'package:arkada/theme/accent.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,7 +103,7 @@ void main() {
     final state = tester.state<HomeMapScreenState>(find.byType(HomeMapScreen));
     Map<String, String> sigs() => state.debugLayers!.debugImageSignatures;
     String? badgeOf(String imageId) {
-      final b = sigs()[imageId]!.split('|').last;
+      final b = sigs()[imageId]!.split('|')[6];
       return b == 'null' ? null : b;
     }
 
@@ -122,5 +123,14 @@ void main() {
     ref.read(settingsProvider.notifier).setGhostMode(false);
     await settle();
     expect(badgeOf('avatar-u_demo-f-me'), isNull);
+
+    // Vurgu rengi değişince kendi avatarım yeni halkayla yeniden çizilir (D106).
+    String ringOf(String imageId) => sigs()[imageId]!.split('|').last;
+    expect(ringOf('avatar-u_demo-f-me'), '${AccentColor.pink.color.toARGB32()}');
+    ref.read(settingsProvider.notifier).setAccent(AccentColor.mint);
+    await settle();
+    expect(ringOf('avatar-u_demo-f-me'), '${AccentColor.mint.color.toARGB32()}');
+    expect(sigs()['avatar-u_can-f']!.split('|'), hasLength(7),
+        reason: 'arkadaşın halkası beyaz, imzasında renk yok');
   });
 }

@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/map_style/map_theme.dart';
+import '../../theme/accent.dart';
 import '../../widgets/map_theme_preview.dart';
 import '../../widgets/time_format.dart';
 import '../../state/settings_controller.dart';
 
-/// Ayarlar → Görünüm: sistem / açık / koyu (D77); harita teması ve otomatik
-/// gece haritası (D87).
+/// Ayarlar → Görünüm: sistem / açık / koyu (D77), vurgu rengi (D106); harita
+/// teması ve otomatik gece haritası (D87).
 class AppearanceSetting extends ConsumerWidget {
   const AppearanceSetting({super.key});
 
@@ -52,9 +53,97 @@ class AppearanceSetting extends ConsumerWidget {
                   ref.read(settingsProvider.notifier).setThemeMode(s.first),
             ),
           ),
+          const _AccentPicker(),
           const _MapThemePicker(),
         ],
       ),
+    );
+  }
+}
+
+/// Vurgu rengi: altı pastel daire (D106). Seçili olanın içinde tik ve
+/// dışında kalın halka; renk adı ekran okuyucuya söylenir.
+class _AccentPicker extends ConsumerWidget {
+  const _AccentPicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final chosen = ref.watch(settingsProvider.select((s) => s.accent));
+    String name(AccentColor a) => switch (a) {
+          AccentColor.pink => l.accentPink,
+          AccentColor.lavender => l.accentLavender,
+          AccentColor.mint => l.accentMint,
+          AccentColor.peach => l.accentPeach,
+          AccentColor.sky => l.accentSky,
+          AccentColor.lemon => l.accentLemon,
+        };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          child: Text(l.accentColor, style: t.titleSmall),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+          child: Text(
+            l.accentColorDesc,
+            style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final a in AccentColor.values)
+                Semantics(
+                  selected: a == chosen,
+                  button: true,
+                  label: name(a),
+                  // Alttaki dokunma alanı dışlandığı için ekran okuyucunun
+                  // "çift dokun" eylemi burada.
+                  onTap: () => ref.read(settingsProvider.notifier).setAccent(a),
+                  excludeSemantics: true,
+                  child: Tooltip(
+                    message: name(a),
+                    child: InkResponse(
+                      key: Key('accent-${a.name}'),
+                      radius: 26,
+                      onTap: () => ref.read(settingsProvider.notifier).setAccent(a),
+                      child: SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: a.color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: a == chosen ? c.onSurface : c.outlineVariant,
+                                width: a == chosen ? 3 : 1,
+                              ),
+                            ),
+                            child: a == chosen
+                                ? Icon(Icons.check, size: 22, color: a.onColor)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -95,6 +184,9 @@ class _MapThemePicker extends ConsumerWidget {
                     selected: id == chosen,
                     button: true,
                     label: name(id),
+                    // excludeSemantics InkWell'in dokunma eylemini de
+                    // dışlıyordu: TalkBack'te çift dokunma bir şey yapmıyordu.
+                    onTap: () => ref.read(settingsProvider.notifier).setMapTheme(id),
                     excludeSemantics: true,
                     child: InkWell(
                       key: Key('map-theme-${id.name}'),

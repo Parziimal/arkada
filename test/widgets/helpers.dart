@@ -11,6 +11,7 @@ import 'package:arkada/features/auth/sign_in_flow.dart';
 import 'package:arkada/demo/seed_data.dart';
 import 'package:arkada/l10n/gen/app_localizations.dart';
 import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,7 +82,10 @@ class TestEnv {
           builder: (context, ref, _) => MaterialApp(
             // Telefonda olmayan "DEBUG" şeridi ekran görüntülerine girmesin.
             debugShowCheckedModeBanner: false,
-            theme: theme == null ? buildTheme() : theme(buildTheme()),
+            // Uygulamadaki gibi seçili vurgu rengiyle (D106).
+            theme: theme == null
+                ? themeFor(Brightness.light, ref.watch(settingsProvider.select((s) => s.accent)))
+                : theme(buildTheme()),
             locale: Locale(prefs.getString('locale') ?? locale),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

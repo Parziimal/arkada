@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/map_style/map_theme.dart';
+import '../theme/accent.dart';
 import '../theme/arkada_theme.dart' show parseThemeMode;
 import 'providers.dart';
 
@@ -23,6 +24,7 @@ class AppSettings {
     this.introSeen = true,
     this.mapTheme = MapThemeId.pastel,
     this.autoNightMap = false,
+    this.accent = AccentColor.pink,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -49,6 +51,9 @@ class AppSettings {
   /// Güneş batınca harita kendiliğinden Gece temasına geçsin mi (D87).
   final bool autoNightMap;
 
+  /// Vurgu rengi (D106).
+  final AccentColor accent;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -62,6 +67,7 @@ class AppSettings {
     bool? introSeen,
     MapThemeId? mapTheme,
     bool? autoNightMap,
+    AccentColor? accent,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -74,6 +80,7 @@ class AppSettings {
         introSeen: introSeen ?? this.introSeen,
         mapTheme: mapTheme ?? this.mapTheme,
         autoNightMap: autoNightMap ?? this.autoNightMap,
+        accent: accent ?? this.accent,
       );
 }
 
@@ -88,6 +95,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kIntro = 'introSeen';
   static const _kMapTheme = 'mapTheme';
   static const _kAutoNight = 'autoNightMap';
+  static const _kAccent = 'accent';
 
   @override
   AppSettings build() {
@@ -113,7 +121,13 @@ class SettingsController extends Notifier<AppSettings> {
         orElse: () => MapThemeId.pastel,
       ),
       autoNightMap: prefs.getBool(_kAutoNight) ?? false,
+      accent: AccentColor.parse(prefs.getString(_kAccent)),
     );
+  }
+
+  void setAccent(AccentColor accent) {
+    ref.read(sharedPrefsProvider).setString(_kAccent, accent.name);
+    state = state.copyWith(accent: accent);
   }
 
   void setLocale(String code) {

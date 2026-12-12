@@ -178,7 +178,12 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     final target = _snap.target;
     final people = <PersonMarker>[
       if (me != null && myProfile != null)
-        PersonMarker(user: myProfile, point: me, isMe: true),
+        PersonMarker(
+          user: myProfile,
+          point: me,
+          isMe: true,
+          ring: ref.read(settingsProvider).accent.color,
+        ),
     ];
     if (widget.friendUid != null && target != null) {
       final u = ref.read(friendViewProvider(widget.friendUid!))?.user;
@@ -629,7 +634,7 @@ class _BottomPanel extends StatelessWidget {
                 const SizedBox(width: 8),
                 FilledButton.tonal(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.pink.withValues(alpha: 0.25),
+                    backgroundColor: AccentTheme.of(context).color.withValues(alpha: 0.25),
                   ),
                   onPressed: onEnd,
                   child: Text(l.endNavigation),
