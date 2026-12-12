@@ -366,8 +366,11 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    temiz kurulumda 4 karşılama sayfasını geçer (D85). MapLibre'ye "ekranda hangi katmandan
    kaç öğe çizili" diye sorarak vektör karoları, yazıları,
    avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
-   *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma,
-   hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener. Haritaya
+   *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma
+   (yarış modunda, sıralama kartıyla), durum paylaşımı, müsait arkadaşa "Geliyorum 👋" ve geri
+   alma, konum izni kapanınca çıkan şerit, hayalet mod, arkadaşlık isteği, kişi bazında gizleme,
+   dil değişimi ve koyu temayı (harita açık renkli kalmalı; ekran görüntüsünün piksel analiziyle)
+   dener (D86). Haritaya
    dokunma ve uzun basma `adb shell input` ile gerçek Android dokunuşlarıdır. Yeni buluşma
    iğnesinin ekranda gerçekten çizildiğini ekran görüntüsünün piksel analiziyle de doğrular
    (harita görüntüsü donarsa yakalanır, bkz. DECISIONS D36). Sonda uygulamayı arka plana alıp

@@ -975,8 +975,9 @@ denenecek (BLOCKERS §9).
 | 11 | ✅ **İlk tam CI çalıştırması, hata düzeltme, yeni APK** (D82): CI #38–#42; Android, Firebase emülatörü ve iOS yeşil; demo 0.1.41 | | |
 
 **Sıradaki (ilk CI çalıştırmasından sonra):**
-1. Uçtan uca testte yeni şeritler (D64), "Geliyorum" akışı (D65), yarış modu (D67) ve koyu
-   temanın harita ekranlarını etkilemediği (D77).
+1. ✅ Uçtan uca testte konum şeridi (D64), "Geliyorum" akışı (D65), yarış modu (D67) ve koyu
+   temanın haritayı etkilemediği (D77) (D86). Çevrimdışı ve "arkadaşın yok" şeritleri
+   yalnız widget testinde.
 2. ✅ Karşılama sayfaları (§4.9, D85); uçtan uca testler de karşılamadan geçiyor.
 3. Harita temaları ve otomatik gece (§4.5): harita stili değiştiği için E2E piksel
    kontrolüyle birlikte.

@@ -111,6 +111,18 @@ check_resume_map() {
   fi
 }
 
+# Koyu temada çekilen harita görüntüsü: harita yine açık pastel renklerle çizili mi
+# (D77: koyu tema haritayı etkilemez). map_check.py açık paletin renklerini arar.
+check_dark_map() {
+  local json ok=0
+  json=$(python3 scripts/ci/map_check.py "$1" 2>/dev/null) && ok=1
+  if [ "$ok" = 1 ]; then
+    pass "$2: koyu temada harita açık renkli çizildi — $json"
+  else
+    fail "$2: koyu temada harita açık renkli çizilmedi — ${json:-görüntü yok}"
+  fi
+}
+
 # Yeni buluşma iğnesi ekran görüntüsünde GERÇEKTEN çizili mi? Harita sorgusu
 # iğneyi bulsa da ekrandaki görüntü donmuş olabilir (bkz. DECISIONS D36).
 # Test, iğnenin yerini E2E_PIN:<ekran>:x:y, sayıma katılmayacak kutuları
@@ -406,7 +418,7 @@ wait_system
 dump_now
 
 # --------------------------------------------------------------------------- C
-section "C) Bütün akışlar — mock mod (harita, 3B, avatar, yol tarifi, buluşma, hayalet, dil)"
+section "C) Bütün akışlar — mock mod (karşılama, harita, 3B, avatar, yol tarifi, buluşma, yarış, durum, Geliyorum, şerit, hayalet, dil, koyu tema)"
 adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
 run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
   integration_test/app_test.dart -d "$DEVICE" --no-pub --dart-define=E2E_GPU="${E2E_GPU:-}" \
@@ -414,6 +426,7 @@ run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
 IT=$?
 report_it "$OUT/integration.log" ""
 [ -f "$OUT/shots/it_17_after_resume.png" ] && check_resume_map "$OUT/shots/it_17_after_resume.png" "Mock mod"
+[ -f "$OUT/shots/it_16b_dark_map.png" ] && check_dark_map "$OUT/shots/it_16b_dark_map.png" "Mock mod"
 # İğnenin ekranda piksel olarak çizildiği yalnız swangle'da görülebilir;
 # swiftshader_indirect simge katmanlarını ekrana çizmiyor (ci.yml, D82).
 if [ "${E2E_GPU:-}" = swangle ]; then
@@ -576,6 +589,7 @@ if [ -d firebase/node_modules ]; then
     kill "$SIM" 2>/dev/null || true
     report_it "$OUT/integration_emulator.log" "[Firebase emulator] "
     [ -f "$OUT/shots/fb_17_after_resume.png" ] && check_resume_map "$OUT/shots/fb_17_after_resume.png" "[Firebase emulator]"
+    [ -f "$OUT/shots/fb_16b_dark_map.png" ] && check_dark_map "$OUT/shots/fb_16b_dark_map.png" "[Firebase emulator]"
     if [ "$IT2" -eq 0 ]; then
       pass "Akış testi (Firebase emulator modu) geçti"
     else

@@ -38,6 +38,7 @@ import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/main.dart' as app;
+import 'package:arkada/state/location_tracker.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/widgets/avatar_renderer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,17 +58,20 @@ class FakeLocationSource implements LocationSource {
   FakeLocationSource(this.position);
 
   GeoPoint position;
+
+  /// Konum izni (şerit testi için kapatılabilir, D64). İstenince verilir.
+  LocationAccess access = LocationAccess.always;
   final _samples = StreamController<LocationSample>.broadcast();
 
   LocationSample _sample() =>
       LocationSample(point: position, time: DateTime.now(), accuracyM: 5);
 
   @override
-  Future<LocationAccess> checkAccess() async => LocationAccess.always;
+  Future<LocationAccess> checkAccess() async => access;
 
   @override
   Future<LocationAccess> requestAccess({bool background = false}) async =>
-      LocationAccess.always;
+      access = LocationAccess.always;
 
   @override
   Future<void> openSettings() async {}
@@ -1317,6 +1321,13 @@ void main() {
           await tester.ensureVisible(invite);
           await tester.tap(invite);
           await pumpFor(tester, const Duration(milliseconds: 500));
+          // Yarış modu (D67): aşağıda ayrıntı ekranında sıralama kartı aranır.
+          final race = find.byKey(const Key('race-mode'));
+          if (race.evaluate().isNotEmpty) {
+            await tester.ensureVisible(race);
+            await tester.tap(race);
+            await pumpFor(tester, const Duration(milliseconds: 500));
+          }
           await checkpoint(tester, '10_create_meetup');
           final create = find.byKey(const Key('create-meetup'));
           await tester.ensureVisible(create);
@@ -1342,6 +1353,45 @@ void main() {
                 announcePin(tester, c, '11_meetup_pins', 'Test buluşması'),
           );
         }
+      });
+
+      await section(tester, checks, 'yarış modu', () async {
+        // ------------------------ yarış modlu buluşma → sıralama kartı (D67)
+        await toHome(tester);
+        await tester.tap(find.text('Meetups'));
+        await waitUntil(
+          tester,
+          () => find.byType(MeetupsScreen).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        final mine = find.text('Test buluşması');
+        await waitUntil(
+          tester,
+          () => mine.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 10),
+        );
+        if (!await tapIfPresent(tester, mine)) {
+          checks.check('yeni buluşma “Buluşmalar” listesinde', false);
+          return;
+        }
+        await waitUntil(
+          tester,
+          () => find.byType(MeetupDetailScreen).evaluate().isNotEmpty,
+        );
+        final card = find.byKey(const Key('race-card'));
+        checks.check(
+          'yarış modlu buluşmanın ayrıntısında sıralama kartı',
+          await waitUntil(
+            tester,
+            () => card.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 10),
+          ),
+        );
+        if (card.evaluate().isNotEmpty) await tester.ensureVisible(card);
+        await pumpFor(tester, const Duration(milliseconds: 600));
+        await checkpoint(tester, '11b_race_detail');
+        await back(tester);
+        await back(tester);
       });
 
       await section(tester, checks, 'hayalet mod', () async {
@@ -1434,6 +1484,106 @@ void main() {
           ),
         );
         await toHome(tester);
+      });
+
+      await section(tester, checks, 'Geliyorum', () async {
+        // --------------- müsait arkadaşa "Geliyorum 👋" → geri al (D65)
+        await toHome(tester);
+        await tester.tap(find.text('Friends'));
+        await waitUntil(
+          tester,
+          () => find.byType(FriendsScreen).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        final mehmet = find.text('Mehmet Kaya');
+        await waitUntil(
+          tester,
+          () => mehmet.evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 10),
+        );
+        await tester.tap(mehmet.last);
+        await waitUntil(
+          tester,
+          () => find.byType(FriendSheet).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        final coming = find.byKey(const Key('reply-coming'));
+        checks.check(
+          'müsait arkadaşın kartında “Geliyorum 👋” düğmesi',
+          await waitUntil(
+            tester,
+            () => coming.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 10),
+          ),
+        );
+        if (coming.evaluate().isEmpty) return;
+        await tester.ensureVisible(coming);
+        await tester.tap(coming);
+        final reply = backend.db.doc('statuses/u_mehmet/replies/u_demo');
+        final sent = find.byKey(const Key('reply-sent'));
+        checks.check(
+          '“Geliyorum” gönderildi: sunucuda kayıt + kartta onay',
+          await waitUntil(
+            tester,
+            () async => (await reply.get()).exists && sent.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 15),
+          ),
+        );
+        await checkpoint(tester, '12c_reply_sent');
+        final undo = find.byKey(const Key('reply-cancel'));
+        if (undo.evaluate().isNotEmpty) {
+          await tester.ensureVisible(undo);
+          await tester.tap(undo);
+        }
+        checks.check(
+          '“Geliyorum” geri alındı',
+          await waitUntil(
+            tester,
+            () async => !(await reply.get()).exists && coming.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 15),
+          ),
+        );
+      });
+
+      await section(tester, checks, 'konum şeridi', () async {
+        // ------------ konum izni kapanınca şerit → dokun → izin → kalkar (D64)
+        await toHome(tester);
+        final tracker = container.read(locationTrackerProvider.notifier);
+        final pill = find.byKey(const Key('pill-location-off'));
+        try {
+          gps.access = LocationAccess.denied;
+          // Uygulama öne gelince de izni böyle yeniler.
+          await tracker.refreshAccess();
+          checks.check(
+            'konum izni kapanınca haritada “konum kapalı” şeridi',
+            await waitUntil(
+              tester,
+              () => pill.evaluate().isNotEmpty,
+              timeout: const Duration(seconds: 5),
+            ),
+          );
+          await checkpoint(tester, '12d_location_off');
+          if (pill.evaluate().isNotEmpty) {
+            await tester.tap(pill);
+            await waitUntil(
+              tester,
+              () => find.text('Allow').evaluate().isNotEmpty,
+              timeout: const Duration(seconds: 5),
+            );
+            await tapIfPresent(tester, find.text('Allow'));
+          }
+          checks.check(
+            'şeride dokununca açıklama → izin → şerit kalktı',
+            await waitUntil(
+              tester,
+              () => pill.evaluate().isEmpty,
+              timeout: const Duration(seconds: 10),
+            ),
+          );
+        } finally {
+          gps.access = LocationAccess.always;
+          await tracker.refreshAccess();
+        }
       });
 
       await section(tester, checks, 'yer arama', () async {
@@ -1664,6 +1814,76 @@ void main() {
           '16_map_tr',
           before: () => announcePin(tester, c, '16_map_tr', 'Test buluşması'),
         );
+      });
+
+      await section(tester, checks, 'koyu tema', () async {
+        // ----------- koyu tema: uygulama koyu, harita ve denetimleri açık (D77)
+        // Önceki bölümde dil Türkçe'ye geçti.
+        Future<bool> openSettings() async {
+          await toHome(tester);
+          final tr = find.text('Ayarlar');
+          await tester.tap(tr.evaluate().isNotEmpty ? tr.first : find.text('Settings').first);
+          return waitUntil(
+            tester,
+            () => find.byType(SettingsScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
+        }
+
+        Future<void> pick(IconData icon) async {
+          final seg = find.descendant(
+            of: find.byKey(const Key('theme-mode')),
+            matching: find.byIcon(icon),
+          );
+          await tester.ensureVisible(seg);
+          await tester.tap(seg);
+          await pumpFor(tester, const Duration(seconds: 1));
+        }
+
+        if (!await openSettings()) {
+          checks.check('ayarlar açıldı (koyu tema)', false);
+          return;
+        }
+        try {
+          await pick(Icons.dark_mode_outlined);
+          checks.check(
+            'Ayarlar → Görünüm → Koyu: uygulama koyu temada',
+            Theme.of(tester.element(find.byType(SettingsScreen))).brightness ==
+                Brightness.dark,
+          );
+          await checkpoint(tester, '16a_settings_dark');
+          await back(tester);
+          await tapIfPresent(tester, find.byKey(const Key('viewer-notice-dismiss')));
+          await pumpFor(tester, const Duration(seconds: 1));
+          final chrome = find.byKey(const Key('status-button'));
+          checks.check(
+            'koyu temada harita denetimleri açık renkte kalıyor',
+            chrome.evaluate().isNotEmpty &&
+                Theme.of(tester.element(chrome)).brightness == Brightness.light,
+          );
+          var roads = 0;
+          checks.check(
+            'koyu temada harita karoları çizili',
+            await waitUntil(
+              tester,
+              () async {
+                final m = await layerCounts(tester, c);
+                roads = sumWhere(m, (k) => k.startsWith('road'));
+                return roads > 0;
+              },
+              timeout: const Duration(seconds: 20),
+            ),
+            'roads=$roads',
+          );
+          // CI bu görüntüde haritanın açık renkli çizildiğini piksel olarak denetler.
+          await checkpoint(tester, '16b_dark_map');
+        } finally {
+          // Sonraki bölümler ve görüntüler için sisteme dön.
+          if (find.byType(SettingsScreen).evaluate().isNotEmpty || await openSettings()) {
+            await pick(Icons.brightness_auto_outlined);
+            await back(tester);
+          }
+        }
       });
 
       await section(tester, checks, 'arka plandan dönüş', () async {

@@ -2395,3 +2395,29 @@ onay → silme → çıkış.
   - Release duman testi oraya adb ile dokunuyor. Konum yoksa "Atla"/"Skip" yazısını arıyor.
   - İzin testi karşılamayı atlıyor.
 - Yerelde `flutter analyze` temiz; 494 test geçti.
+
+### D86 — Uçtan uca teste yeni akışlar: yarış, "Geliyorum", konum şeridi, koyu tema
+- **Neden:** D64–D77 arasındaki özellikler yalnız widget testlerindeydi. Akış testi
+  (`integration_test/app_test.dart`) Android ana kol, Firebase emülatörü kolu ve iOS'ta koşuyor;
+  dördü artık orada da gerçek harita ve (Firebase kolunda) gerçek güvenlik kurallarıyla deneniyor.
+- **Eklenen bölümler** (her biri ayrı `section`: biri düşerse diğerleri sürer):
+  - **Yarış modu (D67):** uzun basarak oluşturulan "Test buluşması" yarış anahtarı açık
+    kuruluyor. Ardından Buluşmalar → ayrıntı ekranında sıralama kartı (`race-card`) aranıyor.
+  - **"Geliyorum" (D65):** tohum verisinde "Müsaitim" durumundaki Mehmet'in kartında düğmeye
+    dokunuluyor. Yanıt `statuses/u_mehmet/replies/u_demo` belgesinde ve kartta onay olarak
+    görünmeli. Sonra geri alınıyor; belge silinmeli.
+  - **Konum şeridi (D64):** sahte konum kaynağının izni kapatılıyor. Uygulamanın öne gelince
+    yaptığı gibi izin yenileniyor. "Konum kapalı" şeridi çıkmalı. Şeride dokununca açıklama
+    diyaloğu → "İzin ver" → şerit kalkmalı. İzin her durumda geri açılıyor.
+  - **Koyu tema (D77):** Ayarlar → Görünüm → Koyu. Ayarlar ekranı koyu temada olmalı, haritadaki
+    denetimler açık temada kalmalı ve karolar çizili olmalı. Android'de `16b_dark_map` ekran
+    görüntüsü `map_check.py` ile denetleniyor: haritanın açık pastel renkleri görünmeli. Sonra
+    "Sistem"e dönülüyor.
+- **Bilerek eklenmeyenler:**
+  - **Çevrimdışı şeridi:** emülatörün ağını kesmek Firebase emülatörüne bağlantıyı ve karoları
+    da keser; sonraki bölümleri riske atar. Mock modda çevrimiçi durumu hiç değişmiyor.
+  - **"Arkadaşın yok" şeridi:** bütün arkadaşları silmeyi gerektiriyor; sonraki bölümler
+    arkadaşlara dayanıyor.
+  - İkisi widget testlerinde (`empty_states_test.dart`, erişilebilirlik) duruyor.
+- Sahte konum kaynağına değiştirilebilir izin eklendi (`access`); varsayılanı yine "her zaman".
+
