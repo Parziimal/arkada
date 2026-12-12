@@ -19,6 +19,7 @@ import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
+import '../map/android_map_view.dart';
 import '../map/map_layers.dart';
 
 /// Uygulamadan ÇIKMADAN yol tarifi. Hedef bir arkadaş (canlı konum), bir
@@ -307,6 +308,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       body: Stack(
         children: [
           MapLibreMap(
+            // Android: Hybrid Composition (D36, D84).
+            androidView: androidMapView(),
             styleString: style,
             initialCameraPosition: CameraPosition(
               target: toLatLng(start),

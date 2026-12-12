@@ -742,9 +742,9 @@ Demo APK **~90 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
   - Harita açıkken alt pencere aç/kapa sırasında kare süreleri (DevTools).
 - Kötüyse: maplibre_gl'in yeni sürümleri izlenir. TextureView donma hatası düzelirse
   `MAP_VIEW=texture`'a dönülebilir.
-- **maplibre_gl 0.28 geçişi (D81):** bozucu değişiklikleri var (mantıksal piksel, `androidView`,
-  `setLayerFilter` hata fırlatıyor, iOS'ta Swift Package Manager). İlk yeşil CI'dan sonra ayrı
-  adım; E2E piksel kontrolü ve API 36 emülatörüyle doğrulanır.
+- ✅ **maplibre_gl 0.28 geçişi (D84):** mantıksal piksel, `androidView` ile Hybrid
+  Composition, test sahteleri `MapLibrePlatform`'a taşındı, en düşük iOS 15.5. API 36 ve
+  `swangle` CI'da deneme kolu olarak çalışıyor.
 - **Emülatör GPU modu (D82):** Flutter 3.50 ile `swangle` modu emülatörü çökertiyor; iki E2E
   işi de `swiftshader_indirect`'te ve iğnenin ekranda piksel olarak çizildiği (`check_pins`)
   denetlenemiyor. Bu adımda yeni emülatör sürümüyle `swangle` yeniden denenir; çalışırsa ana
@@ -975,7 +975,7 @@ denenecek (BLOCKERS §9).
 2. Karşılama sayfaları (§4.9): E2E'nin ilk adımlarını değiştirdiği için CI ile birlikte.
 3. Harita temaları ve otomatik gece (§4.5): harita stili değiştiği için E2E piksel
    kontrolüyle birlikte.
-4. maplibre_gl 0.28 geçişi ve API 36 emülatörü (§7.2, D81).
+4. ✅ maplibre_gl 0.28 geçişi (§7.2, D84); API 36 emülatörü ve `swangle` deneme kolunda.
 
 **Sonraya kalanlar:**
 - Sesli navigasyon (§5.13): telefonda denenmesi gerekiyor.

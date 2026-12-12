@@ -166,9 +166,10 @@ Future<void> checkpoint(
   await pumpFor(t, const Duration(milliseconds: 3500));
 }
 
-/// MapLibre ekran koordinatları Android'de fiziksel piksel, iOS'ta nokta (point).
-double mapUnitsPerLogicalPixel(WidgetTester t) =>
-    Platform.isAndroid ? t.view.devicePixelRatio : 1.0;
+/// MapLibre ekran koordinatlarının mantıksal piksel başına birimi. maplibre_gl
+/// 0.28'den beri her platformda mantıksal nokta; önce Android'de fiziksel
+/// pikseldi (D84).
+double mapUnitsPerLogicalPixel(WidgetTester t) => 1.0;
 
 Rect screenRect(WidgetTester t) {
   final s = t.view.physicalSize / t.view.devicePixelRatio;

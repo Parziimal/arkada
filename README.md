@@ -133,7 +133,7 @@ repoya koyma (`.gitignore` `*.jks` dosyalarını zaten dışarıda tutar).
 | Node.js | 26 LTS (CI), 22+ çalışır (sadece Firebase emulator, seed ve kural testleri için) |
 | Xcode | 26.2+ (iOS derlemesi, Firebase iOS SDK 13 istiyor; CI `macos-26`) |
 
-Uygulama Android 7.0+ (API 24) ve iOS 15+ cihazlarda çalışır; hedef SDK 36.
+Uygulama Android 7.0+ (API 24) ve iOS 15.5+ cihazlarda çalışır; hedef SDK 36.
 
 ```bash
 git clone https://github.com/Parziimal/arkada.git && cd arkada
@@ -524,7 +524,7 @@ open ios/Runner.xcworkspace          # Signing & Capabilities → kendi Team'ini
 flutter run --dart-define-from-file=.env
 ```
 
-- Minimum iOS 15. Info.plist'te konum izni açıklamaları (TR/EN) ve `UIBackgroundModes: location` tanımlı.
+- Minimum iOS 15.5 (maplibre_gl 0.28, D84). Info.plist'te konum izni açıklamaları (TR/EN) ve `UIBackgroundModes: location` tanımlı.
 - Xcode'da *Signing & Capabilities → Background Modes → Location updates* işaretli olmalı (Info.plist'ten gelir).
 
 ## 11. Çevrimdışı harita (PMTiles)

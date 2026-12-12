@@ -6,14 +6,13 @@ import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
+import 'fake_map_platform.dart';
 
 class _QuietLocation implements LocationSource {
   @override
@@ -35,20 +34,6 @@ class _QuietLocation implements LocationSource {
     required String notificationText,
   }) =>
       const Stream.empty();
-}
-
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFEDE7F6));
-
-  @override
-  // ignore: must_call_super
-  void dispose() {}
 }
 
 Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
@@ -112,7 +97,7 @@ void main() {
   testWidgets('durumum: gelenler şeritte adlarıyla, yenisi gelince kısa bildirim', (tester) async {
     final env = await signedIn(tester);
     final previousMap = MapLibrePlatform.createInstance;
-    MapLibrePlatform.createInstance = _NoMap.new;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
     addTearDown(() => MapLibrePlatform.createInstance = previousMap);
     final statuses = StatusRepository(env.db);
     await statuses.set('u_demo', emoji: '🙋', preset: StatusPreset.available, hours: 1);

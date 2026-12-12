@@ -6,8 +6,6 @@ import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
+import 'fake_map_platform.dart';
 
 class _Location implements LocationSource {
   @override
@@ -38,20 +37,6 @@ class _Location implements LocationSource {
       const Stream.empty();
 }
 
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFEDE7F6));
-
-  @override
-  // ignore: must_call_super
-  void dispose() {}
-}
-
 Future<void> _settle(WidgetTester tester, {int rounds = 20}) async {
   for (var i = 0; i < rounds; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -71,7 +56,7 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final previousMap = MapLibrePlatform.createInstance;
-    MapLibrePlatform.createInstance = _NoMap.new;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
     addTearDown(() => MapLibrePlatform.createInstance = previousMap);
     now = DateTime.now();
     final env = await TestEnv.create();

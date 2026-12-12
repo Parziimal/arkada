@@ -206,6 +206,8 @@ jobs:
     needs: flutter
     runs-on: ubuntu-latest
     timeout-minutes: 80
+    # Deneme kolları (experimental) kırmızıya dönse de CI'ı ve yayını durdurmaz.
+    continue-on-error: ${{ matrix.experimental == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -217,11 +219,25 @@ jobs:
         #    ile uygulama açılınca emülatör "Illegal instruction" ile çöküyor
         #    (CI #38, #40; Vulkan kapalıyken de). İki iş de swiftshader_indirect'te;
         #    iğnenin ekranda piksel olarak görünmesi bu yüzden denetlenemiyor (D82).
+        #  script: e2e.sh'e verilen takım (main | firebase); suite yalnız ad.
+        #  Deneme kolları (D84): API 36 (Android 16, hedef SDK) ve swangle.
+        #    Geçmeleri gerekmiyor; sonuçlarına bakılıp kalıcı kola alınır.
         include:
           - suite: main
+            script: main
             gpu: swiftshader_indirect
           - suite: firebase
+            script: firebase
             gpu: swiftshader_indirect
+          - suite: main-api36
+            script: main
+            gpu: swiftshader_indirect
+            api: 36
+            experimental: true
+          - suite: main-swangle
+            script: main
+            gpu: swangle
+            experimental: true
     permissions:
       contents: read
       actions: read
@@ -280,11 +296,11 @@ jobs:
           EOF
           cat ~/.gradle/gradle.properties
       - uses: actions/setup-node@v7
-        if: matrix.suite == 'firebase'
+        if: matrix.script == 'firebase'
         with:
           node-version: '26'
       - name: Firebase tools
-        if: matrix.suite == 'firebase'
+        if: matrix.script == 'firebase'
         working-directory: firebase
         run: npm ci
       - name: Tools (ImageMagick)
@@ -295,14 +311,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: actions/download-artifact@v8
-        if: matrix.suite == 'main'
+        if: matrix.script == 'main'
         with:
           name: Arkada-Demo-APK
           path: apk/new
       # Güncelleme testi: bir önceki CI çalıştırmasının demo APK'sı yüklüyken
       # yenisi üstüne kurulabiliyor mu (imza sabit mi)?
       - name: Previous demo APK (update test)
-        if: matrix.suite == 'main'
+        if: matrix.script == 'main'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -317,7 +333,7 @@ jobs:
       # Kurulum hatasını birebir yeniden üretmek için: kullanıcının telefonunda
       # yüklü olan eski APK (CI #3) ve kurulamayan APK (CI #5).
       - name: Old APK (CI run 3, installed on the phone)
-        if: matrix.suite == 'main'
+        if: matrix.script == 'main'
         uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -326,7 +342,7 @@ jobs:
           run-id: 48037258669
           github-token: ${{ github.token }}
       - name: Old APK (CI run 5, failed to install)
-        if: matrix.suite == 'main'
+        if: matrix.script == 'main'
         uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -357,7 +373,7 @@ jobs:
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api || 34 }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -367,7 +383,7 @@ jobs:
           # GPU modu için yukarıdaki matris notuna bakın.
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash scripts/ci/e2e.sh ${{ matrix.suite }}
+          script: bash scripts/ci/e2e.sh ${{ matrix.script }}
         env:
           E2E_GPU: ${{ matrix.gpu }}
       - name: Results to log + summary

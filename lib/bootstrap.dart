@@ -8,7 +8,6 @@ import 'core/backend/backend.dart';
 import 'core/config/app_config.dart';
 import 'core/monitoring/crash_reporter.dart';
 import 'core/monitoring/firebase_crash_reporter.dart';
-import 'features/map/android_map_view.dart';
 import 'state/crash_reporting.dart';
 import 'state/providers.dart';
 
@@ -23,12 +22,6 @@ Future<void> bootstrap(
   List<Override> overrides = const [],
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Android: harita gerçek bir Android görünümü olarak (Hybrid Composition)
-  // gömülür. Eski iki modda harita ya uygulama öne her geldiğinde boş
-  // kalıyordu (sanal ekran) ya da bir pencere kapanınca görüntüsü donuyordu
-  // (TextureView); bkz. DECISIONS D33, D36. İlk harita kurulmadan önce
-  // ayarlanmalı.
-  configureAndroidMapView();
   // Ayarlar diskten okunurken arka uç (Firebase) aynı anda başlatılır: açılışta
   // ikisini sırayla beklemek gereksiz (D60).
   final prefsLoading = SharedPreferences.getInstance();

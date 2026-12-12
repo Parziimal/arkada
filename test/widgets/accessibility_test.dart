@@ -32,14 +32,13 @@ import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
+import 'fake_map_platform.dart';
 
 /// Konum izni verilmiş, konum akışı sessiz.
 class _QuietLocation implements LocationSource {
@@ -62,23 +61,6 @@ class _QuietLocation implements LocationSource {
     required String notificationText,
   }) =>
       const Stream.empty();
-}
-
-/// Harita yerine düz bir renk: testte yerel harita görünümü yok; burada yalnız
-/// haritanın üstündeki düğmeler ve paneller denetlenir.
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFEDE7F6));
-
-  // Görünüm hiç oluşmadığı için kanal da yok; kapatacak bir şey yok.
-  @override
-  // ignore: must_call_super
-  void dispose() {}
 }
 
 const _kadikoy = GeoPoint(40.9905, 29.0290);
@@ -166,7 +148,7 @@ void main() {
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final previousMap = MapLibrePlatform.createInstance;
-        MapLibrePlatform.createInstance = _NoMap.new;
+        MapLibrePlatform.createInstance = FakeMapPlatform.new;
         addTearDown(() => MapLibrePlatform.createInstance = previousMap);
 
         final env = await TestEnv.create();

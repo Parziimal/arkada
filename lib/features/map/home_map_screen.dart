@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +37,7 @@ import '../settings/settings_screen.dart';
 import '../settings/visibility_screen.dart';
 import '../sharing/permission_flow.dart';
 import '../status/status_sheet.dart';
+import 'android_map_view.dart';
 import 'map_layers.dart';
 
 class HomeMapScreen extends ConsumerStatefulWidget {
@@ -197,11 +197,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       }
       return;
     }
-    // Android'de harita koordinatları fiziksel piksel, iOS'ta mantıksal nokta.
+    // Harita koordinatları her platformda mantıksal nokta (maplibre_gl 0.28, D84).
     final size = MediaQuery.sizeOf(context);
-    final k = Platform.isAndroid ? MediaQuery.devicePixelRatioOf(context) : 1.0;
     final features = await layers.unknownHeightBuildings(
-      Rect.fromLTWH(0, 0, size.width * k, size.height * k),
+      Rect.fromLTWH(0, 0, size.width, size.height),
     );
     if (!mounted || seq != _heightsSeq) return;
     final taller = await enrichBuildingsAsync(
@@ -604,6 +603,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       body: Stack(
         children: [
           MapLibreMap(
+            // Android: Hybrid Composition (D36, D84).
+            androidView: androidMapView(),
             styleString: style,
             initialCameraPosition: CameraPosition(
               target: toLatLng(seedCenter),

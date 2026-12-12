@@ -4,8 +4,6 @@ import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/state/location_tracker.dart';
 import 'package:arkada/state/providers.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
+import 'fake_map_platform.dart';
 
 class _Location implements LocationSource {
   _Location(this.access);
@@ -40,20 +39,6 @@ class _Location implements LocationSource {
     required String notificationText,
   }) =>
       const Stream.empty();
-}
-
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFEDE7F6));
-
-  @override
-  // ignore: must_call_super
-  void dispose() {}
 }
 
 Future<void> _setLifecycle(AppLifecycleState state) =>
@@ -85,7 +70,7 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final previousMap = MapLibrePlatform.createInstance;
-    MapLibrePlatform.createInstance = _NoMap.new;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
     addTearDown(() => MapLibrePlatform.createInstance = previousMap);
     final env = await TestEnv.create();
     // İlk açılıştaki "her zaman" izni açıklaması bu testlerin konusu değil.

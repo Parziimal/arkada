@@ -10,8 +10,6 @@ import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/settings_controller.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
+import 'fake_map_platform.dart';
 
 /// D77: koyu tema (GELISTIRME_PLANI §4.2–4.3).
 void main() {
@@ -149,7 +148,7 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final previousMap = MapLibrePlatform.createInstance;
-    MapLibrePlatform.createInstance = _NoMap.new;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
     addTearDown(() => MapLibrePlatform.createInstance = previousMap);
     final env = await TestEnv.create();
     await env.prefs.setBool('onboardingDone', true);
@@ -206,16 +205,3 @@ class _QuietLocation implements LocationSource {
       const Stream.empty();
 }
 
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFEDE7F6));
-
-  @override
-  // ignore: must_call_super
-  void dispose() {}
-}

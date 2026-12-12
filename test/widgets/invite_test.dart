@@ -7,8 +7,6 @@ import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/friends/invite_sheet.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/state/providers.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
+import 'fake_map_platform.dart';
 
 class _QuietLocation implements LocationSource {
   @override
@@ -37,20 +36,6 @@ class _QuietLocation implements LocationSource {
     required String notificationText,
   }) =>
       const Stream.empty();
-}
-
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFEDE7F6));
-
-  @override
-  // ignore: must_call_super
-  void dispose() {}
 }
 
 /// D63: davet bağlantısı ve QR kodu.
@@ -114,7 +99,7 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final previousMap = MapLibrePlatform.createInstance;
-    MapLibrePlatform.createInstance = _NoMap.new;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
     addTearDown(() => MapLibrePlatform.createInstance = previousMap);
     final env = await TestEnv.create();
     await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
@@ -195,7 +180,7 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final previousMap = MapLibrePlatform.createInstance;
-    MapLibrePlatform.createInstance = _NoMap.new;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
     addTearDown(() => MapLibrePlatform.createInstance = previousMap);
     final env = await TestEnv.create();
     final burak = await InviteRepository(env.db).mine('u_burak', 'Burak Aydın');

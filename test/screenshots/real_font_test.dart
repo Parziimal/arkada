@@ -40,7 +40,6 @@ import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -50,6 +49,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import '../widgets/helpers.dart';
+import '../widgets/fake_map_platform.dart';
 
 class _QuietLocation implements LocationSource {
   @override
@@ -107,21 +107,6 @@ class _WithMeState extends ConsumerState<_WithMe> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Haritanın yerinde pastel bir zemin.
-class _NoMap extends MapLibreMethodChannel {
-  @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) =>
-      const ColoredBox(color: Color(0xFFF3EEE4));
-
-  @override
-  // ignore: must_call_super
-  void dispose() {}
 }
 
 /// Alt sayfayı uygulamadaki gibi: haritanın üstünde, köşeleri yuvarlak.
@@ -369,7 +354,7 @@ Future<void> _shoot(
         FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
         addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
         final previousMap = MapLibrePlatform.createInstance;
-        MapLibrePlatform.createInstance = _NoMap.new;
+        MapLibrePlatform.createInstance = () => FakeMapPlatform(background: const Color(0xFFF3EEE4));
         addTearDown(() => MapLibrePlatform.createInstance = previousMap);
 
         final env = await TestEnv.create(locale: lang);

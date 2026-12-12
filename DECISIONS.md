@@ -310,6 +310,7 @@ seçiyor) için `lib/features/map/android_map_view.dart`'ta eklentinin platform 
 türeyen küçük bir sınıf (`HybridCompositionMapLibre`) yalnız Android'de görünümü bu modla
 kuruyor; geri kalan her şey eklentinin kendi kodu. Yedek: `--dart-define=MAP_VIEW=texture`
 (1) ya da `virtual` (2) ile derlenebilir.
+(D84: maplibre_gl 0.28 bu modu `androidView` seçeneğiyle kendisi sunuyor; özel sınıf kalktı.)
 Test: CI artık haritayı ekran görüntüsünden de doğruluyor. Test, yeni iğnenin ekranda
 nereye çizilmesi gerektiğini hesaplayıp bildiriyor (`E2E_PIN`); `scripts/ci/pin_check.py` o
 noktanın üstünde iğnenin pembe damlasını sayıyor (kendi avatarımın pembe halkası ve diğer
@@ -2326,4 +2327,38 @@ onay → silme → çıkış.
 - **Neden faydalı:** Flutter, Firebase ya da Xcode güncellemelerinin iOS'u bozduğu hemen
   görünür. Bu turda iki iOS kırılması (Xcode sürümü, Podfile) ancak `[ios]` ile ortaya çıktı.
 - Fork'tan gelen PR'larda çalışmaz (`pull_request` olayı koşulda yok).
+
+### D84 — maplibre_gl 0.28'e geçildi
+- **Neden şimdi:** D81'de bilerek ertelenmişti; ilk yeşil CI'dan (D82) sonra ayrı adım olarak
+  yapıldı. Sürüm 0.28.1: MapLibre Android 13.7.1 (dispose sırasında daha az çökme), iOS 7.0,
+  eklenti yerel tarafla Pigeon iletileriyle konuşuyor.
+- **Uygulamadaki değişiklikler:**
+  - **Android ekran noktaları mantıksal piksel** (önce fiziksel pikseldi). Bina yüksekliği
+    sorgusundaki Android'e özel `devicePixelRatio` çarpanı kalktı. Dokunma noktası sorguya
+    olduğu gibi gittiği için orada değişiklik gerekmedi.
+  - **Harita gömme modu (D36):** eklenti Hybrid Composition'ı artık `androidView` seçeneğiyle
+    kendisi sunuyor (`AndroidMapView(composition: hybridComposition)`, SurfaceView ile).
+    Önceden bunu yapan kendi platform sınıfımız (`HybridCompositionMapLibre`) kalktı;
+    `MAP_VIEW=texture|virtual` yedekleri aynen duruyor. Eklenti de aynı Flutter çağrısını
+    (`initExpensiveAndroidView`) kullanıyor.
+  - **En düşük iOS 15.5** (önce 15.0): 0.28'in şartı. Android'de en düşük sürüm zaten 24.
+  - Hata yakalama değişmedi: kodlar (`MAP_DISPOSED` vb.) yine `PlatformException` ile geliyor
+    ve katman işlemleri, kamera ve sorgular zaten onu yakalıyordu.
+  - Uygulama sayısal GeoJSON kimliği, `setLayerFilter`, dolgu ek açıklaması, `#aarrggbb`
+    renk ya da Android'e özel `scrollBy` işareti kullanmıyor; o maddeler etkilemedi.
+- **Testler:** yöntem kanalı sahteleri artık araya girmiyor ve `MapLibreMethodChannel` kalktı.
+  Dokuz test dosyasındaki ayrı sahte sınıfların yerine tek bir `FakeMapPlatform`
+  (`test/widgets/fake_map_platform.dart`) geldi. Harita eşitleme testi (D60) kaynak yazımlarını
+  bu sahte sınıftan okuyor; stil yüklemesini `onMapStyleLoadedPlatform` ile tetikliyor.
+- **Uçtan uca test:** ekran koordinatı yardımcısı (`mapUnitsPerLogicalPixel`) artık her
+  platformda 1. adb dokunuşları için fiziksel piksele çevirme aynen sürüyor.
+- **Yerelde doğrulandı:** `flutter analyze` temiz; 452 test geçti; hata ayıklama APK'sı ve
+  R8'li release demo APK'sı derlendi.
+- **CI'da deneme kolları:** ana takım iki ek kolda da koşuyor; ikisi de `continue-on-error`.
+  Kırmızıya dönseler bile CI'ı ve yayını durdurmuyorlar.
+  - `main-api36`: Android 16 (API 36) emülatörü. Uygulamanın hedef SDK'sı 36; davranışın o
+    sürümde de doğru olduğunu görmek için.
+  - `main-swangle`: `swangle` GPU modu. maplibre 0.28 ile emülatör çökmezse iğnenin ekranda
+    piksel olarak çizildiği denetimi geri gelir (D82).
+  - Sonuçlarına göre ya kalıcı kola alınırlar ya da kaldırılırlar.
 

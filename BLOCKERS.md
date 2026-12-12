@@ -29,7 +29,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   çalıştırıyor (her push'ta; açık repoda macOS dakikaları ücretsiz, D83). İlk tam geçiş CI #42
   (12.12.2026; 68 denetim).
   Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`, bundle id
-  `app.arkada`, en düşük iOS 15 (Xcode projesinde; eklentiler Swift paketi, D82).
+  `app.arkada`, en düşük iOS 15.5 (Xcode projesinde; eklentiler Swift paketi, D82, D84).
 - **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
   Capabilities) gerekiyor. iOS'ta test sürücüsünün dokunuşları yerel haritaya (UIKit) ulaşmadığı
   için haritaya dokunma/uzun basma iOS'ta elle denenmeli (akışın geri kalanı testte).
