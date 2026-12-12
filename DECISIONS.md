@@ -2300,3 +2300,16 @@ onay → silme → çıkış.
     satırı ve [CP] derleme adımları yok). En düşük iOS 15 Xcode projesinde
     (`IPHONEOS_DEPLOYMENT_TARGET`) zaten tanımlı. Mac'te kurulum artık `pod install`
     gerektirmiyor.
+- **iOS E2E (CI #41):** derleme geçti (Xcode 26.6, Swift paketleri, Podfile'sız). Uçtan uca
+  test ise "Xcode build done" satırından sonra hiç çıktı vermeden 64 dk bekledi ve iş 90 dk
+  sınırında kesildi.
+  - Bu, Flutter'da açık ve aralıklı görülen bir sorunla aynı belirti
+    (flutter/flutter#181771). Uygulamanın açılışta çökmüş olması da dışlanamadı; logda
+    ikisini ayıracak bilgi yoktu.
+  - Karar (`ios_e2e.sh`): derleme bittikten sonra 8 dk çıktı gelmezse test durduruluyor ve
+    ayrıntılı kayıtla (`-v`) bir kez daha deneniyor. Takılınca simülatör ekranı, uygulamanın
+    sistem kaydı ve çökme raporları rapora ekleniyor.
+  - Simülatörün ilk açılışı ~5,5 dk sürdü; artık derlemeyle aynı anda açılıyor.
+  - `xcodebuild -version | head -1` xcodebuild'i "Broken pipe" ile çökertiyordu (zararsız ama
+    gürültü); `sed -n 1p` ile okunuyor.
+

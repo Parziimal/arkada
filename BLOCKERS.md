@@ -243,6 +243,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      Podfile silindi.
   10. ✅ CI #41 (12.12.2026): kural testleri, analiz, birim testleri, APK, iki emülatör işi
      (ana işte 110 denetim) ve yayın geçti. Demo 0.1.41 yayınlandı (kalıcı anahtar, ORS
-     çalışıyor).
+     çalışıyor). iOS derlemesi de geçti; iOS uçtan uca testi "Xcode build done" sonrası
+     takıldı (D82): takılma bekçisi, yeniden deneme ve tanı kayıtları eklendi, CI #42'de
+     denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
