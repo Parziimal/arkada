@@ -1848,7 +1848,19 @@ void main() {
             of: find.byKey(const Key('theme-mode')),
             matching: find.byIcon(icon),
           );
-          await tester.ensureVisible(seg);
+          // Ayarlar uzun ve tembel kurulan bir liste: seçici ekran dışındaysa
+          // henüz ağaçta yok (iOS simülatörünün kısa ekranında CI #44).
+          if (seg.hitTestable().evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              seg.hitTestable(),
+              300,
+              scrollable: find
+                  .byWidgetPredicate(
+                    (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+                  )
+                  .first,
+            );
+          }
           await tester.tap(seg);
           await pumpFor(tester, const Duration(seconds: 1));
         }
