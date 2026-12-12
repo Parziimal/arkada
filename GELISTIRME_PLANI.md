@@ -745,6 +745,10 @@ Demo APK **~90 MB**: dört işlemci mimarisinin kütüphaneleri bir arada.
 - **maplibre_gl 0.28 geçişi (D81):** bozucu değişiklikleri var (mantıksal piksel, `androidView`,
   `setLayerFilter` hata fırlatıyor, iOS'ta Swift Package Manager). İlk yeşil CI'dan sonra ayrı
   adım; E2E piksel kontrolü ve API 36 emülatörüyle doğrulanır.
+- **Emülatör GPU modu (D82):** Flutter 3.50 ile `swangle` modu emülatörü çökertiyor; iki E2E
+  işi de `swiftshader_indirect`'te ve iğnenin ekranda piksel olarak çizildiği (`check_pins`)
+  denetlenemiyor. Bu adımda yeni emülatör sürümüyle `swangle` yeniden denenir; çalışırsa ana
+  iş ona döner.
 
 ### 7.3 Pil: P1/P2
 Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10 sn.

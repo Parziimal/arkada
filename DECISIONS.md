@@ -2237,7 +2237,7 @@ onay → silme → çıkış.
 - **Yerelde doğrulanamayan:** iOS derlemesi (macOS yok) ve emülatör E2E'si; ikisi de ilk açık
   CI çalıştırmasında.
 
-### D82 — CI #38 bulguları: emülatörde Vulkan kapalı, adb süre sınırı, emülatörü yeniden başlatma
+### D82 — CI #38–#40 bulguları: emülatör GPU modu, adb süre sınırı, emülatörü yeniden başlatma, iOS
 - **Ne oldu (11.12.2026, CI #38, repo açıldıktan sonraki ilk tam çalıştırma):**
   - Kural testleri, analiz, birim testleri ve demo APK derlemesi geçti.
   - Firebase emülatör işi 72 denetimin 70'ini geçti. Kalan ikisi test akışı hatası, uygulama
@@ -2248,14 +2248,29 @@ onay → silme → çıkış.
       Test artık denetimden önce arkadaşların göründüğü kameraya dönüyor.
   - Ana iş (mock): emülatör izin testinin 38. saniyesinde sessizce kapandı (adb'de cihaz
     kalmadı). Betik `adb logcat -d` ile cihaz beklerken takıldı ve iş 80 dk sınırında kesildi.
-- **Neden (en olası):** Flutter 3.50, `swangle` GPU modunda Vulkan'a geçiyor. Flutter 3.41
-  aynı emülatörde OpenGL ES kullanıyordu (CI #35 ve #36 logları); 3.50 da `swiftshader_indirect`
-  modundaki firebase işinde OpenGL ES kullandı. Flutter'ın bilinen bir sorunu, hata ayıklama
-  derlemesinde Vulkan'ın emülatörü çökertebilmesi (flutter/flutter#148481).
+- **İlk tahmin yanlış çıktı (CI #39–#40):** Flutter 3.50'nin `swangle` modunda Vulkan'a
+  geçtiği düşünüldü ve ana emülatörde Vulkan kapatıldı (`-feature -Vulkan`). Emülatör yine
+  kapandı. Bu sefer yeniden başlatılan emülatörün çıktısı yakalandı: süreç **"Illegal
+  instruction (core dumped)"** ile bitiyor.
+  - Bu, emülatörün grafik katmanındaki (ANGLE + SwiftShader) bir iç denetimin süreci kasıtlı
+    durdurması (x86'da `ud2`). Bellek sorunu değil: 14 GB boştu, çekirdek kaydında bellek
+    yetersizliği yüzünden sonlandırılan süreç yok.
+  - Uygulama her açıldığında (hata ayıklama ve release derlemesi) yaklaşık 36 sn içinde
+    oluyor. Yeniden başlatılan emülatör de aynı yerde çöktü.
+  - CI #35'te (Flutter 3.41) aynı emülatör sürümü (37.3.10) ve aynı mod sorunsuzdu. Yani
+    tetikleyen, Flutter 3.50'nin çizimi. Aynı uygulama `swiftshader_indirect` modunda
+    (firebase işi) baştan sona çalışıyor.
 - **Karar:**
-  - Yalnız ana işin emülatöründe Vulkan kapalı (`-feature -Vulkan`, Android emülatör
-    belgesindeki yöntem). Flutter yine OpenGL ES'e döner, yani CI #35'teki durum. Uygulamanın
-    kendisi ve gerçek telefonlar değişmez. Firebase işi zaten OpenGL ES kullandığı için aynı.
+  - İki iş de `swiftshader_indirect` modunda; Vulkan ayarı geri alındı. Uygulama ve gerçek
+    telefonlar değişmez.
+  - Bu modda MapLibre'nin simge katmanları ekrana çizilmiyor (harita sorguları doğru). Bu
+    yüzden buluşma iğnesinin ekranda piksel olarak çizildiği denetimi (`check_pins`, D36)
+    ana işte atlanıyor ve raporda ⚠️ olarak yazılıyor.
+  - İğnenin haritada olduğu, akış testinde harita sorgusuyla hâlâ denetleniyor. Ekrandaki
+    haritanın çizildiği de piksel analiziyle denetleniyor (`map_check`: yol, bina, su, park
+    renkleri).
+  - `swangle` yeniden denenecek: yeni emülatör sürümünde ya da maplibre_gl 0.28 / API 36
+    adımında (GELISTIRME_PLANI §7.2).
   - Raporda Flutter'ın kullandığı çizim altyapısı yazılıyor ("Flutter çizimi: …").
   - `e2e.sh`: her adb çağrısı en çok 180 sn (`ADB_TIMEOUT`). Cihaz yokken iş bir daha
     takılmaz.

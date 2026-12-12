@@ -166,10 +166,9 @@ revive_emulator() {
     pgrep -a qemu; } > "$OUT/emulator_lost.txt" 2>&1
   cat "$OUT/emulator_lost.txt"
   pkill -f qemu-system 2>/dev/null && sleep 3
-  # shellcheck disable=SC2086  # E2E_EMU_EXTRA birden çok seçenek olabilir
   nohup "$ANDROID_HOME/emulator/emulator" -port 5554 -avd test -no-window \
     -gpu "${E2E_GPU:-swiftshader_indirect}" -noaudio -no-boot-anim -camera-back none \
-    ${E2E_EMU_EXTRA:-} > "$OUT/emulator_restart.txt" 2>&1 &
+    > "$OUT/emulator_restart.txt" 2>&1 &
   for i in $(seq 1 60); do   # en çok 5 dk
     [ "$(adb shell getprop sys.boot_completed < /dev/null 2>/dev/null | tr -d '\r')" = 1 ] && break
     sleep 5
@@ -415,8 +414,13 @@ run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
 IT=$?
 report_it "$OUT/integration.log" ""
 [ -f "$OUT/shots/it_17_after_resume.png" ] && check_resume_map "$OUT/shots/it_17_after_resume.png" "Mock mod"
-# (Yalnız bu işte: firebase işinin yazılım GPU'su haritaya sembol çizmiyor.)
-check_pins "$OUT/integration.log" "it_" "Mock mod" "11_meetup_pins"
+# İğnenin ekranda piksel olarak çizildiği yalnız swangle'da görülebilir;
+# swiftshader_indirect simge katmanlarını ekrana çizmiyor (ci.yml, D82).
+if [ "${E2E_GPU:-}" = swangle ]; then
+  check_pins "$OUT/integration.log" "it_" "Mock mod" "11_meetup_pins"
+else
+  say "⚠️ Mock mod: iğnenin ekranda çizildiği denetlenmedi (GPU modu ${E2E_GPU:-?} simgeleri çizmiyor; harita sorgusu iğneyi buldu mu, akış testinde)"
+fi
 if [ "$IT" -eq 0 ]; then pass "Akış testi (mock) geçti"; else fail "Akış testi (mock) başarısız (çıkış $IT)"; fi
 [ "$IT" -eq 124 ] && say "⏱️ Akış testi süre sınırını aştı (${E2E_TEST_TIMEOUT:-1500} sn)"
 adb logcat -d > "$OUT/logcat_integration.txt" 2>/dev/null || true

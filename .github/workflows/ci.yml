@@ -209,24 +209,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Emülatörün yazılımsal GPU modları farklı yerlerde aksıyor (gerçek
-        # telefonda ikisi de sorun değil), bu yüzden işler farklı modda koşar:
-        #  swangle (SwiftShader + ANGLE): MapLibre'nin yazı/simge katmanları
-        #    (avatarlar, sokak adları) ekranda çizilir; ama arka plandan dönüşte
-        #    emülatörün EGL'i EGL_BAD_MATCH verip haritayı boş bırakıyor.
-        #  swiftshader_indirect: arka plandan dönüş doğru çizilir; yazı/simge
-        #    katmanları ise ekrana hiç çizilmiyor (sorgu sonuçları doğru).
-        #  emu: ek emülatör seçeneği. Flutter 3.50 swangle'da Vulkan'a geçti ve
-        #    emülatör izin testinde sessizce kapandı (CI #38); 3.41 burada
-        #    OpenGL ES kullanıyordu. Vulkan kapalıyken Flutter yine OpenGL ES'e
-        #    döner (uygulamanın kendisi değişmez; D82).
+        # Emülatörün yazılımsal GPU modları (gerçek telefonda sorun yok):
+        #  swiftshader_indirect: harita ve arka plandan dönüş doğru çizilir;
+        #    MapLibre'nin yazı/simge katmanları (avatarlar, sokak adları, iğneler)
+        #    ekrana çizilmez (harita sorguları yine doğru sonuç verir).
+        #  swangle (SwiftShader + ANGLE): simgeleri de çizerdi, ama Flutter 3.50
+        #    ile uygulama açılınca emülatör "Illegal instruction" ile çöküyor
+        #    (CI #38, #40; Vulkan kapalıyken de). İki iş de swiftshader_indirect'te;
+        #    iğnenin ekranda piksel olarak görünmesi bu yüzden denetlenemiyor (D82).
         include:
           - suite: main
-            gpu: swangle
-            emu: -feature -Vulkan
+            gpu: swiftshader_indirect
           - suite: firebase
             gpu: swiftshader_indirect
-            emu: ''
     permissions:
       contents: read
       actions: read
@@ -370,12 +365,11 @@ jobs:
           heap-size: 512M
           disk-size: 4096M
           # GPU modu için yukarıdaki matris notuna bakın.
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none ${{ matrix.emu }}
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash scripts/ci/e2e.sh ${{ matrix.suite }}
         env:
           E2E_GPU: ${{ matrix.gpu }}
-          E2E_EMU_EXTRA: ${{ matrix.emu }}
       - name: Results to log + summary
         if: always()
         env:

@@ -232,8 +232,12 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      deletions** ve **Block force pushes** işaretli kalsın → **Create.**
   8. ✅ İlk CI çalıştırması (#38) başlatıldı (11.12.2026). Sonuç (D82): kural testleri,
      analiz, birim testleri ve APK derlemesi geçti. Firebase emülatör işinde 70/72 geçti;
-     kalan ikisi test akışı hatasıydı, düzeltildi. Ana işte emülatör Vulkan yüzünden kapandı:
-     Vulkan kapatıldı, betik artık takılmıyor ve emülatörü yeniden başlatabiliyor. Sıradaki
-     çalıştırma CI #39.
+     kalan ikisi test akışı hatasıydı, düzeltildi. Ana işte emülatör kapandı. Betik artık
+     takılmıyor ve emülatörü yeniden başlatabiliyor.
+  9. CI #40 (12.12.2026, D82): kural testleri, analiz, birim testleri, APK ve firebase E2E
+     işinin tamamı geçti. Ana işte emülatör `swangle` GPU modunda Flutter 3.50 ile "Illegal
+     instruction" verip çöktü; ana iş de `swiftshader_indirect` moduna alındı. iOS derlemesi
+     `macos-26` ile Swift paketlerini çözdü, ama gereksiz `ios/Podfile` yüzünden düştü;
+     Podfile silindi. Sıradaki çalıştırma CI #41.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
