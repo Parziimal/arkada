@@ -127,9 +127,9 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
 /// Açık tema bir kez kurulur: haritalı ekranlar her karede yeniden kurmasın.
 final ThemeData arkadaLightTheme = buildTheme();
 
-/// Haritanın üstündeki denetimler haritayla aynı (açık) temada kalır (D77).
-/// Harita şimdilik hep açık renkli; koyu harita teması (§4.5) gelince bu
-/// sarmalayıcı haritanın koyuluğunu izleyecek.
+/// Haritanın üstündeki denetimler açık temada kalır (D77). Gece harita
+/// temasında da (D87): denetimlerde hâlâ sabit açık renkler var; koyu
+/// denetimler ayrı bir adım.
 ///
 /// Buradan açılan alt pencereler ve sayfalar, çağıranın bağlamı bu
 /// sarmalayıcının dışında olduğu sürece uygulamanın temasını kullanır.

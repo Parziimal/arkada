@@ -1886,6 +1886,78 @@ void main() {
         }
       });
 
+      await section(tester, checks, 'harita teması', () async {
+        // ----- Gece temasına geç: stil yeniden yüklenir; karolar, avatarlar ve
+        // buluşma iğneleri geri gelmeli. Sonra Pastel'e dön (D87).
+        Future<bool> pickTheme(String id) async {
+          await toHome(tester);
+          final tr = find.text('Ayarlar');
+          await tester.tap(tr.evaluate().isNotEmpty ? tr.first : find.text('Settings').first);
+          await waitUntil(
+            tester,
+            () => find.byType(SettingsScreen).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
+          final card = find.byKey(Key('map-theme-$id'));
+          await tester.scrollUntilVisible(
+            card.hitTestable(),
+            300,
+            scrollable: find
+                .byWidgetPredicate(
+                  (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+                )
+                .first,
+          );
+          await tester.tap(card);
+          await pumpFor(tester, const Duration(milliseconds: 600));
+          await back(tester);
+          await tapIfPresent(tester, find.byKey(const Key('viewer-notice-dismiss')));
+          return true;
+        }
+
+        // Kamera nereye bakıyorsa: önce ekranda olan katmanlar sonra da olmalı.
+        final basePeople = await count(tester, c, [MapLayers.peopleLayer]);
+        final basePins = await count(tester, c, [MapLayers.meetupLayer]);
+
+        Future<(bool, String)> reloaded(MapLayers? before) async {
+          var roads = 0, people = 0, pins = 0;
+          final ok = await waitUntil(
+            tester,
+            () async {
+              final l = home.debugLayers;
+              if (l == null || identical(l, before) || !l.ready) return false;
+              final m = await layerCounts(tester, c);
+              roads = sumWhere(m, (k) => k.startsWith('road'));
+              people = await count(tester, c, [MapLayers.peopleLayer]);
+              pins = await count(tester, c, [MapLayers.meetupLayer]);
+              return roads > 0 && (people > 0 || basePeople == 0) && (pins > 0 || basePins == 0);
+            },
+            timeout: const Duration(seconds: 45),
+            step: const Duration(seconds: 2),
+          );
+          return (ok, 'roads=$roads people=$people/$basePeople pins=$pins/$basePins');
+        }
+
+        final before = home.debugLayers;
+        try {
+          await pickTheme('night');
+          final (ok, info) = await reloaded(before);
+          checks.check(
+            'Gece teması: stil yeniden yüklendi; karolar, avatarlar, iğneler yerinde',
+            ok,
+            info,
+          );
+          await pumpFor(tester, const Duration(seconds: 2));
+          // CI bu görüntüde gece renklerini piksel olarak arar.
+          await checkpoint(tester, '16c_night_map');
+        } finally {
+          final night = home.debugLayers;
+          await pickTheme('pastel');
+          final (ok, info) = await reloaded(night);
+          checks.check('Pastel temaya dönüldü, harita yine tam', ok, info);
+        }
+      });
+
       await section(tester, checks, 'arka plandan dönüş', () async {
         // ----------------------------- arka plana git, geri gel (yalnız Android)
         // Uygulama öne dönünce harita kendiliğinden tam olarak yeniden çiziliyor

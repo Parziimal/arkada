@@ -1922,7 +1922,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceDesc.
   ///
   /// In en, this message translates to:
-  /// **'The map stays light for now; dark map themes come later.'**
+  /// **'App colors. The map has its own theme below.'**
   String get appearanceDesc;
 
   /// No description provided for @introSkip.
@@ -1996,6 +1996,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {n} of {total}'**
   String introPage(int n, int total);
+
+  /// No description provided for @mapTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Map theme'**
+  String get mapTheme;
+
+  /// No description provided for @mapThemePastel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pastel'**
+  String get mapThemePastel;
+
+  /// No description provided for @mapThemeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get mapThemeNight;
+
+  /// No description provided for @mapThemePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get mapThemePaper;
+
+  /// No description provided for @autoNightMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic night map'**
+  String get autoNightMap;
+
+  /// No description provided for @autoNightMapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.'**
+  String get autoNightMapDesc;
 }
 
 class _AppLocalizationsDelegate

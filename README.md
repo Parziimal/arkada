@@ -369,8 +369,9 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma
    (yarış modunda, sıralama kartıyla), durum paylaşımı, müsait arkadaşa "Geliyorum 👋" ve geri
    alma, konum izni kapanınca çıkan şerit, hayalet mod, arkadaşlık isteği, kişi bazında gizleme,
-   dil değişimi ve koyu temayı (harita açık renkli kalmalı; ekran görüntüsünün piksel analiziyle)
-   dener (D86). Haritaya
+   dil değişimi, koyu temayı (harita açık renkli kalmalı; ekran görüntüsünün piksel analiziyle)
+   ve çalışırken Gece harita temasına geçip dönmeyi (karolar, avatarlar, iğneler geri gelmeli;
+   gece renkleri piksel analiziyle) dener (D86, D87). Haritaya
    dokunma ve uzun basma `adb shell input` ile gerçek Android dokunuşlarıdır. Yeni buluşma
    iğnesinin ekranda gerçekten çizildiğini ekran görüntüsünün piksel analiziyle de doğrular
    (harita görüntüsü donarsa yakalanır, bkz. DECISIONS D36). Sonda uygulamayı arka plana alıp
@@ -464,8 +465,10 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   Antalya'da bilgisi olmayan binalar uydu verisinden hücre ortalamasıyla yükseltiliyor, D54)
 - TR / EN arayüz, uygulama içinden değiştirilebilir
 - **Görünüm** (D77): Ayarlar → Görünüm → Sistem / Açık / Koyu. Koyu tema gece moru zemin;
-  harita şimdilik açık renkli kalır, üstündeki denetimler de haritayla açık. Açılış ekranı
-  telefonun gece moduna uyar
+  haritanın üstündeki denetimler açık kalır. Açılış ekranı telefonun gece moduna uyar
+- **Harita temaları** (D87): Ayarlar → Görünüm → Harita teması: Pastel (varsayılan), Gece,
+  Kâğıt; önizlemeli kartlar. **Otomatik gece haritası** (varsayılan kapalı): güneş battıktan
+  30 dk sonra Gece, doğduktan 30 dk sonra seçili tema; saatler konumdan telefonda hesaplanır
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
 - Gizlilik ve güvenlik (güvenlik denetimi, D37–D40):
   - E-posta ve telefon profilde tutulmuyor. Arkadaş bulma, listelenemeyen özetlerle çalışıyor;

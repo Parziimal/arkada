@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/map_style/map_theme.dart';
 import '../theme/arkada_theme.dart' show parseThemeMode;
 import 'providers.dart';
 
@@ -20,6 +21,8 @@ class AppSettings {
     this.crashReports = true,
     this.themeMode = ThemeMode.system,
     this.introSeen = true,
+    this.mapTheme = MapThemeId.pastel,
+    this.autoNightMap = false,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -40,6 +43,12 @@ class AppSettings {
   /// Girişten önceki karşılama sayfaları görüldü/atlandı mı (§4.9, D85).
   final bool introSeen;
 
+  /// Seçili harita teması (D87).
+  final MapThemeId mapTheme;
+
+  /// Güneş batınca harita kendiliğinden Gece temasına geçsin mi (D87).
+  final bool autoNightMap;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -51,6 +60,8 @@ class AppSettings {
     bool? crashReports,
     ThemeMode? themeMode,
     bool? introSeen,
+    MapThemeId? mapTheme,
+    bool? autoNightMap,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -61,6 +72,8 @@ class AppSettings {
         crashReports: crashReports ?? this.crashReports,
         themeMode: themeMode ?? this.themeMode,
         introSeen: introSeen ?? this.introSeen,
+        mapTheme: mapTheme ?? this.mapTheme,
+        autoNightMap: autoNightMap ?? this.autoNightMap,
       );
 }
 
@@ -73,6 +86,8 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kCrashReports = 'crashReports';
   static const _kThemeMode = 'themeMode';
   static const _kIntro = 'introSeen';
+  static const _kMapTheme = 'mapTheme';
+  static const _kAutoNight = 'autoNightMap';
 
   @override
   AppSettings build() {
@@ -93,6 +108,11 @@ class SettingsController extends Notifier<AppSettings> {
       themeMode: parseThemeMode(prefs.getString(_kThemeMode)),
       // Güncelleyen eski kullanıcı (izin akışını bitirmiş) karşılamayı görmez.
       introSeen: prefs.getBool(_kIntro) ?? prefs.getBool(_kOnboarding) ?? false,
+      mapTheme: MapThemeId.values.firstWhere(
+        (t) => t.name == prefs.getString(_kMapTheme),
+        orElse: () => MapThemeId.pastel,
+      ),
+      autoNightMap: prefs.getBool(_kAutoNight) ?? false,
     );
   }
 
@@ -124,6 +144,16 @@ class SettingsController extends Notifier<AppSettings> {
   void setThemeMode(ThemeMode mode) {
     ref.read(sharedPrefsProvider).setString(_kThemeMode, mode.name);
     state = state.copyWith(themeMode: mode);
+  }
+
+  void setMapTheme(MapThemeId theme) {
+    ref.read(sharedPrefsProvider).setString(_kMapTheme, theme.name);
+    state = state.copyWith(mapTheme: theme);
+  }
+
+  void setAutoNightMap(bool value) {
+    ref.read(sharedPrefsProvider).setBool(_kAutoNight, value);
+    state = state.copyWith(autoNightMap: value);
   }
 
   void setIntroSeen() {

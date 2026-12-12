@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'map_theme.dart';
+
+export 'map_theme.dart';
+
 /// Vektör karo kaynağı. OpenMapTiles şemasıyla uyumlu olmalı.
 ///
 /// - Çevrimiçi: OpenFreeMap (anahtarsız, OSM verisi).
@@ -47,42 +51,17 @@ class TileSource {
   final String attribution;
 }
 
-/// Pastel, yumuşak renk paleti.
-class PastelPalette {
-  static const background = '#FBF6EF'; // krem
-  static const water = '#BFE3F2'; // bebek mavisi
-  static const waterLine = '#A9D6EA';
-  static const park = '#CFEFC9'; // nane yeşili
-  static const wood = '#BFE6B8';
-  static const grass = '#DDF3D2';
-  static const sand = '#F7EBC8';
-  static const residential = '#F6EEE6';
-  static const commercial = '#FBE8E3';
-  static const industrial = '#EFE7F3';
-  static const hospital = '#FCE1E4';
-  static const school = '#FFF3D6';
-  static const building = '#EADFF2'; // lavanta
-  static const buildingOutline = '#DACBE6';
-  static const buildingLow = '#F2E6F7';
-  static const buildingHigh = '#C9B3E0';
-  static const roadMinor = '#FFFFFF';
-  static const roadCasing = '#EADCCD';
-  static const roadSecondary = '#FFF4D6';
-  static const roadPrimary = '#FFE3B8'; // şeftali
-  static const roadMotorway = '#FFC9B9'; // mercan pastel
-  static const path = '#E7C9D9';
-  static const rail = '#D6CCE0';
-  static const label = '#6B5E70';
-  static const labelHalo = '#FFFFFF';
-  static const waterLabel = '#355F75'; // su üstünde 5,1:1 kontrast (WCAG AA)
-  static const boundary = '#D9C7E4';
-}
-
 /// MapLibre stil JSON'unu üretir.
 class MapStyleBuilder {
-  const MapStyleBuilder({this.source = const TileSource.openFreeMap()});
+  const MapStyleBuilder({
+    this.source = const TileSource.openFreeMap(),
+    this.palette = MapPalette.pastel,
+  });
 
   final TileSource source;
+
+  /// Harita teması (D87). Katmanlar her temada aynı; yalnız renkler değişir.
+  final MapPalette palette;
 
   static const sourceId = 'openmaptiles';
   static const building2dLayer = 'building-2d';
@@ -113,9 +92,10 @@ class MapStyleBuilder {
   String buildJson() => jsonEncode(build());
 
   Map<String, dynamic> build() {
+    final p = palette;
     return {
       'version': 8,
-      'name': 'Arkada Pastel',
+      'name': 'Arkada ${p.id.name}',
       'glyphs': source.glyphs,
       'sources': {
         sourceId: {
@@ -134,35 +114,35 @@ class MapStyleBuilder {
         {
           'id': 'background',
           'type': 'background',
-          'paint': {'background-color': PastelPalette.background},
+          'paint': {'background-color': p.background},
         },
-        _fill('landuse-residential', 'landuse', PastelPalette.residential,
+        _fill('landuse-residential', 'landuse', p.residential,
             filter: ['in', ['get', 'class'], ['literal', ['residential', 'suburb', 'neighbourhood']]]),
-        _fill('landuse-commercial', 'landuse', PastelPalette.commercial,
+        _fill('landuse-commercial', 'landuse', p.commercial,
             filter: ['in', ['get', 'class'], ['literal', ['commercial', 'retail']]]),
-        _fill('landuse-industrial', 'landuse', PastelPalette.industrial,
+        _fill('landuse-industrial', 'landuse', p.industrial,
             filter: ['in', ['get', 'class'], ['literal', ['industrial', 'garages', 'railway']]]),
-        _fill('landuse-hospital', 'landuse', PastelPalette.hospital,
+        _fill('landuse-hospital', 'landuse', p.hospital,
             filter: ['==', ['get', 'class'], 'hospital']),
-        _fill('landuse-school', 'landuse', PastelPalette.school,
+        _fill('landuse-school', 'landuse', p.school,
             filter: ['in', ['get', 'class'], ['literal', ['school', 'university', 'college', 'kindergarten']]]),
-        _fill('landcover-grass', 'landcover', PastelPalette.grass,
+        _fill('landcover-grass', 'landcover', p.grass,
             filter: ['in', ['get', 'class'], ['literal', ['grass', 'farmland']]]),
-        _fill('landcover-wood', 'landcover', PastelPalette.wood,
+        _fill('landcover-wood', 'landcover', p.wood,
             filter: ['==', ['get', 'class'], 'wood']),
-        _fill('landcover-sand', 'landcover', PastelPalette.sand,
+        _fill('landcover-sand', 'landcover', p.sand,
             filter: ['==', ['get', 'class'], 'sand']),
-        _fill('park', 'park', PastelPalette.park),
-        _fill('landuse-park', 'landuse', PastelPalette.park,
+        _fill('park', 'park', p.park),
+        _fill('landuse-park', 'landuse', p.park,
             filter: ['in', ['get', 'class'], ['literal', ['park', 'cemetery', 'pitch', 'playground', 'stadium']]]),
-        _fill('water', 'water', PastelPalette.water),
+        _fill('water', 'water', p.water),
         {
           'id': 'waterway',
           'type': 'line',
           'source': sourceId,
           'source-layer': 'waterway',
           'paint': {
-            'line-color': PastelPalette.waterLine,
+            'line-color': p.waterLine,
             'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 4],
           },
         },
@@ -173,7 +153,7 @@ class MapStyleBuilder {
           'source-layer': 'boundary',
           'filter': ['<=', ['get', 'admin_level'], 4],
           'paint': {
-            'line-color': PastelPalette.boundary,
+            'line-color': p.boundary,
             'line-width': 1.5,
             'line-dasharray': [3, 2],
           },
@@ -187,7 +167,7 @@ class MapStyleBuilder {
           'source-layer': 'transportation',
           'filter': ['==', ['get', 'class'], 'rail'],
           'paint': {
-            'line-color': PastelPalette.rail,
+            'line-color': p.rail,
             'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 18, 3],
             'line-dasharray': [2, 2],
           },
@@ -200,8 +180,8 @@ class MapStyleBuilder {
           'source-layer': 'building',
           'minzoom': 13,
           'paint': {
-            'fill-color': PastelPalette.building,
-            'fill-outline-color': PastelPalette.buildingOutline,
+            'fill-color': p.building,
+            'fill-outline-color': p.buildingOutline,
             'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 15, 1],
           },
         },
@@ -222,9 +202,9 @@ class MapStyleBuilder {
               'interpolate',
               ['linear'],
               _heightExpr,
-              0, PastelPalette.buildingLow,
-              10, PastelPalette.building,
-              40, PastelPalette.buildingHigh,
+              0, p.buildingLow,
+              10, p.building,
+              40, p.buildingHigh,
             ],
             'fill-extrusion-height': _heightExpr,
             'fill-extrusion-base': [
@@ -250,9 +230,9 @@ class MapStyleBuilder {
               'interpolate',
               ['linear'],
               ['get', 'h'],
-              0, PastelPalette.buildingLow,
-              10, PastelPalette.building,
-              40, PastelPalette.buildingHigh,
+              0, p.buildingLow,
+              10, p.building,
+              40, p.buildingHigh,
             ],
             'fill-extrusion-height': ['get', 'h'],
             'fill-extrusion-base': 0,
@@ -272,8 +252,8 @@ class MapStyleBuilder {
             'text-size': 13,
           },
           'paint': {
-            'text-color': PastelPalette.waterLabel,
-            'text-halo-color': PastelPalette.labelHalo,
+            'text-color': p.waterLabel,
+            'text-halo-color': p.labelHalo,
             'text-halo-width': 1.2,
           },
         },
@@ -290,8 +270,8 @@ class MapStyleBuilder {
             'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10, 18, 13],
           },
           'paint': {
-            'text-color': PastelPalette.label,
-            'text-halo-color': PastelPalette.labelHalo,
+            'text-color': p.label,
+            'text-halo-color': p.labelHalo,
             'text-halo-width': 1.5,
           },
         },
@@ -309,8 +289,8 @@ class MapStyleBuilder {
             'text-max-width': 8,
           },
           'paint': {
-            'text-color': '#9A8A9E',
-            'text-halo-color': PastelPalette.labelHalo,
+            'text-color': p.poiLabel,
+            'text-halo-color': p.labelHalo,
             'text-halo-width': 1.2,
           },
         },
@@ -338,8 +318,8 @@ class MapStyleBuilder {
             'text-max-width': 8,
           },
           'paint': {
-            'text-color': PastelPalette.label,
-            'text-halo-color': PastelPalette.labelHalo,
+            'text-color': p.label,
+            'text-halo-color': p.labelHalo,
             'text-halo-width': 2,
           },
         },
@@ -362,7 +342,7 @@ class MapStyleBuilder {
     ['get', 'render_height'],
   ];
 
-  static Map<String, dynamic> _fill(
+  Map<String, dynamic> _fill(
     String id,
     String sourceLayer,
     String color, {
@@ -377,14 +357,15 @@ class MapStyleBuilder {
         'paint': {'fill-color': color, 'fill-antialias': true},
       };
 
-  static List<Map<String, dynamic>> _roads() {
+  List<Map<String, dynamic>> _roads() {
+    final p = palette;
     // (sınıflar, dolgu rengi, z12 genişlik, z18 genişlik)
     final classes = <(List<String>, String, double, double)>[
-      (['path', 'track'], PastelPalette.path, 0.5, 2),
-      (['minor', 'service'], PastelPalette.roadMinor, 0.8, 9),
-      (['tertiary', 'secondary'], PastelPalette.roadSecondary, 1.2, 13),
-      (['primary', 'trunk'], PastelPalette.roadPrimary, 1.6, 16),
-      (['motorway'], PastelPalette.roadMotorway, 2, 18),
+      (['path', 'track'], p.path, 0.5, 2),
+      (['minor', 'service'], p.roadMinor, 0.8, 9),
+      (['tertiary', 'secondary'], p.roadSecondary, 1.2, 13),
+      (['primary', 'trunk'], p.roadPrimary, 1.6, 16),
+      (['motorway'], p.roadMotorway, 2, 18),
     ];
     final layers = <Map<String, dynamic>>[];
     for (final (cls, color, w12, w18) in classes) {
@@ -403,7 +384,7 @@ class MapStyleBuilder {
           'filter': filter,
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
-            'line-color': PastelPalette.roadCasing,
+            'line-color': p.roadCasing,
             'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, w12 + 1, 18, w18 + 3],
           },
         });

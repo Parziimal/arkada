@@ -28,6 +28,7 @@ import '../data/repositories/safety_repository.dart';
 import '../data/repositories/status_repository.dart';
 import '../data/repositories/user_repository.dart';
 import 'app_lifecycle.dart';
+import 'map_theme_provider.dart';
 import 'settings_controller.dart';
 
 /// main() içinde override edilir.
@@ -185,9 +186,11 @@ final placeSearchProvider = Provider<PlaceSearchService>((ref) {
   };
 });
 
+/// Haritanın stil JSON'u: karo kaynağı + şu anki harita teması (D87).
 final mapStyleProvider = Provider<String>((ref) {
   final source = TileSource.fromConfig(ref.watch(configProvider).tileSource);
-  return MapStyleBuilder(source: source).buildJson();
+  final theme = ref.watch(effectiveMapThemeProvider);
+  return MapStyleBuilder(source: source, palette: MapPalette.of(theme)).buildJson();
 });
 
 final myProfileProvider = StreamProvider<AppUser?>((ref) {

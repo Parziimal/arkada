@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/map_style/map_theme.dart';
+import '../../widgets/map_theme_preview.dart';
 import '../../widgets/time_format.dart';
 import '../../state/settings_controller.dart';
 
-/// Ayarlar → Görünüm: sistem / açık / koyu (D77).
+/// Ayarlar → Görünüm: sistem / açık / koyu (D77); harita teması ve otomatik
+/// gece haritası (D87).
 class AppearanceSetting extends ConsumerWidget {
   const AppearanceSetting({super.key});
 
@@ -49,8 +52,106 @@ class AppearanceSetting extends ConsumerWidget {
                   ref.read(settingsProvider.notifier).setThemeMode(s.first),
             ),
           ),
+          const _MapThemePicker(),
         ],
       ),
+    );
+  }
+}
+
+/// Harita teması kartları + otomatik gece anahtarı (D87).
+class _MapThemePicker extends ConsumerWidget {
+  const _MapThemePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final chosen = ref.watch(settingsProvider.select((s) => s.mapTheme));
+    final auto = ref.watch(settingsProvider.select((s) => s.autoNightMap));
+    String name(MapThemeId id) => switch (id) {
+          MapThemeId.pastel => l.mapThemePastel,
+          MapThemeId.night => l.mapThemeNight,
+          MapThemeId.paper => l.mapThemePaper,
+        };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+          child: Text(l.mapTheme, style: t.titleSmall),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final id in MapThemeId.values)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Semantics(
+                    selected: id == chosen,
+                    button: true,
+                    label: name(id),
+                    excludeSemantics: true,
+                    child: InkWell(
+                      key: Key('map-theme-${id.name}'),
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => ref.read(settingsProvider.notifier).setMapTheme(id),
+                      child: Container(
+                        width: 112,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: id == chosen ? c.primary : c.outlineVariant,
+                            width: id == chosen ? 2.5 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 64,
+                              width: double.infinity,
+                              child: MapThemePreview(MapPalette.of(id)),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (id == chosen) ...[
+                                  Icon(Icons.check_circle, size: 16, color: c.primary),
+                                  const SizedBox(width: 4),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    name(id),
+                                    textAlign: TextAlign.center,
+                                    style: t.labelLarge,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SwitchListTile(
+          key: const Key('auto-night-map'),
+          value: auto,
+          onChanged: (v) => ref.read(settingsProvider.notifier).setAutoNightMap(v),
+          secondary: const Icon(Icons.nights_stay_outlined),
+          title: Text(l.autoNightMap),
+          subtitle: Text(l.autoNightMapDesc),
+        ),
+      ],
     );
   }
 }

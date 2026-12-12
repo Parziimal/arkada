@@ -29,6 +29,7 @@ import 'package:arkada/features/friends/invite_sheet.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/onboarding/intro_screen.dart';
+import 'package:arkada/features/settings/appearance_setting.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
@@ -249,6 +250,14 @@ final _shots = <String, _Shot>{
     prepare: null,
   ),
   '18_yeni_izleyici': (signedIn: true, build: () => const HomeMapScreen(), prepare: _newViewers),
+  // Ayarlar → Görünüm: uygulama teması, harita teması kartları, otomatik gece (D87).
+  '19_gorunum': (
+    signedIn: true,
+    build: () => const Scaffold(
+      body: SafeArea(child: SingleChildScrollView(child: Card(child: AppearanceSetting()))),
+    ),
+    prepare: null,
+  ),
 };
 
 /// Flutter SDK'nın kökü: `flutter test` FLUTTER_ROOT'u verir; yoksa test

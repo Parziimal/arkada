@@ -2421,3 +2421,50 @@ onay → silme → çıkış.
   - İkisi widget testlerinde (`empty_states_test.dart`, erişilebilirlik) duruyor.
 - Sahte konum kaynağına değiştirilebilir izin eklendi (`access`); varsayılanı yine "her zaman".
 
+### D87 — Harita temaları: Pastel, Gece, Kâğıt ve otomatik gece
+- **Ne:** GELISTIRME_PLANI §4.5'in ilk üç teması.
+  - Renkler `lib/core/map_style/map_theme.dart`'ta (`MapPalette`). Tabloda olmayan ara renkler
+    (arazi kullanımı, yol kenarı, hale) her temanın karakterine göre seçildi.
+  - Stil üreticisi temayı parametre alıyor. Katmanlar her temada aynı, yalnız renkler değişiyor.
+  - **Pastel değerleri birebir korundu:** CI'daki piksel kontrolü bu renkleri arıyor.
+    Tek değişiklik: mekân adları `#9A8A9E` → `#75677A`. Eski renk kremde 3,2:1'di, küçük yazı
+    için düşüktü.
+- **Seçim:** Ayarlar → Görünüm → "Harita teması". Üç kart, her birinde önizleme.
+  - Önizleme PNG değil: aynı küçük semt düzeni, temanın paletiyle çiziliyor. Plandaki
+    Playwright ile önizleme üretme adımına gerek kalmadı; palet değişince önizleme de değişiyor.
+  - Seçince harita stili yeniden yükleniyor. Avatar, buluşma ve rota katmanları stil yüklenince
+    yeniden kuruluyor (bu yol zaten vardı).
+- **Otomatik gece haritası** (anahtar, **varsayılan kapalı**):
+  - Güneş battıktan 30 dk sonra Gece, doğduktan 30 dk sonra seçili tema.
+  - Doğuş ve batış cihazda hesaplanıyor (`sun_times.dart`; Wikipedia "Sunrise equation",
+    ağsız). Konum ≈ 10 km'ye yuvarlanıyor, yoksa tohum merkezi ya da İstanbul.
+  - Geçiş anına zamanlayıcı kuruluyor. Uygulama öne gelince yeniden bakılıyor.
+  - Kutup gecesi ve gece yarısı güneşi de ele alınıyor.
+  - **Neden varsayılan kapalı:** güncelleyen kullanıcının haritası bir akşam habersiz
+    kararmasın. CI'daki emülatör de günün her saatinde koşuyor; açık olsaydı piksel kontrolleri
+    saate göre değişirdi.
+- **Haritanın üstündeki denetimler Gece temasında da açık kalıyor.** D77'de "koyu harita gelince
+  denetimler onu izleyecek" denmişti. Ana ekranda 17 sabit açık renk var (beyaz kartlar, pastel
+  şeritler). Onları koyuya çevirmek ayrı ve erişilebilirlik testiyle yapılacak bir adım. Açık
+  kartlar koyu haritada okunur kalıyor.
+- **Testler:**
+  - `test/core/map_theme_test.dart`:
+    - her temada stil geçerli, katman listesi Pastel ile aynı, renkler `#RRGGBB`;
+    - WCAG kontrastı ≥ 4,5:1: etiket (zemin, yerleşim, park üstünde), su adı, mekân adı;
+    - Pastel renkleri değişmedi;
+    - güneş saatleri: İstanbul gündönümleri ±5 dk, 30 dk gecikme, sonraki geçiş anı,
+      Auckland (UTC gününe denk gelmeyen yerel gün), Tromsø (kutup gecesi ve yaz).
+  - `test/widgets/map_theme_test.dart`: seçim kaydediliyor, stil o temanın renginde,
+    otomatik gece gece/gündüz, bozuk kayıt Pastel'e dönüyor, kartın seçili durumu ekran
+    okuyucuda.
+  - Erişilebilirlik testi Ayarlar ekranını zaten tarıyor.
+  - Gerçek yazı tipiyle görüntü: `19_gorunum`.
+  - Ayarlar uzadığı için `crash_reports_test` anahtarı "dokunulabilir olana kadar" kaydırıyor.
+- **Uçtan uca (D86'ya ek):**
+  - Çalışırken Gece'ye geçiliyor. Stil yeniden yüklenmeli; karolar, avatarlar ve buluşma iğneleri
+    geri gelmeli.
+  - Android'de `16c_night_map` görüntüsünde gece renkleri aranıyor (`map_check.py --theme night`).
+  - Sonra Pastel'e dönülüyor; harita yine tam olmalı.
+- **Kalanlar (plan):** temaya özel dokunuşlar (gece pencereleri, neon parıltı vb.), iğne
+  çerçevesi, koyu denetimler, mevsimsel tema, 4–10. temalar.
+

@@ -304,7 +304,7 @@
   "themeSystem": "Sistem",
   "themeLight": "Açık",
   "themeDark": "Koyu",
-  "appearanceDesc": "Harita şimdilik açık renkli kalır; koyu harita temaları sonra gelecek.",
+  "appearanceDesc": "Uygulamanın renkleri. Haritanın teması aşağıda ayrı seçilir.",
   "introSkip": "Atla",
   "introNext": "İleri",
   "introStart": "Başlayalım",
@@ -316,5 +316,11 @@
   "intro3Body": "Haritaya uzun basıp buluşma noktası seç, arkadaşlarını çağır.",
   "intro4Title": "Hazır mısın?",
   "intro4Body": "Önce kısa bir onay, sonra konum izni. Neyi kiminle paylaşacağını hep sen seçersin.",
-  "introPage": "Sayfa {n}/{total}"
+  "introPage": "Sayfa {n}/{total}",
+  "mapTheme": "Harita teması",
+  "mapThemePastel": "Pastel",
+  "mapThemeNight": "Gece",
+  "mapThemePaper": "Kâğıt",
+  "autoNightMap": "Otomatik gece haritası",
+  "autoNightMapDesc": "Güneş battıktan yarım saat sonra harita Gece temasına geçer, doğunca geri döner. Saatler konumuna göre telefonda hesaplanır."
 }

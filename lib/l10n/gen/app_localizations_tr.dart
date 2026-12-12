@@ -1092,7 +1092,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appearanceDesc =>
-      'Harita şimdilik açık renkli kalır; koyu harita temaları sonra gelecek.';
+      'Uygulamanın renkleri. Haritanın teması aşağıda ayrı seçilir.';
 
   @override
   String get introSkip => 'Atla';
@@ -1135,4 +1135,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String introPage(int n, int total) {
     return 'Sayfa $n/$total';
   }
+
+  @override
+  String get mapTheme => 'Harita teması';
+
+  @override
+  String get mapThemePastel => 'Pastel';
+
+  @override
+  String get mapThemeNight => 'Gece';
+
+  @override
+  String get mapThemePaper => 'Kâğıt';
+
+  @override
+  String get autoNightMap => 'Otomatik gece haritası';
+
+  @override
+  String get autoNightMapDesc =>
+      'Güneş battıktan yarım saat sonra harita Gece temasına geçer, doğunca geri döner. Saatler konumuna göre telefonda hesaplanır.';
 }

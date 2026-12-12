@@ -1,0 +1,130 @@
+import 'dart:math' as math;
+
+import 'package:arkada/core/map_style/map_style.dart';
+import 'package:arkada/core/map_style/sun_times.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// WCAG 2 bağıl parlaklık ve kontrast oranı.
+double _lum(String hex) {
+  final v = int.parse(hex.substring(1), radix: 16);
+  double ch(int c) {
+    final s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * ch(v >> 16 & 0xFF) + 0.7152 * ch(v >> 8 & 0xFF) + 0.0722 * ch(v & 0xFF);
+}
+
+double contrast(String a, String b) {
+  final x = _lum(a), y = _lum(b);
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+}
+
+void main() {
+  group('harita temaları (D87)', () {
+    final pastelIds = [
+      for (final l in const MapStyleBuilder().build()['layers'] as List) (l as Map)['id'],
+    ];
+
+    for (final id in MapThemeId.values) {
+      final p = MapPalette.of(id);
+      test('${id.name}: stil geçerli, katmanlar Pastel ile aynı, renkler temadan', () {
+        final style = MapStyleBuilder(palette: p).build();
+        final layers = (style['layers'] as List).cast<Map<String, dynamic>>();
+        expect([for (final l in layers) l['id']], pastelIds);
+        expect(layers.first['paint']['background-color'], p.background);
+        final water = layers.firstWhere((l) => l['id'] == 'water');
+        expect(water['paint']['fill-color'], p.water);
+        final label = layers.firstWhere((l) => l['id'] == 'road-label');
+        expect(label['paint']['text-color'], p.label);
+        expect(label['paint']['text-halo-color'], p.labelHalo);
+        // Bütün renkler #RRGGBB.
+        final hex = RegExp(r'^#[0-9A-F]{6}$');
+        for (final c in RegExp(r'"(#[^"]*)"').allMatches(MapStyleBuilder(palette: p).buildJson())) {
+          expect(hex.hasMatch(c.group(1)!), isTrue, reason: c.group(1));
+        }
+      });
+
+      // Plan §4.5: etiket/zemin ≥ 4,5:1 (küçük yazı). Yollar ve yer adları
+      // zeminin yanında yerleşim alanının üstünde de okunmalı.
+      test('${id.name}: etiket kontrastı ≥ 4,5:1', () {
+        for (final (what, fg, bg) in [
+          ('etiket / zemin', p.label, p.background),
+          ('etiket / yerleşim', p.label, p.residential),
+          ('etiket / park', p.label, p.park),
+          ('su adı / su', p.waterLabel, p.water),
+          ('mekân adı / zemin', p.poiLabel, p.background),
+          ('mekân adı / yerleşim', p.poiLabel, p.residential),
+        ]) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$what: $fg / $bg');
+        }
+      });
+    }
+
+    test('Pastel renkleri değişmedi (CI piksel kontrolü bunları arıyor)', () {
+      const p = MapPalette.pastel;
+      expect(p.background, '#FBF6EF');
+      expect(p.water, '#BFE3F2');
+      expect(p.park, '#CFEFC9');
+      expect(p.building, '#EADFF2');
+      expect(p.roadMinor, '#FFFFFF');
+      expect(p.roadPrimary, '#FFE3B8');
+      expect(p.residential, '#F6EEE6');
+      expect(MapPalette.of(MapThemeId.pastel), same(MapPalette.pastel));
+    });
+
+    test('yalnız Gece koyu', () {
+      expect([for (final id in MapThemeId.values) if (MapPalette.of(id).dark) id], [MapThemeId.night]);
+    });
+  });
+
+  group('güneş saatleri (D87)', () {
+    const istanbul = (41.0082, 28.9784);
+    void near(DateTime? got, DateTime want) {
+      expect(got, isNotNull);
+      expect(got!.difference(want).inMinutes.abs(), lessThanOrEqualTo(5), reason: '$got ≈ $want');
+    }
+
+    test('İstanbul: yaz ve kış gündönümü (gerçek saatlerden ±5 dk)', () {
+      // Türkiye yıl boyu UTC+3. 21 Haziran: 05:32 / 20:40; 21 Aralık: 08:26 / 17:40.
+      final june = sunTimes(DateTime.utc(2026, 6, 21), istanbul.$1, istanbul.$2);
+      near(june.rise, DateTime.utc(2026, 6, 21, 2, 32));
+      near(june.set, DateTime.utc(2026, 6, 21, 17, 40));
+      final dec = sunTimes(DateTime.utc(2026, 12, 21), istanbul.$1, istanbul.$2);
+      near(dec.rise, DateTime.utc(2026, 12, 21, 5, 26));
+      near(dec.set, DateTime.utc(2026, 12, 21, 14, 40));
+    });
+
+    test('batıştan 30 dk sonra gece, doğuştan 30 dk sonra gündüz', () {
+      bool night(int h, int m) =>
+          nightState(DateTime.utc(2026, 6, 21, h, m), istanbul.$1, istanbul.$2).night;
+      expect(night(12, 0), isFalse); // öğle
+      expect(night(17, 55), isFalse); // batıştan 15 dk sonra: henüz değil
+      expect(night(18, 20), isTrue); // 40 dk sonra
+      expect(night(23, 0), isTrue);
+      expect(night(1, 0), isTrue); // gece yarısından sonra
+      expect(night(2, 50), isTrue); // doğuştan 18 dk sonra: henüz değil
+      expect(night(3, 10), isFalse);
+    });
+
+    test('sonraki geçiş anı: gündüz → batış+30, gece → doğuş+30', () {
+      final day = nightState(DateTime.utc(2026, 6, 21, 12), istanbul.$1, istanbul.$2);
+      near(day.next, DateTime.utc(2026, 6, 21, 18, 10));
+      final night = nightState(DateTime.utc(2026, 6, 21, 22), istanbul.$1, istanbul.$2);
+      near(night.next, DateTime.utc(2026, 6, 22, 3, 2));
+    });
+
+    test('uzak boylam (Auckland, UTC gününe denk gelmeyen yerel gün)', () {
+      // Auckland 21 Haziran (kış): doğuş 07:33, batış 17:12 (UTC+12).
+      // 20 Haziran 21:00 UTC = yerel 21 Haziran 09:00 → gündüz.
+      expect(nightState(DateTime.utc(2026, 6, 20, 21), -36.85, 174.76).night, isFalse);
+      // 21 Haziran 07:00 UTC = yerel 19:00 → gece.
+      expect(nightState(DateTime.utc(2026, 6, 21, 7), -36.85, 174.76).night, isTrue);
+    });
+
+    test('kutup gecesi ve gece yarısı güneşi (Tromsø)', () {
+      expect(nightState(DateTime.utc(2026, 12, 21, 11), 69.65, 18.96).night, isTrue);
+      expect(nightState(DateTime.utc(2026, 6, 21, 23), 69.65, 18.96).night, isFalse);
+    });
+  });
+}

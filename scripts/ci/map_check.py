@@ -5,22 +5,33 @@ Ekranın orta bandına (üst/alt düğmelerden uzak) bakar: yalnızca krem zemin
 rengi varsa karolar gelmemiştir; yollar (beyaz), binalar (lavanta), su (mavi),
 park (yeşil) gibi renkler belirgin bir alan kaplıyorsa harita çizilmiştir.
 
-Kullanım: map_check.py <ekran.png>  → JSON yazar; çizilmişse 0, değilse 1 döner.
-ImageMagick (convert) gerekir.
+Kullanım: map_check.py <ekran.png> [--theme pastel|night]
+  → JSON yazar; çizilmişse 0, değilse 1 döner. ImageMagick (convert) gerekir.
+Renkler lib/core/map_style/map_theme.dart ile aynı olmalı (D87).
 """
 import json
 import subprocess
 import sys
 
-BACKGROUND = (0xFB, 0xF6, 0xEF)
-PALETTE = {
-    'water': (0xBF, 0xE3, 0xF2),
-    'park': (0xCF, 0xEF, 0xC9),
-    'building': (0xEA, 0xDF, 0xF2),
-    'road': (0xFF, 0xFF, 0xFF),
-    'primary': (0xFF, 0xE3, 0xB8),
-    'residential': (0xF6, 0xEE, 0xE6),
+THEMES = {
+    'pastel': ((0xFB, 0xF6, 0xEF), {
+        'water': (0xBF, 0xE3, 0xF2),
+        'park': (0xCF, 0xEF, 0xC9),
+        'building': (0xEA, 0xDF, 0xF2),
+        'road': (0xFF, 0xFF, 0xFF),
+        'primary': (0xFF, 0xE3, 0xB8),
+        'residential': (0xF6, 0xEE, 0xE6),
+    }),
+    'night': ((0x1E, 0x1B, 0x2E), {
+        'water': (0x22, 0x38, 0x5A),
+        'park': (0x1F, 0x3B, 0x33),
+        'building': (0x2E, 0x2A, 0x45),
+        'road': (0x3A, 0x34, 0x52),
+        'primary': (0x5B, 0x4B, 0x6E),
+        'residential': (0x23, 0x1F, 0x35),
+    }),
 }
+BACKGROUND, PALETTE = THEMES['pastel']
 
 
 def near(a, b, tol):
@@ -65,4 +76,9 @@ def main(path):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1]))
+    args = sys.argv[1:]
+    if '--theme' in args:
+        i = args.index('--theme')
+        BACKGROUND, PALETTE = THEMES[args[i + 1]]
+        del args[i:i + 2]
+    sys.exit(main(args[0]))

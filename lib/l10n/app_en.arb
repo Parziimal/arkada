@@ -621,7 +621,7 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "appearanceDesc": "The map stays light for now; dark map themes come later.",
+  "appearanceDesc": "App colors. The map has its own theme below.",
   "introSkip": "Skip",
   "introNext": "Next",
   "introStart": "Get started",
@@ -643,5 +643,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mapTheme": "Map theme",
+  "mapThemePastel": "Pastel",
+  "mapThemeNight": "Night",
+  "mapThemePaper": "Paper",
+  "autoNightMap": "Automatic night map",
+  "autoNightMapDesc": "Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location."
 }

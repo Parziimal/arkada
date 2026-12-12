@@ -429,7 +429,7 @@ Ayarlarda 6 renk noktası:
 - Vurgu rengi düğmeleri, seçili sekmeyi ve kendi avatarımın halkasını boyar. Arkadaşların
   avatarları kendi seçtikleri rengi korur.
 
-### 4.5 Harita temaları: P1 (ilk 3) / P2 (gerisi)
+### 4.5 Harita temaları: P1 (ilk 3) ✅ D87 / P2 (gerisi)
 ![On harita teması aynı mahallede](docs/temalar/harita-temalari.png)
 
 **Kontrast ölçütleri:**
@@ -455,6 +455,11 @@ Ayarlarda 6 renk noktası:
 `#355F75` yapıldı ✅.
 ² Pembe iğne krem zeminde 2,0:1. İğnenin etrafına 2 px `#C2185B` çerçeve (5,5:1) eklenmesi
 önerilir. Bu, CI piksel kontrolünü bozmaz (gövde rengi aynı).
+
+**Yapıldı (D87):** Pastel, Gece, Kâğıt; otomatik gece (varsayılan kapalı); Ayarlar → Görünüm'de
+önizlemeli kartlar. Önizlemeler PNG değil, temanın paletiyle çizilen küçük bir widget (aşağıdaki
+Playwright adımına gerek kalmadı). Kalanlar: aşağıdaki temaya özel dokunuşlar, iğne çerçevesi,
+koyu harita denetimleri, mevsimsel tema ve 4–10. temalar.
 
 **Temaya özel dokunuşlar:**
 - **Gece:**
@@ -979,8 +984,8 @@ denenecek (BLOCKERS §9).
    temanın haritayı etkilemediği (D77) (D86). Çevrimdışı ve "arkadaşın yok" şeritleri
    yalnız widget testinde.
 2. ✅ Karşılama sayfaları (§4.9, D85); uçtan uca testler de karşılamadan geçiyor.
-3. Harita temaları ve otomatik gece (§4.5): harita stili değiştiği için E2E piksel
-   kontrolüyle birlikte.
+3. ✅ Harita temaları Pastel / Gece / Kâğıt ve otomatik gece (§4.5, D87); E2E çalışırken
+   Gece'ye geçip dönüyor, gece renklerini piksel olarak arıyor.
 4. ✅ maplibre_gl 0.28 geçişi (§7.2, D84); API 36 emülatörü ve `swangle` deneme kolunda.
 
 **Sonraya kalanlar:**

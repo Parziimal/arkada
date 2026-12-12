@@ -1102,8 +1102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get appearanceDesc =>
-      'The map stays light for now; dark map themes come later.';
+  String get appearanceDesc => 'App colors. The map has its own theme below.';
 
   @override
   String get introSkip => 'Skip';
@@ -1146,4 +1145,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String introPage(int n, int total) {
     return 'Page $n of $total';
   }
+
+  @override
+  String get mapTheme => 'Map theme';
+
+  @override
+  String get mapThemePastel => 'Pastel';
+
+  @override
+  String get mapThemeNight => 'Night';
+
+  @override
+  String get mapThemePaper => 'Paper';
+
+  @override
+  String get autoNightMap => 'Automatic night map';
+
+  @override
+  String get autoNightMapDesc =>
+      'Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.';
 }

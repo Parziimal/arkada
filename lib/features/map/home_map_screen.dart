@@ -20,6 +20,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../state/app_lifecycle.dart';
 import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
+import '../../state/map_theme_provider.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/avatar_renderer.dart';
@@ -81,7 +82,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     // Ayarlardan konum izni verilip dönülünce paylaşım kendiliğinden başlasın
     // (D64). İzin penceresi açıkken de "resumed" gelir; akış o sırada
     // çalışıyorsa karışılmaz.
-    _lifecycle = AppLifecycleListener(onResume: _refreshPermissionOnResume);
+    _lifecycle = AppLifecycleListener(onResume: () {
+      // Otomatik gece: arka planda geçen süre zamanlayıcıyı geciktirmiş olabilir (D87).
+      if (ref.read(settingsProvider).autoNightMap) {
+        ref.read(effectiveMapThemeProvider.notifier).recheck();
+      }
+      _refreshPermissionOnResume();
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startSharing();
       // Giriş yapılmadan açılmış bir davet bağlantısı bekliyor olabilir (D63).

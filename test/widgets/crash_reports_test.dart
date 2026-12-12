@@ -92,7 +92,8 @@ void main() {
     expect(reporter.applied, [CrashCollection.on]);
 
     final tile = find.byKey(const Key('crash-reports-switch'));
-    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first);
+    // Dokunulabilir olana kadar (kurulmuş ama ekran dışında kalmasın).
+    await tester.scrollUntilVisible(tile.hitTestable(), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Crash reports'), findsOneWidget);
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
 
