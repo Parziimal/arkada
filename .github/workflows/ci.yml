@@ -491,9 +491,22 @@ jobs:
             http-*) ROUTE_TEXT="⚠️ OpenRouteService anahtarı çalışmadı ($(cat apk/ors-status.txt)); uygulama düz çizgi + tahmini süre gösterir. Anahtarı yeniden kopyala (README §6)." ;;
             *)    ROUTE_TEXT="düz çizgi + tahmini süre (ORS_API_KEY tanımlı değil; README §6)." ;;
           esac
-          EXISTS=""; KEY_NOTE=""
+          EXISTS=""; KEY_NOTE=""; CHANGES=""
           if gh release view demo -R "$REPO" >/dev/null 2>&1; then
             EXISTS=1
+            # Sürüm notları (D99): önceki yayının commit'inden bu yana commit
+            # başlıkları, yeniden eskiye, en çok 20. Bulunamazsa bölüm çıkmaz.
+            PREV_SHA=$(gh api "repos/$REPO/commits/demo" --jq .sha 2>/dev/null || true)
+            if [ -n "$PREV_SHA" ] && [ "$PREV_SHA" != "$SHA" ]; then
+              gh api "repos/$REPO/compare/$PREV_SHA...$SHA" \
+                  --jq '.commits[].commit.message | split("\n")[0]' > changes.txt 2>/dev/null || : > changes.txt
+              N=$(grep -cv '^Merge ' changes.txt || true)
+              if [ "${N:-0}" -gt 0 ]; then
+                CHANGES="**Bu sürümde** (önceki yayından, \`${PREV_SHA:0:7}\`, bu yana $N değişiklik):"$'\n'
+                CHANGES+=$(grep -v '^Merge ' changes.txt | sed -E 's/ *\[skip ci\]//' | tac | head -20 | sed 's/^/- /')
+                if [ "$N" -gt 20 ]; then CHANGES+=$'\n'"- … ve $((N - 20)) değişiklik daha"; fi
+              fi
+            fi
             if gh release download demo -R "$REPO" -p Arkada-Demo.apk -D prev 2>/dev/null; then
               PREV_CERT=$(cert prev/Arkada-Demo.apk || true)
               PREV_PKG=$(pkg prev/Arkada-Demo.apk || true)
@@ -513,6 +526,8 @@ jobs:
 
           **$(basename "$APK")** — Android emülatöründe kurulum, güncelleme, izinler, harita ve
           bütün akışlar test edildi ([test çalıştırması]($RUN_URL), commit \`${SHA:0:7}\`).
+
+          $CHANGES
 
           1. Aşağıdaki **Arkada-Demo.apk** dosyasına telefondan dokun, indir, aç → **Yükle**.
              ("Bilinmeyen uygulamaları yükle" izni istenirse ver; Play Protect sorarsa

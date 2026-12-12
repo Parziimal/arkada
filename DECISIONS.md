@@ -2664,3 +2664,16 @@ onay → silme → çıkış.
   arm64 kütüphaneleri de zaten aynı durumda: değişen bir şey yok, yalnız diğer mimariler eksik.
 - Yerelde denendi: 91 → 33 MB; yanlış anahtarla imza denetimi düşüyor; yayın adımı sahte `gh` ile
   üç durumda (eşleşiyor, yok, yanlış imza) çalıştırıldı.
+
+### D99 — Sürüm notlarında "Bu sürümde" listesi
+- GELISTIRME_PLANI §9 "Sürüm notları". Demo sürümünün notları önceden yalnız kurulum adımlarını
+  yazıyordu; neyin değiştiği görünmüyordu.
+- **Şimdi:** yayın adımı, `demo` etiketi taşınmadan önce önceki yayının commit'ini buluyor
+  (`repos/…/commits/demo`). GitHub'ın karşılaştırma API'sinden aradaki commit başlıklarını
+  alıyor. Notların başına yeniden eskiye en çok 20 madde yazıyor, gerisi "… ve N değişiklik
+  daha". `[skip ci]` ekleri atılıyor; birleştirme commit'leri sayılmıyor.
+- Önceki yayın yoksa ya da API cevap vermezse bölüm çıkmıyor; yayın etkilenmiyor.
+- **Dil:** commit başlıkları Türkçe, notlar da Türkçe. Plandaki İngilizce not, Play'e çıkınca
+  mağazanın "Bu sürümdeki yenilikler" alanı için ayrıca yazılacak (`docs/play/`).
+- Yerelde sahte `gh` ile 3 ve 25 commit için denendi; gerçek repoda karşılaştırma API'si de
+  denendi (16 commit).
