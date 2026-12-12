@@ -136,6 +136,21 @@ class MapStyleBuilder {
         _fill('landuse-park', 'landuse', p.park,
             filter: ['in', ['get', 'class'], ['literal', ['park', 'cemetery', 'pitch', 'playground', 'stadium']]]),
         _fill('water', 'water', p.water),
+        // Gece: suyun kenarında bulanık, açık mavi bir çizgi; kıyı ışıkları
+        // suya vuruyormuş gibi (D93).
+        if (p.waterGlow != null)
+          {
+            'id': 'water-glow',
+            'type': 'line',
+            'source': sourceId,
+            'source-layer': 'water',
+            'paint': {
+              'line-color': p.waterGlow,
+              'line-opacity': 0.55,
+              'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 8],
+              'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 7],
+            },
+          },
         {
           'id': 'waterway',
           'type': 'line',

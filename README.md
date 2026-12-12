@@ -328,7 +328,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 452 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 550 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -343,6 +343,19 @@ flutter test integration_test/permissions_test.dart -d <cihaz>
                                     # gerçek ilk açılış izin akışı (sistem diyaloglarına
                                     # elle ya da scripts/ci/system_dialogs.py ile dokunulur)
 ```
+
+**Harita temasını emülatörsüz görmek** (D93): uygulamanın stil JSON'u, maplibre-gl-js ile
+başsız Chromium'da gerçek karolar üzerinde çizilir. Renk denemeleri için emülatör gerekmez.
+
+```bash
+npm --prefix tool/map_preview ci                  # bir kez (maplibre-gl)
+dart run tool/map_preview/export_styles.dart      # build/map_preview/<tema>.json
+node tool/map_preview/render.mjs build/map_preview/night.json gece.png            # Kadıköy, 2B
+node tool/map_preview/render.mjs build/map_preview/night.json gece3b.png 29.0287 40.9876 16 60 1
+                                                  # boylam enlem zoom eğim 3B-binalar
+```
+
+Playwright ve Chromium kurulu olmalı (`npx playwright install chromium`).
 
 Kural testleri şunları doğrular: kabul edilmeden konum okunamıyor, istek gönderen kişi kendini
 karşı tarafın arkadaşı yapamıyor, paylaşım tek kişiye kapatılınca o kişi okuyamıyor, buluşma

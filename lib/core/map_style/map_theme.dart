@@ -40,6 +40,7 @@ class MapPalette {
     required this.waterLabel,
     required this.poiLabel,
     required this.boundary,
+    this.waterGlow,
   });
 
   final MapThemeId id;
@@ -81,6 +82,9 @@ class MapPalette {
   /// Mekân adları (zemine karşı ≥ 4,5:1).
   final String poiLabel;
   final String boundary;
+
+  /// Kıyı boyunca yumuşak parıltı (yalnız Gece, D93); null: yok.
+  final String? waterGlow;
 
   static MapPalette of(MapThemeId id) => switch (id) {
         MapThemeId.pastel => pastel,
@@ -142,7 +146,7 @@ class MapPalette {
     building: '#2E2A45',
     buildingOutline: '#3B3657',
     buildingLow: '#2A2640',
-    buildingHigh: '#4A4170',
+    buildingHigh: '#6E5A7A', // yüksek binalar sıcak: ışıklı pencereler (D93)
     roadMinor: '#3A3452',
     roadCasing: '#151320',
     roadSecondary: '#4A3F60',
@@ -155,6 +159,7 @@ class MapPalette {
     waterLabel: '#9CC3E6',
     poiLabel: '#B9AFC8',
     boundary: '#4D4268',
+    waterGlow: '#5C8FD6',
   );
 
   /// Gri-beyaz, sade; avatarlar öne çıkar.

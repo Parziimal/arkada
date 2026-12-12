@@ -458,14 +458,16 @@ Ayarlarda 6 renk noktası:
 
 **Yapıldı (D87):** Pastel, Gece, Kâğıt; otomatik gece (varsayılan kapalı); Ayarlar → Görünüm'de
 önizlemeli kartlar. Önizlemeler PNG değil, temanın paletiyle çizilen küçük bir widget (aşağıdaki
-Playwright adımına gerek kalmadı). İğne çerçevesi ✅ (D91). Kalanlar: aşağıdaki temaya özel dokunuşlar,
-koyu harita denetimleri, mevsimsel tema ve 4–10. temalar.
+Playwright adımına gerek kalmadı). İğne çerçevesi ✅ (D91). Koyu harita denetimleri ✅ (D88). Gece dokunuşları ✅ (D93: kıyı
+parıltısı, sıcak tonlu yüksek binalar). Kalanlar: diğer temaların dokunuşları (temalarla
+birlikte), mevsimsel tema ve 4–10. temalar.
 
 **Temaya özel dokunuşlar:**
-- **Gece:**
+- **Gece:** ✅ D93
   - Bina pencerelerine benzeyen ince ışık noktaları (3B modda `fill-extrusion` üst rengi biraz
-    sarı).
-  - Su üstünde yumuşak parıltı.
+    sarı). Yapılan: yüksek binalar sıcak leylak tonuna (`#6E5A7A`) kayıyor; gerçek pencere
+    deseni için sprite gerekir, ileride.
+  - Su üstünde yumuşak parıltı. Yapılan: kıyı boyunca bulanık açık mavi çizgi (`water-glow`).
   - Otomatik geçiş: cihazda güneşin batış saati hesaplanır (konum + tarih; ağ gerekmez).
     Batıştan 30 dk sonra Gece, doğuştan 30 dk sonra seçili gündüz teması.
 - **Kış:**
@@ -493,6 +495,9 @@ koyu harita denetimleri, mevsimsel tema ve 4–10. temalar.
   1. `dart run tool/export_map_styles.dart`: her tema için stil JSON'u.
   2. `node tool/render_thumbnails.mjs`: maplibre-gl-js + Playwright (başsız tarayıcı) ile Kadıköy
      merkezli 320×200 PNG. Sonuç `assets/map_themes/<id>.png`.
+  Uygulamadaki kartlar bunun yerine paletten çizilen küçük bir widget (D87). Aynı iki adım
+  geliştirici aracı olarak var: `tool/map_preview/` (D93, README §7); yeni tema denerken
+  gerçek karolar üzerinde PNG verir.
 - Seçince harita arkada canlı değişir; alt pencere yarı saydam olduğu için kullanıcı hemen görür.
 - "Otomatik gece teması" anahtarı ve "Mevsimsel tema" anahtarı.
 

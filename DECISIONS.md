@@ -2553,3 +2553,22 @@ onay → silme → çıkış.
   yakın arkadaşın adı ve yönü doğru, dokununca liste; buluşma satırında uzaklık ve yön).
   Erişilebilirlik denetimine "harita (ekran okuyucu)" ve gece teması hâli eklendi (kontrast,
   dokunma alanı, %200 yazı).
+
+### D93 — Gece teması dokunuşları; harita temasını emülatörsüz çizen araç
+- GELISTIRME_PLANI §4.5 "temaya özel dokunuşlar", Gece kısmı.
+  - **Kıyı parıltısı:** suyun kenarında bulanık, açık mavi (`#5C8FD6`, %55) bir çizgi katmanı
+    (`water-glow`). Yalnız Gece'de var; Pastel ve Kâğıt'ın katmanları değişmedi.
+  - **Yüksek binalar sıcak:** `buildingHigh` `#4A4170` (mor) → `#6E5A7A` (sıcak leylak). 3B modda
+    yüksek binalar ışıklı pencereler gibi hafif öne çıkıyor. Gerçek pencere deseni sprite ister;
+    şimdilik yok.
+  - 2B bina, su, park ve yol renkleri aynı: CI'daki gece piksel kontrolü (`map_check.py --theme
+    night`) aynı renkleri arıyor.
+- **Araç:** `tool/map_preview/` (README §7). `export_styles.dart` uygulamanın stil JSON'unu yazar,
+  `render.mjs` onu maplibre-gl-js ile başsız Chromium'da gerçek OpenFreeMap karoları üzerinde
+  çizer. Renk denemeleri emülatör beklemeden görülüyor; bu değişiklik de böyle denetlendi
+  (Kadıköy kıyısı 2B, Osmanağa 3B; `map_check.py --theme night` üç görüntüde de geçti).
+  - Plandaki önizleme PNG adımının (§4.5 seçici arayüzü) karşılığı; uygulamaya PNG girmiyor
+    (kartlar D87'deki widget).
+  - CI'da çalışmıyor; yalnız geliştirici aracı. `node_modules` ve `build/` git dışı.
+- Test: `test/core/map_theme_test.dart` (parıltı yalnız Gece'de ve suyun hemen üstünde; yüksek
+  binalar alçaklardan açık ve daha sıcak).

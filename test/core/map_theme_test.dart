@@ -31,7 +31,8 @@ void main() {
       test('${id.name}: stil geçerli, katmanlar Pastel ile aynı, renkler temadan', () {
         final style = MapStyleBuilder(palette: p).build();
         final layers = (style['layers'] as List).cast<Map<String, dynamic>>();
-        expect([for (final l in layers) l['id']], pastelIds);
+        // Gece'de fazladan yalnız kıyı parıltısı var (D93).
+        expect([for (final l in layers) if (l['id'] != 'water-glow') l['id']], pastelIds);
         expect(layers.first['paint']['background-color'], p.background);
         final water = layers.firstWhere((l) => l['id'] == 'water');
         expect(water['paint']['fill-color'], p.water);
@@ -71,6 +72,35 @@ void main() {
       expect(p.roadPrimary, '#FFE3B8');
       expect(p.residential, '#F6EEE6');
       expect(MapPalette.of(MapThemeId.pastel), same(MapPalette.pastel));
+    });
+
+    test('kıyı parıltısı yalnız Gece\'de, suyun hemen üstünde (D93)', () {
+      for (final id in MapThemeId.values) {
+        final ids = [
+          for (final l in MapStyleBuilder(palette: MapPalette.of(id)).build()['layers'] as List)
+            (l as Map)['id'],
+        ];
+        if (id == MapThemeId.night) {
+          expect(ids.indexOf('water-glow'), ids.indexOf('water') + 1);
+        } else {
+          expect(ids, isNot(contains('water-glow')), reason: id.name);
+        }
+      }
+      final glow = (MapStyleBuilder(palette: MapPalette.night).build()['layers'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((l) => l['id'] == 'water-glow');
+      expect(glow['type'], 'line');
+      expect(glow['source-layer'], 'water');
+      expect(glow['paint']['line-color'], MapPalette.night.waterGlow);
+    });
+
+    test('Gece: yüksek binalar alçaklardan açık ve daha sıcak (D93)', () {
+      int ch(String hex, int i) => int.parse(hex.substring(1 + i * 2, 3 + i * 2), radix: 16);
+      const p = MapPalette.night;
+      // Açıklık artıyor.
+      expect(ch(p.buildingHigh, 0) + ch(p.buildingHigh, 1), greaterThan(ch(p.buildingLow, 0) + ch(p.buildingLow, 1)));
+      // Kırmızı/mavi oranı alçak binalardan yüksek: mor yerine sıcak leylak.
+      expect(ch(p.buildingHigh, 0) / ch(p.buildingHigh, 2), greaterThan(ch(p.buildingLow, 0) / ch(p.buildingLow, 2)));
     });
 
     test('yalnız Gece koyu', () {

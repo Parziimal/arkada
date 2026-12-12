@@ -1,0 +1,9 @@
+{
+  "name": "arkada-map-preview",
+  "private": true,
+  "description": "Harita temalarını emülatörsüz görmek için (tool/map_preview/render.mjs)",
+  "type": "module",
+  "dependencies": {
+    "maplibre-gl": "5.24.1"
+  }
+}
