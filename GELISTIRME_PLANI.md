@@ -249,10 +249,12 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   geri alma).
 
 ### 2.11 Güvenlik testleri: P1 · S (sürekli)
-- Kural testleri her kural değişikliğinde genişler (şu an 59; ayrıca yönetici silme betiğinin 4
+- Kural testleri her kural değişikliğinde genişler (şu an 62; ayrıca yönetici silme betiğinin 4
   testi).
-- Emulator kapsam raporu: `http://localhost:8080/emulator/v1/projects/demo-arkada:ruleCoverage.html`.
-  Hiç çalışmayan kural dalı test edilmemiş demektir.
+- ✅ Kural kapsamı (D102): `npm run test:rules` testlerden sonra emulator'ün kapsam raporunu
+  denetliyor (`firebase/scripts/rules_coverage.mjs`). Hiç denenmemiş ya da hep aynı sonucu veren
+  bir kural ifadesi varsa CI'ın kural işi düşer. Görsel rapor:
+  `http://localhost:8080/emulator/v1/projects/demo-arkada-rules:ruleCoverage.html`.
 - Yılda bir **OWASP MASVS L1** kontrol listesiyle elden geçirme: depolama, ağ, kimlik, kod
   kalitesi, platform etkileşimi.
 - Firebase modunda uçtan uca "hesabı sil" testi (CI'ın Firebase emulator işine eklenebilir).
@@ -823,7 +825,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
 | Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
-| Kural kapsamı | P2 · S | §2.11. |
+| Kural kapsamı | ✅ D102 | §2.11: 1.540 kural ifadesinin hepsi iki yönde de denenmiş; eksik kalırsa CI düşer. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | ✅ D99 | Demo sürümünün notlarında önceki yayından bu yana commit başlıkları (en çok 20). İngilizce not Play'e çıkınca mağaza alanı için yazılacak. |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |

@@ -340,8 +340,9 @@ flutter test                        # 560 test: geo, rota, pil politikası, haya
 flutter test test/screenshots/      # gerçek yazı tipiyle ekran görüntüleri (TR/EN dikey ve yatay,
                                     # TR koyu); PNG'ler build/screenshots/<dil>/ altında (D66)
 cd firebase && npm install && npm run test:rules
-                                    # 59 Firestore kural testi + 4 yönetici silme betiği testi
-                                    # (emulator'ü kendisi açar)
+                                    # 62 Firestore kural testi + 4 yönetici silme betiği testi;
+                                    # ardından kural kapsamı denetimi (D102): her kural dalı iki
+                                    # yönde de denenmiş olmalı (emulator'ü kendisi açar)
 flutter test integration_test/app_test.dart -d <cihaz>
                                     # uçtan uca: gerçek cihaz/emülatörde tüm akışlar
 flutter test integration_test/permissions_test.dart -d <cihaz>
@@ -524,7 +525,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     yalnız plan gösterir).
 - `flutter analyze` temiz, 452 Dart testi (84'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 90'ı gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
-  görüntüsü), 63 Firebase testi (59 kural + 4 yönetici silme betiği), Android APK
+  görüntüsü), 66 Firebase testi (62 kural + 4 yönetici silme betiği; kural kapsamı tam, D102), Android APK
   derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,

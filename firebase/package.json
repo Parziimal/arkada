@@ -10,7 +10,7 @@
     "demo": "node scripts/seed.mjs && node scripts/simulate.mjs",
     "build:site": "node scripts/build-site.mjs",
     "delete-user": "node scripts/delete-user.mjs",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-arkada --config ../firebase.json \"node --test test/*.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-arkada --config ../firebase.json \"node --test test/*.test.mjs && node scripts/rules_coverage.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

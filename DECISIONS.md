@@ -2707,3 +2707,28 @@ onay → silme → çıkış.
   iğne sayımını etkilemez.
 - Test: `test/widgets/avatar_badge_test.dart` (eşik ve tazelik; haritada Can 🚗, durumlu
   arkadaşta durum rozeti, hayalet modda kendi avatarımda 👻 açılıp kapanıyor).
+
+### D102 — Firestore kural kapsamı: tam ve CI'da denetleniyor
+- GELISTIRME_PLANI §2.11 ve §9 "Kural kapsamı". Emulator, kural testlerinden sonra her kural
+  ifadesinin kaç kez ve hangi sonuçla değerlendirildiğini veriyor (`…:ruleCoverage`).
+- **Rapor ne gösterdi (59 test):** hiç denenmemiş ifade yoktu; ama 33 ifade hep aynı sonucu
+  veriyordu:
+  - `signedIn()` 30'dan fazla yolda hep "doğru": giriş yapmamış istemci yalnız konum okumada
+    denenmişti. Kurallar doğruydu, test yoktu.
+  - Arkadaşlık belgesinde `uid != fid` hep doğru: kendisiyle arkadaşlık denenmemişti.
+  - Konumda isteğe bağlı sayılar (`accuracy`, `heading`, `speed`) hep yazılıydı: alanın hiç
+    olmadığı durum denenmemişti.
+- **Eklenen testler (3):**
+  - Giriş yapmamış istemci 11 yolun her birine yazamıyor, okuyamıyor, silemiyor; davet, istek
+    ve şikâyet listeleyemiyor; yalnız uygulama ayarını (`config`) okuyabiliyor. Her adımda aynı
+    işlem asıl sahibiyle tekrarlanıyor ve geçiyor: ret verinin biçiminden değil kimlikten.
+  - Kendisiyle arkadaşlık belgesi açılamıyor.
+  - Konumda isteğe bağlı sayılar yazılmayabiliyor; yazılırsa sayı olmalı.
+  - Test yazarken bir şey daha görüldü: Ali, Cem'i engelledikten sonra Cem'e istek gönderemiyor.
+    Kural doğru davrandı (D43); test sırası düzeltildi.
+- **Denetim:** `firebase/scripts/rules_coverage.mjs`, `npm run test:rules` içinde testlerden
+  hemen sonra çalışıyor. Hiç denenmemiş ya da hep aynı sonucu veren ifade varsa satırını ve
+  metnini yazıp düşüyor. Şu an 1.540 ifadenin hepsi iki yönde de denenmiş. Yeni bir kural
+  dalı, iki yönü de test edilmeden CI'dan geçemez.
+- Denetim yerelde iki yönde denendi: tam takımda geçti; yalnız konum testleriyle 39 eksik ifade
+  listeleyip düştü.

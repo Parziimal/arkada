@@ -867,3 +867,74 @@ describe('hesabı silme', () => {
     });
   });
 });
+
+// Kural kapsam raporunda (D102) `signedIn()` çoğu yolda hep "doğru" çıkıyordu:
+// giriş yapmamış istemci yalnız konumda denenmişti. Her yol için önce giriş
+// yapmamış istemci denenir (reddedilmeli), sonra aynı işlem asıl sahibiyle
+// (geçmeli): ret verinin biçiminden değil, kimlikten gelsin.
+describe('giriş yapmamış istemci (D102)', () => {
+  const aliMail = { email: 'ali@x.com', email_verified: true };
+  const later = (h) => Timestamp.fromMillis(Date.now() + h * 3600e3);
+
+  test('hiçbir yola yazamaz, okuyamaz, silemez; yalnız uygulama ayarını okur', async () => {
+    await makeFriends('ali', 'banu');
+    const a = anon();
+    const steps = [
+      ['users/ali', { displayName: 'Ali' }, db('ali')],
+      ['users/ali/private/consent', {
+        version: 3, acceptedAt: serverTimestamp(), locale: 'tr', ageConfirmed: true, termsAccepted: true,
+      }, db('ali')],
+      [`lookup/${emailKey('ali@x.com')}`, { uid: 'ali' }, db('ali', aliMail)],
+      ['friendRequests/ali_cem', { from: 'ali', to: 'cem', fromName: 'Ali', createdAt: serverTimestamp() }, db('ali')],
+      ['users/cem/friends/ali', { since: serverTimestamp(), shareLocation: true }, db('cem')],
+      ['locations/banu', loc(), db('banu')],
+      ['statuses/ali', {
+        emoji: '🙋', preset: 'available', hours: 2, updatedAt: serverTimestamp(), expireAt: later(3),
+      }, db('ali')],
+      ['reports/r1', { from: 'ali', target: 'cem', reason: 'spam', createdAt: serverTimestamp() }, db('ali')],
+      ['invites/AbCdEf2345', {
+        ownerUid: 'ali', ownerName: 'Ali', createdAt: serverTimestamp(), expiresAt: later(48),
+      }, db('ali')],
+      ['meetups/m1', meetup('ali', ['ali', 'banu']), db('ali')],
+      // En sonda: engel, sonraki istekleri (ali → cem) haklı olarak durdurur.
+      ['users/ali/blocked/cem', { createdAt: serverTimestamp() }, db('ali')],
+    ];
+    for (const [path, data, owner] of steps) {
+      await assertFails(setDoc(doc(a, path), data));
+      await assertSucceeds(setDoc(doc(owner, path), data));
+    }
+    // Yanıt, yazıldığı andaki durum zamanına bağlı.
+    let at;
+    await seed(async (f) => { at = (await getDoc(doc(f, 'statuses/ali'))).data().updatedAt; });
+    const reply = { kind: 'coming', statusAt: at, createdAt: serverTimestamp(), expireAt: later(3) };
+    await assertFails(setDoc(doc(a, 'statuses/ali/replies/banu'), reply));
+    await assertSucceeds(setDoc(doc(db('banu'), 'statuses/ali/replies/banu'), reply));
+
+    for (const [path, , owner] of [...steps, ['statuses/ali/replies/banu', null, db('ali')]]) {
+      await assertFails(getDoc(doc(a, path)));
+      await assertSucceeds(getDoc(doc(owner, path)));
+    }
+    for (const path of ['users/ali', 'locations/banu', 'statuses/ali', 'meetups/m1', 'invites/AbCdEf2345',
+      'users/cem/friends/ali', 'friendRequests/ali_cem', `lookup/${emailKey('ali@x.com')}`,
+      'statuses/ali/replies/banu', 'reports/r1', 'users/ali/blocked/cem', 'users/ali/private/consent']) {
+      await assertFails(deleteDoc(doc(a, path)));
+    }
+    // Sorgular: davetlerini, istekleri, şikâyetleri listeleyemez.
+    await assertFails(getDocs(query(collection(a, 'invites'), where('ownerUid', '==', 'ali'))));
+    await assertFails(getDocs(query(collection(a, 'friendRequests'), where('to', '==', 'cem'))));
+    await assertFails(getDocs(query(collection(a, 'reports'), where('from', '==', 'ali'))));
+    await assertFails(setDoc(doc(a, 'config/app'), { minBuild: 1 }));
+    await assertSucceeds(getDoc(doc(a, 'config/app')));
+  });
+
+  test('kendisiyle arkadaşlık belgesi açamaz', async () => {
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/friends/ali'), { since: serverTimestamp(), shareLocation: true }));
+  });
+
+  test('konumda isteğe bağlı sayılar yazılmayabilir; yazılırsa sayı olmalı', async () => {
+    const { accuracy, heading, speed, ...bare } = loc();
+    await assertSucceeds(setDoc(doc(db('banu'), 'locations/banu'), bare));
+    await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...bare, speed: 'hızlı' }));
+    await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...bare, accuracy: '5' }));
+  });
+});
