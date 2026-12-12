@@ -17,3 +17,8 @@ Motion? motionOf(UserLocation loc, DateTime now) {
   if (loc.speedMps >= walkingSpeedMps) return Motion.walking;
   return null;
 }
+
+/// Haritada avatarın sağ üstündeki rozet: arkadaş araçtaysa 🚗 (§4.6, D101).
+/// Durum rozeti (D53) varsa o öncelikli; bu yalnız durum yokken kullanılır.
+String? motionBadge(UserLocation loc, DateTime now) =>
+    motionOf(loc, now) == Motion.driving ? '🚗' : null;

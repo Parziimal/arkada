@@ -510,6 +510,8 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 ### 4.6 Avatarlar ve iğneler: P2
 - **Avatar çerçeveleri:** halka rengi + isteğe bağlı küçük rozet: 🔋 düşük pil, 🚗 araçta,
   🎧 meşgul, 👻 hayalet (yalnız kendime).
+  - ✅ Durum rozeti (D53, 🎧 dahil), araçtaki arkadaşa 🚗 ve hayalet modda kendi avatarıma 👻
+    (D101). 🔋 için pil seviyesi paylaşılmıyor; ayrı bir rıza konusu, şimdilik yok.
 - **Hareket animasyonu:** konum güncellenince avatar eski yerden yenisine 600 ms'de kayar.
   Hareket ediyorsa altında hafif "nabız" dalgası.
 - **Kümeleme:** çok yakın arkadaşlar üst üste binince "+3" balonu; dokununca yakınlaşır.

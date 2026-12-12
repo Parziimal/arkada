@@ -1,0 +1,126 @@
+// D101: haritada avatar rozetleri — araçtaki arkadaşa 🚗, hayalet modda
+// kendi avatarımda 👻. Durum rozeti (D53) her zaman öncelikli.
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/motion.dart';
+import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/data/models/user_location.dart';
+import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/state/providers.dart';
+import 'package:arkada/state/settings_controller.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' show MapLibrePlatform;
+
+import 'helpers.dart';
+import 'fake_map_platform.dart';
+
+/// İzin var; konumum sabit bir noktada (hayalet modu kapatınca paylaşım
+/// yeniden başlar, izin akışı sorar).
+class _Here implements LocationSource {
+  _Here(this.point);
+
+  final GeoPoint point;
+
+  LocationSample get _sample => LocationSample(point: point, time: DateTime.now());
+
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.always;
+  @override
+  Future<LocationAccess> requestAccess({bool background = false}) async => LocationAccess.always;
+  @override
+  Future<void> openSettings() async {}
+  @override
+  Future<void> openLocationSettings() async {}
+  @override
+  Future<LocationSample?> current() async => _sample;
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      Stream.value(_sample);
+}
+
+UserLocation _loc(double speed, {Duration age = Duration.zero}) => UserLocation(
+      uid: 'u',
+      point: const GeoPoint(41, 29),
+      updatedAt: DateTime(2026, 12, 12, 12).subtract(age),
+      accuracyM: 8,
+      heading: 0,
+      speedMps: speed,
+    );
+
+void main() {
+  setUp(rootBundle.clear);
+
+  test('rozet yalnız araçtayken ve konum tazeyken', () {
+    final now = DateTime(2026, 12, 12, 12);
+    expect(motionBadge(_loc(12), now), '🚗');
+    expect(motionBadge(_loc(UploadPolicy.drivingSpeedMps), now), '🚗');
+    expect(motionBadge(_loc(2.5), now), isNull, reason: 'yürüyene rozet yok');
+    expect(motionBadge(_loc(0), now), isNull);
+    expect(motionBadge(_loc(12, age: const Duration(minutes: 3)), now), isNull,
+        reason: 'eski konumda araçta denmez');
+  });
+
+  testWidgets('haritada: araçtaki Can 🚗, durumlu Ayşe kendi rozeti, hayalet modda ben 👻',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    // Görünüm "oluşur", stil yüklenince katmanlar kurulur.
+    final map = FakeMapPlatform(create: true);
+    final previousMap = MapLibrePlatform.createInstance;
+    MapLibrePlatform.createInstance = () => map;
+    addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+    final env = await TestEnv.create();
+    await env.prefs.setBool('onboardingDone', true);
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    final here = env.backend.seed!.center;
+    late WidgetRef ref;
+    await tester.pumpWidget(env.wrap(
+      Consumer(builder: (context, r, _) {
+        ref = r;
+        return const HomeMapScreen();
+      }),
+      overrides: [locationSourceProvider.overrideWithValue(_Here(here))],
+    ));
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+    map.onMapStyleLoadedPlatform(null);
+    await settle();
+    final state = tester.state<HomeMapScreenState>(find.byType(HomeMapScreen));
+    Map<String, String> sigs() => state.debugLayers!.debugImageSignatures;
+    String? badgeOf(String imageId) {
+      final b = sigs()[imageId]!.split('|').last;
+      return b == 'null' ? null : b;
+    }
+
+    printOnFailure('avatarlar: ${sigs()}');
+    // Demo dünyasında Can ~12,6 m/sn ile tur atıyor, durumu yok.
+    expect(badgeOf('avatar-u_can-f'), '🚗');
+    // Ayşe yürüyor (~2,6 m/sn) ama durumu var: durum rozeti kalır.
+    expect(badgeOf('avatar-u_ayse-f'), '☕');
+    // Zeynep duruyor, durumu var.
+    expect(badgeOf('avatar-u_zeynep-f'), '📖');
+    expect(badgeOf('avatar-u_demo-f-me'), isNull);
+
+    ref.read(settingsProvider.notifier).setGhostMode(true);
+    await settle();
+    expect(badgeOf('avatar-u_demo-f-me'), '👻');
+
+    ref.read(settingsProvider.notifier).setGhostMode(false);
+    await settle();
+    expect(badgeOf('avatar-u_demo-f-me'), isNull);
+  });
+}

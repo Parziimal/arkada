@@ -91,6 +91,10 @@ class MapLayers {
   bool _disposed = false;
   Future<void> _tail = Future<void>.value();
   final _imageSignatures = <String, String>{};
+
+  /// Haritaya eklenen avatar görsellerinin imzaları (rozet dahil), testler için.
+  @visibleForTesting
+  Map<String, String> get debugImageSignatures => Map.unmodifiable(_imageSignatures);
   String? _lastPeople;
   String? _lastMeetups;
   String? _lastRoute;

@@ -2691,3 +2691,19 @@ onay → silme → çıkış.
   düşünülecek.
 - Test: `haptics_test.dart` (navigasyonda 30 m içindeki hedefe varınca tek `heavyImpact`),
   `race_mode_test.dart` (varış bildirimiyle tek `mediumImpact`).
+
+### D101 — Haritada 🚗 ve 👻 rozetleri
+- GELISTIRME_PLANI §4.6 "avatar rozetleri". Avatarın sağ üstünde durum rozeti (D53) zaten vardı.
+- **🚗:** arkadaş araçtaysa (hız ≥ 5 m/sn ve konum 2 dk'dan taze; arkadaş kartındaki kural,
+  D96) ve durumu yoksa. Durum, kişinin kendi seçimi olduğu için her zaman öncelikli.
+- **👻:** hayalet mod açıkken kendi avatarımda (durumum yoksa). Yalnız benim haritamda:
+  hayalet modda konum zaten gönderilmiyor, arkadaşlar avatarımı yeni yerde görmüyor.
+  Üstteki "👻 Hayalet mod açık" şeridi aynen duruyor.
+- **🔋 yok:** pil seviyesi bugün paylaşılmıyor; paylaşmak ayrı bir veri türü ve gizlilik
+  metninde ayrı bir madde demek. Şimdilik eklenmedi.
+- Rozet avatar görselinin parçası (yerel çizici, D53); imzası değişince görsel bir kez yeniden
+  çiziliyor. Demo dünyasında Can ~12,6 m/sn ile tur atıyor: demoda 🚗 hemen görünüyor.
+- E2E iğne piksel denetimi avatar alanlarını zaten dışarıda bırakıyor (`E2E_PINAVOID`); rozet
+  iğne sayımını etkilemez.
+- Test: `test/widgets/avatar_badge_test.dart` (eşik ve tazelik; haritada Can 🚗, durumlu
+  arkadaşta durum rozeti, hayalet modda kendi avatarımda 👻 açılıp kapanıyor).

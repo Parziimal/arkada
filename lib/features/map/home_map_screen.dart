@@ -9,6 +9,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../app.dart';
 import '../../core/async/coalescing_runner.dart';
 import '../../core/geo/geo.dart';
+import '../../core/location/motion.dart';
 import '../../core/location/location_source.dart' show LocationAccess;
 import '../../core/map_style/height_grid.dart';
 import '../../core/map_style/map_style.dart';
@@ -316,14 +317,17 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             user: f.user!,
             point: f.location!.point,
             stale: f.isStale(now),
-            statusEmoji: f.status?.emoji,
+            // Durum yoksa araçtaki arkadaşa 🚗 rozeti (D101).
+            statusEmoji: f.status?.emoji ?? motionBadge(f.location!, now),
           ),
       if (me != null && myProfile != null)
         PersonMarker(
           user: myProfile,
           point: me,
           isMe: true,
-          statusEmoji: ref.read(myStatusProvider)?.emoji,
+          // Hayalet moddayken kendi avatarımda 👻 (yalnız bende görünür, D101).
+          statusEmoji: ref.read(myStatusProvider)?.emoji ??
+              (ref.read(settingsProvider).ghostMode ? '👻' : null),
         ),
     ];
     final meetups = [
@@ -591,6 +595,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
     ref.listen(myProfileProvider, (_, _) => _scheduleSync());
     ref.listen(myStatusProvider, (_, _) => _scheduleSync());
+    ref.listen(settingsProvider.select((s) => s.ghostMode), (_, _) => _scheduleSync());
     ref.listen(pendingInviteProvider, (_, code) {
       if (code != null) _openPendingInvite();
     });
