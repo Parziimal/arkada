@@ -1093,4 +1093,46 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get appearanceDesc =>
       'Harita şimdilik açık renkli kalır; koyu harita temaları sonra gelecek.';
+
+  @override
+  String get introSkip => 'Atla';
+
+  @override
+  String get introNext => 'İleri';
+
+  @override
+  String get introStart => 'Başlayalım';
+
+  @override
+  String get intro1Title => 'Arkadaşların haritada';
+
+  @override
+  String get intro1Body =>
+      'Kabul ettiğin arkadaşlarını canlı haritada, oldukları yerde gör.';
+
+  @override
+  String get intro2Title => 'Kontrol sende';
+
+  @override
+  String get intro2Body =>
+      'Hayalet modla herkesten, Ayarlar\'dan tek bir kişiden gizlen.';
+
+  @override
+  String get intro3Title => 'Buluş';
+
+  @override
+  String get intro3Body =>
+      'Haritaya uzun basıp buluşma noktası seç, arkadaşlarını çağır.';
+
+  @override
+  String get intro4Title => 'Hazır mısın?';
+
+  @override
+  String get intro4Body =>
+      'Önce kısa bir onay, sonra konum izni. Neyi kiminle paylaşacağını hep sen seçersin.';
+
+  @override
+  String introPage(int n, int total) {
+    return 'Sayfa $n/$total';
+  }
 }

@@ -528,7 +528,7 @@ Ayarlarda 6 renk noktası:
 - ✅ **Açılış ekranı** (P1, D74, D77): ortada simge; zemin gündüz krem, telefon gece
   modundaysa koyu (Android 7–12+ ve iOS).
 
-### 4.9 Karşılama (onboarding): P1 · M (ilk tam CI çalıştırmasından sonraya ertelendi, D64)
+### 4.9 Karşılama (onboarding): ✅ (D85)
 3–4 sayfalık kaydırmalı tanıtım:
 1. "Arkadaşların haritada": canlı avatar animasyonu.
 2. "Kontrol sende": hayalet mod ve kişi bazında gizleme.
@@ -536,6 +536,11 @@ Ayarlarda 6 renk noktası:
 4. Açık rıza (§3.2) ve izinlere geçiş.
 
 Her sayfa tek cümle, büyük illüstrasyon, alt kısımda ilerleme noktaları.
+
+**Yapıldı (D85):** temiz kurulumda girişten önce bir kez. Çizimler görsel dosyası olmadan
+widget olarak çizildi ve hafifçe oynuyor ("hareketi azalt" açıkken duruyor). Her sayfada
+"Atla" ve dil anahtarı var. Uçtan uca testler sayfaları geçiyor; release duman testi "Atla"ya
+dokunuyor.
 
 ### 4.10 Boş ve hata durumları: ✅ (D64) · harita kartı P2
 Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
@@ -943,7 +948,7 @@ Firestore (tek bölge, yaklaşık):
 |---|---|---|---|
 | **0** ✅ | 8 Aralık | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
-| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama tarafı ✅ D77, harita tarafı kalan) · ~~koyu mod (§4.3)~~ ✅ · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · karşılama ekranları (§4.9) · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
+| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama tarafı ✅ D77, harita tarafı kalan) · ~~koyu mod (§4.3)~~ ✅ · harita temaları 1–3 + otomatik gece (§4.5) · iğne çerçevesi (kontrast) · ~~karşılama ekranları (§4.9)~~ ✅ · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | ~~Davet bağlantısı + QR (§5.2)~~ ✅ · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
@@ -972,7 +977,7 @@ denenecek (BLOCKERS §9).
 **Sıradaki (ilk CI çalıştırmasından sonra):**
 1. Uçtan uca testte yeni şeritler (D64), "Geliyorum" akışı (D65), yarış modu (D67) ve koyu
    temanın harita ekranlarını etkilemediği (D77).
-2. Karşılama sayfaları (§4.9): E2E'nin ilk adımlarını değiştirdiği için CI ile birlikte.
+2. ✅ Karşılama sayfaları (§4.9, D85); uçtan uca testler de karşılamadan geçiyor.
 3. Harita temaları ve otomatik gece (§4.5): harita stili değiştiği için E2E piksel
    kontrolüyle birlikte.
 4. ✅ maplibre_gl 0.28 geçişi (§7.2, D84); API 36 emülatörü ve `swangle` deneme kolunda.

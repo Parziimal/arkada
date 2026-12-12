@@ -7,6 +7,7 @@ import 'features/auth/profile_setup_screen.dart';
 import 'features/auth/sign_in_flow.dart';
 import 'features/legal/consent_screen.dart';
 import 'features/map/home_map_screen.dart';
+import 'features/onboarding/intro_screen.dart';
 import 'features/update/update_required_screen.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'state/crash_reporting.dart';
@@ -37,7 +38,7 @@ class ArkadaApp extends ConsumerWidget {
   }
 }
 
-/// Oturum durumuna göre giriş / açık rıza / profil oluşturma / harita.
+/// Oturum durumuna göre karşılama / giriş / açık rıza / profil oluşturma / harita.
 class AuthGate extends ConsumerWidget {
   const AuthGate({super.key});
 
@@ -54,13 +55,17 @@ class AuthGate extends ConsumerWidget {
     // isLoading iken açılış ekranı gösterilir.
     final consent = ref.watch(consentVersionProvider);
     final profile = ref.watch(myProfileProvider);
+    final introSeen = ref.watch(settingsProvider.select((s) => s.introSeen));
     // Desteklenmeyen sürüm: girişten bile önce (D69).
     if (ref.watch(updateRequiredProvider)) return const UpdateRequiredScreen();
     return auth.when(
       loading: () => const _Splash(),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (user) {
-        if (user == null) return const LoginScreen();
+        if (user == null) {
+          // İlk açılışta önce karşılama sayfaları (§4.9, D85).
+          return introSeen ? const LoginScreen() : const IntroScreen();
+        }
         // Açık rıza (KVKK) profil ve konumdan önce gelir (D42).
         if (consent.isLoading) return const _Splash();
         if ((consent.value ?? 0) < ConsentRepository.currentVersion) {

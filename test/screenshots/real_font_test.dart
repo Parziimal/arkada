@@ -28,6 +28,7 @@ import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/friends/invite_sheet.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
@@ -189,6 +190,13 @@ final _shotOverrides = <String, List<Override> Function()>{
 };
 
 final _shots = <String, _Shot>{
+  // Karşılama sayfaları (D85), girişten önce.
+  for (var p = 0; p < IntroScreen.pageCount; p++)
+    '00_karsilama_${p + 1}': (
+      signedIn: false,
+      build: () => IntroScreen(initialPage: p),
+      prepare: null,
+    ),
   '01_giris': (signedIn: false, build: () => const LoginScreen(), prepare: null),
   '02_harita': (signedIn: true, build: () => const HomeMapScreen(), prepare: _availableWithReply),
   '03_arkadaslar': (signedIn: true, build: () => const FriendsScreen(), prepare: null),

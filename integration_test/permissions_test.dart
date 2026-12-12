@@ -81,6 +81,17 @@ void main() {
       await app.runArkada();
 
       final demoChip = find.byKey(const Key('demo-u_demo'));
+      // Karşılama sayfaları (D85): temiz kurulumda girişten önce; atlanır.
+      final skip = find.byKey(const Key('intro-skip'));
+      await waitLive(
+        tester,
+        () => demoChip.evaluate().isNotEmpty || skip.evaluate().isNotEmpty,
+        timeout: const Duration(seconds: 60),
+      );
+      if (skip.evaluate().isNotEmpty) {
+        await tester.tap(skip);
+        await waitLive(tester, () => false, timeout: const Duration(milliseconds: 800));
+      }
       check(
         'giriş ekranı açıldı',
         await waitLive(

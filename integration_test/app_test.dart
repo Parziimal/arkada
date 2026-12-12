@@ -26,6 +26,7 @@ import 'package:arkada/data/models/app_user.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
+import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/map/map_layers.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
@@ -574,8 +575,30 @@ void main() {
         ],
       );
 
-      // ---------------------------------------------------------------- giriş
+      // ------------------------------------------------- karşılama (D85)
+      // Temiz kurulumda girişten önce 4 sayfa; uygulama verisi kaldıysa yok.
       final demoChip = find.byKey(const Key('demo-u_demo'));
+      final intro = find.byType(IntroScreen);
+      await waitUntil(
+        tester,
+        () => demoChip.evaluate().isNotEmpty || intro.evaluate().isNotEmpty,
+        timeout: const Duration(seconds: 60),
+      );
+      if (intro.evaluate().isNotEmpty) {
+        // Release duman testi "Atla"ya adb ile dokunur.
+        reportCoord(tester, 'intro_skip', find.byKey(const Key('intro-skip')));
+        await checkpoint(tester, '00_intro');
+        for (var i = 0; i < IntroScreen.pageCount; i++) {
+          await tester.tap(find.byKey(const Key('intro-next')));
+          await pumpFor(tester, const Duration(milliseconds: 900));
+        }
+        checks.check(
+          'ilk açılış: 4 karşılama sayfası → "Başlayalım" → giriş ekranı',
+          intro.evaluate().isEmpty,
+        );
+      }
+
+      // ---------------------------------------------------------------- giriş
       checks.check(
         'giriş ekranı açıldı',
         await waitUntil(

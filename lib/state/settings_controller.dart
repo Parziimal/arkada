@@ -19,6 +19,7 @@ class AppSettings {
     required this.onboardingDone,
     this.crashReports = true,
     this.themeMode = ThemeMode.system,
+    this.introSeen = true,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -36,6 +37,9 @@ class AppSettings {
   /// Görünüm: sistem (varsayılan) / açık / koyu (D77).
   final ThemeMode themeMode;
 
+  /// Girişten önceki karşılama sayfaları görüldü/atlandı mı (§4.9, D85).
+  final bool introSeen;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -46,6 +50,7 @@ class AppSettings {
     bool? onboardingDone,
     bool? crashReports,
     ThemeMode? themeMode,
+    bool? introSeen,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -55,6 +60,7 @@ class AppSettings {
         onboardingDone: onboardingDone ?? this.onboardingDone,
         crashReports: crashReports ?? this.crashReports,
         themeMode: themeMode ?? this.themeMode,
+        introSeen: introSeen ?? this.introSeen,
       );
 }
 
@@ -66,6 +72,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kOnboarding = 'onboardingDone';
   static const _kCrashReports = 'crashReports';
   static const _kThemeMode = 'themeMode';
+  static const _kIntro = 'introSeen';
 
   @override
   AppSettings build() {
@@ -84,6 +91,8 @@ class SettingsController extends Notifier<AppSettings> {
       onboardingDone: prefs.getBool(_kOnboarding) ?? false,
       crashReports: prefs.getBool(_kCrashReports) ?? true,
       themeMode: parseThemeMode(prefs.getString(_kThemeMode)),
+      // Güncelleyen eski kullanıcı (izin akışını bitirmiş) karşılamayı görmez.
+      introSeen: prefs.getBool(_kIntro) ?? prefs.getBool(_kOnboarding) ?? false,
     );
   }
 
@@ -115,6 +124,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setThemeMode(ThemeMode mode) {
     ref.read(sharedPrefsProvider).setString(_kThemeMode, mode.name);
     state = state.copyWith(themeMode: mode);
+  }
+
+  void setIntroSeen() {
+    ref.read(sharedPrefsProvider).setBool(_kIntro, true);
+    state = state.copyWith(introSeen: true);
   }
 
   void setOnboardingDone() {

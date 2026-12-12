@@ -363,7 +363,8 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    sürmesi (1,5 dakika; takipçinin dakikalık "kalp atışı" arka planda geçtikten sonra da — bkz.
    DECISIONS D35), hayalet modda servisin kapanması.
 3. **Bütün akışlar** ([integration_test/app_test.dart](integration_test/app_test.dart)):
-   MapLibre'ye "ekranda hangi katmandan kaç öğe çizili" diye sorarak vektör karoları, yazıları,
+   temiz kurulumda 4 karşılama sayfasını geçer (D85). MapLibre'ye "ekranda hangi katmandan
+   kaç öğe çizili" diye sorarak vektör karoları, yazıları,
    avatarları, 3B binaları, rota çizgisini ve buluşma iğnelerini doğrular; avatara dokunma,
    *Yanına git*, kalan mesafenin azalması, buluşma kabulü, uzun basarak buluşma oluşturma,
    hayalet mod, arkadaşlık isteği, kişi bazında gizleme ve dil değişimini dener. Haritaya
@@ -371,16 +372,17 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    iğnesinin ekranda gerçekten çizildiğini ekran görüntüsünün piksel analiziyle de doğrular
    (harita görüntüsü donarsa yakalanır, bkz. DECISIONS D36). Sonda uygulamayı arka plana alıp
    geri getirir ve haritanın yeniden çizildiğini doğrular.
-4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, demo hesabıyla
-   girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
+4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, karşılamayı
+   atlar, demo hesabıyla girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
    servisini, bildirimi, arka planda paylaşımı (1 dakikadan uzun), arka plandan dönünce
    haritanın yeniden çizildiğini ve çökme olmadığını doğrular.
 
 **firebase:** 3. adımdaki bütün akışlar Firebase Emulator Suite'e karşı (gerçek Firebase
 SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
 
-İki iş emülatörü iki farklı yazılımsal GPU moduyla açar (`swangle` ve `swiftshader_indirect`,
-bkz. DECISIONS D32). Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main /
+İki iş de emülatörü `swiftshader_indirect` yazılımsal GPU moduyla açar: `swangle` modu
+Flutter 3.50 ile emülatörü çökertti (DECISIONS D32, D82). Deneme kolları `main-api36`
+(Android 16) ve `main-swangle` CI'ı durdurmadan yanında koşar (D84). Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main /
 e2e-results-firebase** artifact'larında ekran görüntüleri. Aynı rapor ve ekran görüntüleri iş
 loguna da yazılır (`scripts/ci/extract_from_log.py` ile geri çıkarılabilir). Bütün işler geçerse
 ve APK kalıcı anahtarla imzalıysa CI, test edilen APK'yı **Releases → Arkada Demo — son
@@ -388,7 +390,9 @@ doğrulanmış sürüm** olarak yayınlar ve `demo` etiketini o commit'e taşır
 
 ## 8. Demo senaryosu
 
-Mock modda *Demo* hesabıyla gir. İlk ekran açık rıza ekranıdır: üç kutuyu işaretleyip
+Temiz kurulumda önce 4 karşılama sayfası gelir (D85); **İleri** ile geç ya da **Atla**'ya
+dokun. Sonra mock modda *Demo* hesabıyla gir. Girişten sonraki ilk ekran açık rıza ekranıdır:
+üç kutuyu işaretleyip
 **Kabul ediyorum**'a dokun (mock modda veriler her açılışta sıfırlandığı için bu ekran her
 girişte gelir; gerçek Firebase'de bir kez gelir).
 
@@ -467,6 +471,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   - **Hesabımı sil**: bütün veri ve hesap silinir. Çıkışta son konum silinir.
   - Android'de HTTP kapalı, yedekleme kapalı.
   - Giriş şifresiz (D47): SMS kodu ya da e-posta bağlantısı; sızabilecek bir şifre yok.
+  - **Karşılama sayfaları** (D85): ilk açılışta girişten önce 4 kaydırmalı sayfa (haritadaki
+    arkadaşlar, kontrol sende, buluşma, onay ve izinler); bir kez gösterilir, atlanabilir.
   - **Açık rıza ekranı** (KVKK): girişten sonra, profil ve konumdan önce; 13+ beyanı; kayıt
     sunucuda. Uygulama içinde ve web'de **gizlilik politikası** (TR/EN) ve hesap silme sayfası (D42).
   - **Kullanım koşulları** (TR/EN, D68): yasak içerik, ısrarlı takip yasağı, trafik uyarısı.
@@ -548,7 +554,8 @@ lib/
                location, navigation, map_style, places (yer arama), monitoring (Crashlytics)
   data/        modeller + Firestore repoları
   demo/        seed verisi okuma + hareket eden sahte arkadaşlar + mock arka uç (yalnız main.dart)
-  features/    auth, map, friends, navigation, meetups, places, status, settings, sharing
+  features/    onboarding (karşılama), auth, map, friends, navigation, meetups, places,
+               status, settings, sharing
                (izin akışı), legal (rıza, politika, koşullar), safety (engelle, şikâyet),
                update (zorunlu güncelleme)
   state/       Riverpod provider'ları, ayarlar, konum takipçisi

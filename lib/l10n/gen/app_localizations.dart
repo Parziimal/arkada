@@ -1924,6 +1924,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The map stays light for now; dark map themes come later.'**
   String get appearanceDesc;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get introStart;
+
+  /// No description provided for @intro1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends on the map'**
+  String get intro1Title;
+
+  /// No description provided for @intro1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'See the friends you accept on a live map, right where they are.'**
+  String get intro1Body;
+
+  /// No description provided for @intro2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in control'**
+  String get intro2Title;
+
+  /// No description provided for @intro2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from everyone with ghost mode, or from just one person in Settings.'**
+  String get intro2Body;
+
+  /// No description provided for @intro3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet up'**
+  String get intro3Title;
+
+  /// No description provided for @intro3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the map to pick a meeting point and invite friends.'**
+  String get intro3Body;
+
+  /// No description provided for @intro4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready?'**
+  String get intro4Title;
+
+  /// No description provided for @intro4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'First a short consent, then location permission. You always choose what you share and with whom.'**
+  String get intro4Body;
+
+  /// No description provided for @introPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {total}'**
+  String introPage(int n, int total);
 }
 
 class _AppLocalizationsDelegate

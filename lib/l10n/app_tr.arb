@@ -304,5 +304,17 @@
   "themeSystem": "Sistem",
   "themeLight": "Açık",
   "themeDark": "Koyu",
-  "appearanceDesc": "Harita şimdilik açık renkli kalır; koyu harita temaları sonra gelecek."
+  "appearanceDesc": "Harita şimdilik açık renkli kalır; koyu harita temaları sonra gelecek.",
+  "introSkip": "Atla",
+  "introNext": "İleri",
+  "introStart": "Başlayalım",
+  "intro1Title": "Arkadaşların haritada",
+  "intro1Body": "Kabul ettiğin arkadaşlarını canlı haritada, oldukları yerde gör.",
+  "intro2Title": "Kontrol sende",
+  "intro2Body": "Hayalet modla herkesten, Ayarlar'dan tek bir kişiden gizlen.",
+  "intro3Title": "Buluş",
+  "intro3Body": "Haritaya uzun basıp buluşma noktası seç, arkadaşlarını çağır.",
+  "intro4Title": "Hazır mısın?",
+  "intro4Body": "Önce kısa bir onay, sonra konum izni. Neyi kiminle paylaşacağını hep sen seçersin.",
+  "introPage": "Sayfa {n}/{total}"
 }

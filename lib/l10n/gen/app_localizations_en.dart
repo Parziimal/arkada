@@ -1104,4 +1104,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appearanceDesc =>
       'The map stays light for now; dark map themes come later.';
+
+  @override
+  String get introSkip => 'Skip';
+
+  @override
+  String get introNext => 'Next';
+
+  @override
+  String get introStart => 'Get started';
+
+  @override
+  String get intro1Title => 'Your friends on the map';
+
+  @override
+  String get intro1Body =>
+      'See the friends you accept on a live map, right where they are.';
+
+  @override
+  String get intro2Title => 'You\'re in control';
+
+  @override
+  String get intro2Body =>
+      'Hide from everyone with ghost mode, or from just one person in Settings.';
+
+  @override
+  String get intro3Title => 'Meet up';
+
+  @override
+  String get intro3Body =>
+      'Long-press the map to pick a meeting point and invite friends.';
+
+  @override
+  String get intro4Title => 'Ready?';
+
+  @override
+  String get intro4Body =>
+      'First a short consent, then location permission. You always choose what you share and with whom.';
+
+  @override
+  String introPage(int n, int total) {
+    return 'Page $n of $total';
+  }
 }

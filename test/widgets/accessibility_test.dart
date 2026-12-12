@@ -23,6 +23,7 @@ import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
 import 'package:arkada/features/navigation/navigation_screen.dart';
+import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/places/place_sheet.dart';
 import 'package:arkada/features/safety/blocked_users_screen.dart';
@@ -93,6 +94,10 @@ final _screens = <String, (bool, Widget Function())>{
   'harita (boş: arkadaşsız, izinsiz, çevrimdışı)': (true, () => const HomeMapScreen()),
   'navigasyon (arkadaş)': (true, () => const NavigationScreen.friend(uid: 'u_ayse')),
   'navigasyon (yer)': (true, () => const NavigationScreen.place(place: _mcd)),
+  // Karşılama (D85): çizimler sürekli oynar; pumpAndSettle bitsin diye
+  // "hareketi azalt" açık.
+  for (var p = 0; p < IntroScreen.pageCount; p++)
+    'karşılama ${p + 1}': (false, () => _StillMotion(IntroScreen(initialPage: p))),
   'giriş': (false, () => const LoginScreen()),
   'profil kurulumu': (
     false,
@@ -131,6 +136,18 @@ final _screens = <String, (bool, Widget Function())>{
   'yer kartı': (true, () => const Scaffold(body: PlaceSheet(place: _mcd))),
   'durum': (true, () => const Scaffold(body: StatusSheet())),
 };
+
+class _StillMotion extends StatelessWidget {
+  const _StillMotion(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child,
+      );
+}
 
 void main() {
   // Dosya okumaları önbellekte Future olarak tutulur; önceki testin sahte

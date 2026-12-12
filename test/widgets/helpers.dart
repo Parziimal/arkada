@@ -29,8 +29,13 @@ class TestEnv {
   /// Uygulamaya "gelen" bağlantılar (e-postadaki bağlantıya dokunmak gibi).
   final links = FakeLinkSource();
 
-  static Future<TestEnv> create({String locale = 'en'}) async {
-    SharedPreferences.setMockInitialValues({'locale': locale});
+  /// [intro]: ilk açılıştaki karşılama sayfaları gösterilsin mi (D85).
+  /// Diğer testler doğrudan giriş ekranından başlar.
+  static Future<TestEnv> create({String locale = 'en', bool intro = false}) async {
+    SharedPreferences.setMockInitialValues({
+      'locale': locale,
+      if (!intro) 'introSeen': true,
+    });
     final prefs = await SharedPreferences.getInstance();
     final seed = SeedData.parse(File('assets/seed/seed_data.json').readAsStringSync());
     final db = FakeFirebaseFirestore();

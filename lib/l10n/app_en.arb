@@ -621,5 +621,27 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "appearanceDesc": "The map stays light for now; dark map themes come later."
+  "appearanceDesc": "The map stays light for now; dark map themes come later.",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "introStart": "Get started",
+  "intro1Title": "Your friends on the map",
+  "intro1Body": "See the friends you accept on a live map, right where they are.",
+  "intro2Title": "You're in control",
+  "intro2Body": "Hide from everyone with ghost mode, or from just one person in Settings.",
+  "intro3Title": "Meet up",
+  "intro3Body": "Long-press the map to pick a meeting point and invite friends.",
+  "intro4Title": "Ready?",
+  "intro4Body": "First a short consent, then location permission. You always choose what you share and with whom.",
+  "introPage": "Page {n} of {total}",
+  "@introPage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -2362,3 +2362,36 @@ onay → silme → çıkış.
     piksel olarak çizildiği denetimi geri gelir (D82).
   - Sonuçlarına göre ya kalıcı kola alınırlar ya da kaldırılırlar.
 
+### D85 — Karşılama sayfaları girişten önce, bir kez
+- **Ne:** temiz kurulumda giriş ekranından önce 4 kaydırmalı sayfa (GELISTIRME_PLANI §4.9):
+  1. "Arkadaşların haritada";
+  2. "Kontrol sende" (hayalet mod, tek kişiden gizlenme);
+  3. "Buluş" (haritaya uzun basma);
+  4. "Hazır mısın?" (önce onay, sonra konum izni).
+
+  Her sayfada tek cümle, büyük çizim ve ilerleme noktaları var.
+- **Neden girişten önce:** uygulamayı ilk açan kişi giriş istenmeden ne olduğunu görsün.
+  Açık rıza (D42) oturum gerektirdiği için girişten sonra kalıyor; 4. sayfa bunu önceden söylüyor.
+- **Bir kez:** "Atla" ya da "Başlayalım" `introSeen` ayarını yazar. Oturum açıkken hiç
+  gösterilmez. İzin akışını daha önce bitirmiş (`onboardingDone`) kullanıcı güncelleyince de
+  görmez. Çıkış yapınca yeniden çıkmaz.
+- **Çizimler:** görsel dosyası yok; widget ve `CustomPaint` ile çizildi. Harita kartı
+  uygulamadaki harita gibi açık pastel renkte (D77); gerisi temadan geliyor, koyu temada da
+  okunuyor. Avatarlar hafifçe süzülüyor, buluşma halkası yayılıyor. "Hareketi azalt" açıksa
+  çizimler duruyor. Çizimler ekran okuyucudan gizli; sayfa noktaları "Sayfa 2/4" diye okunuyor.
+- **Düzen:** her sayfada dil anahtarı (TR/EN) ve "Atla" düğmesi var. Son sayfada "Atla"
+  görünmez ama yerini korur; düğmeler kaymaz. Yatay ekranda çizim solda, yazı sağda (D70).
+  %200 yazıda metin kayar.
+- **Testler:**
+  - `test/widgets/intro_test.dart` (10 test): akış, atlama, kaydırma, Türkçe, güncelleyen
+    kullanıcı, oturum açıkken gösterilmeme, hareketi azaltma, küçük/yatay/%200 düzen.
+  - Erişilebilirlik testine 4 sayfa eklendi (×1, ×2 ve koyu tema).
+  - Gerçek yazı tipiyle ekran görüntülerine `00_karsilama_1..4` eklendi.
+  - Diğer widget testleri doğrudan girişten başlıyor (`TestEnv.create(intro: false)`
+    varsayılanı).
+- **Uçtan uca:**
+  - Akış testi (Android, Firebase kolu, iOS) temiz kurulumda 4 sayfayı "İleri" ile geçip
+    girişe vardığını denetliyor ve "Atla"nın konumunu yazıyor (`E2E_COORD:intro_skip`).
+  - Release duman testi oraya adb ile dokunuyor. Konum yoksa "Atla"/"Skip" yazısını arıyor.
+  - İzin testi karşılamayı atlıyor.
+- Yerelde `flutter analyze` temiz; 494 test geçti.

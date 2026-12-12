@@ -450,6 +450,18 @@ start_geo 0.00003
 
 adb shell am start -W -n "$PKG/$ACT" | tr -d '\r' | grep -E "Status|TotalTime" || true
 sleep 15
+# Temiz kurulum: önce karşılama sayfaları (D85) → "Atla". Konumu C'deki akış testi ölçtü.
+shot smoke_00_intro
+xy=$(coord intro_skip)
+if [ -n "$xy" ]; then
+  # shellcheck disable=SC2086
+  adb shell input tap $xy; say "Karşılama sayfalarında \"Atla\"ya dokunuldu (x y = $xy)"
+else
+  python3 scripts/ci/ui_tap.py "Atla" "$OUT/ui_intro.xml" --exact \
+    || python3 scripts/ci/ui_tap.py "Skip" "$OUT/ui_intro.xml" --exact \
+    || say "Karşılama \"Atla\" düğmesi bulunamadı (sayfa çıkmadıysa sorun değil)"
+fi
+sleep 4
 shot smoke_01_launch
 xy=$(coord demo)
 if [ -n "$xy" ]; then
