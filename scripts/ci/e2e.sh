@@ -440,7 +440,7 @@ wait_system
 dump_now
 
 # --------------------------------------------------------------------------- C
-section "C) Bütün akışlar — mock mod (karşılama, harita, 3B, avatar, yol tarifi, buluşma, yarış, durum, Geliyorum, şerit, hayalet, dil, koyu tema, harita teması)"
+section "C) Bütün akışlar — mock mod (karşılama, harita, 3B, avatar, yol tarifi, buluşma, yarış, durum, Geliyorum, şerit, hayalet, dil, koyu tema, harita teması, hesap silme)"
 adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
 run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
   integration_test/app_test.dart -d "$DEVICE" --no-pub --dart-define=E2E_GPU="${E2E_GPU:-}" \
@@ -612,6 +612,20 @@ if [ -d firebase/node_modules ]; then
     IT2=$?
     kill "$SIM" 2>/dev/null || true
     report_it "$OUT/integration_emulator.log" "[Firebase emulator] "
+    # Hesap silme (D94): testin sildiği hesabın Auth kaydı ve Firestore verisi
+    # emulator'de gerçekten kalmadı mı? (yönetici yetkisiyle, kurallar atlanır)
+    del_uid=$(grep -ao "E2E_DELETED_UID:[A-Za-z0-9_]*" "$OUT/integration_emulator.log" | tail -1 | cut -d: -f2)
+    if [ -n "$del_uid" ]; then
+      if json=$(cd firebase && node scripts/check_deleted.mjs "$del_uid" 2>&1); then
+        pass "[Firebase emulator] silinen hesabın Auth kaydı ve bütün verisi gitti — $json"
+      else
+        fail "[Firebase emulator] silinen hesaptan kalanlar var — $json"
+      fi
+    elif [ "$IT2" -eq 0 ]; then
+      fail "[Firebase emulator] hesap silme bölümü çalışmadı (E2E_DELETED_UID yok)"
+    else
+      say "⚠️ [Firebase emulator] hesap silme bölümüne gelinmedi; silme denetimi atlandı"
+    fi
     [ -f "$OUT/shots/fb_17_after_resume.png" ] && check_resume_map "$OUT/shots/fb_17_after_resume.png" "[Firebase emulator]"
     [ -f "$OUT/shots/fb_16b_dark_map.png" ] && check_dark_map "$OUT/shots/fb_16b_dark_map.png" "[Firebase emulator]"
     [ -f "$OUT/shots/fb_16c_night_map.png" ] && check_night_map "$OUT/shots/fb_16c_night_map.png" "[Firebase emulator]"

@@ -388,14 +388,18 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
    dokunma ve uzun basma `adb shell input` ile gerçek Android dokunuşlarıdır. Yeni buluşma
    iğnesinin ekranda gerçekten çizildiğini ekran görüntüsünün piksel analiziyle de doğrular
    (harita görüntüsü donarsa yakalanır, bkz. DECISIONS D36). Sonda uygulamayı arka plana alıp
-   geri getirir ve haritanın yeniden çizildiğini doğrular.
+   geri getirir ve haritanın yeniden çizildiğini doğrular. En son ayarlardan **hesabı siler**:
+   giriş ekranına dönülmeli ve hesabın verisi kalmamalı (D94).
 4. **Release APK duman testi:** indirilecek dosyanın kendisi; gerçek GPS ile açar, karşılamayı
    atlar, demo hesabıyla girer, ekran görüntüsünde haritanın çizildiğini piksel analiziyle kontrol eder; ön plan
    servisini, bildirimi, arka planda paylaşımı (1 dakikadan uzun), arka plandan dönünce
    haritanın yeniden çizildiğini ve çökme olmadığını doğrular.
 
 **firebase:** 3. adımdaki bütün akışlar Firebase Emulator Suite'e karşı (gerçek Firebase
-SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
+SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar). Hesap silindikten
+sonra `firebase/scripts/check_deleted.mjs` emulator'e yönetici yetkisiyle bakar: Auth kaydı,
+profil, konum, durum, arama kayıtları, iki taraflı arkadaşlıklar, istekler, buluşmalar, davet
+bağlantıları ve şikâyetler gerçekten silinmiş olmalı (D94).
 
 İki iş de emülatörü `swiftshader_indirect` yazılımsal GPU moduyla açar: `swangle` modu
 Flutter 3.50 ile emülatörü çökertti (DECISIONS D32, D82, D84). Deneme kolu `main-api36`

@@ -2572,3 +2572,21 @@ onay → silme → çıkış.
   - CI'da çalışmıyor; yalnız geliştirici aracı. `node_modules` ve `build/` git dışı.
 - Test: `test/core/map_theme_test.dart` (parıltı yalnız Gece'de ve suyun hemen üstünde; yüksek
   binalar alçaklardan açık ve daha sıcak).
+
+### D94 — Uçtan uca testte hesap silme (mock ve Firebase emulator)
+- GELISTIRME_PLANI §9, P1: "Firebase modunda hesap silme". Silme akışı (D38) yalnız widget
+  testinde ve sahte veritabanında denenmişti; gerçek güvenlik kurallarıyla hiç çalışmamıştı.
+  Kurallar istemcinin bir silme adımını reddederse kullanıcının verisi yarım kalırdı.
+- **Test:** `integration_test/app_test.dart`'ın son bölümü "hesap silme". Oturum bittiği için en
+  sonda. Ayarlar → "Hesabımı sil" → onay → giriş ekranı ve "Hesabın silindi" bildirimi.
+  - Mock modda veritabanına doğrudan bakılıyor: profil, konum, durum, iki taraflı arkadaşlık,
+    sahibi olduğu ve davetli olduğu buluşmalar.
+  - Firebase kolunda oturum kapandığı için uygulama artık okuyamaz. Test silinen kimliği
+    `E2E_DELETED_UID:` olarak yazar; `e2e.sh` hareket simülasyonunu durdurduktan sonra
+    `firebase/scripts/check_deleted.mjs` ile emulator'e yönetici yetkisiyle bakar.
+- **check_deleted.mjs** `AccountRepository.deleteAllData`'nın sildiği her yeri dener: Auth
+  kaydı, `users/<uid>`, rıza kaydı, `locations`, `statuses`, e-posta ve telefon arama kayıtları,
+  diğer kullanıcılardaki arkadaşlık kaydı ve durum yanıtları, kendi `friends` ve `blocked`
+  alt koleksiyonları, gelen/giden istekler, sahibi ya da davetlisi olduğu buluşmalar, davet
+  bağlantıları, şikâyetler. Yerelde emulator'de denendi: tohum verisinde 18 kalıntı buluyor,
+  olmayan bir kimlikte temiz.

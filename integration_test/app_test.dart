@@ -17,6 +17,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:arkada/core/backend/backend.dart';
+import 'package:arkada/core/config/app_config.dart' show BackendMode;
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
@@ -2036,6 +2037,92 @@ void main() {
         } finally {
           binding.framePolicy = policy;
         }
+      });
+
+      await section(tester, checks, 'hesap silme', () async {
+        // ---------------- "Hesabımı sil" (D38, D94). En sonda: oturum biter.
+        // Firebase emulator kolunda e2e.sh ayrıca emulator'e yönetici
+        // yetkisiyle bakar (firebase/scripts/check_deleted.mjs): Auth kaydı ve
+        // bütün veriler gerçekten gitmiş mi. Mock modda burada bakılır.
+        await toHome(tester);
+        final tr = find.text('Ayarlar');
+        await tester.tap(tr.evaluate().isNotEmpty ? tr.first : find.text('Settings').first);
+        if (!await waitUntil(
+          tester,
+          () => find.byType(SettingsScreen).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        )) {
+          checks.check('ayarlar açıldı (hesap silme)', false);
+          return;
+        }
+        final uid = backend.auth.currentUser?.uid ?? 'u_demo';
+        final delete = find.byKey(const Key('delete-account'));
+        await tester.scrollUntilVisible(
+          delete.hitTestable(),
+          300,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
+        await tester.tap(delete);
+        final confirm = find.byKey(const Key('confirm-delete-account'));
+        checks.check(
+          'hesap silme: önce onay soruluyor',
+          await waitUntil(
+            tester,
+            () => confirm.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
+        );
+        if (confirm.evaluate().isEmpty) return;
+        await checkpoint(tester, '18_delete_confirm');
+        await tester.tap(confirm);
+        checks.check(
+          'hesap silindi → giriş ekranı',
+          await waitUntil(
+            tester,
+            () => demoChip.evaluate().isNotEmpty && backend.auth.currentUser == null,
+            timeout: const Duration(seconds: 60),
+          ),
+          screenState(tester),
+        );
+        checks.check(
+          'hesap silindi bildirimi',
+          find.textContaining('Hesabın silindi').evaluate().isNotEmpty ||
+              find.textContaining('account has been deleted').evaluate().isNotEmpty,
+        );
+        await checkpoint(tester, '18_deleted');
+        debugPrint('E2E_DELETED_UID:$uid');
+        if (backend.config.backend != BackendMode.mock) return;
+        // Mock: kurallar yok, veritabanına doğrudan bakılabilir.
+        final db = backend.db;
+        final left = <String>[
+          for (final path in [
+            'users/$uid',
+            'locations/$uid',
+            'statuses/$uid',
+            'users/u_ayse/friends/$uid',
+            'users/u_mehmet/friends/$uid',
+          ])
+            if ((await db.doc(path).get()).exists) path,
+          for (final d in (await db
+                  .collection('meetups')
+                  .where('ownerId', isEqualTo: uid)
+                  .get())
+              .docs)
+            'meetups/${d.id} (sahibi)',
+          for (final d in (await db
+                  .collection('meetups')
+                  .where('invitees', arrayContains: uid)
+                  .get())
+              .docs)
+            'meetups/${d.id} (davetli)',
+          for (final d in (await db.collection('users/$uid/friends').get()).docs)
+            'users/$uid/friends/${d.id}',
+        ];
+        checks.check('hesap silme: verileri kalmadı', left.isEmpty, left.join(', '));
       });
 
       // ------------------------------------------------------------- rapor
