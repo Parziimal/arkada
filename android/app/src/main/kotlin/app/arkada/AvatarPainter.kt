@@ -27,6 +27,7 @@ object AvatarPainter {
     private const val BASE = 128f
     private const val TEXT_COLOR = 0xFF5B4B63.toInt()
     private const val HIGHLIGHT = 0xFFFF8FAB.toInt()
+    private const val PIN_OUTLINE = 0xFFC2185B.toInt()
 
     fun avatar(
         sizePx: Int,
@@ -125,7 +126,7 @@ object AvatarPainter {
         return png(bmp)
     }
 
-    /** Buluşma iğnesi: pembe damla, beyaz daire, 📍. */
+    /** Buluşma iğnesi: koyu çerçeveli pembe damla, beyaz daire, 📍. */
     fun pin(sizePx: Int): ByteArray {
         val s = sizePx.toFloat()
         val k = s / BASE
@@ -135,9 +136,10 @@ object AvatarPainter {
         val cy = s / 2 - 12 * k
         val path = Path().apply {
             addCircle(cx, cy, 38 * k, Path.Direction.CW)
-            moveTo(s / 2 - 22 * k, s / 2 + 14 * k)
+            // Üçgen de saat yönünde: ters yönde olunca kesişim boşluk kalıyordu.
+            moveTo(s / 2 + 22 * k, s / 2 + 14 * k)
             lineTo(s / 2, s - 6 * k)
-            lineTo(s / 2 + 22 * k, s / 2 + 14 * k)
+            lineTo(s / 2 - 22 * k, s / 2 + 14 * k)
             close()
         }
         c.save()
@@ -147,6 +149,13 @@ object AvatarPainter {
             maskFilter = BlurMaskFilter(4 * k, BlurMaskFilter.Blur.NORMAL)
         })
         c.restore()
+        // Koyu çerçeve (D91): kalın çizgi, üstüne pembe gövde; dışta 3 px kalır.
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = PIN_OUTLINE
+            style = Paint.Style.STROKE
+            strokeWidth = 6 * k
+            strokeJoin = Paint.Join.ROUND
+        })
         c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HIGHLIGHT })
         c.drawCircle(cx, cy, 30 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {

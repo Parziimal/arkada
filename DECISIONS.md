@@ -2524,3 +2524,14 @@ onay → silme → çıkış.
 - Buluşmaya varış titreşimi bilerek yok: varış arka planda algılanıyor; orada titreşim bildirimle
   birlikte düşünülmeli.
 
+
+### D91 — Buluşma iğnesine koyu çerçeve, damladaki boşluk düzeltildi
+- GELISTIRME_PLANI §4.5 not ²: pembe iğne (`#FF8FAB`) krem zeminde yalnız 2,0:1 kontrasttaydı.
+  İğnenin dışına 3 px `#C2185B` çerçeve eklendi (krem zeminde 5,5:1).
+  - Önce kalın çizgi, üstüne pembe gövde çiziliyor. Gövde rengi ve alanı değişmedi, bu yüzden
+    CI'nin piksel iğne kontrolü (`pin_check.py`) aynı rengi arıyor.
+- **Bulunan hata:** daire saat yönünde, üçgen ters yönde çiziliyordu. Doldurma kuralı (nonZero)
+  yüzünden ikisinin kesiştiği bant boş kalıyordu: beyaz dairenin altında gölgenin göründüğü gri
+  bir hilal. Üçgen de saat yönüne çevrildi; Dart ve Android (yerel) çizimi aynı.
+- Test: `test/widgets/meetup_pin_test.dart` (gövde rengi, çerçeve, birleşimde boşluk yok,
+  kontrast). Cihazda E2E aynı iki noktayı yerel çizimde de denetliyor.

@@ -871,6 +871,18 @@ void main() {
               white[2] > 235,
           'pembe=${_rgba(pink)} beyaz=${_rgba(white)}',
         );
+        // D91: koyu çerçeve ve daire-üçgen birleşiminde boşluk olmaması
+        // (Android'de yerel çizim, iOS'ta Dart çizimi denetlenir).
+        final edge = pimg.at(24, 52);
+        final joint = pimg.at(64, 86);
+        checks.check(
+          'buluşma iğnesi: koyu çerçeve + boşluksuz damla',
+          edge[3] > 200 &&
+              _diff(edge, AvatarRenderer.meetupPinOutline) < 60 &&
+              joint[3] > 235 &&
+              _diff(joint, AvatarRenderer.meetupPinBody) < 40,
+          'çerçeve=${_rgba(edge)} birleşim=${_rgba(joint)}',
+        );
         // Bilgi için: aynı avatarın Flutter GPU (Picture.toImage) ile çizimi.
         // Bazı GPU'larda bozuk çıktığı için uygulama Android'de yerel çizimi
         // kullanıyor; burada yalnızca karşılaştırma görseli olarak kaydedilir.

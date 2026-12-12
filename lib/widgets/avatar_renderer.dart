@@ -216,7 +216,7 @@ class AvatarRenderer {
     return bytes!.buffer.asUint8List();
   }
 
-  /// Buluşma pini: yuvarlak pastel damla + emoji.
+  /// Buluşma iğnesi: koyu çerçeveli pembe damla + beyaz daire + emoji.
   static Future<Uint8List> renderMeetupPin() async {
     if (_nativeAvailable) {
       try {
@@ -227,18 +227,36 @@ class AvatarRenderer {
     return renderMeetupPinInDart();
   }
 
+  /// Buluşma iğnesinin gövdesi (CI piksel kontrolü bu rengi arar).
+  static const meetupPinBody = Color(0xFFFF8FAB);
+
+  /// İğnenin koyu çerçevesi: krem zeminde 5,5:1 (pembe gövde tek başına 2,0:1).
+  static const meetupPinOutline = Color(0xFFC2185B);
+
   static Future<Uint8List> renderMeetupPinInDart() async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const s = size;
+    // Üçgen, daireyle AYNI yönde (saat yönü) çizilir: ters yönde olunca
+    // nonZero doldurmada kesişim boşluk kalıyordu (dairenin altında gri hilal).
     final path = Path()
       ..addOval(Rect.fromCircle(center: const Offset(s / 2, s / 2 - 12), radius: 38))
-      ..moveTo(s / 2 - 22, s / 2 + 14)
+      ..moveTo(s / 2 + 22, s / 2 + 14)
       ..lineTo(s / 2, s - 6)
-      ..lineTo(s / 2 + 22, s / 2 + 14)
+      ..lineTo(s / 2 - 22, s / 2 + 14)
       ..close();
     canvas.drawShadow(path, Colors.black, 4, false);
-    canvas.drawPath(path, Paint()..color = const Color(0xFFFF8FAB));
+    // Koyu çerçeve (D91): önce kalın çizgi, üstüne pembe gövde; dışarıda
+    // 3 px kalır. Pembe gövde ve alanı değişmez (CI piksel kontrolü).
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = meetupPinOutline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(path, Paint()..color = meetupPinBody);
     canvas.drawCircle(
       const Offset(s / 2, s / 2 - 12),
       30,

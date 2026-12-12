@@ -453,12 +453,12 @@ Ayarlarda 6 renk noktası:
 
 ¹ Pastel su etiketi `#5C8FA8` sadece 2,6:1 kontrasttaydı (küçük yazı için düşük); bu gece
 `#355F75` yapıldı ✅.
-² Pembe iğne krem zeminde 2,0:1. İğnenin etrafına 2 px `#C2185B` çerçeve (5,5:1) eklenmesi
-önerilir. Bu, CI piksel kontrolünü bozmaz (gövde rengi aynı).
+² Pembe iğne krem zeminde 2,0:1. İğnenin etrafına 3 px `#C2185B` çerçeve (5,5:1) eklendi ✅
+(D91). CI piksel kontrolü bozulmadı (gövde rengi aynı). Bu sırada damladaki boşluk da düzeltildi.
 
 **Yapıldı (D87):** Pastel, Gece, Kâğıt; otomatik gece (varsayılan kapalı); Ayarlar → Görünüm'de
 önizlemeli kartlar. Önizlemeler PNG değil, temanın paletiyle çizilen küçük bir widget (aşağıdaki
-Playwright adımına gerek kalmadı). Kalanlar: aşağıdaki temaya özel dokunuşlar, iğne çerçevesi,
+Playwright adımına gerek kalmadı). İğne çerçevesi ✅ (D91). Kalanlar: aşağıdaki temaya özel dokunuşlar,
 koyu harita denetimleri, mevsimsel tema ve 4–10. temalar.
 
 **Temaya özel dokunuşlar:**
@@ -953,7 +953,7 @@ Firestore (tek bölge, yaklaşık):
 |---|---|---|---|
 | **0** ✅ | 8 Aralık | Güvenlik denetimi, D37–D40 | Veri sızıntısı ve taklit kapandı, hesap silme var |
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
-| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama ✅ D77, harita ✅ D87) · ~~koyu mod (§4.3)~~ ✅ · ~~harita temaları 1–3 + otomatik gece (§4.5)~~ ✅ D87 · iğne çerçevesi (kontrast) · ~~karşılama ekranları (§4.9)~~ ✅ · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
+| **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama ✅ D77, harita ✅ D87) · ~~koyu mod (§4.3)~~ ✅ · ~~harita temaları 1–3 + otomatik gece (§4.5)~~ ✅ D87 · ~~iğne çerçevesi (kontrast)~~ ✅ D91 · ~~karşılama ekranları (§4.9)~~ ✅ · liste görünümü (§6) | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | ~~Davet bağlantısı + QR (§5.2)~~ ✅ · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
 | **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
