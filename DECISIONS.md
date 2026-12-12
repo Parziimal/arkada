@@ -934,6 +934,9 @@ onay → silme → çıkış.
   - iOS işi yalnız `[ios]` ile ya da elle çalışıyor.
 - **Kota gelince yapılacak:** Actions → CI → **Run workflow** (dal: `ccr-08a1e7d4-np27ef`). Son
   commit'i doğrulayıp sürümü yayınlar.
+- **Sonuç (12.12.2026):** repo açıldı (D78), dakika sorunu kalmadı. CI #38–#40'ın bulguları
+  düzeltildi (D82). CI #41'de Android'in tamamı geçti ve 10 Aralık'tan beri bekleyen işler
+  demo sürümü 0.1.41 olarak yayınlandı.
 
 ### D56 — Yer aramada kategori kısayolları ve "Haritadaki bölgede"
 - **İstek:** uzakta bir buluşma planlarken haritayı uzun uzun kaydırmamak. Yazmadan da "yakında
@@ -2272,6 +2275,9 @@ onay → silme → çıkış.
   - `swangle` yeniden denenecek: yeni emülatör sürümünde ya da maplibre_gl 0.28 / API 36
     adımında (GELISTIRME_PLANI §7.2).
   - Raporda Flutter'ın kullandığı çizim altyapısı yazılıyor ("Flutter çizimi: …").
+  - **Sonuç (CI #41, 12.12.2026):** ana emülatör işinde 110 denetimin hepsi geçti; tek uyarı
+    atlanan iğne pikseli denetimi. Firebase emülatör işi de tamamen geçti. Demo 0.1.41 kalıcı
+    anahtarla yayınlandı; `demo` etiketi test edilen commit'te (`25fbc18`).
   - `e2e.sh`: her adb çağrısı en çok 180 sn (`ADB_TIMEOUT`). Cihaz yokken iş bir daha
     takılmaz.
   - `e2e.sh`: emülatör tamamen kaybolursa önce 30 sn bekleniyor, sonra aynı ayarlarla yeniden

@@ -174,10 +174,12 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 - **Ne oldu (10.12.2026):** özel repoda aylık ücretsiz Actions dakikası bitti, CI #37 hiç
   başlamadı. Çözüm olarak repo herkese açıldı (11.12.2026, D78): açık repolarda standart
   Actions dakikaları (Linux ve macOS) ücretsiz. İlk tam çalıştırma CI #38.
-- **Bu yüzden 10 Aralık öğleden sonraki işler henüz yayınlanmış APK'da yok.** İndirme
-  bağlantısındaki APK, CI #35'in sürümü (commit `6415b91`). Eksik olanlar: normal modun
-  kaldırılması, yer arama ve kategori çipleri, yol tarifi seçenekleri ve toplu taşıma, durum,
-  GHSL bina yükseklikleri ve D57–D80'deki her şey.
+- **Çözüldü (12.12.2026):** CI #41'de Android'in tamamı geçti. 10 Aralık'tan beri bekleyen
+  işler demo 0.1.41 olarak yayınlandı: normal modun kaldırılması, yer arama ve kategori
+  çipleri, yol tarifi seçenekleri ve toplu taşıma, durum, GHSL bina yükseklikleri ve
+  D57–D82'deki her şey.
+  - Bu sürüm uygulama kimliği değiştiği için (D79) telefondaki eski **Arkada Demo**'nun
+    yanına kurulur; eskisi silinebilir. Sonraki sürümler bunun üstüne kurulur (kalıcı anahtar).
 - **Yerelde doğrulanan (11.12.2026):** `flutter analyze` temiz, 452 birim/widget testi geçiyor,
   63 Firebase testi geçiyor (59 kural + 4 yönetici silme betiği), normal ve demo APK
   derleniyor.
@@ -238,6 +240,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      işinin tamamı geçti. Ana işte emülatör `swangle` GPU modunda Flutter 3.50 ile "Illegal
      instruction" verip çöktü; ana iş de `swiftshader_indirect` moduna alındı. iOS derlemesi
      `macos-26` ile Swift paketlerini çözdü, ama gereksiz `ios/Podfile` yüzünden düştü;
-     Podfile silindi. Sıradaki çalıştırma CI #41.
+     Podfile silindi.
+  10. ✅ CI #41 (12.12.2026): kural testleri, analiz, birim testleri, APK, iki emülatör işi
+     (ana işte 110 denetim) ve yayın geçti. Demo 0.1.41 yayınlandı (kalıcı anahtar, ORS
+     çalışıyor).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
