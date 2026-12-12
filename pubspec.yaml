@@ -32,6 +32,8 @@ dependencies:
     sdk: flutter
 
   maplibre_gl: ^0.28.1
+  # Baş harflerde görünen karakter (bileşik emoji, bayrak) bölünmesin (D105).
+  characters: ^1.4.1
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0

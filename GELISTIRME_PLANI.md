@@ -943,7 +943,8 @@ Firestore (tek bölge, yaklaşık):
 - `buildTheme()` sabit renkler kullanıyor → tema belirteçlerine (§4.2).
 - ~~Profil kurulumunda isim sınırı (60) ve buluşma başlığı sınırı (80) arayüzde~~ ✅ D41.
 - ~~Kayıtta şifre kuralı 6 → 8~~ ✅ D41.
-- `AppUser.initials` emoji/birleşik karakterlerde `characters` paketiyle daha doğru olur.
+- ~~`AppUser.initials` emoji/birleşik karakterlerde `characters` paketiyle daha doğru olur~~ ✅ D105
+  (Türkçe büyütme de: "ilker" → "İ").
 
 ### 12.2 Demo kodunu üretimden ayırma: ✅ D61
 - Bugün `DemoWorld`, seed JSON'u ve `fake_cloud_firestore` her derlemede var. Mock modu

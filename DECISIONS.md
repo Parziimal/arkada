@@ -2777,3 +2777,16 @@ onay → silme → çıkış.
 - Test: `test/data/data_export_test.dart` (bütün alanlar; başkalarının konumu, buluşması, arama
   anahtarı ve hakkımdaki şikâyet yok; yeni hesapta boş alanlar), `screens_test.dart` (Ayarlar'dan
   dokununca demo hesabının JSON'u paylaşım menüsüne gidiyor).
+
+### D105 — Avatar baş harfleri: görünen karakter ve Türkçe büyük harf
+- GELISTIRME_PLANI §12.1'deki küçük borç. Emoji seçmemiş kişinin avatarında adının baş harfleri
+  yazıyor.
+- **İki hata vardı:**
+  - İlk harf, Unicode kod noktası olarak alınıyordu. Birden fazla kod noktasından oluşan bir
+    karakter bölünüyordu: bayrak (🇹🇷 → yarım bayrak), ten rengi (👍🏽 → renksiz el), aile emojisi,
+    birleşik aksan.
+  - Büyütme dilden bağımsızdı: "ilker" → "I", "ırmak" → "I". Türkçe'de "İ" ve "I" olmalı.
+- **Şimdi:** `characters` paketiyle görünen ilk karakter alınıyor. `i` → `İ`, `ı` → `I`; gerisi
+  normal büyütme. Ad büyük harfle yazılmışsa olduğu gibi kalıyor ("Ian" → "I").
+- `characters` zaten Flutter'la geliyordu; pubspec'e doğrudan bağımlılık olarak yazıldı.
+- Test: `test/data/app_user_initials_test.dart`.

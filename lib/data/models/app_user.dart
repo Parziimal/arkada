@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// `users/{uid}` — giriş yapmış herkesin uid ile okuyabildiği profil.
@@ -29,12 +30,22 @@ class AppUser {
   /// Avatar arka plan rengi (ARGB). Yoksa uid'den türetilir.
   final int? colorValue;
 
+  /// Avatarda emoji yoksa görünen baş harfler: ad ve soyadın ilk harfi.
+  /// Harf, görünen tek karakter olarak alınır (bileşik emoji, bayrak, şapkalı
+  /// harf bölünmez); büyütme Türkçe kuralla: "ilker" → "İ", "ırmak" → "I" (D105).
   String get initials {
     final parts = displayName.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.characters1.toUpperCase();
-    return (parts.first.characters1 + parts.last.characters1).toUpperCase();
+    String first(String s) => _upperTr(s.characters.first);
+    if (parts.length == 1) return first(parts.first);
+    return first(parts.first) + first(parts.last);
   }
+
+  static String _upperTr(String g) => switch (g) {
+        'i' => 'İ',
+        'ı' => 'I',
+        _ => g.toUpperCase(),
+      };
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> data) => AppUser(
         uid: uid,
@@ -87,8 +98,4 @@ String normalizePhone(String raw) {
     }
   }
   return digits;
-}
-
-extension on String {
-  String get characters1 => isEmpty ? '' : String.fromCharCode(runes.first);
 }
