@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # iOS simülatöründe derleme + uçtan uca test (CI: ci.yml → "ios" işi, macOS).
-# Commit mesajında [ios] varsa ya da elle (workflow_dispatch) çalışır.
+# Her push'ta ve elle başlatmada çalışır (D83).
 #
 # Kullanım:
 #   ios_e2e.sh boot   simülatörü seçip açmaya başlar (beklemez), UDID'yi

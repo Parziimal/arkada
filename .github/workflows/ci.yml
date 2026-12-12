@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       ios:
-        description: iOS simülatör işini de çalıştır (macOS dakikası 10 kat sayılır)
+        description: iOS simülatör işini de çalıştır (push'ta her zaman çalışır)
         type: boolean
-        default: false
+        default: true
 
 # En az yetki (DECISIONS D40): işler varsayılan olarak repoyu sadece okur;
 # daha fazlasına ihtiyaç duyan iş (release: contents write) kendi bloğunda ister.
@@ -497,11 +497,12 @@ jobs:
           fi
           gh release view demo -R "$REPO" --json url,assets --jq '.url, (.assets[].name)'  || true
 
-  # iOS: macOS dakikaları pahalı (10x) olduğu için sadece commit mesajında [ios]
-  # varsa ya da elle başlatırken "ios" kutusu işaretlenince çalışır.
+  # iOS: açık repoda macOS dakikaları ücretsiz (D78), her push'ta çalışır (D83).
+  # Yayını beklemez (release yalnız flutter + e2e'ye bağlı); Android'le paralel.
+  # Elle başlatırken "ios" kutusu kaldırılırsa atlanır. Fork PR'larında çalışmaz.
   ios:
     name: iOS simulator (build + E2E)
-    if: (github.event_name == 'workflow_dispatch' && inputs.ios) || contains(github.event.head_commit.message, '[ios]')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.ios)
     # Firebase iOS SDK 13 Xcode 26.2+ istiyor (Swift 6.2); macos-15'te Xcode 16
     # vardı ve paket çözümlemesi düştü (CI #39, D82).
     runs-on: macos-26

@@ -2312,4 +2312,18 @@ onay → silme → çıkış.
   - Simülatörün ilk açılışı ~5,5 dk sürdü; artık derlemeyle aynı anda açılıyor.
   - `xcodebuild -version | head -1` xcodebuild'i "Broken pipe" ile çökertiyordu (zararsız ama
     gürültü); `sed -n 1p` ile okunuyor.
+  - **Sonuç (CI #42, 12.12.2026):** iOS uçtan uca testi iPhone 17 simülatöründe (Xcode 26.6)
+    68 denetimin hepsini geçti; bekçi devreye girmedi. CI'ın bütün işleri ilk kez birlikte
+    yeşil.
+
+### D83 — iOS işi her push'ta çalışıyor
+- **Önce:** iOS işi yalnız commit mesajında `[ios]` varsa ya da elle başlatılınca çalışıyordu.
+  Sebep, özel repoda macOS dakikalarının 10 kat sayılmasıydı (D55).
+- **Şimdi:** repo açık (D78); standart macOS makineleri ücretsiz. iOS işi her push'ta çalışıyor.
+  Elle başlatmada "ios" kutusu varsayılan olarak işaretli.
+- **Neden zararsız:** yayın işi yalnız Android işlerine bağlı (`needs: [flutter, e2e]`); iOS
+  yayını bekletmez. İş Android'le paralel koşuyor (~35 dk); toplam CI süresi uzamıyor.
+- **Neden faydalı:** Flutter, Firebase ya da Xcode güncellemelerinin iOS'u bozduğu hemen
+  görünür. Bu turda iki iOS kırılması (Xcode sürümü, Podfile) ancak `[ios]` ile ortaya çıktı.
+- Fork'tan gelen PR'larda çalışmaz (`pull_request` olayı koşulda yok).
 

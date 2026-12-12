@@ -26,7 +26,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 
 ## 2. iOS: simülatörde derleniyor; gerçek iPhone için imza gerekiyor
 - **Yapılan:** CI'daki iOS işi (macOS) uygulamayı iPhone simülatörü için derleyip uçtan uca testi
-  çalıştırıyor (commit mesajında `[ios]` ile; macOS dakikaları pahalı olduğu için her push'ta değil).
+  çalıştırıyor (her push'ta; açık repoda macOS dakikaları ücretsiz, D83). İlk tam geçiş CI #42
+  (12.12.2026; 68 denetim).
   Info.plist izin açıklamaları (TR/EN), `UIBackgroundModes: location`, bundle id
   `app.arkada`, en düşük iOS 15 (Xcode projesinde; eklentiler Swift paketi, D82).
 - **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
@@ -202,7 +203,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   - D78–D80: geçici imza anahtarı (yalnız gizli değişken yoksa), yalnız kalıcı anahtarla
     yayın, yeni uygulama kimliği `app.arkada.demo` (sürüm notunda bir kerelik "Uygulama
     kimliği değişti" uyarısı), `demo` etiketinin test edilen commit'e taşınması.
-  - **iOS işi (`[ios]` ya da elle başlatıp "ios" kutusu):** gizlilik bildirimli, Crashlytics
+  - ✅ **iOS işi (CI #42'de geçti, D82):** gizlilik bildirimli, Crashlytics
     ve App Check'li ilk derleme; yeni simge ve açılış ekranı; yeni bundle id `app.arkada`.
     - App Check: iOS eklentisi DeviceCheck sağlayıcısını açılışta kendiliğinden kuruyor.
       Simülatör DeviceCheck desteklemediği için Firestore yer tutucu jetonla devam etmeli;
@@ -244,7 +245,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   10. ✅ CI #41 (12.12.2026): kural testleri, analiz, birim testleri, APK, iki emülatör işi
      (ana işte 110 denetim) ve yayın geçti. Demo 0.1.41 yayınlandı (kalıcı anahtar, ORS
      çalışıyor). iOS derlemesi de geçti; iOS uçtan uca testi "Xcode build done" sonrası
-     takıldı (D82): takılma bekçisi, yeniden deneme ve tanı kayıtları eklendi, CI #42'de
-     denenecek.
+     takıldı (D82): takılma bekçisi, yeniden deneme ve tanı kayıtları eklendi.
+  11. ✅ CI #42 (12.12.2026): **her şey yeşil**, iOS dahil. iOS uçtan uca testi Xcode 26.6 /
+     iPhone 17 simülatöründe 68 denetimin hepsini geçti; takılma olmadı. Demo 0.1.42 yayınlandı
+     (uygulama kodu 0.1.41 ile aynı, yalnız CI betikleri değişti).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

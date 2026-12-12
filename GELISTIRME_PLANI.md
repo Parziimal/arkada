@@ -803,7 +803,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Firebase modunda hesap silme | P1 · S | Uçtan uca testin Firebase emulator işine ekle. |
 | Tema testleri | P2 · S | §4.5: kontrast + golden. |
 | Kural kapsamı | P2 · S | §2.11. |
-| CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi yalnız `[ios]` ile. |
+| CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | P2 · S | Her release'te TR/EN kısa notlar (GitHub Release gövdesi). |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |
 | Harita performansı | P1 · S | Eşitlemeler artık birleşiyor (D46). CI emülatöründe (yazılım GPU) yeni buluşma iğnesi hâlâ ~15 sn sonra sorgulanabiliyor (test sınırı 20 sn): gerçek telefonda ölçülmeli. Ölçmek için testte "veri geldi → çizildi" süresini ayrı ayrı yazdır. Sıradaki adım: çok arkadaşta yalnız değişen avatarları yeniden çizmek (bugün imza karşılaştırmasıyla yapılıyor), konum güncellemelerini 1 sn'de bire indirmek, yavaş cihazda 3B binaları kapatmak. |
@@ -967,7 +967,7 @@ denenecek (BLOCKERS §9).
 | 8 | ✅ **Crashlytics** (D73), **simge ve açılış ekranı** (D74), **App Check kodu** (D75), **olay müdahale planı** (D76), **koyu tema** (D77) | Mağaza temeli (Sprint 1–2) | Tam (iOS derlemesi CI'da) |
 | 9 | ✅ **Açık repo hazırlığı** (D78), **kimliklerden "takip"** (D79), **commit yazarı** (D80) | Ücretsiz CI; paket kimliği Play'den önce son kez değişebilir | Tam |
 | 10 | ✅ **Araç ve bağımlılık güncellemesi** (D81): Flutter 3.50.3, Gradle 9.5 / AGP 9.3 / Kotlin 2.4, Firebase paketleri, JDK 25, Node 26, Actions | Açık repo öncesi; eski araçlarla ilk CI boşa gitmesin | Tam (iOS ve E2E CI'da) |
-| — | İlk tam CI çalıştırması, hata düzeltme, yeni APK | | |
+| 11 | ✅ **İlk tam CI çalıştırması, hata düzeltme, yeni APK** (D82): CI #38–#42; Android, Firebase emülatörü ve iOS yeşil; demo 0.1.41 | | |
 
 **Sıradaki (ilk CI çalıştırmasından sonra):**
 1. Uçtan uca testte yeni şeritler (D64), "Geliyorum" akışı (D65), yarış modu (D67) ve koyu

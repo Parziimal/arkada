@@ -512,8 +512,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 
 ## 10. iOS
 
-iOS derlemesi için Mac gerekir. GitHub Actions'taki **iOS simulator** işi (macOS makinesi) commit
-mesajında `[ios]` geçtiğinde ya da elle başlatıldığında uygulamayı iPhone simülatörü için derler ve
+iOS derlemesi için Mac gerekir. GitHub Actions'taki **iOS simulator** işi (macOS makinesi) her
+push'ta ve elle başlatmada uygulamayı iPhone simülatörü için derler ve
 uçtan uca testi orada çalıştırır ([scripts/ci/ios_e2e.sh](scripts/ci/ios_e2e.sh)). iOS'ta test
 sürücüsünün dokunuşları yerel haritaya ulaşmadığı için haritaya dokunma/uzun basma orada elle
 denenmeli. Kendi Mac'inde:
