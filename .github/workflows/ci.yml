@@ -217,11 +217,12 @@ jobs:
         #    ekrana çizilmez (harita sorguları yine doğru sonuç verir).
         #  swangle (SwiftShader + ANGLE): simgeleri de çizerdi, ama Flutter 3.50
         #    ile uygulama açılınca emülatör "Illegal instruction" ile çöküyor
-        #    (CI #38, #40; Vulkan kapalıyken de). İki iş de swiftshader_indirect'te;
-        #    iğnenin ekranda piksel olarak görünmesi bu yüzden denetlenemiyor (D82).
+        #    (CI #38, #40; Vulkan kapalıyken de; maplibre_gl 0.28 ile de, CI #43).
+        #    İki iş de swiftshader_indirect'te; iğnenin ekranda piksel olarak
+        #    görünmesi bu yüzden denetlenemiyor (D82, D84).
         #  script: e2e.sh'e verilen takım (main | firebase); suite yalnız ad.
-        #  Deneme kolları (D84): API 36 (Android 16, hedef SDK) ve swangle.
-        #    Geçmeleri gerekmiyor; sonuçlarına bakılıp kalıcı kola alınır.
+        #  Deneme kolu (D84, D89): API 36 (Android 16, hedef SDK). Geçmesi
+        #    gerekmiyor; yeşile dönerse kalıcı kola alınır.
         include:
           - suite: main
             script: main
@@ -233,10 +234,6 @@ jobs:
             script: main
             gpu: swiftshader_indirect
             api: 36
-            experimental: true
-          - suite: main-swangle
-            script: main
-            gpu: swangle
             experimental: true
     permissions:
       contents: read

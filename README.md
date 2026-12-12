@@ -385,8 +385,8 @@ GitHub Actions'taki **Android emulator** işleri her push'ta Android 14 emülat�
 SDK'ları + güvenlik kuralları, `simulate.mjs` ile hareket eden arkadaşlar).
 
 İki iş de emülatörü `swiftshader_indirect` yazılımsal GPU moduyla açar: `swangle` modu
-Flutter 3.50 ile emülatörü çökertti (DECISIONS D32, D82). Deneme kolları `main-api36`
-(Android 16) ve `main-swangle` CI'ı durdurmadan yanında koşar (D84). Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main /
+Flutter 3.50 ile emülatörü çökertti (DECISIONS D32, D82, D84). Deneme kolu `main-api36`
+(Android 16) CI'ı durdurmadan yanında koşar (D84, D89). Sonuçlar: çalıştırma sayfasında özet + **e2e-results-main /
 e2e-results-firebase** artifact'larında ekran görüntüleri. Aynı rapor ve ekran görüntüleri iş
 loguna da yazılır (`scripts/ci/extract_from_log.py` ile geri çıkarılabilir). Bütün işler geçerse
 ve APK kalıcı anahtarla imzalıysa CI, test edilen APK'yı **Releases → Arkada Demo — son

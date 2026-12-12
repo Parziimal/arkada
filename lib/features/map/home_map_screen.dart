@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show HapticFeedback, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -531,6 +531,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     }
     if (_sheetOpen) return;
     _sheetOpen = true;
+    // Dokunsal geri bildirim: uzun basma "tuttu" (§4.7, D90).
+    unawaited(HapticFeedback.mediumImpact());
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -861,7 +863,10 @@ class _GhostButton extends ConsumerWidget {
           child: InkWell(
             key: const Key('ghost-toggle'),
             customBorder: const CircleBorder(),
-            onTap: () => ref.read(settingsProvider.notifier).setGhostMode(!on),
+            onTap: () {
+              unawaited(HapticFeedback.selectionClick());
+              ref.read(settingsProvider.notifier).setGhostMode(!on);
+            },
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               child: Padding(

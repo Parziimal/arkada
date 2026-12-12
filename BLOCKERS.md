@@ -249,5 +249,10 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   11. ✅ CI #42 (12.12.2026): **her şey yeşil**, iOS dahil. iOS uçtan uca testi Xcode 26.6 /
      iPhone 17 simülatöründe 68 denetimin hepsini geçti; takılma olmadı. Demo 0.1.42 yayınlandı
      (uygulama kodu 0.1.41 ile aynı, yalnız CI betikleri değişti).
+  12. ✅ CI #43 (12.12.2026): maplibre_gl 0.28 (D84) ile ana kol (243 denetim), Firebase kolu
+     (76 denetim, uyarısız) ve iOS yeşil; demo 0.1.43 yayınlandı. Deneme kolları:
+     - `main-swangle`: emülatör yine "Illegal instruction" ile çöktü (3 kez); kol kaldırıldı.
+     - `main-api36`: akış testi geçti; izin ve duman testine Google "Location Accuracy"
+       penceresi engel oldu (D89). Pencereye dokunma eklendi; bir tur daha deneme kolunda.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

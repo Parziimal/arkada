@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
@@ -213,7 +214,11 @@ class _IncomingTile extends ConsumerWidget {
           children: [
             FilledButton(
               key: Key('accept-${request.from}'),
-              onPressed: () => ref.read(friendRepoProvider).accept(request),
+              onPressed: () {
+                // Dokunsal geri bildirim: istek kabul (§4.7, D90).
+                HapticFeedback.lightImpact();
+                ref.read(friendRepoProvider).accept(request);
+              },
               child: Text(l.accept),
             ),
             TextButton(

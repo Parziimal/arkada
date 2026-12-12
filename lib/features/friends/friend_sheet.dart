@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
@@ -196,7 +197,11 @@ class _ComingReplyState extends ConsumerState<_ComingReply> {
         key: const Key('reply-coming'),
         onPressed: _busy
             ? null
-            : () => _run((me) => repo.reply(widget.owner, me, widget.status)),
+            : () {
+                // Dokunsal geri bildirim: "Geliyorum" (§4.7, D90).
+                HapticFeedback.lightImpact();
+                _run((me) => repo.reply(widget.owner, me, widget.status));
+              },
         child: Text(l.replyComing),
       ),
     );

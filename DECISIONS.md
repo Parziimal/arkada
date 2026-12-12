@@ -2361,6 +2361,11 @@ onay → silme → çıkış.
   - `main-swangle`: `swangle` GPU modu. maplibre 0.28 ile emülatör çökmezse iğnenin ekranda
     piksel olarak çizildiği denetimi geri gelir (D82).
   - Sonuçlarına göre ya kalıcı kola alınırlar ya da kaldırılırlar.
+- **CI #43 sonucu (12.12.2026):** ana kol (243 denetim), Firebase kolu (76 denetim) ve iOS
+  yeşil; demo 0.1.43 yayınlandı. Geçiş doğrulandı.
+  - `main-swangle`: emülatör üç kez "Illegal instruction" ile çöktü. Sorun maplibre'de değil,
+    emülatörün `swangle` modunda. Kol kaldırıldı; ana kol `swiftshader_indirect`'te kalıyor.
+  - `main-api36`: Google "Location Accuracy" penceresi yüzünden kaldı; ayrıntı ve düzeltme D89.
 
 ### D85 — Karşılama sayfaları girişten önce, bir kez
 - **Ne:** temiz kurulumda giriş ekranından önce 4 kaydırmalı sayfa (GELISTIRME_PLANI §4.9):
@@ -2505,4 +2510,17 @@ onay → silme → çıkış.
   - Release duman testi: haritanın ekran görüntüsünden önce aynı pencereye bakıp kapatıyor
     (`dismiss_accuracy`).
 - Deneme kolu bir tur daha `continue-on-error` kalıyor. Yeşile dönerse kalıcı kola alınacak.
+
+### D90 — Dokunsal geri bildirim
+- GELISTIRME_PLANI §4.7: önemli anlarda kısa titreşim.
+  - Haritaya uzun basıp buluşma oluşturma penceresi açılınca: orta.
+  - Arkadaşlık isteğini kabul: hafif.
+  - "Geliyorum 👋": hafif.
+  - Hayalet mod düğmesi: seçim tıkı.
+- Flutter'ın `HapticFeedback`'i; telefonun "dokunmatik titreşim" ayarı kapalıysa sistem
+  titretmez. İzin gerekmez.
+- Test: `test/widgets/haptics_test.dart` platform kanalına giden çağrıları kaydediyor (kabul ve
+  "Geliyorum").
+- Buluşmaya varış titreşimi bilerek yok: varış arka planda algılanıyor; orada titreşim bildirimle
+  birlikte düşünülmeli.
 
