@@ -1535,6 +1535,27 @@ void main() {
           ),
         );
         await checkpoint(tester, '12_ghost_mode');
+        // Süreli hayalet mod (D134): şeride dokun → 1 saat → şeritte bitiş.
+        if (await tapIfPresent(tester, find.byKey(const Key('ghost-pill')))) {
+          await waitUntil(
+            tester,
+            () => find.byKey(const Key('ghost-for-hour')).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
+          await tapIfPresent(tester, find.byKey(const Key('ghost-for-hour')));
+          checks.check(
+            'süreli hayalet mod: şeritte bitiş saati',
+            await waitUntil(
+              tester,
+              () => find.textContaining('Ghost mode is on — nobody sees you · until')
+                  .evaluate()
+                  .isNotEmpty,
+              timeout: const Duration(seconds: 5),
+            ),
+          );
+        } else {
+          checks.check('hayalet mod şeridi dokunulabilir', false);
+        }
         await tester.tap(find.byKey(const Key('ghost-toggle')));
         await pumpFor(tester, const Duration(seconds: 1));
         checks.check(
