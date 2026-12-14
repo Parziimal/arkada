@@ -349,5 +349,12 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **API 36:** ana E2E 92/92. Düşen yalnız bilinen izin akışı testi ("arka plan ayar
        sayfası 0 kez açıldı"; deneme kolu, CI #45'ten beri aynı, D84).
      - D118–D122 ve iOS düzeltmesi bir sonraki çalıştırmada denenecek.
+  20. CI #51 (14.12.2026, elle; 8e6d2ba, D118–D122): **Her şey geçti, demo yayınlandı.**
+     - Kural testleri (81, kapsam tam 1.829 ifade), analiz, birim testleri, APK geçti.
+     - Android ana kol 92/92 ve izin akışı, Firebase kolu 89/89 (buluşma sohbeti ve
+       kurallarıyla), iOS 87/87: CI #50'deki "hesap silindi bildirimi" düzeltmesi tuttu.
+     - **API 36:** ana E2E 92/92; düşen yine yalnız bilinen izin akışı testi (D84).
+     - D123–D126 (avatar kümeleme, çemberler, kare yer iğnesi, yön oku) sonraki koşuda
+       denenecek; kümeleme için "avatara dokun" adımı önce Ayşe kümede mi diye bakıyor.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

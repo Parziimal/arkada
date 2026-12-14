@@ -21,20 +21,24 @@ import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/data/models/friend_circle.dart';
 import 'package:arkada/data/models/my_place.dart';
 import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:arkada/features/auth/login_screen.dart';
+import 'package:arkada/features/friends/circles_screen.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/friends/invite_sheet.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
+import 'package:arkada/features/meetups/meetup_chat_screen.dart';
 import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/settings/appearance_setting.dart';
 import 'package:arkada/features/settings/day_history_screen.dart';
 import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/core/map_style/map_theme.dart';
+import 'package:arkada/state/circles.dart';
 import 'package:arkada/widgets/map_theme_preview.dart' show hexColor;
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
@@ -216,6 +220,15 @@ Future<void> _dayHistory(TestEnv env) async {
       DayHistory.encode([TrackPoint(y, home), TrackPoint(y.add(const Duration(minutes: 3)), cafe)]));
 }
 
+/// İki çember (D124): Aile (Ayşe, Zeynep) ve Okul (Mehmet).
+Future<void> _circles(TestEnv env) => env.prefs.setString(
+      MyCircles.keyFor('u_demo'),
+      encodeCircles([
+        const FriendCircle(id: 'c1', name: 'Aile', emoji: '👪', members: {'u_ayse', 'u_zeynep'}),
+        const FriendCircle(id: 'c2', name: 'Okul', emoji: '🎓', members: {'u_mehmet'}),
+      ]),
+    );
+
 /// Bazı görüntülerin kendine özgü ortamı.
 final _shotOverrides = <String, List<Override> Function()>{
   '16_harita_seritler': () => [
@@ -288,6 +301,15 @@ final _shots = <String, _Shot>{
   // Ayarlar → Bugün: rota çizimi, özet, duraklar (D115); Yerlerim (D111).
   '21_bugun': (signedIn: true, build: () => const DayHistoryScreen(), prepare: _dayHistory),
   '22_yerlerim': (signedIn: true, build: () => const PlacesScreen(), prepare: _dayHistory),
+  // Buluşma sohbeti (D122): demo mesajları, hazır yanıtlar.
+  '23_bulusma_sohbeti': (
+    signedIn: true,
+    build: () => const MeetupChatScreen(meetupId: 'm_kahve'),
+    prepare: null,
+  ),
+  // Çemberler (D124): bir çember (üyeler, toplu paylaşım) ve çipli arkadaş listesi.
+  '24_cember': (signedIn: true, build: () => const CircleScreen(id: 'c1'), prepare: _circles),
+  '25_arkadaslar_cember': (signedIn: true, build: () => const FriendsScreen(), prepare: _circles),
   // Ayarlar → Görünüm: uygulama teması, harita teması kartları, otomatik gece (D87).
   '19_gorunum': (
     signedIn: true,

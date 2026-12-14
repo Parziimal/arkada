@@ -847,7 +847,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (14 Aralık 2026, D126):
-- 708 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
+- 723 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
