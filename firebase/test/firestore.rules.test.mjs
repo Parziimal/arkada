@@ -146,6 +146,20 @@ describe('konumlar', () => {
     await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), place: 1 }));
     await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), place: 'home', homeLat: 40.99 }));
   });
+
+  test('pil durumu: 0–100 tam sayı ve şarjda mı, ikisi birlikte (D116)', async () => {
+    const put = (extra) => setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), ...extra });
+    await assertSucceeds(put({ battery: 10, charging: false }));
+    await assertSucceeds(put({ battery: 0, charging: true }));
+    await assertSucceeds(put({ battery: 100, charging: true }));
+    await assertFails(put({ battery: -5, charging: false }));
+    await assertFails(put({ battery: 105, charging: false }));
+    await assertFails(put({ battery: 12.5, charging: false }));
+    await assertFails(put({ battery: '50', charging: false }));
+    await assertFails(put({ battery: 50, charging: 'evet' }));
+    await assertFails(put({ battery: 50 }));
+    await assertFails(put({ charging: true }));
+  });
 });
 
 describe('yaklaşık konum: yalnız semt (D110)', () => {

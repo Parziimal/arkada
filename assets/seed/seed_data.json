@@ -6,9 +6,9 @@
   "users": [
     { "uid": "u_demo",   "name": "Demo Kullanıcı", "email": "demo@arkada.app",   "phone": "+905550000000", "emoji": "😎", "color": "#FFB5A7",
       "movement": { "type": "stationary", "offset": [0, 0] } },
-    { "uid": "u_ayse",   "name": "Ayşe Yılmaz",    "email": "ayse@arkada.app",   "phone": "+905550000001", "emoji": "🌸", "color": "#F9C6D3",
+    { "uid": "u_ayse",   "name": "Ayşe Yılmaz",    "email": "ayse@arkada.app",   "phone": "+905550000001", "emoji": "🌸", "color": "#F9C6D3", "battery": 85, "charging": true,
       "movement": { "type": "circle", "offset": [300, 200], "radiusM": 250, "periodS": 600 } },
-    { "uid": "u_mehmet", "name": "Mehmet Kaya",    "email": "mehmet@arkada.app", "phone": "+905550000002", "emoji": "🚶", "color": "#A8DADC",
+    { "uid": "u_mehmet", "name": "Mehmet Kaya",    "email": "mehmet@arkada.app", "phone": "+905550000002", "emoji": "🚶", "color": "#A8DADC", "battery": 40, "charging": false,
       "movement": { "type": "line", "from": [-900, -400], "to": [500, 450], "periodS": 1200 } },
     { "uid": "u_zeynep", "name": "Zeynep Demir",   "email": "zeynep@arkada.app", "phone": "+905550000003", "emoji": "📚", "color": "#CDB4DB",
       "movement": { "type": "stationary", "offset": [-250, 420] } },

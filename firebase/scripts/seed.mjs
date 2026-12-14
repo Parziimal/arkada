@@ -115,6 +115,8 @@ async function main() {
       heading: mv.heading,
       speed: mv.speed,
       updatedAt: Timestamp.now(),
+      // Pil durumu (D116), seed'de varsa.
+      ...(u.battery != null ? { battery: u.battery, charging: u.charging === true } : {}),
     });
   }
   await batch.commit();

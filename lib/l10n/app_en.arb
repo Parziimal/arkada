@@ -825,5 +825,19 @@
   "historyOffTitle": "Turn off daily route?",
   "historyOffBody": "Recording stops and the routes kept on this phone are deleted.",
   "historyOff": "Turn off",
-  "historyDeleted": "History deleted"
+  "historyDeleted": "History deleted",
+  "batteryLevel": "{charging, select, yes{⚡ {level}% · charging} other{🔋 {level}%}}",
+  "@batteryLevel": {
+    "description": "Friend's battery (D116). charging: yes/no.",
+    "placeholders": {
+      "charging": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBattery": "Share my battery level",
+  "shareBatteryDesc": "Friends who see your exact location see it, rounded to 5%"
 }

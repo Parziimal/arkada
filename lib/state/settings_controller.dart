@@ -25,6 +25,7 @@ class AppSettings {
     this.mapTheme = MapThemeId.pastel,
     this.autoNightMap = false,
     this.accent = AccentColor.pink,
+    this.shareBattery = false,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -54,6 +55,9 @@ class AppSettings {
   /// Vurgu rengi (D106).
   final AccentColor accent;
 
+  /// Pil durumum konumumu tam görenlere gitsin mi (D116). Varsayılan kapalı.
+  final bool shareBattery;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -68,6 +72,7 @@ class AppSettings {
     MapThemeId? mapTheme,
     bool? autoNightMap,
     AccentColor? accent,
+    bool? shareBattery,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -81,6 +86,7 @@ class AppSettings {
         mapTheme: mapTheme ?? this.mapTheme,
         autoNightMap: autoNightMap ?? this.autoNightMap,
         accent: accent ?? this.accent,
+        shareBattery: shareBattery ?? this.shareBattery,
       );
 }
 
@@ -96,6 +102,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kMapTheme = 'mapTheme';
   static const _kAutoNight = 'autoNightMap';
   static const _kAccent = 'accent';
+  static const _kShareBattery = 'shareBattery';
 
   @override
   AppSettings build() {
@@ -122,12 +129,18 @@ class SettingsController extends Notifier<AppSettings> {
       ),
       autoNightMap: prefs.getBool(_kAutoNight) ?? false,
       accent: AccentColor.parse(prefs.getString(_kAccent)),
+      shareBattery: prefs.getBool(_kShareBattery) ?? false,
     );
   }
 
   void setAccent(AccentColor accent) {
     ref.read(sharedPrefsProvider).setString(_kAccent, accent.name);
     state = state.copyWith(accent: accent);
+  }
+
+  void setShareBattery(bool value) {
+    ref.read(sharedPrefsProvider).setBool(_kShareBattery, value);
+    state = state.copyWith(shareBattery: value);
   }
 
   void setLocale(String code) {

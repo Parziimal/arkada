@@ -1432,4 +1432,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDeleted => 'History deleted';
+
+  @override
+  String batteryLevel(String charging, String level) {
+    String _temp0 = intl.Intl.selectLogic(charging, {
+      'yes': '⚡ $level% · charging',
+      'other': '🔋 $level%',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shareBattery => 'Share my battery level';
+
+  @override
+  String get shareBatteryDesc =>
+      'Friends who see your exact location see it, rounded to 5%';
 }

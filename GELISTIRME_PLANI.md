@@ -516,7 +516,7 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 - **Avatar çerçeveleri:** halka rengi + isteğe bağlı küçük rozet: 🔋 düşük pil, 🚗 araçta,
   🎧 meşgul, 👻 hayalet (yalnız kendime).
   - ✅ Durum rozeti (D53, 🎧 dahil), araçtaki arkadaşa 🚗 ve hayalet modda kendi avatarıma 👻
-    (D101). 🔋 için pil seviyesi paylaşılmıyor; ayrı bir rıza konusu, şimdilik yok.
+    (D101). 🔋 düşük pil rozeti ✅ (D116): pil paylaşımı isteğe bağlı, varsayılan kapalı.
 - ✅ **Hareket animasyonu** (D107): konum güncellenince avatar eski yerden yenisine 600 ms'de
   kayar. Hareket ediyorsa altında hafif "nabız" dalgası (*henüz yok*).
 - **Kümeleme:** çok yakın arkadaşlar üst üste binince "+3" balonu; dokununca yakınlaşır.
@@ -635,7 +635,7 @@ E-posta/telefon paylaşmadan arkadaş ekleme. Gizlilik için en iyisi.
 ### 5.3 Engelleme ve şikâyet: ✅ D43
 Ayrıntılar §2.4'te (hız sınırı kaldı).
 
-### 5.4 Pil seviyesi: P2 · S
+### 5.4 Pil seviyesi: P2 · S ✅ (D116; isteğe bağlı, varsayılan kapalı)
 - `battery_plus`. Konum yazımına `battery` (0–100) ve `charging` alanları; kurallarda tür
   denetimi.
 - Avatarda %15 altında 🔋 rozeti. Arkadaşa "telefonu ölmek üzere" ipucu.
@@ -827,8 +827,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D115):
-- 629 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
+**Bugün** (14 Aralık 2026, D116):
+- 635 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 76 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
@@ -839,7 +839,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
 | Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
-| Kural kapsamı | ✅ D102 | §2.11: 1.684 kural ifadesinin hepsi iki yönde de denenmiş (D111); eksik kalırsa CI düşer. |
+| Kural kapsamı | ✅ D102 | §2.11: 1.712 kural ifadesinin hepsi iki yönde de denenmiş (D116); eksik kalırsa CI düşer. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | ✅ D99 | Demo sürümünün notlarında önceki yayından bu yana commit başlıkları (en çok 20). İngilizce not Play'e çıkınca mağaza alanı için yazılacak. |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |

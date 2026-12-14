@@ -353,9 +353,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             user: f.user!,
             point: f.location!.point,
             stale: f.isStale(now),
-            // Durum yoksa yer (🏠 💼 🎓, D111), o da yoksa araçtaki arkadaşa
-            // 🚗 rozeti (D101).
+            // Durum yoksa pil azalmışsa 🔋 (D116), sonra yer (🏠 💼 🎓,
+            // D111), o da yoksa araçtaki arkadaşa 🚗 rozeti (D101).
             statusEmoji: f.status?.emoji ??
+                (f.location!.lowBattery ? '🔋' : null) ??
                 f.location!.place?.emoji ??
                 motionBadge(f.location!, now),
             approx: f.location!.approximate,

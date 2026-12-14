@@ -47,6 +47,8 @@ class FriendSheet extends ConsumerWidget {
           Motion.driving => l.motionDriving,
           null => null,
         },
+      // "🔋 %10" ya da "⚡ %80 · şarjda" (D116).
+      if (loc?.battery case final b?) l.batteryLevel(b.charging ? 'yes' : 'no', '${b.level}'),
     ];
     // Kaydırılabilir: yatay ekranda alt pencere alçak, içerik taşmasın (D70, D96).
     return SafeArea(

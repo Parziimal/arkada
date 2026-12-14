@@ -63,6 +63,12 @@ service cloud.firestore {
       return !(key in d) || d[key] is number;
     }
 
+    // Pil (D116): ikisi birlikte ya da hiç; seviye 0–100 tam sayı.
+    function validBattery(d) {
+      return (!('battery' in d) && !('charging' in d))
+        || (d.battery is int && d.battery >= 0 && d.battery <= 100 && d.charging is bool);
+    }
+
     function shortString(s, max) {
       return s is string && s.size() <= max;
     }
@@ -247,7 +253,7 @@ service cloud.firestore {
         && (me() == uid || sharesExactWith(uid, me()));
 
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt', 'place'])
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt', 'place', 'battery', 'charging'])
         && optionalExpireAt(request.resource.data)
         && validLatLng(request.resource.data)
         && optionalNumber(request.resource.data, 'accuracy')
@@ -255,7 +261,9 @@ service cloud.firestore {
         && optionalNumber(request.resource.data, 'speed')
         && request.resource.data.updatedAt is timestamp
         // "Evde / işte / okulda" etiketi (D111); yerin koordinatı hiç yazılmaz.
-        && request.resource.data.get('place', 'home') in ['home', 'work', 'school'];
+        && request.resource.data.get('place', 'home') in ['home', 'work', 'school']
+        // Pil durumu (D116, isteğe bağlı): 0–100 tam sayı ve şarjda mı.
+        && validBattery(request.resource.data);
 
       // Hayalet mod / çıkış / hesabı silme: konum belgesi silinir.
       allow delete: if signedIn() && me() == uid;

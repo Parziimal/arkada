@@ -1421,4 +1421,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get historyDeleted => 'Geçmiş silindi';
+
+  @override
+  String batteryLevel(String charging, String level) {
+    String _temp0 = intl.Intl.selectLogic(charging, {
+      'yes': '⚡ %$level · şarjda',
+      'other': '🔋 %$level',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shareBattery => 'Pil durumumu paylaş';
+
+  @override
+  String get shareBatteryDesc =>
+      'Konumunu tam görenler görür, %5\'e yuvarlanır';
 }

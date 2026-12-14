@@ -3139,3 +3139,37 @@ onay → silme → çıkış.
     silinmesi; ekranda çizim, özet ve duraklar, Dün, sil, kapatma onayı.
   - Hesap silme testi telefondaki yerleri ve geçmişi de denetliyor.
   - Erişilebilirlik testine iki ekran eklendi.
+
+### D116 — Pil durumu (isteğe bağlı)
+- **Ne:** GELISTIRME_PLANI §5.4. Ayarlar → **🔋 Pil durumumu paylaş**. Açıksa her konum
+  yazımına `battery` (0–100) ve `charging` ekleniyor. Ayrı bir yazım yok: pil, konumla birlikte
+  gidiyor (hareketsizken 10 dk'da bir).
+- **Varsayılan kapalı** (§3.8, varsayılanlar gizlilikten yana). Zenly'de açıktı, ama pil
+  seviyesi kişinin ne zaman evde olmadığını ya da telefonunun kapanacağını söyleyebilir.
+  Kapatınca son konum pilsiz hemen yeniden yazılıyor; açınca hemen pilli. Kapalıyken pil hiç
+  okunmuyor.
+- **%5'e yuvarlanıyor** (`BatteryReading.round`): "telefonu ölmek üzere" demeye yeter, her
+  dakika değişen ince bir değer gitmiyor.
+- **Kim görüyor:** yalnız konum belgesini okuyabilenler, yani konumu tam görenler. Yalnız semt
+  (D110) görenlere ve hayalet modda kimseye gitmiyor. Kişi bazında gizleme (plandaki madde)
+  yapılmadı: "yalnız semt" zaten pili de gizliyor.
+- **Görünüm:**
+  - Arkadaş kartında her zaman: "🔋 %40" ya da "⚡ %85 · şarjda".
+  - Arkadaş listesinde ve haritada yalnız %15 ve altında, şarjda değilken: listede
+    "🔋 %10 · …", avatarda 🔋 rozeti.
+  - Rozet önceliği: durum > düşük pil > yer (D111) > araçta (D101). Durum kişinin kendi
+    seçimi; düşük pil ise "neden ulaşamıyorum" sorusunun cevabı olabilir.
+  - Konum eskimiş olsa da rozet kalıyor: telefon kapandıysa son bilinen pil en anlamlı bilgi.
+- **Eklenti:** `battery_plus` 7.1. Okuma 1 sn zaman aşımlı; okunamazsa (emülatörde -1, eklenti
+  yok) pil yazılmıyor, konum yine gidiyor. Android'de izin gerekmiyor, iOS'ta gizlilik
+  bildirimi eklentinin kendi dosyasında.
+- **Kurallar:** `validBattery`: ikisi birlikte ya da hiç; seviye 0–100 tam sayı, `charging`
+  mantıksal değer. Kural testleri 76, kapsam 1.712 ifade.
+- **Demo verisi:** Ayşe %85 şarjda, Mehmet %40. Düşük pilli bir seed arkadaş yok: arkadaş
+  listesi ve E2E metinleri değişmesin. Düşük pil birim testinde deneniyor.
+- **Gizlilik:** politika TR/EN'e "Pil durumu" maddesi. Play Data safety'de "Tanılama"
+  satırına not (Play pil ömrünü orada sayıyor). Politika sürümü değişmedi: özellik zaten
+  kişinin açmasıyla başlıyor.
+- **Test:** `test/state/battery_test.dart` (6): yuvarlama, belge alanları ve bozuk değer,
+  eklenti kanalı (şarj/dolu = şarjda, -1 ve hata = yok), varsayılan kapalı / açınca ve
+  kapatınca hemen, kartta "⚡ %85 · şarjda", listede ve haritada 🔋, ayarlar anahtarı.

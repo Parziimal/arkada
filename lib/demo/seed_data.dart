@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../core/device/battery.dart';
 import '../core/geo/geo.dart';
 
 /// `assets/seed/seed_data.json` modelleri.
@@ -81,6 +82,7 @@ class SeedUser {
     required this.color,
     required this.movement,
     this.ghost = false,
+    this.battery,
   });
 
   final String uid;
@@ -92,6 +94,9 @@ class SeedUser {
   final bool ghost;
   final Movement movement;
 
+  /// Paylaşılan pil durumu (D116), yoksa null.
+  final BatteryReading? battery;
+
   factory SeedUser.fromJson(Map<String, dynamic> j) => SeedUser(
         uid: j['uid'] as String,
         name: j['name'] as String,
@@ -100,6 +105,10 @@ class SeedUser {
         emoji: j['emoji'] as String? ?? '🙂',
         color: parseHexColor(j['color'] as String? ?? '#FFB5A7'),
         ghost: j['ghost'] as bool? ?? false,
+        battery: switch (j['battery']) {
+          final num level => BatteryReading(level: level.toInt(), charging: j['charging'] == true),
+          _ => null,
+        },
         movement: Movement.fromJson(
           j['movement'] as Map<String, dynamic>? ?? const {'type': 'stationary'},
         ),

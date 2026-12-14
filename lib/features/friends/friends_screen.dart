@@ -98,6 +98,9 @@ class FriendsScreen extends ConsumerWidget {
                           : [
                               if (f.location!.approximate) l.approxShown,
                               if (f.location!.place case final place?) l.atPlace(place.name),
+                              // Listede yalnız azalmışsa (D116).
+                              if (f.location!.lowBattery)
+                                l.batteryLevel('no', '${f.location!.battery!.level}'),
                               if (me != null)
                                 l.distanceDirection(
                                   formatDistance(

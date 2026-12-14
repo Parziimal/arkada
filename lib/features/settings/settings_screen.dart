@@ -143,6 +143,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () => DayHistoryScreen.open(context),
                 ),
                 SwitchListTile(
+                  key: const Key('share-battery'),
+                  secondary: const ExcludeSemantics(
+                    child: Text('🔋', style: TextStyle(fontSize: 24)),
+                  ),
+                  title: Text(l.shareBattery),
+                  subtitle: Text(l.shareBatteryDesc),
+                  value: settings.shareBattery,
+                  onChanged: (v) => ref.read(settingsProvider.notifier).setShareBattery(v),
+                ),
+                SwitchListTile(
                   secondary: const Icon(Icons.nightlight_outlined),
                   title: Text(l.backgroundSharing),
                   subtitle: Text(l.backgroundSharingDesc),

@@ -6,6 +6,7 @@ import '../core/async/settled_online.dart';
 import '../core/auth/auth_service.dart';
 import '../core/backend/backend.dart';
 import '../core/config/app_config.dart';
+import '../core/device/battery.dart';
 import '../core/location/location_source.dart';
 import '../core/location/notification_permission.dart';
 import '../core/map_style/map_style.dart';
@@ -46,6 +47,9 @@ final authServiceProvider = Provider<AuthService>((ref) => ref.watch(backendProv
 
 final locationSourceProvider =
     Provider<LocationSource>((ref) => const GeolocatorLocationSource());
+
+/// Pil durumu (D116; testlerde sahtesiyle değiştirilir).
+final batterySourceProvider = Provider<BatterySource>((ref) => PlusBatterySource());
 
 /// Bildirim izni isteği (testlerde sahtesiyle değiştirilir).
 final notificationPermissionProvider =

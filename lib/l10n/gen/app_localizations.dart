@@ -2452,6 +2452,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History deleted'**
   String get historyDeleted;
+
+  /// Friend's battery (D116). charging: yes/no.
+  ///
+  /// In en, this message translates to:
+  /// **'{charging, select, yes{⚡ {level}% · charging} other{🔋 {level}%}}'**
+  String batteryLevel(String charging, String level);
+
+  /// No description provided for @shareBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my battery level'**
+  String get shareBattery;
+
+  /// No description provided for @shareBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends who see your exact location see it, rounded to 5%'**
+  String get shareBatteryDesc;
 }
 
 class _AppLocalizationsDelegate

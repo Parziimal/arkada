@@ -242,6 +242,7 @@ class DemoWorld implements DemoSimulation {
               accuracyM: 8,
               heading: bearingDegrees(race.start, race.target),
               speedMps: race.done(now) ? 0 : race.speedMps,
+              battery: u.battery,
             )
           : UserLocation(
               uid: u.uid,
@@ -250,6 +251,7 @@ class DemoWorld implements DemoSimulation {
               accuracyM: 8,
               heading: m.heading,
               speedMps: m.speed,
+              battery: u.battery,
             );
       batch.set(db.collection('locations').doc(u.uid), loc.toMap());
     }

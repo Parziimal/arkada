@@ -38,6 +38,8 @@ async function tick() {
       heading: p.mv.heading,
       speed: p.mv.speed,
       updatedAt: Timestamp.now(),
+      // Pil durumu (D116), seed'de varsa.
+      ...(u.battery != null ? { battery: u.battery, charging: u.charging === true } : {}),
     });
   }
   await batch.commit();

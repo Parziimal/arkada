@@ -91,6 +91,11 @@ class LocationTracker extends Notifier<TrackerState> {
       final last = _engine.lastUploaded;
       if (last != null && !_engine.ghost) unawaited(_publish(last).catchError((Object _) {}));
     });
+    // Pil paylaşımı açılıp kapanınca arkadaşlar hemen görsün (D116).
+    ref.listen(settingsProvider.select((s) => s.shareBattery), (_, _) {
+      final last = _engine.lastUploaded;
+      if (last != null && !_engine.ghost) unawaited(_publish(last).catchError((Object _) {}));
+    });
     ref.listen(settingsProvider.select((s) => s.ghostMode), (_, ghost) async {
       await _engine.setGhost(ghost);
       final uid = ref.read(currentUidProvider);
@@ -138,6 +143,9 @@ class LocationTracker extends Notifier<TrackerState> {
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
     _place = placeAt(s.point, ref.read(myPlacesProvider), previous: _place);
+    final battery = ref.read(settingsProvider).shareBattery
+        ? await ref.read(batterySourceProvider).read()
+        : null;
     await ref.read(locationRepoProvider).publish(UserLocation(
           uid: uid,
           point: s.point,
@@ -146,6 +154,7 @@ class LocationTracker extends Notifier<TrackerState> {
           heading: s.heading,
           speedMps: s.speedMps,
           place: _place,
+          battery: battery,
         ));
     state = state.copyWith(lastUploadAt: DateTime.now());
     try {

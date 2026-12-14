@@ -392,5 +392,8 @@
   "historyOffTitle": "Günün rotası kapatılsın mı?",
   "historyOffBody": "Kayıt durur ve bu telefonda tutulan rotalar silinir.",
   "historyOff": "Kapat",
-  "historyDeleted": "Geçmiş silindi"
+  "historyDeleted": "Geçmiş silindi",
+  "batteryLevel": "{charging, select, yes{⚡ %{level} · şarjda} other{🔋 %{level}}}",
+  "shareBattery": "Pil durumumu paylaş",
+  "shareBatteryDesc": "Konumunu tam görenler görür, %5'e yuvarlanır"
 }

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 
+import '../../core/device/battery.dart';
 import '../../core/geo/approx_grid.dart';
 import '../../core/geo/geo.dart';
 import 'my_place.dart';
@@ -15,6 +16,7 @@ class UserLocation {
     this.speedMps = 0,
     this.approximate = false,
     this.place,
+    this.battery,
   });
 
   final String uid;
@@ -32,6 +34,16 @@ class UserLocation {
   /// koordinatı paylaşılmaz; yalnız semt görenlere bu da gitmez.
   final PlaceKind? place;
 
+  /// Sahibi pil durumunu paylaşıyorsa (D116, varsayılan kapalı); %5'e
+  /// yuvarlanmış. Yalnız semt görenlere gitmez.
+  final BatteryReading? battery;
+
+  /// Pil azaldı ve şarjda değil: haritada 🔋 rozeti.
+  bool get lowBattery {
+    final b = battery;
+    return b != null && !b.charging && b.level <= lowBatteryLevel;
+  }
+
   /// Çok eskiyse arayüzde "x dk önce" gösterilir.
   Duration age(DateTime now) => now.difference(updatedAt);
 
@@ -47,6 +59,11 @@ class UserLocation {
         heading: (d['heading'] as num?)?.toDouble() ?? 0,
         speedMps: (d['speed'] as num?)?.toDouble() ?? 0,
         place: PlaceKind.parse(d['place']),
+        battery: switch (d['battery']) {
+          final num level when level >= 0 && level <= 100 =>
+            BatteryReading(level: level.toInt(), charging: d['charging'] == true),
+          _ => null,
+        },
       );
 
   /// `approxLocations/{uid}`: yalnız hücre merkezi ve zaman.
@@ -70,5 +87,6 @@ class UserLocation {
         'speed': speedMps,
         'updatedAt': Timestamp.fromDate(updatedAt),
         if (place != null) 'place': place!.name,
+        if (battery case final b?) ...{'battery': b.level, 'charging': b.charging},
       };
 }
