@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 
+import '../../core/geo/geo.dart';
 import '../models/chat_message.dart';
 
 /// Buluşma sohbeti (DECISIONS D122): `meetups/{id}/messages`.
@@ -35,12 +36,14 @@ class ChatRepository {
     required String name,
     required String text,
     required DateTime meetupExpiresAt,
+    GeoPoint? at,
   }) =>
       _messages(meetupId).add(ChatMessage.draft(
         from: from,
         name: name,
         text: text,
         meetupExpiresAt: meetupExpiresAt,
+        at: at,
       ));
 
   Future<void> delete(String meetupId, String messageId) =>

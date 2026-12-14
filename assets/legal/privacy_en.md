@@ -22,7 +22,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Status replies:** when you answer a friend's "Free" status with "I'm coming 👋" or another status with "Me too": who gave which reply to which status and when. A reply has no text and no location.
 - **Quick reactions:** when you send a friend 👋 ❤️ 😂 🔥 🤗: which reaction you sent to whom and when. Only the latest reaction per person is kept; it has no text and no location.
 - **Meetups:** title, meeting point, end time, invitees, their answers, the remaining distance and estimated arrival time, and when you arrived at the point. Your arrival time is recorded once when you come within 75 meters of the point of a meetup you accepted, and the people in the meetup can see it; it is not recorded in ghost mode. If you accept a meetup in **race mode**, your remaining distance and estimated arrival time are shared with the people in it while you're on the way, also with the app in the background if background sharing is on. Your location itself (coordinates) is never shared in a meetup.
-- **Meetup chat:** the messages you write in a meetup's chat (up to 500 characters), your name and when you sent them. Messages are deleted automatically together with the meetup, 1 day after it ends. If you report a message, its text is added to your report.
+- **Meetup chat:** the messages you write in a meetup's chat (up to 500 characters), your name and when you sent them. If you tap "Send my location" and confirm, your exact location at that moment is sent as a message too (location card). Messages are deleted automatically together with the meetup, 1 day after it ends. If you report a message, its text is added to your report.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
 - **Crash reports:** if the app crashes or hits an unexpected error, the error details (where in the code it happened), device model, operating system and app version, diagnostic information such as memory and disk state, and a random identifier specific to this installation of the app. Your location, name, email, phone and user ID are not included. You can turn this off in Settings → **Crash reports**.
@@ -44,7 +44,7 @@ We use no advertising, analytics or tracking tools; we use Firebase Crashlytics 
 - **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either).
 - **Your "I'm coming" or "Me too" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
 - **Your quick reaction:** only the friend you sent it to. Someone who isn't your friend can't send you one.
-- **Your meetup chat messages:** only the people invited to that meetup. You can delete your message at any time; the meetup's owner can delete it too.
+- **Your meetup chat messages** (including any location card you send): only the people invited to that meetup, even if they aren't your friends. You can delete your message at any time; the meetup's owner can delete it too.
 - **Your profile:** users who know your user ID (friends, people who sent you a request, people in the same meetup).
 - **Nobody** can see your email address or phone number in the app.
 

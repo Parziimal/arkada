@@ -453,5 +453,11 @@
   "circleAll": "Herkes",
   "circleEdit": "Çemberleri düzenle",
   "circleOnMapPill": "Haritada yalnız {name}",
-  "circleNoFriends": "Önce arkadaş ekle; sonra onları çemberlere koyabilirsin."
+  "circleNoFriends": "Önce arkadaş ekle; sonra onları çemberlere koyabilirsin.",
+  "chatSendLocation": "Konumumu gönder",
+  "chatLocationConfirm": "Tam konumun bu buluşmadaki herkese gönderilsin mi? Buluşmayla birlikte silinir.",
+  "chatLocationSend": "Gönder",
+  "chatLocationText": "📍 Konumum",
+  "chatLocationUnknown": "Konumun henüz bilinmiyor.",
+  "chatLocationGhost": "Hayalet mod açık: konum göndermek için kapat."
 }

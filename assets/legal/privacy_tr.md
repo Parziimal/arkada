@@ -22,7 +22,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Durum yanıtları:** bir arkadaşının "Müsaitim" durumuna "Geliyorum 👋" ya da başka bir durumuna "Ben de" dediğinde, kimin hangi duruma hangi yanıtı ne zaman verdiği. Yanıtta metin ya da konum yoktur.
 - **Hızlı tepkiler:** bir arkadaşına 👋 ❤️ 😂 🔥 🤗 gönderdiğinde, kime hangi tepkiyi ne zaman gönderdiğin. Kişi başına yalnız son tepki tutulur; metin ya da konum yoktur.
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları, buluşmaya kalan mesafe ile tahmini varış süresi ve noktaya varış zamanın. Varış zamanı, kabul ettiğin buluşmanın noktasına 75 metre yaklaşınca bir kez kaydedilir ve buluşmadakilere görünür; hayalet moddayken kaydedilmez. **Yarış modundaki** bir buluşmayı kabul ettiysen yoldayken kalan mesafen ve tahmini varış süren, arka planda konum paylaşımın açıksa uygulama arka plandayken de buluşmadakilerle paylaşılır. Konumunun kendisi (koordinat) buluşmada paylaşılmaz.
-- **Buluşma sohbeti:** bir buluşmanın sohbetine yazdığın mesajlar (en çok 500 karakter), adın ve gönderme zamanı. Mesajlar buluşmayla birlikte, bittikten 1 gün sonra kendiliğinden silinir. Bir mesajı şikâyet edersen, şikâyetine o mesajın metni de eklenir.
+- **Buluşma sohbeti:** bir buluşmanın sohbetine yazdığın mesajlar (en çok 500 karakter), adın ve gönderme zamanı. "Konumumu gönder"e basıp onaylarsan o anki tam konumun da (konum kartı) mesaj olarak gider. Mesajlar buluşmayla birlikte, bittikten 1 gün sonra kendiliğinden silinir. Bir mesajı şikâyet edersen, şikâyetine o mesajın metni de eklenir.
 - **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
 - **Rıza kaydı:** bu metni hangi sürümde, ne zaman ve hangi dilde onayladığın ve en az 13 yaşında olduğunu beyan ettiğin.
 - **Çökme raporları:** uygulama çökerse ya da beklenmeyen bir hata olursa hatanın ayrıntısı (kodun neresinde olduğu), cihaz modeli, işletim sistemi ve uygulama sürümü, bellek ve disk durumu gibi tanılama bilgileri ve uygulamanın bu kurulumuna özgü rastgele bir kimlik. Konumun, adın, e-postan, telefonun ve kullanıcı kimliğin rapora eklenmez. Ayarlar → **Çökme raporları** ile kapatabilirsin.
@@ -44,7 +44,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz; yalnızca çökmeleri bulup
 - **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez).
 - **"Geliyorum" ve "Ben de" yanıtını:** yalnız yanıtladığın arkadaşın. Durumunu görmeyen biri yanıt veremez.
 - **Hızlı tepkini:** yalnız gönderdiğin arkadaşın. Arkadaşın olmayan biri sana tepki gönderemez.
-- **Buluşma sohbetindeki mesajlarını:** yalnız o buluşmaya davet edilenler. Mesajını istediğin an silebilirsin; buluşmanın sahibi de silebilir.
+- **Buluşma sohbetindeki mesajlarını** (gönderdiğin konum kartı dahil): yalnız o buluşmaya davet edilenler; arkadaşın olmasalar da. Mesajını istediğin an silebilirsin; buluşmanın sahibi de silebilir.
 - **Profilini:** kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler).
 - **Hiç kimse** e-posta adresini ya da telefon numaranı uygulamada göremez.
 

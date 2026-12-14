@@ -1679,4 +1679,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get circleNoFriends =>
       'Add friends first; then you can put them in circles.';
+
+  @override
+  String get chatSendLocation => 'Send my location';
+
+  @override
+  String get chatLocationConfirm =>
+      'Send your exact location to everyone in this meetup? It\'s deleted together with the meetup.';
+
+  @override
+  String get chatLocationSend => 'Send';
+
+  @override
+  String get chatLocationText => '📍 My location';
+
+  @override
+  String get chatLocationUnknown => 'Your location isn\'t known yet.';
+
+  @override
+  String get chatLocationGhost =>
+      'Ghost mode is on: turn it off to send your location.';
 }

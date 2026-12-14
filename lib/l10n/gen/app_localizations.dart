@@ -2818,6 +2818,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add friends first; then you can put them in circles.'**
   String get circleNoFriends;
+
+  /// No description provided for @chatSendLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send my location'**
+  String get chatSendLocation;
+
+  /// No description provided for @chatLocationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your exact location to everyone in this meetup? It\'s deleted together with the meetup.'**
+  String get chatLocationConfirm;
+
+  /// No description provided for @chatLocationSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatLocationSend;
+
+  /// No description provided for @chatLocationText.
+  ///
+  /// In en, this message translates to:
+  /// **'📍 My location'**
+  String get chatLocationText;
+
+  /// No description provided for @chatLocationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location isn\'t known yet.'**
+  String get chatLocationUnknown;
+
+  /// No description provided for @chatLocationGhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost mode is on: turn it off to send your location.'**
+  String get chatLocationGhost;
 }
 
 class _AppLocalizationsDelegate

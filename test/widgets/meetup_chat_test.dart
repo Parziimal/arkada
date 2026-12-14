@@ -1,14 +1,21 @@
 // D122: buluşma sohbeti.
+import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/data/repositories/safety_repository.dart';
 import 'package:arkada/features/meetups/meetup_chat_screen.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
+import 'package:arkada/features/navigation/navigation_screen.dart';
+import 'package:arkada/state/location_tracker.dart';
 import 'package:arkada/state/providers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' show MapLibrePlatform;
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_map_platform.dart';
 import 'helpers.dart';
 
 class _QuietLocation implements LocationSource {
@@ -31,6 +38,18 @@ class _QuietLocation implements LocationSource {
     required String notificationText,
   }) =>
       const Stream.empty();
+}
+
+const _here = GeoPoint(40.9876, 29.0287);
+
+class _AtHere extends LocationTracker {
+  @override
+  TrackerState build() => TrackerState(me: LocationSample(point: _here, time: DateTime.now()));
+}
+
+class _Unknown extends LocationTracker {
+  @override
+  TrackerState build() => const TrackerState();
 }
 
 Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
@@ -148,6 +167,88 @@ void main() {
     await env.db.doc('meetups/m_kahve').update({'active': false});
     await _settle(tester);
     expect(find.text('This meetup has ended, so the chat is closed.'), findsOneWidget);
+  });
+
+  testWidgets('konum kartı (D127): onayla gönderilir; gelen kartta uzaklık ve yol tarifi; '
+      'hayalet modda ve konum yokken gönderilmez', (tester) async {
+    final previousMap = MapLibrePlatform.createInstance;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
+    addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+    final env = await signedIn(tester);
+    Future<void> open(List<Override> extra) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(env.wrap(
+        const MeetupChatScreen(meetupId: 'm_kahve'),
+        overrides: [...overrides, ...extra],
+      ));
+      await _settle(tester);
+    }
+
+    Future<List<Map<String, dynamic>>> mine() async => [
+          for (final d in (await tester.runAsync(() => env.db
+                  .collection('meetups/m_kahve/messages')
+                  .where('from', isEqualTo: 'u_demo')
+                  .get()))!
+              .docs)
+            d.data(),
+        ];
+
+    // Konum bilinmiyor.
+    await open([locationTrackerProvider.overrideWith(_Unknown.new)]);
+    await tester.tap(find.byKey(const Key('chat-location')));
+    await _settle(tester, rounds: 3);
+    expect(find.text("Your location isn't known yet."), findsOneWidget);
+    expect(await mine(), isEmpty);
+
+    // Hayalet mod.
+    await env.prefs.setBool('ghost', true);
+    await open([locationTrackerProvider.overrideWith(_AtHere.new)]);
+    await tester.tap(find.byKey(const Key('chat-location')));
+    await _settle(tester, rounds: 3);
+    expect(find.text('Ghost mode is on: turn it off to send your location.'), findsOneWidget);
+    expect(await mine(), isEmpty);
+    await env.prefs.setBool('ghost', false);
+
+    // Onaydan vazgeçince gitmez; onaylayınca konumla gider.
+    await open([locationTrackerProvider.overrideWith(_AtHere.new)]);
+    await tester.tap(find.byKey(const Key('chat-location')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('exact location to everyone in this meetup'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await _settle(tester, rounds: 3);
+    expect(await mine(), isEmpty);
+    await tester.tap(find.byKey(const Key('chat-location')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-location-confirm')));
+    await _settle(tester);
+    final sent = (await mine()).single;
+    expect(sent['text'], '📍 My location');
+    expect(sent['lat'], _here.lat);
+    expect(sent['lng'], _here.lng);
+    expect(find.text('📍 My location'), findsOneWidget);
+
+    // Ayşe'nin konum kartı: uzaklık + yön, yol tarifi.
+    final ayseAt = offsetMeters(_here, 0, 400);
+    await tester.runAsync(() => env.db.doc('meetups/m_kahve/messages/loc1').set({
+          'from': 'u_ayse',
+          'name': 'Ayşe Yılmaz',
+          'text': '📍 Konumum',
+          'lat': ayseAt.lat,
+          'lng': ayseAt.lng,
+          'createdAt': Timestamp.now(),
+        }));
+    await _settle(tester);
+    expect(find.text('400 m north'), findsOneWidget);
+    expect(find.byKey(const Key('chat-loc-go-loc1')), findsOneWidget);
+    expect(find.byKey(const Key('chat-loc-go-${'x'}')), findsNothing);
+    await tester.tap(find.byKey(const Key('chat-loc-go-loc1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(NavigationScreen), findsOneWidget);
+    final nav = tester.widget<NavigationScreen>(find.byType(NavigationScreen));
+    expect(nav.place?.point, ayseAt);
+    await tester.pumpWidget(const SizedBox());
+    await _settle(tester, rounds: 3);
   });
 
   test('hesap silinince sohbet görülme kayıtları gider', () async {

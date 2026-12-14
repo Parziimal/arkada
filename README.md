@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 723 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 724 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -482,6 +482,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - **Buluşma sohbeti** (D122): buluşma ekranında "Sohbet" (okunmamışlar rozetle). Hazır
   mesajlar ("Yoldayım 🚶", "Biraz gecikeceğim ⏰", "Vardım 📍", "Tamam 👍") ya da kendi metnin.
   Yalnız davetliler görür; kendi mesajına uzun bas → sil, başkasınınkine → şikâyet et.
+  📍 düğmesi o anki konumunu kart olarak gönderir (onay ister; gelen kartta uzaklık ve "Yol
+  tarifi", D127).
   Mesajlar buluşmayla birlikte bittikten 1 gün sonra silinir
 - **Buluşmaya varış sırası ve 🏁 yarış modu** (D67): katılımcılar noktaya varış sırasıyla
   dizilir ("Varış 18:42"). Oluştururken "Yarış modu" seçilirse ilk gelen 🥇, diğerleri

@@ -663,12 +663,24 @@ describe('buluşma sohbeti (D122)', () => {
     await assertFails(setDoc(ref, msg('banu', { name: 'x'.repeat(61) })));
     await assertFails(setDoc(ref, msg('banu', { createdAt: Timestamp.now() })));
     await assertFails(setDoc(ref, msg('banu', { expireAt: 'yarın' })));
-    await assertFails(setDoc(ref, msg('banu', { lat: 40.99 })));
+    await assertFails(setDoc(ref, msg('banu', { lat: 40.99 }))); // boylamsız
+    await assertFails(setDoc(ref, msg('banu', { lng: 29.02 }))); // enlemsiz
+    await assertFails(setDoc(ref, msg('banu', { lat: 91, lng: 29.02 })));
+    await assertFails(setDoc(ref, msg('banu', { lat: '40.99', lng: 29.02 })));
+    await assertFails(setDoc(ref, msg('banu', { alt: 10 })));
     const { name: _n, ...noName } = msg('banu');
     await assertFails(setDoc(ref, noName));
     const { expireAt: _e, ...noExpire } = msg('banu', { text: 'x'.repeat(500) });
     await assertSucceeds(setDoc(ref, noExpire));
     await assertFails(updateDoc(ref, { text: 'değişti' }));
+  });
+
+  test('konum kartı (D127): enlem + boylam, davetliler okur', async () => {
+    const ref = doc(db('banu'), 'meetups/m1/messages/loc');
+    await assertSucceeds(setDoc(ref, msg('banu', { text: '📍 Konumum', lat: 40.98761, lng: 29.02872 })));
+    const got = await assertSucceeds(getDoc(doc(db('ali'), 'meetups/m1/messages/loc')));
+    assert.equal(got.data().lat, 40.98761);
+    await assertFails(getDoc(doc(db('dila'), 'meetups/m1/messages/loc')));
   });
 
   test('buluşma bitince ya da süresi dolunca yazılmaz', async () => {

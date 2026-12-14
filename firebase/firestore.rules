@@ -529,9 +529,12 @@ service cloud.firestore {
         allow read: if signedIn() && me() in meetup().invitees;
 
         allow create: if signedIn()
-          && request.resource.data.keys().hasOnly(['from', 'name', 'text', 'createdAt', 'expireAt'])
+          && request.resource.data.keys().hasOnly(['from', 'name', 'text', 'createdAt', 'expireAt', 'lat', 'lng'])
           && request.resource.data.keys().hasAll(['from', 'name', 'text', 'createdAt'])
           && request.resource.data.from == me()
+          // Konum kartı (D127): enlem ve boylam ikisi birden, geçerli aralıkta.
+          && ((!('lat' in request.resource.data) && !('lng' in request.resource.data))
+              || validLatLng(request.resource.data))
           && shortString(request.resource.data.name, 60)
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0

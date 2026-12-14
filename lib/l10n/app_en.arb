@@ -1054,5 +1054,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatSendLocation": "Send my location",
+  "chatLocationConfirm": "Send your exact location to everyone in this meetup? It's deleted together with the meetup.",
+  "chatLocationSend": "Send",
+  "chatLocationText": "📍 My location",
+  "chatLocationUnknown": "Your location isn't known yet.",
+  "chatLocationGhost": "Ghost mode is on: turn it off to send your location."
 }

@@ -1,5 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 
+import '../../core/geo/geo.dart';
 import 'meetup.dart';
 
 /// `meetups/{id}/messages/{mid}`: buluşma sohbetinde bir mesaj (DECISIONS D122).
@@ -10,6 +11,7 @@ class ChatMessage {
     required this.name,
     required this.text,
     required this.createdAt,
+    this.at,
   });
 
   /// Kurallarla aynı sınır.
@@ -29,6 +31,9 @@ class ChatMessage {
   final String text;
   final DateTime createdAt;
 
+  /// Konum kartı (D127): gönderenin o anki konumu; düz mesajda null.
+  final GeoPoint? at;
+
   factory ChatMessage.fromDoc(String id, Map<String, dynamic> d) => ChatMessage(
         id: id,
         from: d['from'] as String? ?? '',
@@ -36,18 +41,27 @@ class ChatMessage {
         text: d['text'] as String? ?? '',
         // Bekleyen yazımda sunucu zamanı henüz yok: şimdi say (en sona düşer).
         createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        at: switch ((d['lat'], d['lng'])) {
+          (final num lat, final num lng) => GeoPoint(lat.toDouble(), lng.toDouble()),
+          _ => null,
+        },
       );
+
+  /// Konum kartında ~1 m'lik çözünürlük yeter (5 ondalık).
+  static double _round(double v) => (v * 1e5).round() / 1e5;
 
   static Map<String, dynamic> draft({
     required String from,
     required String name,
     required String text,
     required DateTime meetupExpiresAt,
+    GeoPoint? at,
   }) =>
       {
         'from': from,
         'name': name.length > 60 ? name.substring(0, 60) : name,
         'text': text,
+        if (at != null) ...{'lat': _round(at.lat), 'lng': _round(at.lng)},
         'createdAt': FieldValue.serverTimestamp(),
         'expireAt': Timestamp.fromDate(meetupExpiresAt.add(keepAfterMeetup)),
       };

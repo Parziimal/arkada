@@ -5,11 +5,16 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/geo/geo.dart';
+import '../../core/places/place.dart';
 import '../../data/models/chat_message.dart';
 import '../../data/models/meetup.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
+import '../../state/settings_controller.dart';
 import '../../widgets/time_format.dart';
+import '../navigation/navigation_screen.dart';
 import '../safety/safety_actions.dart';
 
 /// Buluşma sohbeti (DECISIONS D122). Davetliler okur; davetli ya da katılan
@@ -37,7 +42,39 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
   static List<String> quickReplies(AppLocalizations l) =>
       [l.chatQuickOnMyWay, l.chatQuickLate, l.chatQuickHere, l.chatQuickOk];
 
-  Future<void> _send(Meetup m, String raw) async {
+  /// Konum kartı (D127): onaydan sonra o anki konumum, buluşmadaki herkese.
+  Future<void> _sendLocation(Meetup m) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (ref.read(settingsProvider).ghostMode) {
+      messenger.showSnackBar(SnackBar(content: Text(l.chatLocationGhost)));
+      return;
+    }
+    final at = ref.read(locationTrackerProvider).point;
+    if (at == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l.chatLocationUnknown)));
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(l.chatLocationConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+          FilledButton(
+            key: const Key('chat-location-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.chatLocationSend),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    // Onay beklerken yürümüş olabilir: en son konum.
+    await _send(m, l.chatLocationText, at: ref.read(locationTrackerProvider).point ?? at);
+  }
+
+  Future<void> _send(Meetup m, String raw, {GeoPoint? at}) async {
     final text = raw.trim();
     final me = ref.read(currentUidProvider);
     if (text.isEmpty || me == null || _sending) return;
@@ -58,8 +95,9 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
                 ? text.substring(0, ChatMessage.maxLength)
                 : text,
             meetupExpiresAt: m.expiresAt,
+            at: at,
           );
-      if (raw == _text.text) _text.clear();
+      if (at == null && raw == _text.text) _text.clear();
     } on FirebaseException {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     } finally {
@@ -106,6 +144,8 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
       if (m.id == widget.meetupId) meetup = m;
     }
     final messages = ref.watch(meetupMessagesProvider(widget.meetupId)).value ?? const [];
+    // Konum kartlarında uzaklık ve yön (D127).
+    final myPoint = ref.watch(locationTrackerProvider.select((s) => s.point));
     // Açıkken gelenler okunmuş sayılır.
     if (messages.isNotEmpty) {
       final last = messages.last.createdAt;
@@ -153,6 +193,7 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
                           key: Key('chat-msg-${msg.id}'),
                           message: msg,
                           mine: mine,
+                          me: myPoint,
                           onLongPress: () => _onLongPress(msg, mine),
                         );
                       },
@@ -189,9 +230,15 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
                 child: Row(
                   children: [
+                    IconButton(
+                      key: const Key('chat-location'),
+                      tooltip: l.chatSendLocation,
+                      onPressed: _sending ? null : () => _sendLocation(meetup!),
+                      icon: const Icon(Icons.my_location_rounded),
+                    ),
                     Expanded(
                       child: TextField(
                         key: const Key('chat-input'),
@@ -234,11 +281,15 @@ class _Bubble extends StatelessWidget {
     super.key,
     required this.message,
     required this.mine,
+    required this.me,
     required this.onLongPress,
   });
 
   final ChatMessage message;
   final bool mine;
+
+  /// Benim konumum (konum kartında uzaklık için), bilinmiyorsa null.
+  final GeoPoint? me;
   final VoidCallback onLongPress;
 
   @override
@@ -247,8 +298,24 @@ class _Bubble extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final time = clockTime(context, message.createdAt);
     final who = mine ? l.chatYou : message.name;
+    final at = message.at;
+    final me = this.me;
+    // "350 m kuzeydoğuda" (D127).
+    final where = at == null || me == null || mine
+        ? null
+        : l.distanceDirection(
+            formatDistance(haversineMeters(me, at), locale: context.lang),
+            l.compassDir(compassPoint(bearingDegrees(me, at))),
+          );
+    final text = [message.text, ?where].join(' · ');
+    void directions() => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => NavigationScreen.place(
+            place: Place(name: '${message.name} 📍', point: at!),
+          ),
+        ));
     return Semantics(
-      label: l.chatMessageLabel(who, time, message.text),
+      label: l.chatMessageLabel(who, time, text),
+      onTap: at == null || mine ? null : directions,
       hint: mine ? l.chatDelete : l.chatReport,
       onLongPress: onLongPress,
       excludeSemantics: true,
@@ -280,6 +347,18 @@ class _Bubble extends StatelessWidget {
                     message.text,
                     style: TextStyle(color: mine ? c.onPrimaryContainer : c.onSurface),
                   ),
+                  if (where != null)
+                    Text(
+                      where,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.onSurface),
+                    ),
+                  if (at != null && !mine)
+                    TextButton.icon(
+                      key: Key('chat-loc-go-${message.id}'),
+                      onPressed: directions,
+                      icon: const Icon(Icons.directions_rounded),
+                      label: Text(l.directions),
+                    ),
                   Text(
                     time,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(

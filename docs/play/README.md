@@ -63,7 +63,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 
 | Kategori → tür | Toplanıyor | İsteğe bağlı | Not |
 |---|---|---|---|
-| Konum → **Kesin konum** | Evet | Hayır (çekirdek özellik) | Yalnız son konum, geçmiş yok. Arka planda paylaşım isteğe bağlı. Buluşmada koordinat değil, noktaya kalan mesafe/ETA ve varış zamanı (D67); yarış modunda arka planda da. |
+| Konum → **Kesin konum** | Evet | Hayır (çekirdek özellik) | Yalnız son konum, geçmiş yok. Arka planda paylaşım isteğe bağlı. Buluşmada koordinat değil, noktaya kalan mesafe/ETA ve varış zamanı (D67); yarış modunda arka planda da. Buluşma sohbetinde kullanıcı "Konumumu gönder"e basıp onaylarsa o anki konum bir mesaj olarak yalnız o buluşmanın davetlilerine gider, buluşmayla silinir (D127). |
 | Konum → **Yaklaşık konum** | Evet | Evet | Yer aramasında ~1 km'ye yuvarlanmış bölge (Photon/ORS). Arkadaş için "Yalnız semt" seçilince ~1 km'lik hücre merkezi (D110). |
 | Kişisel bilgiler → **Ad** | Evet | Hayır | Görünen ad. |
 | Kişisel bilgiler → **E-posta adresi** | Evet | Evet (telefonla da girilebilir) | Giriş için; profilde değil, Firebase Auth'ta. |

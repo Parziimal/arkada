@@ -3465,3 +3465,24 @@ onay → silme → çıkış.
 - **Test:** görselin pikselleri (gövde vurgu renginde, uçta beyaz çerçeve, kuyruk çentiği
   boş); haritada yürürken 90°, −10° → 350°, durunca ok yok, arkadaşlarda hiç yok; katman
   süzgeci ve dönme hizası.
+
+### D127 — Buluşma sohbetinde konum kartı
+- **Ne:** GELISTIRME_PLANI §5.7'de kalan "konum kartı".
+  - Sohbetin yazma satırında 📍 düğmesi: "Tam konumun bu buluşmadaki herkese gönderilsin mi?
+    Buluşmayla birlikte silinir." onayından sonra o anki konum "📍 Konumum" mesajı olarak
+    gidiyor (onay beklerken yürüdüysen en son konum).
+  - Gelen kartta "400 m kuzeyde" ve **Yol tarifi** (yer navigasyonu, D52); ekran okuyucuda
+    çift dokunma yol tarifini açıyor. Kendi kartımda uzaklık yok.
+  - Hayalet modda gönderilmiyor ("kapat" uyarısı), konum bilinmiyorsa da.
+- **Neden onay:** davetliler birbirinin arkadaşı olmayabilir; bazı arkadaşlarla yalnız semt
+  (D110) paylaşan biri tek dokunuşla tam konumunu yaymasın. Kalıcı bir paylaşım değil: tek
+  mesaj, buluşmayla birlikte (bittikten 1 gün sonra) TTL ile siliniyor, gönderen silebilir.
+- **Veri:** mesaja isteğe bağlı `lat`, `lng` (5 ondalık, ~1 m). Kurallar: ikisi birden ve
+  geçerli aralıkta (`validLatLng`), tek başına biri ya da metin olarak gelirse ret. "Verilerimi
+  indir"de kendi mesajlarımla birlikte geliyor; hesap silmede mesajlarla siliniyor.
+- **Gizlilik metni:** §2 (sohbet maddesi) ve §4 (kim görür: davetliler, arkadaş olmasalar da);
+  Play veri güvenliği "Kesin konum" satırına not. Politika sürümü değişmedi: kullanıcının
+  her seferinde onayladığı, var olan sohbet verisi içinde.
+- **Test:** 1 yeni kural testi ve alan denetimleri (82 test, 1.846 ifade tam kapsam); ekranda
+  konum yokken ve hayalet modda gitmiyor, vazgeçince gitmiyor, onaylayınca enlem/boylamla
+  gidiyor; gelen kartta "400 m north" ve yol tarifi doğru noktaya.

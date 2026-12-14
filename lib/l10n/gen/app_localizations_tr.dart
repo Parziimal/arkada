@@ -1659,4 +1659,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get circleNoFriends =>
       'Önce arkadaş ekle; sonra onları çemberlere koyabilirsin.';
+
+  @override
+  String get chatSendLocation => 'Konumumu gönder';
+
+  @override
+  String get chatLocationConfirm =>
+      'Tam konumun bu buluşmadaki herkese gönderilsin mi? Buluşmayla birlikte silinir.';
+
+  @override
+  String get chatLocationSend => 'Gönder';
+
+  @override
+  String get chatLocationText => '📍 Konumum';
+
+  @override
+  String get chatLocationUnknown => 'Konumun henüz bilinmiyor.';
+
+  @override
+  String get chatLocationGhost =>
+      'Hayalet mod açık: konum göndermek için kapat.';
 }
