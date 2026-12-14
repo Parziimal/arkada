@@ -1611,6 +1611,47 @@ void main() {
           () => find.byKey(const Key('status-clear')).evaluate().isNotEmpty,
           timeout: const Duration(seconds: 5),
         );
+        // Kimler görsün (D136): Ayşe'den gizle → sunucuda işaret → geri aç.
+        final audience = find.byKey(const Key('status-audience'));
+        await onScreen(tester, audience);
+        if (audience.evaluate().isNotEmpty) {
+          await tester.ensureVisible(audience);
+          await tester.tap(audience);
+          final box = find.byKey(const Key('audience-u_ayse'));
+          final shown = await waitUntil(
+            tester,
+            () => box.evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          );
+          checks.check('“Kimler görsün” ekranında Ayşe', shown);
+          if (shown) {
+            Future<Object?> flag() async => (await backend.db
+                    .doc('users/u_demo/friends/u_ayse')
+                    .get(const GetOptions(source: Source.server)))
+                .data()?['noStatus'];
+            await tester.tap(box);
+            checks.check(
+              'durum Ayşe’den gizlendi (sunucuda noStatus)',
+              await waitUntil(tester, () async => await flag() == true,
+                  timeout: const Duration(seconds: 10)),
+            );
+            await checkpoint(tester, '12c_status_audience');
+            await tester.tap(box);
+            checks.check(
+              'durum Ayşe’ye yeniden açıldı',
+              await waitUntil(tester, () async => await flag() == false,
+                  timeout: const Duration(seconds: 10)),
+            );
+            await back(tester);
+            await waitUntil(
+              tester,
+              () => find.byKey(const Key('status-clear')).evaluate().isNotEmpty,
+              timeout: const Duration(seconds: 5),
+            );
+          }
+        } else {
+          checks.check('durum kartında “Kimler görsün” satırı', false);
+        }
         final clear = find.byKey(const Key('status-clear'));
         await onScreen(tester, clear);
         if (clear.evaluate().isNotEmpty) {
