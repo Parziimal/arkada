@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/auth/auth_service.dart';
+import 'chat_repository.dart';
 import 'consent_repository.dart';
 import 'invite_repository.dart';
 import 'poke_repository.dart';
@@ -20,7 +21,8 @@ import 'user_repository.dart';
 ///    arkadaşların durumuna verdiğim yanıtlar (`statuses/*/replies/{uid}`) ve
 ///    gönderdiğim son tepkiler (`users/*/pokes/{uid}`, D109)
 /// 3. gelen ve giden arkadaşlık istekleri
-/// 4. sahibi olduğum buluşmalar silinir; davetli olduklarımdan ayrılırım
+/// 4. sahibi olduğum buluşmalar sohbetiyle silinir; davetli olduklarımdaki
+///    sohbet mesajlarım silinir ve ayrılırım (D122)
 /// 5. `lookup/` arama kayıtlarım, `users/{uid}/private/consent` rıza kaydım,
 ///    engel listem, bana gelen tepkiler ve gönderdiğim şikâyetler
 /// 6. `users/{uid}` profilim
@@ -75,11 +77,15 @@ class AccountRepository {
       for (final d in [...sent.docs, ...received.docs]) d.reference,
     ]);
 
-    // 4) Buluşmalar: sahibiysem sil, davetliysem ayrıl.
+    // 4) Buluşmalar: sahibiysem sohbetiyle sil, davetliysem sohbetteki
+    // mesajlarımı silip ayrıl (D122).
+    final chat = ChatRepository(_db);
     for (final m in meetups.docs) {
       if (m.data()['ownerId'] == uid) {
+        await chat.clear(m.id);
         await m.reference.delete();
       } else {
+        await chat.deleteMine(m.id, uid);
         await m.reference.update({
           'invitees': FieldValue.arrayRemove([uid]),
           'participants.$uid': FieldValue.delete(),

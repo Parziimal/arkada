@@ -24,6 +24,7 @@ import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/legal/privacy_policy_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
+import 'package:arkada/features/meetups/meetup_chat_screen.dart';
 import 'package:arkada/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
 import 'package:arkada/features/navigation/navigation_screen.dart';
@@ -150,6 +151,8 @@ final _screens = <String, (bool, Widget Function())>{
   'bugün (rota)': (true, () => const DayHistoryScreen()),
   'buluşmalar': (true, () => const MeetupsScreen()),
   'buluşma ayrıntısı': (true, () => const MeetupDetailScreen(meetupId: 'm_kahve')),
+  // Demo verisinde iki mesaj, hazır yanıtlar ve yazma alanı (D122).
+  'buluşma sohbeti': (true, () => const MeetupChatScreen(meetupId: 'm_kahve')),
   // Yarış modu: madalyalı sıralama, varış saatleri, güvenlik notu (D67).
   'buluşma ayrıntısı (yarış)': (true, () => const MeetupDetailScreen(meetupId: 'r1')),
   'buluşma oluştur': (true, () => const Scaffold(body: CreateMeetupSheet(point: _kadikoy))),
@@ -279,6 +282,7 @@ void main() {
         if (name.contains('Müsaitim')) expect(find.byKey(const Key('reply-coming')), findsOneWidget);
         if (name.contains('Ben de')) expect(find.byKey(const Key('reply-metoo')), findsOneWidget);
         if (name == 'yer kartı') expect(find.byKey(const Key('place-hours')), findsOneWidget);
+        if (name == 'buluşma sohbeti') expect(find.text('Yoldayım 🚶'), findsOneWidget);
         // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
         // ekranın, QR kodun ölçüldüğünden emin ol (D66).
         if (name == 'davet bağlantısı') expect(find.byKey(const Key('invite-qr')), findsOneWidget);

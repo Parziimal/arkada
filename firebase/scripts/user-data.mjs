@@ -69,6 +69,14 @@ export async function planUserDeletion(db, uid) {
   const ownedIds = new Set(owned.docs.map((d) => d.id));
   const meetupsToLeave = invited.docs.filter((d) => !ownedIds.has(d.id)).map((d) => d.ref);
 
+  // Buluşma sohbeti (D122): yazdığım mesajlar ve sahibi olduğum buluşmaların
+  // bütün mesajları. Koleksiyon grubu taranır (dizin gerekmez).
+  const messages = await db.collectionGroup('messages').get();
+  const chatRefs = messages.docs
+    .filter((d) => d.ref.parent.parent?.parent.id === 'meetups')
+    .filter((d) => d.get('from') === uid || ownedIds.has(d.ref.parent.parent.id))
+    .map((d) => d.ref);
+
   const deletes = [
     locationRef,
     ...statusReplies.docs.map((d) => d.ref),
@@ -78,6 +86,7 @@ export async function planUserDeletion(db, uid) {
     ...reverseFriends,
     ...sent.docs.map((d) => d.ref),
     ...received.docs.map((d) => d.ref),
+    ...chatRefs,
     ...owned.docs.map((d) => d.ref),
     ...invites.docs.map((d) => d.ref),
     ...lookups.docs.map((d) => d.ref),
@@ -100,6 +109,7 @@ export async function planUserDeletion(db, uid) {
       invites: invites.size,
       lookups: lookups.size,
       replies: myReplies.length + statusReplies.size,
+      messages: chatRefs.length,
       privateDocs: privateDocs.size,
       blocked: blocked.size,
       reportsFrom: reportsFrom.size,

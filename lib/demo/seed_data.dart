@@ -198,6 +198,7 @@ class SeedMeetup {
     required this.hours,
     required this.invitees,
     required this.accepted,
+    this.messages = const [],
   });
 
   final String id;
@@ -208,6 +209,9 @@ class SeedMeetup {
   final List<String> invitees;
   final List<String> accepted;
 
+  /// Buluşma sohbetindeki örnek mesajlar (D122): (gönderen, metin, kaç dk önce).
+  final List<(String, String, int)> messages;
+
   factory SeedMeetup.fromJson(Map<String, dynamic> j) => SeedMeetup(
         id: j['id'] as String,
         owner: j['owner'] as String,
@@ -216,5 +220,13 @@ class SeedMeetup {
         hours: (j['hours'] as num?)?.toDouble() ?? 2,
         invitees: (j['invitees'] as List<dynamic>).cast<String>(),
         accepted: (j['accepted'] as List<dynamic>? ?? const []).cast<String>(),
+        messages: [
+          for (final m in (j['messages'] as List<dynamic>? ?? const []))
+            (
+              (m as Map<String, dynamic>)['from'] as String,
+              m['text'] as String,
+              (m['minutesAgo'] as num?)?.toInt() ?? 0,
+            ),
+        ],
       );
 }

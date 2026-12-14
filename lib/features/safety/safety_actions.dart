@@ -50,11 +50,15 @@ Future<bool> confirmAndBlock(
 }
 
 /// "Şikâyet et": neden + isteğe bağlı açıklama + "ayrıca engelle" (D43).
+///
+/// [quote]: şikâyet edilen mesaj (buluşma sohbeti, D122); açıklamanın sonuna
+/// eklenir, toplam 500 harfi geçmez.
 Future<void> showReportDialog(
   BuildContext context,
   WidgetRef ref, {
   required String uid,
   required String name,
+  String? quote,
 }) async {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -63,7 +67,12 @@ Future<void> showReportDialog(
     builder: (_) => _ReportDialog(name: name),
   );
   if (result == null) return;
-  final (reason, note, alsoBlock) = result;
+  final (reason, typed, alsoBlock) = result;
+  var note = typed;
+  if (quote != null && quote.isNotEmpty) {
+    note = [if (typed.trim().isNotEmpty) typed.trim(), '«$quote»'].join('\n');
+    if (note.length > 500) note = note.substring(0, 500);
+  }
   final me = ref.read(currentUidProvider);
   if (me == null) return;
   try {

@@ -71,6 +71,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 | Kişisel bilgiler → **Kullanıcı kimlikleri** | Evet | Hayır | Firebase kullanıcı kimliği. |
 | Fotoğraflar ve videolar → **Fotoğraflar** | Evet | Evet | Profil fotoğrafı (küçültülmüş). |
 | Uygulama etkinliği → **Uygulama içi diğer kullanıcı içeriği** | Evet | Evet | "Ne yapıyorum" durumu ve ona verilen "Geliyorum" ve "Ben de" yanıtları, buluşma başlıkları, şikâyet açıklaması. |
+| Mesajlar → **Uygulama içi diğer mesajlar** | Evet | Evet | Buluşma sohbeti (D122): yalnız o buluşmanın davetlileri görür; buluşmayla birlikte bittikten 1 gün sonra silinir; gönderen ve buluşma sahibi silebilir; şikâyet edilebilir. |
 | Uygulama bilgileri ve performans → **Kilitlenme günlükleri** | Evet | Evet (Ayarlar → Çökme raporları) | Firebase Crashlytics (D73). Yalnız rızadan sonra. |
 | Uygulama bilgileri ve performans → **Tanılama** | Evet | Evet | Crashlytics raporundaki cihaz modeli, sistem sürümü, bellek/disk durumu. Ayrıca Ayarlar → "Pil durumumu paylaş" açıksa pil seviyesi (%5'e yuvarlanmış) ve şarjda mı (D116; Play "pil ömrü"nü bu türde sayıyor). Amaç: uygulama işlevselliği. Varsayılan kapalı. |
 | Cihaz veya diğer kimlikler → **Cihaz veya diğer kimlikler** | Evet | Evet | Crashlytics'in kurulum kimliği (uygulama kurulumuna özgü rastgele kimlik). Reklam kimliği değil. |

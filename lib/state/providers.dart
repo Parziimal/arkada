@@ -22,7 +22,9 @@ import '../data/models/poke.dart';
 import '../data/models/user_location.dart';
 import '../data/models/status_reply.dart';
 import '../data/models/user_status.dart';
+import '../data/models/chat_message.dart';
 import '../data/repositories/account_repository.dart';
+import '../data/repositories/chat_repository.dart';
 import '../data/repositories/data_export_repository.dart';
 import '../data/repositories/consent_repository.dart';
 import '../data/repositories/friend_repository.dart';
@@ -120,6 +122,8 @@ final locationRepoProvider =
     Provider((ref) => LocationRepository(ref.watch(backendProvider).db));
 final meetupRepoProvider =
     Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
+final chatRepoProvider =
+    Provider((ref) => ChatRepository(ref.watch(backendProvider).db));
 final accountRepoProvider =
     Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
 final dataExportRepoProvider =
@@ -460,6 +464,63 @@ final liveMeetupsProvider = Provider<List<Meetup>>((ref) {
       .where((m) => m.isLive(now) && !blocked.contains(m.ownerId))
       .toList()
     ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
+});
+
+/// Buluşma sohbeti (D122), eskiden yeniye; engellediklerimin mesajları yok.
+final meetupMessagesProvider =
+    StreamProvider.autoDispose.family<List<ChatMessage>, String>((ref, meetupId) {
+  final blocked = ref.watch(blockedUidsProvider).value ?? const <String>{};
+  return whileVisible(
+    ref,
+    () => ref.watch(chatRepoProvider).watch(meetupId).map(
+        (all) => [for (final m in all) if (!blocked.contains(m.from)) m]),
+  );
+});
+
+/// Sohbette son görülen mesajın zamanı, buluşma başına (yalnız telefonda).
+/// Okunmamış sayısı buna göre (D122).
+class ChatSeen extends Notifier<Map<String, int>> {
+  static String _prefix(String uid) => 'chatSeen.$uid.';
+
+  @override
+  Map<String, int> build() {
+    final uid = ref.watch(currentUidProvider);
+    if (uid == null) return const {};
+    final prefs = ref.read(sharedPrefsProvider);
+    final prefix = _prefix(uid);
+    return {
+      for (final k in prefs.getKeys())
+        if (k.startsWith(prefix)) k.substring(prefix.length): prefs.getInt(k) ?? 0,
+    };
+  }
+
+  /// [meetupId] sohbetinde [at]'e kadar görüldü (geriye gitmez).
+  void markSeen(String meetupId, DateTime at) {
+    final uid = ref.read(currentUidProvider);
+    final ms = at.millisecondsSinceEpoch;
+    if (uid == null || (state[meetupId] ?? 0) >= ms) return;
+    ref.read(sharedPrefsProvider).setInt('${_prefix(uid)}$meetupId', ms);
+    state = {...state, meetupId: ms};
+  }
+
+  /// Hesap silinince bu kişinin kayıtları.
+  static Future<void> forget(SharedPreferences prefs, String uid) async {
+    for (final k in prefs.getKeys().where((k) => k.startsWith(_prefix(uid))).toList()) {
+      await prefs.remove(k);
+    }
+  }
+}
+
+final chatSeenProvider = NotifierProvider<ChatSeen, Map<String, int>>(ChatSeen.new);
+
+/// Sohbette başkalarının, son görmemden sonra yazdığı mesaj sayısı.
+final chatUnreadProvider = Provider.autoDispose.family<int, String>((ref, meetupId) {
+  final me = ref.watch(currentUidProvider);
+  final seen = ref.watch(chatSeenProvider.select((s) => s[meetupId] ?? 0));
+  final messages = ref.watch(meetupMessagesProvider(meetupId)).value ?? const [];
+  return messages
+      .where((m) => m.from != me && m.createdAt.millisecondsSinceEpoch > seen)
+      .length;
 });
 
 /// Haritada pini görünecek buluşmalar: kabul ettiklerim (ve sahibi olduklarım).

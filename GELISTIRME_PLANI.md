@@ -665,13 +665,17 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
 - Kurallar: yalnız arkadaşa, dakikada en çok 5 (hız sınırı §2.4).
   - ✅ Yalnız arkadaşa; aynı kişiye en sık 10 sn'de bir (dakikada en çok 6).
 
-### 5.7 Sohbet: P2 · L
+### 5.7 Sohbet: P2 · L (buluşma sohbeti ✅ D122)
 - Önce **buluşma sohbeti** (daha basit: katılımcılar belli), sonra birebir.
-- Veri: `chats/{id}/messages/{mid}`; okuma yalnız katılımcılar, yazma yalnız katılımcı ve kendi
-  adına.
-- Metin, konum kartı, "geç kalıyorum" hazır mesajları.
-- Moderasyon: şikâyet (§2.4); mesaj silme yalnız gönderen.
-- TTL: buluşma bitince 7 gün sonra silinir.
+  - ✅ Buluşma sohbeti (D122): `meetups/{id}/messages/{mid}`; okuma yalnız davetliler, yazma
+    yalnız reddetmemiş davetli, kendi adına, buluşma sürerken.
+  - ✅ Metin (en çok 500) ve hazır mesajlar: "Yoldayım 🚶", "Biraz gecikeceğim ⏰", "Vardım 📍",
+    "Tamam 👍".
+  - ✅ Moderasyon: uzun basınca başkasının mesajı şikâyet (metni şikâyete ekleniyor); kendi
+    mesajını gönderen, herhangi birini buluşma sahibi siler.
+  - ✅ TTL: buluşmayla birlikte, bittikten 1 gün sonra (7 gün yerine; buluşmadan uzun
+    yaşamasın).
+  - Kalan: konum kartı, birebir sohbet, anlık bildirim (Spark'ta Functions yok, §3).
 
 ### 5.8 Gruplar / aile çemberleri: P2 · L
 - "Aile", "Okul", "Takım" gibi çemberler. Konum paylaşımı çember bazında açılıp kapanır.
@@ -831,8 +835,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D121):
-- 673 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 77 kural testi.
+**Bugün** (14 Aralık 2026, D122):
+- 680 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
@@ -843,7 +847,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
 | Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
-| Kural kapsamı | ✅ D102 | §2.11: 1.723 kural ifadesinin hepsi iki yönde de denenmiş (D118); eksik kalırsa CI düşer. |
+| Kural kapsamı | ✅ D102 | §2.11: 1.829 kural ifadesinin hepsi iki yönde de denenmiş (D122); eksik kalırsa CI düşer. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | ✅ D99 | Demo sürümünün notlarında önceki yayından bu yana commit başlıkları (en çok 20). İngilizce not Play'e çıkınca mağaza alanı için yazılacak. |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |

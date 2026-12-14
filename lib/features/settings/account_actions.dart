@@ -130,6 +130,8 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
     await MyPlaces.forget(ref.read(sharedPrefsProvider), user.uid);
     // Telefonda kalan "Bugün" geçmişi (D115).
     await DayHistoryNotifier.forget(ref.read(sharedPrefsProvider), user.uid);
+    // Sohbetlerde son görülen mesaj zamanları (D122).
+    await ChatSeen.forget(ref.read(sharedPrefsProvider), user.uid);
   } on AuthFailure catch (e) {
     error = e.code == 'requires-recent-login'
         ? l.deleteAccountReauthBody

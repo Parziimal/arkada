@@ -19,8 +19,8 @@ class DataExportRepository {
   final FirebaseFirestore _db;
 
   /// Biçim sürümü: alanlar değişirse artar. 2: tepkiler (D109), 3: yaklaşık
-  /// konum (D110).
-  static const format = 'arkada-export-3';
+  /// konum (D110), 4: buluşma sohbeti mesajlarım (D122).
+  static const format = 'arkada-export-4';
 
   Future<Map<String, Object?>> collect(AuthUser user, {DateTime? now}) async {
     final uid = user.uid;
@@ -66,6 +66,15 @@ class DataExportRepository {
       final r = await one(_db.collection('lookup').doc(key));
       if (r != null && r['uid'] == uid) lookup.add({'key': key, ...r});
     }
+    // Buluşma sohbetlerinde yazdığım mesajlar (D122); başkalarınınki değil.
+    final myMessages = <Map<String, Object?>>[];
+    final meetups = _db.collection('meetups');
+    for (final m in (await meetups.where('invitees', arrayContains: uid).get(server)).docs) {
+      final mine = await many(meetups.doc(m.id).collection('messages').where('from', isEqualTo: uid));
+      for (final msg in mine) {
+        myMessages.add({'meetup': m.id, ...msg});
+      }
+    }
     final requests = _db.collection('friendRequests');
     final status = _db.collection('statuses').doc(uid);
 
@@ -94,6 +103,7 @@ class DataExportRepository {
       'meetups': await many(
         _db.collection('meetups').where('invitees', arrayContains: uid),
       ),
+      'myMeetupMessages': myMessages,
       'blocked': await many(me.collection('blocked')),
       'reports': await many(_db.collection('reports').where('from', isEqualTo: uid)),
       'invites': await many(_db.collection('invites').where('ownerUid', isEqualTo: uid)),

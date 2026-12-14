@@ -55,6 +55,11 @@ await queryMustBeEmpty(
   db.collection('meetups').where('invitees', 'array-contains', uid),
 );
 await queryMustBeEmpty('davet bağlantısı', db.collection('invites').where('ownerUid', '==', uid));
+// Buluşma sohbetinde yazdığı mesajlar (D122). Koleksiyon grubu taranır (dizin gerekmez).
+const myMessages = (await db.collectionGroup('messages').get()).docs.filter(
+  (d) => d.ref.parent.parent?.parent.id === 'meetups' && d.get('from') === uid,
+);
+if (myMessages.length > 0) left.push(...myMessages.map((d) => d.ref.path));
 await queryMustBeEmpty('şikâyet', db.collection('reports').where('from', '==', uid));
 
 console.log(JSON.stringify({ uid, left }));

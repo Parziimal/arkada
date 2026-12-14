@@ -44,6 +44,10 @@
   ],
   "meetups": [
     { "id": "m_kahve", "owner": "u_ayse", "title": "Kahve ☕", "offset": [180, -140], "hours": 3,
-      "invitees": ["u_demo", "u_mehmet"], "accepted": ["u_mehmet"] }
+      "invitees": ["u_demo", "u_mehmet"], "accepted": ["u_mehmet"],
+      "messages": [
+        { "from": "u_ayse", "text": "Cam kenarındaki masayı tuttum ☕", "minutesAgo": 6 },
+        { "from": "u_mehmet", "text": "Yoldayım 🚶", "minutesAgo": 2 }
+      ] }
   ]
 }

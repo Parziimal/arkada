@@ -6,6 +6,7 @@ import '../core/auth/mock_auth_service.dart';
 import '../core/backend/backend.dart' show DemoSimulation;
 import '../core/geo/geo.dart';
 import '../data/models/app_user.dart';
+import '../data/models/chat_message.dart';
 import '../data/models/contact_lookup.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
@@ -135,6 +136,18 @@ class DemoWorld implements DemoSimulation {
         },
         'progress': <String, dynamic>{},
       });
+      final until = DateTime.now().add(Duration(minutes: (m.hours * 60).round()));
+      for (final (i, (from, text, ago)) in m.messages.indexed) {
+        batch.set(db.collection('meetups').doc(m.id).collection('messages').doc('seed$i'), {
+          ...ChatMessage.draft(
+            from: from,
+            name: seed.user(from).name,
+            text: text,
+            meetupExpiresAt: until,
+          ),
+          'createdAt': Timestamp.fromDate(DateTime.now().subtract(Duration(minutes: ago))),
+        });
+      }
     }
     for (final st in seed.statuses) {
       final preset = StatusPreset.byName(st.preset);

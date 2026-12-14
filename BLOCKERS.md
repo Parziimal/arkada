@@ -335,5 +335,19 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        dokunma ona denk gelmiş. E2E artık yalnız dokunulabilir yazıyı seçiyor
        (`tapSettingsTab`).
      - Düzeltmeler CI #50'de denenecek.
+  19. CI #50 (14.12.2026, push; D115–D117): **Android geçti, demo yayınlandı; iOS'ta bir adım
+     düştü.**
+     - Kural testleri (kapsam tam), analiz, birim testleri ve APK geçti: sesli yönlendirmenin
+       Android kodu (`NavigationSpeech.kt`) derleniyor. Ana kol 92/92 ve izin akışı, Firebase
+       kolu 89/89. `demo` etiketi 1a99647'ye taşındı.
+     - CI #49'un iki düzeltmesi tuttu: iOS'ta "ayarlar + dil", API 36'da "ayarlar açıldı
+       (hesap silme)" geçti. "Yalnız semt" adımı da üç kolda geçti.
+     - **iOS:** derleme geçti, sesli yönlendirmenin Swift kodu derleniyor. E2E 86/87: "hesap
+       silindi bildirimi". Test, giriş ekranı görünür görünmez bildirimi arıyordu; bildirim
+       ise telefondaki kayıtlar (yerler D111, "Bugün" D115) silinince çıkıyor. Simülatörde
+       bu biraz sürdü. E2E artık bildirimi 10 sn'ye kadar bekliyor.
+     - **API 36:** ana E2E 92/92. Düşen yalnız bilinen izin akışı testi ("arka plan ayar
+       sayfası 0 kez açıldı"; deneme kolu, CI #45'ten beri aynı, D84).
+     - D118–D122 ve iOS düzeltmesi bir sonraki çalıştırmada denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

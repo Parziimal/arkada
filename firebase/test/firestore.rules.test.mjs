@@ -624,6 +624,80 @@ describe('buluşmalar', () => {
   });
 });
 
+describe('buluşma sohbeti (D122)', () => {
+  const msg = (from, extra = {}) => ({
+    from, name: from, text: 'Yoldayım 🚶', createdAt: serverTimestamp(),
+    expireAt: Timestamp.fromMillis(Date.now() + 8 * 86400e3), ...extra,
+  });
+  beforeEach(async () => {
+    await seed((f) => setDoc(doc(f, 'meetups/m1'), {
+      ...meetup('ali', ['ali', 'banu', 'cem']),
+      participants: { ali: 'accepted', banu: 'invited', cem: 'declined' },
+    }));
+  });
+
+  test('davetliler okur ve yazar; geri çeviren yalnız okur; yabancı hiçbiri', async () => {
+    const msgs = (u) => collection(db(u), 'meetups/m1/messages');
+    await assertSucceeds(setDoc(doc(msgs('ali'), 'a1'), msg('ali')));
+    await assertSucceeds(setDoc(doc(msgs('banu'), 'b1'), msg('banu')));
+    await assertFails(setDoc(doc(msgs('cem'), 'c1'), msg('cem')));
+    await assertFails(setDoc(doc(msgs('dila'), 'd1'), msg('dila')));
+    await assertFails(setDoc(doc(anon(), 'meetups/m1/messages/x'), msg('ali')));
+    const all = await assertSucceeds(getDocs(msgs('cem')));
+    assert.equal(all.size, 2);
+    await assertSucceeds(getDocs(msgs('banu')));
+    await assertFails(getDocs(msgs('dila')));
+    await assertFails(getDoc(doc(msgs('dila'), 'a1')));
+    await assertFails(getDocs(collection(anon(), 'meetups/m1/messages')));
+    await assertFails(deleteDoc(doc(anon(), 'meetups/m1/messages/a1')));
+    // Olmayan buluşmaya yazılmaz.
+    await assertFails(setDoc(doc(db('ali'), 'meetups/yok/messages/x'), msg('ali')));
+  });
+
+  test('alanlar denetlenir: kendi adına, 1–500 harf, sunucu saati, düzenleme yok', async () => {
+    const ref = doc(db('banu'), 'meetups/m1/messages/b1');
+    await assertFails(setDoc(ref, msg('ali'))); // başkası adına
+    await assertFails(setDoc(ref, msg('banu', { text: '' })));
+    await assertFails(setDoc(ref, msg('banu', { text: 'x'.repeat(501) })));
+    await assertFails(setDoc(ref, msg('banu', { text: 42 })));
+    await assertFails(setDoc(ref, msg('banu', { name: 'x'.repeat(61) })));
+    await assertFails(setDoc(ref, msg('banu', { createdAt: Timestamp.now() })));
+    await assertFails(setDoc(ref, msg('banu', { expireAt: 'yarın' })));
+    await assertFails(setDoc(ref, msg('banu', { lat: 40.99 })));
+    const { name: _n, ...noName } = msg('banu');
+    await assertFails(setDoc(ref, noName));
+    const { expireAt: _e, ...noExpire } = msg('banu', { text: 'x'.repeat(500) });
+    await assertSucceeds(setDoc(ref, noExpire));
+    await assertFails(updateDoc(ref, { text: 'değişti' }));
+  });
+
+  test('buluşma bitince ya da süresi dolunca yazılmaz', async () => {
+    const ref = doc(db('ali'), 'meetups/m1/messages/a1');
+    await seed((f) => updateDoc(doc(f, 'meetups/m1'), { active: false }));
+    await assertFails(setDoc(ref, msg('ali')));
+    await seed((f) => updateDoc(doc(f, 'meetups/m1'), {
+      active: true, expiresAt: Timestamp.fromMillis(Date.now() - 1000),
+    }));
+    await assertFails(setDoc(ref, msg('ali')));
+    // Okuma sürüyor (geçmiş görünür).
+    await assertSucceeds(getDocs(collection(db('ali'), 'meetups/m1/messages')));
+  });
+
+  test('gönderen kendi mesajını, sahibi hepsini siler; başkası silemez', async () => {
+    await assertSucceeds(setDoc(doc(db('banu'), 'meetups/m1/messages/b1'), msg('banu')));
+    await assertSucceeds(setDoc(doc(db('banu'), 'meetups/m1/messages/b2'), msg('banu')));
+    await assertSucceeds(setDoc(doc(db('ali'), 'meetups/m1/messages/a1'), msg('ali')));
+    await assertFails(deleteDoc(doc(db('banu'), 'meetups/m1/messages/a1')));
+    await assertFails(deleteDoc(doc(db('cem'), 'meetups/m1/messages/b1')));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'meetups/m1/messages/b1')));
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'meetups/m1/messages/b2')));
+    // Buluşma silinmiş olsa da gönderen kendi mesajını siler (hesap silme).
+    await assertSucceeds(setDoc(doc(db('banu'), 'meetups/m1/messages/b3'), msg('banu')));
+    await seed((f) => deleteDoc(doc(f, 'meetups/m1')));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'meetups/m1/messages/b3')));
+  });
+});
+
 describe('buluşmaya varış ve yarış modu (D67)', () => {
   const arrive = (uid, id = 'r1', at = serverTimestamp()) =>
     updateDoc(doc(db(uid), `meetups/${id}`), { [`arrivals.${uid}`]: at });

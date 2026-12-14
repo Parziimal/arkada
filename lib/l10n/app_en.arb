@@ -362,6 +362,51 @@
       }
     }
   },
+  "chat": "Chat",
+  "chatUnread": "Chat · {count} new",
+  "@chatUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatTitle": "{title} · Chat",
+  "@chatTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEmpty": "No messages yet. Let everyone know if you're on your way or running late.",
+  "chatHint": "Message",
+  "chatSend": "Send",
+  "chatClosed": "This meetup has ended, so the chat is closed.",
+  "chatDeclined": "You declined this meetup, so you can't write here.",
+  "chatQuickOnMyWay": "On my way 🚶",
+  "chatQuickLate": "Running a bit late ⏰",
+  "chatQuickHere": "I'm here 📍",
+  "chatQuickOk": "OK 👍",
+  "chatDelete": "Delete message",
+  "chatDeleteConfirm": "Delete this message for everyone?",
+  "chatReport": "Report message",
+  "chatSendFailed": "Couldn't send. Check your connection.",
+  "chatYou": "You",
+  "chatMessageLabel": "{name}, {time}: {text}",
+  "@chatMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "openInGoogleMaps": "Open in Google Maps",
   "transitInGoogleMaps": "Public transport",
   "transitHelp": "Metro, bus and ferry directions open in Google Maps.",

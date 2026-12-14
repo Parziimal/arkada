@@ -514,6 +514,42 @@ service cloud.firestore {
       );
 
       allow delete: if signedIn() && me() == resource.data.ownerId;
+
+      // ---- Buluşma sohbeti (D122) ----
+      // Davetliler okur; davetli ya da katılan (geri çeviren değil) buluşma
+      // sürerken kendi adına yazar. Düzenleme yok; gönderen kendi mesajını,
+      // sahibi hepsini siler. Gönderenin adı mesajda: katılımcılar birbirinin
+      // arkadaşı olmayabilir, profili okuyamaz. TTL (expireAt) buluşmayla
+      // birlikte, bittikten 1 gün sonra siler.
+      match /messages/{mid} {
+        function meetup() {
+          return get(/databases/$(database)/documents/meetups/$(id)).data;
+        }
+
+        allow read: if signedIn() && me() in meetup().invitees;
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['from', 'name', 'text', 'createdAt', 'expireAt'])
+          && request.resource.data.keys().hasAll(['from', 'name', 'text', 'createdAt'])
+          && request.resource.data.from == me()
+          && shortString(request.resource.data.name, 60)
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time
+          && optionalExpireAt(request.resource.data)
+          && me() in meetup().invitees
+          && meetup().participants[me()] in ['invited', 'accepted']
+          && meetup().active == true
+          && request.time < meetup().expiresAt;
+
+        allow update: if false;
+
+        // Gönderen her zaman (hesabı silerken buluşma silinmiş olsa da);
+        // sahibi buluşma duruyorsa.
+        allow delete: if signedIn()
+          && (resource.data.from == me() || me() == meetup().ownerId);
+      }
     }
   }
 }

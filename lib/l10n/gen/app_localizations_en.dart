@@ -747,6 +747,68 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chat => 'Chat';
+
+  @override
+  String chatUnread(int count) {
+    return 'Chat · $count new';
+  }
+
+  @override
+  String chatTitle(String title) {
+    return '$title · Chat';
+  }
+
+  @override
+  String get chatEmpty =>
+      'No messages yet. Let everyone know if you\'re on your way or running late.';
+
+  @override
+  String get chatHint => 'Message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatClosed => 'This meetup has ended, so the chat is closed.';
+
+  @override
+  String get chatDeclined =>
+      'You declined this meetup, so you can\'t write here.';
+
+  @override
+  String get chatQuickOnMyWay => 'On my way 🚶';
+
+  @override
+  String get chatQuickLate => 'Running a bit late ⏰';
+
+  @override
+  String get chatQuickHere => 'I\'m here 📍';
+
+  @override
+  String get chatQuickOk => 'OK 👍';
+
+  @override
+  String get chatDelete => 'Delete message';
+
+  @override
+  String get chatDeleteConfirm => 'Delete this message for everyone?';
+
+  @override
+  String get chatReport => 'Report message';
+
+  @override
+  String get chatSendFailed => 'Couldn\'t send. Check your connection.';
+
+  @override
+  String get chatYou => 'You';
+
+  @override
+  String chatMessageLabel(String name, String time, String text) {
+    return '$name, $time: $text';
+  }
+
+  @override
   String get openInGoogleMaps => 'Open in Google Maps';
 
   @override

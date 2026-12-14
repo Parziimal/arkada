@@ -12,6 +12,7 @@ import '../../widgets/confetti.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
+import 'meetup_chat_screen.dart';
 
 /// Buluşma detayı: katılımcılar varış sırasıyla; yoldakiler noktaya
 /// uzaklıkları ve tahmini varış süreleriyle (D10, D67).
@@ -189,6 +190,23 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          // Buluşma sohbeti (D122): okunmamış varsa sayısı.
+          Consumer(builder: (context, ref, _) {
+            final unread = ref.watch(chatUnreadProvider(m.id));
+            return OutlinedButton.icon(
+              key: const Key('meetup-chat'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => MeetupChatScreen(meetupId: m.id),
+              )),
+              icon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text('$unread'),
+                child: const Icon(Icons.chat_bubble_outline_rounded),
+              ),
+              label: Text(unread > 0 ? l.chatUnread(unread) : l.chat),
+            );
+          }),
           if (m.race) ...[
             const SizedBox(height: 12),
             _RaceCard(meetup: m, standings: standings, me: uid),

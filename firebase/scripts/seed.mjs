@@ -88,6 +88,16 @@ async function main() {
       ),
       progress: {},
     });
+    // Buluşma sohbetindeki örnek mesajlar (D122).
+    for (const [i, msg] of (m.messages ?? []).entries()) {
+      batch.set(db.doc(`meetups/${m.id}/messages/seed${i}`), {
+        from: msg.from,
+        name: userById(msg.from).name,
+        text: msg.text,
+        createdAt: Timestamp.fromMillis(Date.now() - (msg.minutesAgo ?? 0) * 60e3),
+        expireAt: Timestamp.fromMillis(Date.now() + m.hours * 3600e3 + 86400e3),
+      });
+    }
   }
   // "Ne yapıyorum" durumları (D53). Emojiler lib/data/models/user_status.dart ile aynı.
   const presetEmoji = {

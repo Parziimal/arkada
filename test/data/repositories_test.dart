@@ -7,6 +7,7 @@ import 'package:arkada/data/models/meetup.dart';
 import 'package:arkada/data/models/user_location.dart';
 import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/account_repository.dart';
+import 'package:arkada/data/repositories/chat_repository.dart';
 import 'package:arkada/data/repositories/consent_repository.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/location_repository.dart';
@@ -106,6 +107,13 @@ void main() {
         duration: const Duration(hours: 1));
     await meetups.publishProgress(invited, 'a', MeetupProgress(
         distanceM: 10, etaS: 5, updatedAt: DateTime.now(), arrived: false));
+    // Buluşma sohbeti (D122): kendi buluşmamda herkesinki, davetli olduğumda
+    // yalnız benimki silinir.
+    final chat = ChatRepository(db);
+    final until = DateTime.now().add(const Duration(hours: 1));
+    await chat.send(meetupId: own, from: 'b', name: 'Banu', text: 'b', meetupExpiresAt: until);
+    await chat.send(meetupId: invited, from: 'a', name: 'Ali', text: 'a', meetupExpiresAt: until);
+    await chat.send(meetupId: invited, from: 'c', name: 'Cem', text: 'c', meetupExpiresAt: until);
 
     await StatusRepository(db).set('a', emoji: '🙋', preset: StatusPreset.available, hours: 1);
     await StatusRepository(db).set('b', emoji: '🙋', preset: StatusPreset.available, hours: 1);
@@ -145,6 +153,9 @@ void main() {
     ]) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }
+    expect((await db.collection('meetups/$own/messages').get()).docs, isEmpty);
+    expect([for (final d in (await db.collection('meetups/$invited/messages').get()).docs) d['from']],
+        ['c']);
     final m = (await db.doc('meetups/$invited').get()).data()!;
     expect(m['invitees'], ['b', 'c']);
     expect((m['participants'] as Map).containsKey('a'), isFalse);

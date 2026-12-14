@@ -8,6 +8,7 @@ import 'package:arkada/data/models/app_user.dart';
 import 'package:arkada/data/models/contact_lookup.dart';
 import 'package:arkada/data/models/user_location.dart';
 import 'package:arkada/data/models/user_status.dart';
+import 'package:arkada/data/repositories/chat_repository.dart';
 import 'package:arkada/data/repositories/consent_repository.dart';
 import 'package:arkada/data/repositories/data_export_repository.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
@@ -48,6 +49,11 @@ void main() {
     await meetups.create(
         ownerId: 'b', ownerName: 'Banu', title: 'Yalnız Banu',
         point: const GeoPoint(41, 29), inviteeUids: ['c'], duration: const Duration(hours: 1));
+    // Buluşma sohbeti (D122): benim mesajım dışa aktarılır, Banu'nunki değil.
+    final chat = ChatRepository(db);
+    final until = DateTime.now().add(const Duration(hours: 1));
+    await chat.send(meetupId: own, from: 'a', name: 'Ali', text: 'Yoldayım 🚶', meetupExpiresAt: until);
+    await chat.send(meetupId: own, from: 'b', name: 'Banu', text: 'Banu yazdı', meetupExpiresAt: until);
     final statuses = StatusRepository(db);
     await statuses.set('a', emoji: '🙋', preset: StatusPreset.available, hours: 1);
     await statuses.set('b', emoji: '🙋', preset: StatusPreset.available, hours: 1);
@@ -70,7 +76,7 @@ void main() {
     // Dosyaya yazılan metin geçerli JSON ve aynı içerik.
     final json = jsonDecode(DataExportRepository.encode(data)) as Map<String, dynamic>;
 
-    expect(json['format'], 'arkada-export-3');
+    expect(json['format'], 'arkada-export-4');
     expect(json['exportedAt'], '2026-12-12T20:00:00.000Z');
     expect(json['account'], {'uid': 'a', 'email': 'ali@x.com', 'phone': '+905551112233'});
     expect(json['profile']['displayName'], 'Ali');
@@ -87,6 +93,7 @@ void main() {
     expect([for (final r in json['friendRequests']['sent']) r['to']], ['c']);
     expect(json['friendRequests']['received'], isEmpty);
     expect([for (final m in json['meetups']) m['id']], [own]);
+    expect([for (final m in json['myMeetupMessages']) (m['meetup'], m['text'])], [(own, 'Yoldayım 🚶')]);
     expect([for (final b in json['blocked']) b['id']], ['x']);
     expect([for (final r in json['reports']) (r['from'], r['target'])], [('a', 'x')]);
     expect([for (final i in json['invites']) i['id']], [invite.code]);
@@ -100,6 +107,7 @@ void main() {
     expect(text.contains('Yalnız Banu'), isFalse, reason: 'davetli olmadığım buluşma');
     expect(text.contains(emailLookupKey('banu@x.com')), isFalse);
     expect(text.contains('😂'), isFalse, reason: 'başkaları arasındaki tepki');
+    expect(text.contains('Banu yazdı'), isFalse, reason: 'başkasının sohbet mesajı');
     expect([for (final r in json['reports']) r['from']], everyElement('a'),
         reason: 'hakkımdaki şikâyet gizli (D43)');
   });

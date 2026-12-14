@@ -1367,6 +1367,114 @@ abstract class AppLocalizations {
   /// **'{count} places on the map · Clear'**
   String placesOnMapPill(int count);
 
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @chatUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat · {count} new'**
+  String chatUnread(int count);
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · Chat'**
+  String chatTitle(String title);
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Let everyone know if you\'re on your way or running late.'**
+  String get chatEmpty;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This meetup has ended, so the chat is closed.'**
+  String get chatClosed;
+
+  /// No description provided for @chatDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'You declined this meetup, so you can\'t write here.'**
+  String get chatDeclined;
+
+  /// No description provided for @chatQuickOnMyWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On my way 🚶'**
+  String get chatQuickOnMyWay;
+
+  /// No description provided for @chatQuickLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Running a bit late ⏰'**
+  String get chatQuickLate;
+
+  /// No description provided for @chatQuickHere.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m here 📍'**
+  String get chatQuickHere;
+
+  /// No description provided for @chatQuickOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK 👍'**
+  String get chatQuickOk;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message for everyone?'**
+  String get chatDeleteConfirm;
+
+  /// No description provided for @chatReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get chatReport;
+
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Check your connection.'**
+  String get chatSendFailed;
+
+  /// No description provided for @chatYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatYou;
+
+  /// No description provided for @chatMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {time}: {text}'**
+  String chatMessageLabel(String name, String time, String text);
+
   /// No description provided for @openInGoogleMaps.
   ///
   /// In en, this message translates to:

@@ -3327,3 +3327,40 @@ onay → silme → çıkış.
   sırasıyla yazılıyor, kamera hareket ediyor, şerit "☕ 3 places on the map · Clear". 2.
   iğneye dokununca "Kafe B" kartı; kart kapanınca iğneler duruyor; stil yeniden yüklenince
   geri geliyor; şeride dokununca temizleniyor.
+
+### D122 — Buluşma sohbeti
+- **Ne:** GELISTIRME_PLANI §5.7'nin ilk adımı, buluşma sohbeti.
+  - Buluşma ekranında "Sohbet" düğmesi; okunmamış mesaj sayısı rozetle ("Sohbet · 2 yeni").
+    Okundu bilgisi yalnız cihazda (`chatSeen.<uid>.<buluşma>`), hesap silinince temizleniyor.
+  - Dört hazır mesaj ("Yoldayım 🚶", "Biraz gecikeceğim ⏰", "Vardım 📍", "Tamam 👍") ve en
+    çok 500 karakterlik metin.
+  - Kendi mesajına uzun basınca sil; başkasınınkine uzun basınca şikâyet (D43 akışı,
+    mesaj metni «…» içinde nota ekleniyor, not yine en çok 500).
+  - Reddedenler ve bitmiş buluşmada sohbet salt okunur ("Bu buluşma bitti" notu).
+  - Engellenen kişinin mesajları gösterilmiyor.
+- **Veri:** `meetups/{id}/messages/{mid}` = `{from, name, text, createdAt, expireAt}`.
+  - Okuma: yalnız davetliler (sahip de davetliler listesinde).
+  - Yazma: kendi adına, ad ≤ 60, metin 1–500, `createdAt` sunucu saati, davetli ve
+    reddetmemiş, buluşma etkin ve süresi dolmamış. Güncelleme yok.
+  - Silme: gönderen ya da buluşma sahibi.
+  - Son 200 mesaj okunuyor (Spark okuma kotası).
+- **TTL:** plandaki 7 gün yerine buluşmanın kendisiyle aynı, bittikten 1 gün sonra
+  (`expireAt`, `messages` koleksiyon grubu için TTL alanı). Buluşma silinince Firestore alt
+  koleksiyonu silmediği için mesajlar daha uzun yaşamasın diye.
+- **Hesap silme:** sahibi olduğun buluşmaların bütün mesajları buluşmadan önce siliniyor;
+  davetli olduğun buluşmalarda yalnız kendi mesajların. Yönetici betiği (`user-data.mjs`) ve
+  `check_deleted.mjs` koleksiyon grubunda da bakıyor.
+- **Verilerimi indir:** her buluşma için yalnız kendi yazdığın mesajlar; biçim
+  `arkada-export-4`. Başkalarının mesajları onların verisi.
+- **Gizlilik metni:** §2 (ne toplanıyor), §4 (kim görür), §6 (saklama), §7 (indirme). Play
+  veri güvenliği: "Uygulama içi diğer mesajlar" satırı. Politika sürümü değişmedi: yeni bir
+  izin ya da kişiye bağlı yeni bir dış hizmet yok, veri yalnız kullanıcı yazınca oluşuyor;
+  metin değişikliği uygulamada gösteriliyor.
+- **Anlık bildirim yok:** Spark'ta Cloud Functions yok (§3). Uygulama açıkken rozet ve sohbet
+  ekranı canlı.
+- **Demo:** `m_kahve` buluşmasında Ayşe ve Mehmet'in iki mesajı (seed JSON, emulator seed'i).
+- **Test:** 4 kural testi (okuma/yazma/silme, anonim dahil; 81 test, 1.829 ifade tam
+  kapsam), yönetici betiği testi (3 mesajdan 2'si siliniyor), sohbet ekranı (4: gönderme,
+  hazır mesaj, silme, şikâyet, okunmamış rozet, salt okunur), veri indirme, hesap silme,
+  erişilebilirlik taraması.
+- **Kalan (§5.7):** konum kartı, birebir sohbet.

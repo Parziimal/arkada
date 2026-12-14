@@ -744,6 +744,67 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get chat => 'Sohbet';
+
+  @override
+  String chatUnread(int count) {
+    return 'Sohbet · $count yeni';
+  }
+
+  @override
+  String chatTitle(String title) {
+    return '$title · Sohbet';
+  }
+
+  @override
+  String get chatEmpty =>
+      'Henüz mesaj yok. Yoldaysan ya da gecikeceksen buradan haber ver.';
+
+  @override
+  String get chatHint => 'Mesaj yaz';
+
+  @override
+  String get chatSend => 'Gönder';
+
+  @override
+  String get chatClosed => 'Buluşma bitti, sohbete artık yazılamaz.';
+
+  @override
+  String get chatDeclined => 'Buluşmayı geri çevirdin, sohbete yazamazsın.';
+
+  @override
+  String get chatQuickOnMyWay => 'Yoldayım 🚶';
+
+  @override
+  String get chatQuickLate => 'Biraz gecikeceğim ⏰';
+
+  @override
+  String get chatQuickHere => 'Vardım 📍';
+
+  @override
+  String get chatQuickOk => 'Tamam 👍';
+
+  @override
+  String get chatDelete => 'Mesajı sil';
+
+  @override
+  String get chatDeleteConfirm => 'Bu mesaj herkesten silinsin mi?';
+
+  @override
+  String get chatReport => 'Mesajı şikâyet et';
+
+  @override
+  String get chatSendFailed => 'Gönderilemedi. Bağlantını kontrol et.';
+
+  @override
+  String get chatYou => 'Sen';
+
+  @override
+  String chatMessageLabel(String name, String time, String text) {
+    return '$name, $time: $text';
+  }
+
+  @override
   String get openInGoogleMaps => 'Google Maps\'te aç';
 
   @override
