@@ -321,6 +321,6 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **iOS 85/85.** Karşılama düzeltmesi (CI #47) işe yaradı. CI #46'daki boş karo sorunu
        tekrarlamadı: yol 947, bina 43, GHSL ile yükseltilen bina çizildi, Gece teması da
        tam. O koşudaki sorun geçici bir ortam sorunuymuş; kapatıldı.
-     - `main-api36`: yine yalnız izin testi (deneme kolu, D86).
+     - `main-api36`: yine yalnız izin testi (deneme kolu, D84).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
