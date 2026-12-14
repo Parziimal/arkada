@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 657 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 661 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -442,7 +442,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Davet bağlantısı / QR | Arkadaşlar → Ekle → **Davet bağlantısı / QR kod** → paylaş ya da QR'ı göster |
 | Yarış modu | Buluşma oluştururken **🏁 Yarış modu**. Arkadaşlar noktaya vardıkça varış sırası ve farkları listelenir |
 | Yerlerim | Ayarlar → Yerlerim → Ev / İş / Okul için **Buradayım**. Yerler yalnız telefonda kalır; arkadaşların avatarında 🏠 ve kartında "evde" görür |
-| Sesli yönlendirme | Yol tarifinde üst çubuktaki **🔇** düğmesi. Açınca talimatlar sesli okunur ("350 metre sonra, sağa dönün"); seçim hatırlanır |
+| Sesli yönlendirme | Yol tarifinde üst çubuktaki **🔇** düğmesi. Açınca talimatlar sesli okunur ("350 metre sonra, sağa dönün"); seçim hatırlanır. Üst çubukta dönüş oku ve adıma kalan uzaklık; yoldan çıkınca "Rota yeniden hesaplandı" (D119) |
 | Pil durumu | Ayarlar → **🔋 Pil durumumu paylaş** (varsayılan kapalı). Konumunu tam görenler kartında "🔋 %40" görür; %15'in altında avatarında 🔋 |
 | Bugün | Ayarlar → **Bugün** → Günün rotasını tut. Rota ve duraklar yalnız telefonda, 7 gün sonra silinir |
 | Hızlı tepki | Haritada bir arkadaşa dokun → kartta **👋 ❤️ 😂 🔥 🤗**. Arkadaşın uygulamayı açınca haritada görür |

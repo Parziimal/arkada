@@ -72,6 +72,7 @@ class OsrmRouteService implements RouteService {
               .where((e) => e.isNotEmpty)
               .join(' '),
           distanceM: (step['distance'] as num?)?.toDouble() ?? 0,
+          maneuver: Maneuver.fromOsrm(man['type'], man['modifier']),
           location: loc == null
               ? coords.first
               : GeoPoint(

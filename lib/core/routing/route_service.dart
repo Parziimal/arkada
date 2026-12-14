@@ -12,17 +12,79 @@ enum TravelMode {
       };
 }
 
+/// Adımdaki hareket: navigasyonda talimatın yanındaki ok (D119).
+enum Maneuver {
+  left,
+  right,
+  sharpLeft,
+  sharpRight,
+  slightLeft,
+  slightRight,
+  straight,
+  keepLeft,
+  keepRight,
+  roundabout,
+  uTurn,
+  depart,
+  arrive,
+  unknown;
+
+  /// OpenRouteService adım türü (`steps[].type`, 0–13).
+  static Maneuver fromOrs(Object? type) => switch (type) {
+        0 => left,
+        1 => right,
+        2 => sharpLeft,
+        3 => sharpRight,
+        4 => slightLeft,
+        5 => slightRight,
+        6 => straight,
+        7 || 8 => roundabout,
+        9 => uTurn,
+        10 => arrive,
+        11 => depart,
+        12 => keepLeft,
+        13 => keepRight,
+        _ => unknown,
+      };
+
+  /// OSRM `maneuver.type` + `maneuver.modifier`.
+  static Maneuver fromOsrm(Object? type, Object? modifier) {
+    switch (type) {
+      case 'depart':
+        return depart;
+      case 'arrive':
+        return arrive;
+      case 'roundabout' || 'rotary' || 'roundabout turn' || 'exit roundabout' || 'exit rotary':
+        return roundabout;
+    }
+    final fork = type == 'fork' || type == 'on ramp' || type == 'off ramp';
+    return switch (modifier) {
+      'left' => fork ? keepLeft : left,
+      'right' => fork ? keepRight : right,
+      'sharp left' => sharpLeft,
+      'sharp right' => sharpRight,
+      'slight left' => fork ? keepLeft : slightLeft,
+      'slight right' => fork ? keepRight : slightRight,
+      'straight' => straight,
+      'uturn' => uTurn,
+      _ => unknown,
+    };
+  }
+}
+
 /// Bir manevra/talimat (varsa).
 class RouteStep {
   const RouteStep({
     required this.instruction,
     required this.distanceM,
     required this.location,
+    this.maneuver = Maneuver.unknown,
   });
 
   final String instruction;
   final double distanceM;
   final GeoPoint location;
+  final Maneuver maneuver;
 }
 
 /// Rota hesaplama sonucu.

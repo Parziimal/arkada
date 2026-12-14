@@ -3243,3 +3243,25 @@ onay → silme → çıkış.
   bildirim "☕ Ayşe Yılmaz: me too!", türü uymayan yanıt sayılmıyor. Erişilebilirlik:
   "arkadaş kartı (Ben de)".
 - **Kalan (§5.17):** anlık bildirim (FCM, §5.1), yalnız seçili arkadaşlara durum.
+
+### D119 — Navigasyonda dönüş okları, kalan uzaklık, "Rota yeniden hesaplandı"
+- **Ne:** GELISTIRME_PLANI §5.13'ün kalan "ok simgeleri, yeniden hesaplama sesi" maddesi.
+  - Üst çubukta sıradaki adımın oku (↰ ↱, çatal, dönel kavşak, U dönüşü, varış bayrağı) ve
+    kalan uzaklık kalın yazıyla: "**350 m** · Moda Caddesi'ne sağa dönün".
+  - Adımlar listesinde sıra numarasının yerinde ok (bilinmeyen adımda numara kalıyor).
+  - Ses açıksa ve rotadan çıkıldığı için yeni rota geldiyse "Rota yeniden hesaplandı." Yeni
+    talimat da varsa aynı cümlede söyleniyor: ayrı söylense yeni talimat onu keserdi.
+- **Ok nereden:** ORS adımının `type` alanı (0–13), OSRM'de `maneuver.type` + `modifier`.
+  `Maneuver` enum'u, `RouteStep.maneuver` (varsayılan `unknown`, ok yok). Simgeler Material'ın
+  yol simgeleri; trafik sağdan olduğu için dönel kavşak saat yönünün tersine, U dönüşü soldan.
+- **Uzaklık rota boyunca:** `NavigationSnapshot.nextStepM` = adımın rota üzerindeki konumu −
+  benim konumum (D117'deki `alongPolylineMeters`). Sesli uyarı da artık bu sayıyı kullanıyor;
+  üst çubuk ve ses aynı uzaklığı söylüyor (eskiden kuş uçuşuydu).
+- **Hangi yeniden hesaplama söyleniyor:** yalnız rotadan 60 m'den fazla sapınca yapılan
+  (`NavigationSession.offRouteReroutes`). 2 dakikada bir yapılan sessiz yenileme ve hedef
+  kayınca yapılan hesaplama söylenmiyor: kişi yoldan çıkmadı, haber vermek kafa karıştırır.
+- **Test:** ayrıştırma (ORS 0–13, OSRM çatal/rampa/U dönüşü/döner kavşak), oturum (sapınca
+  sayaç artıyor, süre dolunca artmıyor, adıma kalan metre), ekran (ok `turn_right`, "350 m ·
+  …", 100 m ilerleyince "250 m · …", rotanın 150 m yanına çıkınca "Rerouting.").
+- **Kalan (§5.13):** şerit bilgisi (ORS vermiyor; OSRM'in `lanes` alanı var ama varsayılan
+  servis ORS).

@@ -16,6 +16,7 @@ class NavigationSnapshot {
     this.error,
     this.lastRouteAt,
     this.nextStep,
+    this.nextStepM,
     this.alternatives = const [],
     this.routeIndex = 0,
   });
@@ -30,6 +31,9 @@ class NavigationSnapshot {
   final String? error;
   final DateTime? lastRouteAt;
   final RouteStep? nextStep;
+
+  /// [nextStep]'e rota boyunca kalan metre (D119).
+  final double? nextStepM;
 
   /// Rota seçenekleri (Google Maps'teki gibi). İlk hesaplamada ve ulaşım
   /// şekli değişince dolar; yol üstünde yeniden hesaplanınca boşalır.
@@ -90,6 +94,12 @@ class NavigationSession {
   Stream<NavigationSnapshot> get stream => _controller.stream;
   NavigationSnapshot get state => _state;
 
+  /// Rotadan çıkıldığı için yapılan yeniden hesaplamaların sayısı. Ekran
+  /// artışı görünce "Rota yeniden hesaplandı" der (D119); süre dolunca ya da
+  /// hedef taşınınca yapılan sessiz hesaplamalar sayılmaz.
+  int get offRouteReroutes => _offRouteReroutes;
+  int _offRouteReroutes = 0;
+
   void start() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 5), (_) => _maybeReroute());
@@ -112,6 +122,7 @@ class NavigationSession {
     bool clearError = false,
     DateTime? lastRouteAt,
     RouteStep? nextStep,
+    double? nextStepM,
     List<RouteResult>? alternatives,
     int? routeIndex,
   }) =>
@@ -126,6 +137,7 @@ class NavigationSession {
         error: clearError ? null : (error ?? _state.error),
         lastRouteAt: lastRouteAt ?? _state.lastRouteAt,
         nextStep: nextStep ?? _state.nextStep,
+        nextStepM: nextStepM ?? _state.nextStepM,
         alternatives: alternatives ?? _state.alternatives,
         routeIndex: routeIndex ?? _state.routeIndex,
       );
@@ -193,9 +205,12 @@ class NavigationSession {
     // kalan adım ("Kuzeye ilerleyin") yeniden sıradaki sanılıyordu (D117).
     final myAlong = alongPolylineMeters(me, route.points);
     RouteStep? next;
+    double? nextM;
     for (final step in route.steps) {
-      if (alongPolylineMeters(step.location, route.points) > myAlong + 15) {
+      final along = alongPolylineMeters(step.location, route.points);
+      if (along > myAlong + 15) {
         next = step;
+        nextM = along - myAlong;
         break;
       }
     }
@@ -210,9 +225,20 @@ class NavigationSession {
       remainingM: arrived ? direct : rem.distanceM + tail,
       remainingS: arrived ? 0 : (rem.distanceM + tail) / speed,
       nextStep: next,
+      nextStepM: nextM,
       alternatives: s.alternatives,
       routeIndex: s.routeIndex,
     );
+  }
+
+  /// Gerçek rotadan [offRouteThresholdM] metreden fazla sapıldı mı?
+  bool get _offRoute {
+    final me = _state.me;
+    final route = _state.route;
+    return me != null &&
+        route != null &&
+        !route.approximate &&
+        distanceToPolylineMeters(me, route.points) > offRouteThresholdM;
   }
 
   bool needsReroute() {
@@ -231,21 +257,22 @@ class NavigationSession {
         haversineMeters(_routedTarget!, target) > targetMoveThresholdM) {
       return true;
     }
-    if (!route.approximate &&
-        distanceToPolylineMeters(me, route.points) > offRouteThresholdM) {
-      return true;
-    }
-    return false;
+    return _offRoute;
   }
 
   Future<void> _maybeReroute() async {
-    if (needsReroute()) await reroute(withAlternatives: _state.route == null);
+    if (!needsReroute()) return;
+    final off = _offRoute;
+    await reroute(withAlternatives: _state.route == null, offRoute: off);
   }
 
   /// Rotayı yeniden hesaplar. [withAlternatives]: seçenekler de istenir (ilk
   /// hesaplama, ulaşım şekli değişimi). Yol üstündeki yeniden hesaplama tek
   /// rota ister ve seçenekleri kaldırır (başlangıç noktası değişti).
-  Future<void> reroute({bool withAlternatives = false}) async {
+  ///
+  /// [offRoute]: rotadan çıkıldığı için; başarılı olursa [offRouteReroutes]
+  /// artar.
+  Future<void> reroute({bool withAlternatives = false, bool offRoute = false}) async {
     final me = _state.me;
     final target = _state.target;
     if (me == null || target == null || _inFlight) return;
@@ -257,6 +284,7 @@ class NavigationSession {
           : [await routeService.route(me, target, mode)];
       _routedTarget = target;
       if (!withAlternatives) _pinnedChoice = false;
+      if (offRoute) _offRouteReroutes++;
       _emit(_recompute(NavigationSnapshot(
         me: _state.me,
         target: _state.target,

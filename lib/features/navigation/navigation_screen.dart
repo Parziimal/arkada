@@ -95,7 +95,11 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       if (s.arrived && !_snap.arrived) unawaited(HapticFeedback.heavyImpact());
       setState(() => _snap = s);
       _syncMap();
-      _announce(s);
+      // Rotadan çıkınca yeniden hesaplandıysa sesle de söyle (D119).
+      final reroutes = _session.offRouteReroutes;
+      final rerouted = reroutes > _reroutesHeard;
+      _reroutesHeard = reroutes;
+      _announce(s, rerouted: rerouted);
     });
     _session.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -113,14 +117,25 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     }
   }
 
-  /// Ses açıksa, sıradaki talimat zamanı geldiyse söyle.
-  void _announce(NavigationSnapshot s) {
+  /// Duyurulmuş "rotadan çıkınca yeniden hesaplama" sayısı.
+  int _reroutesHeard = 0;
+
+  /// Ses açıksa, sıradaki talimat zamanı geldiyse söyle. [rerouted]: rotadan
+  /// çıkıldı ve yeni rota geldi; "Rota yeniden hesaplandı" önce söylenir, aynı
+  /// cümlede (ayrı söylense yeni talimat onu keserdi).
+  void _announce(NavigationSnapshot s, {bool rerouted = false}) {
     if (!ref.read(settingsProvider).navVoice) return;
     final p = _voice.update(s);
-    if (p == null) return;
     final l = context.l10n;
     final lang = context.lang;
-    final String text;
+    if (p == null) {
+      if (rerouted) {
+        _spoke = true;
+        unawaited(_speaker.speak(l.voiceRerouted, lang: lang));
+      }
+      return;
+    }
+    String text;
     if (p.arrived) {
       text = l.voiceArrived;
     } else if (p.inMeters case final d?) {
@@ -136,6 +151,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     } else {
       text = p.instruction;
     }
+    if (rerouted) text = '${l.voiceRerouted} $text';
     _spoke = true;
     unawaited(_speaker.speak(text, lang: lang));
   }
@@ -401,7 +417,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                   title: widget.place != null ? name : l.navTitle(name),
                   emoji: widget.place?.emoji,
                   avatar: targetUser,
-                  step: _snap.nextStep?.instruction,
+                  step: _snap.nextStep,
+                  stepM: _snap.nextStepM,
                   onClose: () => Navigator.of(context).pop(),
                   voice: ref.watch(settingsProvider.select((s) => s.navVoice)),
                   onVoice: _toggleVoice,
@@ -504,6 +521,7 @@ class _TopBar extends StatelessWidget {
     required this.onVoice,
     this.avatar,
     this.step,
+    this.stepM,
     this.emoji,
   });
 
@@ -512,7 +530,8 @@ class _TopBar extends StatelessWidget {
   final bool voice;
   final VoidCallback onVoice;
   final dynamic avatar;
-  final String? step;
+  final RouteStep? step;
+  final double? stepM;
   final String? emoji;
 
   @override
@@ -543,12 +562,33 @@ class _TopBar extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (step != null && step!.isNotEmpty)
-                    Text(
-                      step!,
-                      style: Theme.of(context).textTheme.bodySmall,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                  if (step case final s? when s.instruction.isNotEmpty)
+                    // Sıradaki adım: ok, kalan uzaklık ve talimat (D119).
+                    Row(
+                      key: const Key('nav-next-step'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (maneuverIcon(s.maneuver) case final icon?)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4, top: 1),
+                            child: Icon(icon, key: const Key('nav-maneuver'), size: 20),
+                          ),
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(children: [
+                              if (stepM case final m?)
+                                TextSpan(
+                                  text: '${formatDistance(m, locale: context.lang)} · ',
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              TextSpan(text: s.instruction),
+                            ]),
+                            style: Theme.of(context).textTheme.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
@@ -780,7 +820,14 @@ class _StepsSheet extends StatelessWidget {
                   itemCount: steps.length,
                   itemBuilder: (context, i) => ListTile(
                     dense: true,
-                    leading: CircleAvatar(radius: 14, child: Text('${i + 1}')),
+                    // Adımın oku; bilinmiyorsa sıra numarası (D119).
+                    leading: CircleAvatar(
+                      radius: 14,
+                      child: switch (maneuverIcon(steps[i].maneuver)) {
+                        final icon? => Icon(icon, size: 18),
+                        null => Text('${i + 1}'),
+                      },
+                    ),
                     title: Text(steps[i].instruction),
                     trailing: steps[i].distanceM > 0
                         ? Text(formatDistance(steps[i].distanceM, locale: lang))
@@ -816,3 +863,22 @@ class _Metric extends StatelessWidget {
         ],
       );
 }
+
+/// Adımın oku (D119). Türkiye'de trafik sağdan: dönel kavşak saat yönünün
+/// tersine, U dönüşü soldan. Bilinmeyen adımda ok yok.
+IconData? maneuverIcon(Maneuver m) => switch (m) {
+      Maneuver.left => Icons.turn_left,
+      Maneuver.right => Icons.turn_right,
+      Maneuver.sharpLeft => Icons.turn_sharp_left,
+      Maneuver.sharpRight => Icons.turn_sharp_right,
+      Maneuver.slightLeft => Icons.turn_slight_left,
+      Maneuver.slightRight => Icons.turn_slight_right,
+      Maneuver.straight => Icons.straight,
+      Maneuver.keepLeft => Icons.fork_left,
+      Maneuver.keepRight => Icons.fork_right,
+      Maneuver.roundabout => Icons.roundabout_right,
+      Maneuver.uTurn => Icons.u_turn_left,
+      Maneuver.depart => Icons.navigation_outlined,
+      Maneuver.arrive => Icons.flag_outlined,
+      Maneuver.unknown => null,
+    };

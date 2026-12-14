@@ -1483,6 +1483,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceArrived => 'You have arrived.';
 
   @override
+  String get voiceRerouted => 'Rerouting.';
+
+  @override
   String get navVoiceOn => 'Voice guidance: on';
 
   @override

@@ -174,7 +174,69 @@ void main() {
     await n.updateMe(me);
     await n.updateTarget(offsetPoint(me, 0, 1500));
     now = now.add(const Duration(seconds: 20));
+    expect(n.offRouteReroutes, 0);
     await n.updateMe(offsetPoint(me, 90, 120)); // rotanın 120 m yanı
     expect(opt.routeCalls, 1);
+    // Ekran "Rota yeniden hesaplandı" desin diye sayılır (D119).
+    expect(n.offRouteReroutes, 1);
   });
+
+  test('süre dolunca yapılan sessiz hesaplama "rotadan çıktın" sayılmaz (D119)', () async {
+    final opt = OptionsRouteService();
+    final n = NavigationSession(
+      routeService: opt,
+      mode: TravelMode.walking,
+      clock: () => now,
+    );
+    addTearDown(n.dispose);
+    await n.updateMe(me);
+    await n.updateTarget(offsetPoint(me, 0, 1500));
+    now = now.add(const Duration(minutes: 3));
+    await n.updateMe(offsetPoint(me, 0, 20)); // rota üstünde
+    expect(opt.routeCalls, 1);
+    expect(n.offRouteReroutes, 0);
+  });
+
+  test('sıradaki adıma rota boyunca kalan metre (D119)', () async {
+    final target = offsetPoint(me, 0, 1000);
+    final route = RouteResult(
+      points: [me, offsetPoint(me, 0, 400), target],
+      distanceM: 1000,
+      durationS: 700,
+      provider: 'fake',
+      steps: [
+        RouteStep(instruction: 'Kuzeye', distanceM: 400, location: me),
+        RouteStep(
+          instruction: 'Sağa dön',
+          distanceM: 600,
+          location: offsetPoint(me, 0, 400),
+          maneuver: Maneuver.right,
+        ),
+      ],
+    );
+    final n = NavigationSession(
+      routeService: _FixedRoute(route),
+      mode: TravelMode.walking,
+      clock: () => now,
+    );
+    addTearDown(n.dispose);
+    await n.updateMe(me);
+    await n.updateTarget(target);
+    expect(n.state.nextStep?.instruction, 'Sağa dön');
+    expect(n.state.nextStepM, closeTo(400, 2));
+    await n.updateMe(offsetPoint(me, 0, 150));
+    expect(n.state.nextStepM, closeTo(250, 2));
+  });
+}
+
+class _FixedRoute implements RouteService {
+  _FixedRoute(this.result);
+
+  final RouteResult result;
+
+  @override
+  String get name => 'fixed';
+
+  @override
+  Future<RouteResult> route(GeoPoint from, GeoPoint to, TravelMode mode) async => result;
 }

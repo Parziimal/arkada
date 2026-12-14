@@ -133,6 +133,7 @@ class OrsRouteService implements AlternativesRouteService {
           instruction: step['instruction'] as String? ?? '',
           distanceM: (step['distance'] as num?)?.toDouble() ?? 0,
           location: coords[idx],
+          maneuver: Maneuver.fromOrs(step['type']),
         ));
       }
     }

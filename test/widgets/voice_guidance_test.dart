@@ -32,7 +32,12 @@ class _Route implements RouteService {
         provider: 'fake',
         steps: [
           const RouteStep(instruction: 'Head north', distanceM: 350, location: _start),
-          RouteStep(instruction: 'Turn right onto Moda Caddesi', distanceM: 200, location: _corner),
+          RouteStep(
+            instruction: 'Turn right onto Moda Caddesi',
+            distanceM: 200,
+            location: _corner,
+            maneuver: Maneuver.right,
+          ),
           RouteStep(instruction: 'Arrive', distanceM: 0, location: _end),
         ],
       );
@@ -134,6 +139,31 @@ void main() {
     // Ekrandan çıkınca konuşma kesilir.
     await tester.pumpWidget(const SizedBox());
     expect(speaker.stops, 1);
+  });
+
+  testWidgets('üst çubukta ok ve kalan uzaklık; rotadan çıkınca "Rerouting." (D119)',
+      (tester) async {
+    final (_, speaker) = await _open(tester, voice: true);
+    final icon = tester.widget<Icon>(find.byKey(const Key('nav-maneuver')));
+    expect(icon.icon, Icons.turn_right);
+    expect(
+      find.text('350 m · Turn right onto Moda Caddesi', findRichText: true),
+      findsOneWidget,
+    );
+    _tracker(tester).moveTo(offsetMeters(_start, 0, 100));
+    await _settle(tester);
+    expect(
+      find.text('250 m · Turn right onto Moda Caddesi', findRichText: true),
+      findsOneWidget,
+    );
+    expect(speaker.said, hasLength(1));
+
+    // İki hesaplama arası en az 8 sn (oturumun gerçek saati).
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 8200)));
+    _tracker(tester).moveTo(offsetMeters(_start, -150, 100)); // rotanın 150 m batısı
+    await _settle(tester);
+    expect(speaker.said.last, ('Rerouting.', 'en'));
+    expect(speaker.said, hasLength(2));
   });
 
   test('yerel kanal yoksa sessizce geçer', () async {

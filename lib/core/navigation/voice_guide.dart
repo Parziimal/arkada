@@ -52,7 +52,8 @@ class VoiceGuide {
       _now = false;
     }
     if (_now) return null;
-    final d = haversineMeters(me, step.location);
+    // Rota boyunca kalan (üst çubuktaki sayıyla aynı, D119); yoksa kuş uçuşu.
+    final d = s.nextStepM ?? haversineMeters(me, step.location);
     if (d <= nowM) {
       _now = true;
       return VoicePrompt.step(step.instruction);

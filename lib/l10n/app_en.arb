@@ -903,6 +903,7 @@
     }
   },
   "voiceArrived": "You have arrived.",
+  "voiceRerouted": "Rerouting.",
   "navVoiceOn": "Voice guidance: on",
   "navVoiceOff": "Voice guidance: off"
 }

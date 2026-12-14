@@ -2513,6 +2513,12 @@ abstract class AppLocalizations {
   /// **'You have arrived.'**
   String get voiceArrived;
 
+  /// No description provided for @voiceRerouted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rerouting.'**
+  String get voiceRerouted;
+
   /// No description provided for @navVoiceOn.
   ///
   /// In en, this message translates to:

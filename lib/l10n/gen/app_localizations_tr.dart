@@ -1472,6 +1472,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get voiceArrived => 'Vardın.';
 
   @override
+  String get voiceRerouted => 'Rota yeniden hesaplandı.';
+
+  @override
   String get navVoiceOn => 'Sesli yönlendirme: açık';
 
   @override

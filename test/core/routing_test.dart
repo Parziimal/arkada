@@ -32,8 +32,8 @@ final orsBody = {
         'segments': [
           {
             'steps': [
-              {'instruction': 'Kuzeye ilerle', 'distance': 150, 'way_points': [0, 1]},
-              {'instruction': 'Sağa dön', 'distance': 170, 'way_points': [1, 2]},
+              {'instruction': 'Kuzeye ilerle', 'distance': 150, 'type': 11, 'way_points': [0, 1]},
+              {'instruction': 'Sağa dön', 'distance': 170, 'type': 1, 'way_points': [1, 2]},
             ],
           },
         ],
@@ -66,7 +66,28 @@ void main() {
     expect(r.distanceM, 320.5);
     expect(r.durationS, 230);
     expect(r.steps.map((s) => s.instruction), ['Kuzeye ilerle', 'Sağa dön']);
+    expect(r.steps.map((s) => s.maneuver), [Maneuver.depart, Maneuver.right]);
     expect(r.approximate, isFalse);
+  });
+
+  test('adım okları (D119): ORS türü ve OSRM manevrası', () {
+    expect([for (var t = 0; t <= 13; t++) Maneuver.fromOrs(t)], [
+      Maneuver.left, Maneuver.right, Maneuver.sharpLeft, Maneuver.sharpRight,
+      Maneuver.slightLeft, Maneuver.slightRight, Maneuver.straight,
+      Maneuver.roundabout, Maneuver.roundabout, Maneuver.uTurn, Maneuver.arrive,
+      Maneuver.depart, Maneuver.keepLeft, Maneuver.keepRight,
+    ]);
+    expect(Maneuver.fromOrs(null), Maneuver.unknown);
+    expect(Maneuver.fromOrs(42), Maneuver.unknown);
+    expect(Maneuver.fromOsrm('turn', 'left'), Maneuver.left);
+    expect(Maneuver.fromOsrm('end of road', 'sharp right'), Maneuver.sharpRight);
+    expect(Maneuver.fromOsrm('fork', 'slight left'), Maneuver.keepLeft);
+    expect(Maneuver.fromOsrm('off ramp', 'right'), Maneuver.keepRight);
+    expect(Maneuver.fromOsrm('continue', 'uturn'), Maneuver.uTurn);
+    expect(Maneuver.fromOsrm('new name', 'straight'), Maneuver.straight);
+    expect(Maneuver.fromOsrm('rotary', 'right'), Maneuver.roundabout);
+    expect(Maneuver.fromOsrm('arrive', null), Maneuver.arrive);
+    expect(Maneuver.fromOsrm('notification', null), Maneuver.unknown);
   });
 
   test('ORS isteği anahtar ve profil ile gönderilir', () async {
@@ -148,6 +169,7 @@ void main() {
     });
     expect(r.distanceM, 400);
     expect(r.steps.single.instruction, 'depart Moda Cd.');
+    expect(r.steps.single.maneuver, Maneuver.depart);
   });
 
   test('yapılandırmaya göre servis seçimi', () {
