@@ -494,7 +494,7 @@ iğne rengi kullanmıyor: iğnenin koyu çerçevesi (D91) her zeminde yetiyor. K
     *Henüz yok* (sprite gerekir).
 - **Neon:** ✅ D129
   - ✅ Ana yollara `line-blur` ile parıltı: geniş bulanık katman, üstünde ince parlak dolgu.
-  - Avatar halkaları da neon. *Henüz yok.*
+  - ✅ Avatar halkaları da neon (D138): arkadaşlar camgöbeği, ben vurgu rengim.
 - **Yüksek kontrast:** ✅ D113
   - Yol kenarları siyah ve kalın.
   - Etiket haleleri kalın.
@@ -867,8 +867,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D137):
-- 809 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
+**Bugün** (14 Aralık 2026, D138):
+- 811 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

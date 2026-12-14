@@ -3738,3 +3738,17 @@ onay → silme → çıkış.
   Görünüm değişmedi.
 - **Test:** aynı dizi (başka String nesnesiyle de), bozuk/boş fotoğraf, önbellek sınırı,
   yeniden çizimde aynı resim sağlayıcısı.
+
+### D138 — Neon temada neon avatar halkaları
+- **Ne:** Neon harita temasında arkadaşların avatar halkası (ve alttaki küçük işaretçi)
+  beyaz yerine ana yollarla aynı camgöbeği (`#00E5FF`). Benim halkam her temada seçtiğim
+  vurgu renginde kalır (D106): koyu zeminde kim kim hemen ayrılır.
+- **Nasıl:** `MapPalette.avatarRing` (yalnız Neon'da dolu), `PersonMarker.baseRing`,
+  `AvatarRenderer.render(baseRing:)`; Android'deki yerel çizim (`AvatarPainter.avatar`)
+  ve Dart çizimi aynı parametreyi alıyor. Renk avatar imzasına giriyor: tema değişince
+  avatarlar yeniden çiziliyor. Öbür temalarda imza ve görünüm aynen.
+- **Parıltı yok:** halkaya bulanık ışıma eklemek düşünüldü; küçük boyutta avatarı
+  bulanıklaştırıyor ve her avatarda ek çizim maliyeti getiriyor. Yolların parıltısı (D129)
+  temanın havasını zaten veriyor.
+- **Test:** Neon temada arkadaşın imzasında camgöbeği, benimkinde vurgu; çizilen PNG'de halka
+  pikseli beyaz / camgöbeği / vurgu.

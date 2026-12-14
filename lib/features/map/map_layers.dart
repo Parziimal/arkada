@@ -24,6 +24,7 @@ class PersonMarker {
     this.stale = false,
     this.statusEmoji,
     this.ring = AvatarRenderer.defaultHighlight,
+    this.baseRing,
     this.approx = false,
     this.heading,
     this.moving = false,
@@ -44,6 +45,10 @@ class PersonMarker {
   /// Kendi avatarımın ([isMe]) halka rengi: seçili vurgu rengi (D106).
   final Color ring;
 
+  /// Arkadaş halkasının rengi (harita teması, Neon'da camgöbeği, D138);
+  /// null: beyaz.
+  final Color? baseRing;
+
   /// Gidilen yön (derece, kuzeyden saat yönünde); null: ok yok (D126).
   /// Yalnız kendi avatarımda, hareket ederken.
   final double? heading;
@@ -63,7 +68,10 @@ class PersonMarker {
         stale,
         isMe,
         statusEmoji,
-        if (isMe) ring.toARGB32(),
+        if (isMe)
+          ring.toARGB32()
+        else if (baseRing != null)
+          baseRing!.toARGB32(),
       ].join('|');
 }
 
@@ -604,6 +612,7 @@ class MapLayers {
             highlightColor: p.ring,
             badge: p.statusEmoji,
             more: m,
+            baseRing: p.baseRing,
           ),
         );
       }

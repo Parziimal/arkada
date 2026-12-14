@@ -72,6 +72,7 @@ class MainActivity : FlutterActivity() {
                                 badge = call.argument<String>("badge"),
                                 highlightColor = (call.argument<Number>("ring") ?: 0xFFFF8FAB).toInt(),
                                 more = call.argument<Number>("more")?.toInt() ?: 0,
+                                baseRing = call.argument<Number>("baseRing")?.toInt(),
                             ),
                         )
                         "pin" -> result.success(AvatarPainter.pin(call.argument<Int>("size") ?: 128))

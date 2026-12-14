@@ -359,6 +359,11 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final friends = ref.read(friendViewsProvider);
     // Seçili çember (D124): haritada yalnız onun üyeleri.
     final circle = ref.read(activeCircleProvider);
+    // Temanın arkadaş halkası (Neon'da camgöbeği, D138); yoksa beyaz.
+    final ringHex = MapPalette.of(ref.read(effectiveMapThemeProvider)).avatarRing;
+    final baseRing = ringHex == null
+        ? null
+        : Color(0xFF000000 | int.parse(ringHex.substring(1), radix: 16));
     final markers = <PersonMarker>[
       for (final f in friends)
         if (f.user != null && f.location != null &&
@@ -376,6 +381,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             approx: f.location!.approximate,
             // Yürüyor ya da araçta: konumu güncellenince dibinde dalga (D132).
             moving: motionOf(f.location!, now) != null,
+            baseRing: baseRing,
           ),
       if (me != null && myProfile != null)
         PersonMarker(

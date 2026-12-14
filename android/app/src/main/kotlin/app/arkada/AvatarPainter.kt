@@ -42,6 +42,7 @@ object AvatarPainter {
         badge: String? = null,
         highlightColor: Int = HIGHLIGHT,
         more: Int = 0,
+        baseRing: Int? = null,
     ): ByteArray {
         val s = sizePx.toFloat()
         val k = s / BASE
@@ -50,7 +51,8 @@ object AvatarPainter {
         val cx = s / 2
         val cy = s / 2 - 4 * k
         val r = s / 2 - 14 * k
-        val ring = if (highlight) highlightColor else Color.WHITE
+        // Benim halkam vurgu renginde; arkadaşlarınki beyaz ya da temanın rengi (Neon, D138).
+        val ring = if (highlight) highlightColor else (baseRing ?: Color.WHITE)
 
         // Yumuşak gölge
         val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {

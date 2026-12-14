@@ -47,6 +47,7 @@ class MapPalette {
     this.haloScale = 1,
     this.flatBuildings = false,
     this.roadGlow = false,
+    this.avatarRing,
   });
 
   final MapThemeId id;
@@ -104,6 +105,11 @@ class MapPalette {
   /// Ana yollar ve otoyollar kendi renginde bulanık bir parıltıyla çizilir
   /// (Neon, D129).
   final bool roadGlow;
+
+  /// Arkadaş avatarlarının halkası (`#RRGGBB`); null: beyaz. Benim halkam her
+  /// temada vurgu rengimde kalır (D106). Neon'da ana yollarla aynı camgöbeği
+  /// (D138).
+  final String? avatarRing;
 
   static MapPalette of(MapThemeId id) => switch (id) {
         MapThemeId.pastel => pastel,
@@ -397,6 +403,7 @@ class MapPalette {
     poiLabel: '#B3B9E6',
     boundary: '#3B3F7A',
     roadGlow: true,
+    avatarRing: '#00E5FF',
   );
 
   /// Sepya, eski harita; yollar kahverengi kenarlı (D129, #9).

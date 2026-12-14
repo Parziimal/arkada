@@ -90,6 +90,7 @@ class AvatarRenderer {
     Color highlightColor = defaultHighlight,
     String? badge,
     int more = 0,
+    Color? baseRing,
   }) async {
     final b = (badge?.isNotEmpty ?? false) ? badge : null;
     if (_nativeAvailable) {
@@ -107,6 +108,7 @@ class AvatarRenderer {
           'faded': faded,
           'badge': b,
           'more': more,
+          if (baseRing != null) 'baseRing': baseRing.toARGB32(),
         });
         if (png != null && png.isNotEmpty) return png;
       } catch (_) {
@@ -120,6 +122,7 @@ class AvatarRenderer {
       highlightColor: highlightColor,
       badge: b,
       more: more,
+      baseRing: baseRing,
     );
   }
 
@@ -148,7 +151,9 @@ class AvatarRenderer {
     Color highlightColor = defaultHighlight,
     String? badge,
     int more = 0,
+    Color? baseRing,
   }) async {
+    final ring = highlight ? highlightColor : (baseRing ?? Colors.white);
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const s = size;
@@ -167,7 +172,7 @@ class AvatarRenderer {
     canvas.drawCircle(
       center,
       radius + 6,
-      Paint()..color = highlight ? highlightColor : Colors.white,
+      Paint()..color = ring,
     );
     // Küçük işaretçi üçgeni (altta)
     final tri = Path()
@@ -177,7 +182,7 @@ class AvatarRenderer {
       ..close();
     canvas.drawPath(
       tri,
-      Paint()..color = highlight ? highlightColor : Colors.white,
+      Paint()..color = ring,
     );
 
     final bg = avatarColor(user);
