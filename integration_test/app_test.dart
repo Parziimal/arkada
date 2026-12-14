@@ -1280,6 +1280,41 @@ void main() {
             ),
           );
           await checkpoint(tester, '09_meetup_detail');
+          // Buluşma sohbeti (D122): kabul eden davetli yazabilir; Firebase
+          // kolunda gerçek kurallardan geçmeli.
+          final chat = find.byKey(const Key('meetup-chat'));
+          if (chat.evaluate().isNotEmpty) {
+            await tester.ensureVisible(chat);
+            await pumpFor(tester, const Duration(milliseconds: 300));
+            await tester.tap(chat);
+            if (await waitUntil(
+              tester,
+              () => find.byKey(const Key('chat-input')).evaluate().isNotEmpty,
+              timeout: const Duration(seconds: 8),
+            )) {
+              const text = 'E2E buluşma ✋';
+              await tester.enterText(find.byKey(const Key('chat-input')), text);
+              await tester.tap(find.byKey(const Key('chat-send')));
+              checks.check(
+                'buluşma sohbetine mesaj gönderildi',
+                await waitUntil(
+                  tester,
+                  () async => (await backend.db
+                          .collection('meetups/m_kahve/messages')
+                          .where('from', isEqualTo: 'u_demo')
+                          .get(const GetOptions(source: Source.server)))
+                      .docs
+                      .any((d) => d.data()['text'] == text),
+                  timeout: const Duration(seconds: 15),
+                ),
+              );
+              await back(tester);
+            } else {
+              checks.check('buluşma sohbeti açıldı', false, screenState(tester));
+            }
+          } else {
+            checks.check('buluşma ekranında Sohbet düğmesi', false);
+          }
           await back(tester);
         }
         await back(tester);
