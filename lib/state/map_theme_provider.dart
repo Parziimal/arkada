@@ -39,7 +39,9 @@ class EffectiveMapTheme extends Notifier<MapThemeId> {
     ref.onDispose(() => _timer?.cancel());
     final chosen = ref.watch(settingsProvider.select((s) => s.mapTheme));
     final auto = ref.watch(settingsProvider.select((s) => s.autoNightMap));
-    if (!auto || chosen == MapThemeId.night) return chosen;
+    // Yüksek kontrast bilinçli bir erişilebilirlik seçimi: geceleyin de
+    // değişmez (D113).
+    if (!auto || chosen == MapThemeId.night || chosen == MapThemeId.contrast) return chosen;
     final at = ref.watch(sunPlaceProvider);
     final now = ref.read(clockProvider)();
     final s = nightState(now, at.lat, at.lng);

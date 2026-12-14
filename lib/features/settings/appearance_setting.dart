@@ -163,6 +163,7 @@ class _MapThemePicker extends ConsumerWidget {
           MapThemeId.pastel => l.mapThemePastel,
           MapThemeId.night => l.mapThemeNight,
           MapThemeId.paper => l.mapThemePaper,
+          MapThemeId.contrast => l.mapThemeContrast,
         };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -235,6 +236,18 @@ class _MapThemePicker extends ConsumerWidget {
             ],
           ),
         ),
+        // Telefonda "kontrastı artır" açıksa Yüksek kontrast haritayı öner (D113).
+        if (MediaQuery.highContrastOf(context) && chosen != MapThemeId.contrast)
+          ListTile(
+            key: const Key('suggest-contrast-map'),
+            leading: const Icon(Icons.contrast_rounded),
+            title: Text(l.mapThemeContrastSuggest),
+            trailing: TextButton(
+              onPressed: () =>
+                  ref.read(settingsProvider.notifier).setMapTheme(MapThemeId.contrast),
+              child: Text(l.mapThemeContrastUse),
+            ),
+          ),
         SwitchListTile(
           key: const Key('auto-night-map'),
           value: auto,

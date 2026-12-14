@@ -3033,3 +3033,32 @@ onay → silme → çıkış.
 - **Test:** `race_mode_test.dart`: iki kişi daha varınca "4 of 4", yazı, konfeti, titreşim;
   konfeti 2 sn içinde kalkıyor; ekrana dönünce tekrar yok; "animasyonları kaldır" açıkken
   konfeti yok ama yazı ve titreşim var.
+
+### D113 — Yüksek kontrast harita teması
+- **Ne:** GELISTIRME_PLANI §4.5 #4 ve §6. Ayarlar → Görünüm → Harita'da dördüncü kart
+  **Yüksek kontrast**. Renkler plandaki tablodan:
+  - Beyaz zemin, mavi su, yeşil park.
+  - Sarı ana yollar, turuncu otoyollar, siyah yazı.
+  - Tabloda olmayan ara renkler bu karaktere göre seçildi.
+- **Tema yalnız renk değil:**
+  - **Yol kenarları siyah ve kalın:** kenar dolgudan zoom 12'de 2, zoom 18'de 6 birim geniş
+    (diğer temalarda 1 ve 3).
+  - **Etiket haleleri 1,7 kat kalın.**
+  - **3B bina yok:** yürüyüş modunda da düz binalar, kalabalık azalıyor. `MapLayers.flatBuildings`
+    ana haritada ve navigasyonda temadan geliyor.
+  - Bunlar için palete üç alan eklendi (`casingExtra`, `haloScale`, `flatBuildings`).
+    Varsayılanları eski değerler, diğer temaların stili aynı kaldı. CI piksel kontrolünün
+    aradığı Pastel renkleri değişmedi.
+- **Otomatik gece bu temayı değiştirmiyor:** yüksek kontrast bilinçli bir erişilebilirlik
+  seçimi. Gece teması koyu ve daha düşük kontrastlı.
+- **Öneri:** telefonda "kontrastı artır" açıksa (`MediaQuery.highContrastOf`) tema kartlarının
+  altında "Telefonunda kontrast artırılmış: harita da öyle olsun mu? · Kullan" satırı çıkıyor.
+  Otomatik seçilmiyor: haritanın görünüşünü kullanıcıya sormadan değiştirmek istemedik.
+- **Dışarıda kalan:** buluşma iğnesi her temada aynı (pembe, koyu çerçeve, D91). Plandaki
+  `#C2005A` iğne rengi uygulanmadı; çerçeveyle beyaz zeminde zaten ≥ 3:1.
+- **Test:**
+  - Stil: katmanlar diğer temalarla aynı; kenar siyah ve genişlik farkı 2/6 (Pastel 1/3);
+    haleler 1,7 kat; yazı zeminde ve yerleşimde ≥ 7:1 (AAA).
+  - Otomatik gece açıkken gece de Yüksek kontrast kalıyor.
+  - Öneri satırı yalnız kontrast artırılmışken çıkıyor ve "Kullan" temayı seçiyor.
+  - Yürüyüş modunda 3B katmanlar Yüksek kontrastta kapalı, Pastel'de açık.

@@ -2231,6 +2231,24 @@ abstract class AppLocalizations {
   /// **'Paper'**
   String get mapThemePaper;
 
+  /// No description provided for @mapThemeContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get mapThemeContrast;
+
+  /// No description provided for @mapThemeContrastSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone uses increased contrast. Use it on the map too?'**
+  String get mapThemeContrastSuggest;
+
+  /// No description provided for @mapThemeContrastUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get mapThemeContrastUse;
+
   /// No description provided for @autoNightMap.
   ///
   /// In en, this message translates to:

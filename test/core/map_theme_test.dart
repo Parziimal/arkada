@@ -103,6 +103,34 @@ void main() {
       expect(ch(p.buildingHigh, 0) / ch(p.buildingHigh, 2), greaterThan(ch(p.buildingLow, 0) / ch(p.buildingLow, 2)));
     });
 
+    test('Yüksek kontrast: siyah, kalın yol kenarı; kalın hale; düz bina (D113)', () {
+      List<Map<String, dynamic>> layers(MapPalette p) =>
+          (MapStyleBuilder(palette: p).build()['layers'] as List).cast<Map<String, dynamic>>();
+      Map<String, dynamic> layer(MapPalette p, String id) => layers(p).firstWhere((l) => l['id'] == id);
+      const c = MapPalette.contrast;
+      final casing = layer(c, 'road-primary-casing')['paint'];
+      expect(casing['line-color'], '#000000');
+      final fill = layer(c, 'road-primary')['paint']['line-width'] as List;
+      final width = casing['line-width'] as List;
+      // Kenar, dolgudan zoom 12'de 2, zoom 18'de 6 birim geniş (Pastel'de 1 ve 3).
+      expect([width[4] - fill[4], width[6] - fill[6]], [2, 6]);
+      final pastelCasing = layer(MapPalette.pastel, 'road-primary-casing')['paint']['line-width'] as List;
+      final pastelFill = layer(MapPalette.pastel, 'road-primary')['paint']['line-width'] as List;
+      expect([pastelCasing[4] - pastelFill[4], pastelCasing[6] - pastelFill[6]], [1, 3]);
+      for (final id in ['water-name', 'road-label', 'poi', 'place-label']) {
+        expect(layer(c, id)['paint']['text-halo-width'],
+            closeTo((layer(MapPalette.pastel, id)['paint']['text-halo-width'] as num) * 1.7, 1e-9),
+            reason: id);
+      }
+      expect(c.flatBuildings, isTrue);
+      expect([for (final id in MapThemeId.values) if (MapPalette.of(id).flatBuildings) id],
+          [MapThemeId.contrast]);
+      // Etiketler siyah, zeminler açık: en az 7:1 (AAA) zemin ve yerleşimde.
+      expect(contrast(c.label, c.background), greaterThanOrEqualTo(7));
+      expect(contrast(c.label, c.residential), greaterThanOrEqualTo(7));
+      expect(contrast(c.roadCasing, c.roadMinor), greaterThanOrEqualTo(7));
+    });
+
     test('yalnız Gece koyu', () {
       expect([for (final id in MapThemeId.values) if (MapPalette.of(id).dark) id], [MapThemeId.night]);
     });

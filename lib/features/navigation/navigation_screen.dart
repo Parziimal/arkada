@@ -154,7 +154,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     final c = _controller;
     if (c == null || !mounted) return;
     _layers?.dispose();
-    final layers = _layers = MapLayers(c);
+    final layers = _layers = MapLayers(c)
+      ..flatBuildings = MapPalette.of(ref.read(effectiveMapThemeProvider)).flatBuildings;
     await layers.init();
     await layers.setBuildings3d(_session.mode == TravelMode.walking);
     if (!mounted) return;

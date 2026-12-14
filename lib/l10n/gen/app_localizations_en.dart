@@ -1295,6 +1295,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapThemePaper => 'Paper';
 
   @override
+  String get mapThemeContrast => 'High contrast';
+
+  @override
+  String get mapThemeContrastSuggest =>
+      'Your phone uses increased contrast. Use it on the map too?';
+
+  @override
+  String get mapThemeContrastUse => 'Use';
+
+  @override
   String get autoNightMap => 'Automatic night map';
 
   @override

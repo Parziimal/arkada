@@ -88,6 +88,14 @@ class FakeMapPlatform extends MapLibrePlatform {
     return true;
   }
 
+  /// `setLayerVisibility` ile verilen son görünürlük, katman kimliğine göre.
+  final visibility = <String, bool>{};
+
+  @override
+  Future<void> setLayerVisibility(String layerId, bool visible) async {
+    visibility[layerId] = visible;
+  }
+
   /// Eklenen katmanlar, kimliğine göre: kaynak, özellikler ve süzgeç.
   final layers = <String, ({String source, Map<String, dynamic> properties, Object? filter})>{};
 

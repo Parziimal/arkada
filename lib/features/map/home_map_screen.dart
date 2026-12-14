@@ -204,7 +204,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final c = _controller;
     if (c == null || !mounted) return;
     _layers?.dispose();
-    final layers = _layers = MapLayers(c)..animateMoves = _animateMoves;
+    final layers = _layers = MapLayers(c)
+      ..animateMoves = _animateMoves
+      ..flatBuildings = MapPalette.of(ref.read(effectiveMapThemeProvider)).flatBuildings;
     await layers.init();
     if (!mounted) return;
     _tallerCount = 0;

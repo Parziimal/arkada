@@ -1285,6 +1285,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mapThemePaper => 'Kâğıt';
 
   @override
+  String get mapThemeContrast => 'Yüksek kontrast';
+
+  @override
+  String get mapThemeContrastSuggest =>
+      'Telefonunda kontrast artırılmış: harita da öyle olsun mu?';
+
+  @override
+  String get mapThemeContrastUse => 'Kullan';
+
+  @override
   String get autoNightMap => 'Otomatik gece haritası';
 
   @override

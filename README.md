@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 604 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 612 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -443,7 +443,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Yarış modu | Buluşma oluştururken **🏁 Yarış modu**. Arkadaşlar noktaya vardıkça varış sırası ve farkları listelenir |
 | Yerlerim | Ayarlar → Yerlerim → Ev / İş / Okul için **Buradayım**. Yerler yalnız telefonda kalır; arkadaşların avatarında 🏠 ve kartında "evde" görür |
 | Hızlı tepki | Haritada bir arkadaşa dokun → kartta **👋 ❤️ 😂 🔥 🤗**. Arkadaşın uygulamayı açınca haritada görür |
-| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) |
+| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast** |
 | Dil | Giriş ekranı veya Ayarlar → TR / EN |
 
 ## 9. Ne çalışıyor, ne eksik?

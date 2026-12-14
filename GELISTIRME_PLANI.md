@@ -448,7 +448,7 @@ Ayarlarda 6 renk noktası:
 | 1 | **Pastel** (varsayılan) | Bugünkü, şekerleme tonlar | `#FBF6EF` | `#BFE3F2` | `#CFEFC9` | `#EADFF2` | `#C9B3E0` | `#FFE3B8` | `#FFC9B9` | `#6B5E70` (5,6) | `#355F75` (5,1)¹ | `#FF8FAB` + `#C2185B` çerçeve² |
 | 2 | **Gece** | Koyu lacivert, yumuşak mor; gece otomatik | `#1E1B2E` | `#22385A` | `#1F3B33` | `#2E2A45` | `#4A4170` | `#5B4B6E` | `#7A5C7E` | `#E3DAF2` (12,4) | `#9CC3E6` (6,4) | `#FF8FAB` (7,8) |
 | 3 | **Kâğıt** (minimal) | Gri-beyaz, sade; avatarlar öne çıkar | `#F7F7F5` | `#D6E2EA` | `#E6EDE3` | `#E4E4E0` | `#CFCFCA` | `#ECE8DF` | `#E3DACB` | `#4F5358` (7,2) | `#3D5E73` (5,2) | `#E84A6F` (3,5) |
-| 4 | **Yüksek kontrast** | Erişilebilirlik; kalın yol kenarları | `#FFFFFF` | `#5AA9F5` | `#7FD17F` | `#BDBDBD` | `#8A8A8A` | `#FFD400` (siyah kenar) | `#FF7A00` (siyah kenar) | `#000000` (21) | `#002E5E` (5,4) | `#C2005A` (6,1) |
+| 4 | **Yüksek kontrast** ✅ D113 | Erişilebilirlik; kalın yol kenarları | `#FFFFFF` | `#5AA9F5` | `#7FD17F` | `#BDBDBD` | `#8A8A8A` | `#FFD400` (siyah kenar) | `#FF7A00` (siyah kenar) | `#000000` (21) | `#002E5E` (5,4) | `#C2005A` (6,1) |
 | 5 | **Okyanus** | Maviler, ferah | `#EEF6FA` | `#86CBEA` | `#CDEBDF` | `#D3E3EE` | `#9FC3DB` | `#BEE3F8` | `#8DC9EE` | `#24506B` (7,9) | `#1D4F6E` (4,9) | `#E0487A` (3,6) |
 | 6 | **Orman** | Toprak ve yeşil | `#F3F1E7` | `#A7D3D9` | `#A9D8A0` | `#D9D3C1` | `#B8AE92` | `#F2D59A` | `#E7B56F` | `#3E4A35` (8,3) | `#245860` (4,9) | `#C94B3B` (4,1) |
 | 7 | **Gün batımı** | Şeftali, pembe, mor | `#FFEFE5` | `#C3B8F0` | `#FAD6C4` | `#F7C8C2` | `#E89BB1` | `#FFC59E` | `#FF9E8C` | `#6A3E5A` (7,6) | `#4E3F8F` (4,7) | `#E2557E` (3,2) |
@@ -487,7 +487,7 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 - **Neon:**
   - Ana yollara `line-blur` ile parıltı (iki katman: geniş bulanık + ince parlak).
   - Avatar halkaları da neon.
-- **Yüksek kontrast:**
+- **Yüksek kontrast:** ✅ D113
   - Yol kenarları siyah ve kalın.
   - Etiket haleleri kalın.
   - 3B binalar kapalı (karmaşayı azaltır).
@@ -752,7 +752,7 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 | Ekran okuyucu için harita alternatifi | ✅ D58, D92 | Arkadaş listesi yakından uzağa, "Ayşe, 1,2 km kuzeydoğuda, 3 dk önce"; karttan "Yanına git". Ekran okuyucu açıkken haritada en yakın arkadaşı söyleyen ve listeyi açan şerit; buluşmalar listesinde de uzaklık ve yön (D92). |
 | Anlamlı etiketler | ✅ D57, D106 | Bütün düğmelerin ekran okuyucu etiketi ve çift dokunma eylemi var; `accessibility_test.dart` her ekranda denetliyor. |
 | Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
-| Kontrast | ✅ uygulama / P2 harita | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Kalan: yüksek kontrast harita teması (§4.5 #4). |
+| Kontrast | ✅ D57, D113 | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Yüksek kontrast harita teması ✅ (§4.5 #4, D113): telefonda "kontrastı artır" açıksa Görünüm'de öneriliyor. |
 | Hareket azaltma | ✅ D107, D108 | §4.7. Sistemde "animasyonları kaldır" açıkken avatarlar kaymıyor (D107), kamera ana haritada ve navigasyonda doğrudan yeni yerine geçiyor (D108). |
 | Renk körlüğü | P2 · S | §4.6: şekil + renk. |
 | Dokunma hedefleri | ✅ D57 | En az 48×48 dp; harita üstü düğmeler dahil testli. |
@@ -826,8 +826,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D112):
-- 604 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
+**Bugün** (14 Aralık 2026, D113):
+- 612 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

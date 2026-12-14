@@ -1,11 +1,12 @@
 /// Harita temaları (GELISTIRME_PLANI §4.5, DECISIONS D87).
 ///
-/// Plandaki tablonun ilk üç teması: Pastel (varsayılan), Gece, Kâğıt. Tabloda
+/// Plandaki tablonun ilk üç teması: Pastel (varsayılan), Gece, Kâğıt; ayrıca
+/// erişilebilirlik için Yüksek kontrast (D113). Tabloda
 /// olmayan ara renkler (arazi kullanımı, yol kenarı, hale…) her temanın
 /// karakterine göre seçildi. Pastel'in değerleri önceki `PastelPalette` ile
 /// birebir aynı: CI'daki piksel kontrolü (`scripts/ci/map_check.py`) bu
 /// renkleri arıyor.
-enum MapThemeId { pastel, night, paper }
+enum MapThemeId { pastel, night, paper, contrast }
 
 /// Bir harita temasının renkleri (`#RRGGBB`).
 class MapPalette {
@@ -41,6 +42,9 @@ class MapPalette {
     required this.poiLabel,
     required this.boundary,
     this.waterGlow,
+    this.casingExtra = (1, 3),
+    this.haloScale = 1,
+    this.flatBuildings = false,
   });
 
   final MapThemeId id;
@@ -86,10 +90,20 @@ class MapPalette {
   /// Kıyı boyunca yumuşak parıltı (yalnız Gece, D93); null: yok.
   final String? waterGlow;
 
+  /// Yol kenarının dolgudan ne kadar geniş olduğu (zoom 12'de, zoom 18'de).
+  final (double, double) casingExtra;
+
+  /// Etiket halelerinin kalınlık çarpanı.
+  final double haloScale;
+
+  /// Yürüyüş modunda bile 3B bina yok: kalabalığı azaltır (Yüksek kontrast).
+  final bool flatBuildings;
+
   static MapPalette of(MapThemeId id) => switch (id) {
         MapThemeId.pastel => pastel,
         MapThemeId.night => night,
         MapThemeId.paper => paper,
+        MapThemeId.contrast => contrast,
       };
 
   /// Bugünkü, şekerleme tonlar.
@@ -194,5 +208,44 @@ class MapPalette {
     waterLabel: '#3D5E73',
     poiLabel: '#62666B',
     boundary: '#D1D1CC',
+  );
+
+  /// Yüksek kontrast (D113, plan §4.5 #4 ve §6): beyaz zemin, siyah ve kalın
+  /// yol kenarları, siyah yazı ve kalın haleler, düz binalar. Telefonda
+  /// "kontrastı artır" açıksa Görünüm'de önerilir.
+  static const contrast = MapPalette(
+    id: MapThemeId.contrast,
+    dark: false,
+    background: '#FFFFFF',
+    water: '#5AA9F5',
+    waterLine: '#2F7FD0',
+    park: '#7FD17F',
+    wood: '#5FB85F',
+    grass: '#A8E0A8',
+    sand: '#F2E3A0',
+    residential: '#F2F2F2',
+    commercial: '#F7E4E4',
+    industrial: '#E6E6EE',
+    hospital: '#FCDADA',
+    school: '#FFF0BF',
+    building: '#BDBDBD',
+    buildingOutline: '#4A4A4A',
+    buildingLow: '#CCCCCC',
+    buildingHigh: '#8A8A8A',
+    roadMinor: '#FFFFFF',
+    roadCasing: '#000000',
+    roadSecondary: '#FFF59D',
+    roadPrimary: '#FFD400',
+    roadMotorway: '#FF7A00',
+    path: '#4A4A4A',
+    rail: '#333333',
+    label: '#000000',
+    labelHalo: '#FFFFFF',
+    waterLabel: '#002E5E',
+    poiLabel: '#1F1F1F',
+    boundary: '#555555',
+    casingExtra: (2, 6),
+    haloScale: 1.7,
+    flatBuildings: true,
   );
 }

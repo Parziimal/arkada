@@ -269,7 +269,7 @@ class MapStyleBuilder {
           'paint': {
             'text-color': p.waterLabel,
             'text-halo-color': p.labelHalo,
-            'text-halo-width': 1.2,
+            'text-halo-width': 1.2 * p.haloScale,
           },
         },
         {
@@ -287,7 +287,7 @@ class MapStyleBuilder {
           'paint': {
             'text-color': p.label,
             'text-halo-color': p.labelHalo,
-            'text-halo-width': 1.5,
+            'text-halo-width': 1.5 * p.haloScale,
           },
         },
         {
@@ -306,7 +306,7 @@ class MapStyleBuilder {
           'paint': {
             'text-color': p.poiLabel,
             'text-halo-color': p.labelHalo,
-            'text-halo-width': 1.2,
+            'text-halo-width': 1.2 * p.haloScale,
           },
         },
         {
@@ -335,7 +335,7 @@ class MapStyleBuilder {
           'paint': {
             'text-color': p.label,
             'text-halo-color': p.labelHalo,
-            'text-halo-width': 2,
+            'text-halo-width': 2 * p.haloScale,
           },
         },
       ],
@@ -400,7 +400,11 @@ class MapStyleBuilder {
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
             'line-color': p.roadCasing,
-            'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, w12 + 1, 18, w18 + 3],
+            'line-width': [
+              'interpolate', ['exponential', 1.5], ['zoom'],
+              12, w12 + p.casingExtra.$1,
+              18, w18 + p.casingExtra.$2,
+            ],
           },
         });
       }

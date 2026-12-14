@@ -601,8 +601,12 @@ class MapLayers {
     );
   }
 
+  /// Temada 3B bina yok (Yüksek kontrast, D113): yürüyüşte de düz binalar.
+  bool flatBuildings = false;
+
   /// 2D ↔ 3D bina görünümü.
-  Future<void> setBuildings3d(bool on) => _run('setBuildings3d', () async {
+  Future<void> setBuildings3d(bool want) => _run('setBuildings3d', () async {
+        final on = want && !flatBuildings;
         await controller.setLayerVisibility(MapStyleBuilder.building3dLayer, on);
         await controller.setLayerVisibility(MapStyleBuilder.buildingGhslLayer, on);
         await controller.setLayerVisibility(MapStyleBuilder.building2dLayer, !on);
