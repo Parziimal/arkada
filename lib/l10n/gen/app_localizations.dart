@@ -1679,6 +1679,12 @@ abstract class AppLocalizations {
   /// **'🚗 driving'**
   String get motionDriving;
 
+  /// No description provided for @raceAllHere.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 Everyone\'s here!'**
+  String get raceAllHere;
+
   /// No description provided for @atPlace.
   ///
   /// In en, this message translates to:

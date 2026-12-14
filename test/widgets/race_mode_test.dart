@@ -208,4 +208,68 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
+
+  // D112: herkes varınca bir kez konfeti, titreşim ve "Herkes geldi".
+  for (final reduce in [false, true]) {
+    testWidgets('herkes varınca ${reduce ? 'konfetisiz ("animasyonları kaldır")' : 'bir kez konfeti'}',
+        (tester) async {
+      if (reduce) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      }
+      final haptics = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') haptics.add('${call.arguments}');
+        return null;
+      });
+      addTearDown(() =>
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final env = await signedIn(tester);
+      await seedRaceMeetup(env);
+      Widget detail() => Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const MeetupDetailScreen(meetupId: 'r1'),
+                  )),
+                  child: const Text('aç'),
+                ),
+              ),
+            ),
+          );
+      await tester.pumpWidget(env.wrap(
+        detail(),
+        overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+      ));
+      await tester.tap(find.text('aç'));
+      await _settle(tester);
+      expect(find.byKey(const Key('race-all-here')), findsNothing);
+      expect(find.byKey(const Key('confetti')), findsNothing);
+
+      await MeetupRepository(env.db).markArrived('r1', 'u_can');
+      await MeetupRepository(env.db).markArrived('r1', 'u_demo');
+      await _settle(tester, rounds: 3);
+      expect(find.text('4 of 4 arrived'), findsOneWidget);
+      expect(find.text("🎉 Everyone's here!"), findsOneWidget);
+      expect(find.byKey(const Key('confetti')), reduce ? findsNothing : findsOneWidget);
+      expect(haptics, contains('HapticFeedbackType.mediumImpact'));
+
+      // Yağmur kısa sürer, sonra kalkar.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.byKey(const Key('confetti')), findsNothing);
+
+      // Ekrana yeniden gelince bir daha kutlanmaz.
+      haptics.clear();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('aç'));
+      await _settle(tester, rounds: 3);
+      expect(find.text("🎉 Everyone's here!"), findsOneWidget);
+      expect(find.byKey(const Key('confetti')), findsNothing);
+      expect(haptics, isEmpty);
+    });
+  }
 }

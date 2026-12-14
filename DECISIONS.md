@@ -3012,3 +3012,24 @@ onay → silme → çıkış.
   ifade); `places_test.dart`: giriş/çıkış payı, saklama, "Buradayım" → yalnız etiket,
   kaldırınca etiket hemen kalkar, evden çıkınca kalkar, hayalet mod, konum bilinmezken,
   arkadaş kartı ve avatar rozeti. Erişilebilirlik testine Yerlerim ekranı eklendi.
+
+### D112 — Yarışta herkes varınca konfeti
+- **Ne:** GELISTIRME_PLANI §4.7. Yarış modundaki buluşmada (D67) kabul eden herkes (en az iki
+  kişi) noktaya varınca ayrıntı ekranında:
+  - Yarış kartında "🎉 Herkes geldi!".
+  - 1,8 sn'lik pastel bir konfeti yağmuru ve orta bir titreşim.
+- **Bir kez:** Konfeti bu oturumda her buluşma için bir kez oynuyor
+  (`celebratedMeetupsProvider`). Ekrana geri dönünce yazı kalıyor, konfeti ve titreşim
+  tekrarlanmıyor. Telefonda saklanmıyor: uygulama yeniden açılınca bir kez daha oynayabilir.
+  Buluşma bitince zaten listeden kalkıyor.
+- **Neden yalnız ayrıntı ekranında:** Haritada her varışta zaten kısa bir bildirim ve titreşim
+  var (D100). Haritanın üstünde parçacık çizmek E2E'nin piksel denetimlerine karışabilirdi.
+  Ayrıntı ekranı sıralamanın göründüğü yer.
+- **Erişilebilirlik:** Sistemde "animasyonları kaldır" açıksa konfeti hiç çizilmiyor, yazı ve
+  titreşim kalıyor. Katman dokunuşları engellemiyor ve ekran okuyucuya görünmüyor
+  (`IgnorePointer`, `ExcludeSemantics`).
+- **Paket yok:** `CustomPainter` ile 60 parça. Sabit tohumlu rastgele sayı kullanıldığı için
+  testte de her seferinde aynı desen çıkıyor.
+- **Test:** `race_mode_test.dart`: iki kişi daha varınca "4 of 4", yazı, konfeti, titreşim;
+  konfeti 2 sn içinde kalkıyor; ekrana dönünce tekrar yok; "animasyonları kaldır" açıkken
+  konfeti yok ama yazı ve titreşim var.

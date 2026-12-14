@@ -264,6 +264,7 @@
   "noFriendsPill": "Henüz arkadaşın yok · Davet et",
   "motionWalking": "🚶 yürüyor",
   "motionDriving": "🚗 araçta",
+  "raceAllHere": "🎉 Herkes geldi!",
   "atPlace": "{place, select, home{🏠 evde} work{💼 işte} school{🎓 okulda} other{}}",
   "placeName": "{place, select, home{Ev} work{İş} school{Okul} other{}}",
   "myPlaces": "Yerlerim",

@@ -927,6 +927,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get motionDriving => '🚗 driving';
 
   @override
+  String get raceAllHere => '🎉 Everyone\'s here!';
+
+  @override
   String atPlace(String place) {
     String _temp0 = intl.Intl.selectLogic(place, {
       'home': '🏠 at home',

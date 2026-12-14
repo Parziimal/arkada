@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
@@ -7,6 +8,8 @@ import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
+import '../../widgets/confetti.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
 
@@ -16,6 +19,24 @@ import '../navigation/navigation_screen.dart';
 /// Her katılımcı kendi mesafe/ETA'sını yayınlar. Benim satırım canlı
 /// konumumdan hesaplanır; normal buluşmada ekran açıkken periyodik olarak
 /// yayınlanır, yarış modunda bunu uygulama geneli [MeetupReporter] yapar.
+/// Bu oturumda konfetisi oynamış yarışlar (D112): ekran her açılışta
+/// yeniden kutlamasın.
+class CelebratedMeetups extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void add(String id) => state = {...state, id};
+}
+
+final celebratedMeetupsProvider =
+    NotifierProvider<CelebratedMeetups, Set<String>>(CelebratedMeetups.new);
+
+/// Yarışta kabul eden herkes (en az iki kişi) noktaya vardı mı?
+bool everyoneArrived(Meetup m, List<Standing> standings) =>
+    m.race &&
+    m.acceptedUids.length >= 2 &&
+    standings.where((s) => s.kind == StandingKind.arrived).length >= m.acceptedUids.length;
+
 class MeetupDetailScreen extends ConsumerStatefulWidget {
   const MeetupDetailScreen({super.key, required this.meetupId});
 
@@ -27,6 +48,7 @@ class MeetupDetailScreen extends ConsumerStatefulWidget {
 
 class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
   DateTime? _lastPublished;
+  bool _confetti = false;
 
   Future<void> _maybePublishMine(Meetup m, String uid, MeetupProgress mine) async {
     if (m.race) return;
@@ -73,10 +95,46 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
       _maybePublishMine(m, uid, mine);
     }
     final standings = m.standings(now, me: uid, mine: mine);
+    // Herkes vardı: bir kez konfeti ve titreşim (§4.7, D112).
+    if (everyoneArrived(m, standings) &&
+        !_confetti &&
+        !ref.read(celebratedMeetupsProvider).contains(m.id)) {
+      _confetti = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(celebratedMeetupsProvider.notifier).add(m.id);
+        HapticFeedback.mediumImpact();
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(m.title)),
-      body: ListView(
+      body: Stack(
+        children: [
+          Positioned.fill(child: _body(context, l, m, uid, status, isOwner, now, me, standings)),
+          if (_confetti)
+            Positioned.fill(
+              child: ConfettiBurst(onDone: () {
+                if (mounted) setState(() => _confetti = false);
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    AppLocalizations l,
+    Meetup m,
+    String uid,
+    ParticipantStatus? status,
+    bool isOwner,
+    DateTime now,
+    GeoPoint? me,
+    List<Standing> standings,
+  ) {
+    return ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
@@ -170,7 +228,6 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             ),
           ],
         ],
-      ),
     );
   }
 }
@@ -213,6 +270,12 @@ class _RaceCard extends ConsumerWidget {
               l.raceArrivedCount(arrived, meetup.acceptedUids.length),
               key: const Key('race-count'),
             ),
+            if (everyoneArrived(meetup, standings))
+              Text(
+                l.raceAllHere,
+                key: const Key('race-all-here'),
+                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
             if (winner != null)
               Text(
                 winner,

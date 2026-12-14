@@ -530,7 +530,7 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 - Zenly'nin sevilen "zıplayan" hissi:
   - Alt pencereler yay (spring) eğrisiyle açılır.
   - Avatarlar dokununca hafif zıplar.
-  - Ağır işlem bitince küçük bir konfeti (buluşmaya herkes varınca).
+  - ✅ Ağır işlem bitince küçük bir konfeti (buluşmaya herkes varınca, D112).
 - ✅ **Dokunsal geri bildirim** (D90, D100): istek kabul, "Geliyorum", uzun basma (buluşma
   oluştur), navigasyonda varış, yarışta biri varınca.
 - **Hareket azaltma:** sistem ayarı açıksa (`MediaQuery.disableAnimations`) animasyonlar kısa ve
@@ -826,8 +826,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D111):
-- 602 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
+**Bugün** (14 Aralık 2026, D112):
+- 604 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

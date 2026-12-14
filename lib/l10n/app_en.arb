@@ -441,6 +441,7 @@
   "noFriendsPill": "No friends yet · Invite someone",
   "motionWalking": "🚶 walking",
   "motionDriving": "🚗 driving",
+  "raceAllHere": "🎉 Everyone's here!",
   "atPlace": "{place, select, home{🏠 at home} work{💼 at work} school{🎓 at school} other{}}",
   "@atPlace": {
     "placeholders": {
