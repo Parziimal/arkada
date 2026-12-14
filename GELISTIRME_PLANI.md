@@ -846,7 +846,9 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ### 7.4 Açılış ve akıcılık: P2 · S
 - Açılış süresini ölç (`flutter run --trace-startup`). Seed/demo yalnız demo derlemesinde.
-- Avatar bitmapleri önbellekte (var mı kontrol). Fotoğraf çözme `compute` ile ayrı isolate'te.
+- ✅ Profil fotoğrafı bir kez çözülüyor (D137): önceden arayüzdeki avatar her çizimde base64'ü
+  yeniden çözüyor, resim önbelleği bulamıyordu. Haritadaki avatar PNG'leri imzayla önbellekte.
+  Fotoğraflar küçük (seçilirken en çok 128 px, %70 kalite); ayrı isolate gerekmedi.
 - Arkadaş sayısı arttıkça harita sembol güncellemelerini 250 ms'de bir topluca yapmak.
 
 ---
@@ -864,8 +866,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D136):
-- 806 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
+**Bugün** (14 Aralık 2026, D137):
+- 809 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

@@ -3726,3 +3726,15 @@ onay → silme → çıkış.
   satırı ve sayı, kişi kutusu, çember ve "Herkes" çipi, konumu görmeyenin kutusu kapalı,
   okuyan tarafta gizlenince durumun kaybolup açınca geri gelmesi, demo botu,
   erişilebilirlik taraması.
+
+### D137 — Profil fotoğrafı bir kez çözülür
+- **Sorun:** `UserAvatar` her çizimde fotoğrafın base64'ünü yeniden çözüp yeni bir
+  `MemoryImage` kuruyordu. `MemoryImage` baytları kimlikle karşılaştırdığı için Flutter'ın
+  resim önbelleği hiç bulamıyor, fotoğraf her yeniden çizimde (dakika sayacı, liste
+  kaydırma, durum değişimi) yeniden çözülüyordu. Haritadaki avatar çizimi de her seferinde
+  base64'ü yeniden çözüyordu.
+- **Çözüm:** `photoBytes()`: base64 → bayt, son 64 fotoğraf bellekte; aynı fotoğraf için
+  hep aynı dizi. Arayüz avatarı, yerel (Android) ve Dart avatar çizimi bunu kullanıyor.
+  Görünüm değişmedi.
+- **Test:** aynı dizi (başka String nesnesiyle de), bozuk/boş fotoğraf, önbellek sınırı,
+  yeniden çizimde aynı resim sağlayıcısı.

@@ -8,6 +8,35 @@ import 'package:flutter/services.dart';
 
 import '../data/models/app_user.dart';
 
+/// Profil fotoğrafının çözülmüş baytları (base64 → bayt), son [_max] fotoğraf.
+/// Aynı fotoğraf için hep aynı dizi döner: `MemoryImage` baytları kimlikle
+/// karşılaştırdığı için Flutter'ın resim önbelleği ancak böyle bulur; yoksa
+/// her yeniden çizimde (dakika sayacı, liste kaydırma) resim yeniden çözülür
+/// (§7.4). Bozuk base64'te null.
+Uint8List? photoBytes(String? base64) {
+  if (base64 == null || base64.isEmpty) return null;
+  final hit = _photoCache.remove(base64);
+  if (hit != null) {
+    _photoCache[base64] = hit; // en yeni sona
+    return hit;
+  }
+  final Uint8List bytes;
+  try {
+    bytes = base64Decode(base64);
+  } catch (_) {
+    return null;
+  }
+  _photoCache[base64] = bytes;
+  if (_photoCache.length > _max) _photoCache.remove(_photoCache.keys.first);
+  return bytes;
+}
+
+const _max = 64;
+final _photoCache = <String, Uint8List>{};
+
+@visibleForTesting
+int get photoCacheSize => _photoCache.length;
+
 /// Uid'den deterministik pastel renk.
 Color pastelColorFor(String seed) {
   const colors = [
@@ -65,9 +94,7 @@ class AvatarRenderer {
     final b = (badge?.isNotEmpty ?? false) ? badge : null;
     if (_nativeAvailable) {
       try {
-        final photo = (user.photoBase64?.isNotEmpty ?? false)
-            ? base64Decode(user.photoBase64!)
-            : null;
+        final photo = photoBytes(user.photoBase64);
         final hasEmoji = user.emoji?.isNotEmpty ?? false;
         final png = await _native.invokeMethod<Uint8List>('avatar', {
           'size': size.toInt(),
@@ -157,10 +184,9 @@ class AvatarRenderer {
     canvas.drawCircle(center, radius, Paint()..color = bg);
 
     ui.Image? photo;
-    if (user.photoBase64 != null && user.photoBase64!.isNotEmpty) {
+    if (photoBytes(user.photoBase64) case final bytes?) {
       try {
-        final codec =
-            await ui.instantiateImageCodec(base64Decode(user.photoBase64!));
+        final codec = await ui.instantiateImageCodec(bytes);
         photo = (await codec.getNextFrame()).image;
       } catch (_) {
         photo = null;
@@ -437,12 +463,8 @@ class UserAvatar extends StatelessWidget {
     if (u == null) {
       return CircleAvatar(radius: radius, child: const Icon(Icons.person));
     }
-    ImageProvider? image;
-    if (u.photoBase64 != null && u.photoBase64!.isNotEmpty) {
-      try {
-        image = MemoryImage(base64Decode(u.photoBase64!));
-      } catch (_) {}
-    }
+    final bytes = photoBytes(u.photoBase64);
+    final ImageProvider? image = bytes == null ? null : MemoryImage(bytes);
     return CircleAvatar(
       radius: radius,
       backgroundColor: avatarColor(u),
