@@ -3062,3 +3062,27 @@ onay → silme → çıkış.
   - Otomatik gece açıkken gece de Yüksek kontrast kalıyor.
   - Öneri satırı yalnız kontrast artırılmışken çıkıyor ve "Kullan" temayı seçiyor.
   - Yürüyüş modunda 3B katmanlar Yüksek kontrastta kapalı, Pastel'de açık.
+
+### D114 — Çevrimdışıyken konum yazımları birikmiyor
+- **Sorun:** GELISTIRME_PLANI §7.3 "toplu yükleme". Çevrimdışı Firestore her `set`'i telefondaki
+  kuyruğa alıyor ve bağlantı gelince hepsini sırayla gönderiyor. Her biri ayrı bir yazım olarak
+  sayılıyor.
+  - Ayrıca `set`'in Future'ı sunucu onayına kadar bitmiyor. Bu sürede `SharingEngine`'in "son
+    yüklenen" konumu da güncellenmiyordu. Bu yüzden onaysız beklerken gelen her örnek "süre
+    doldu" sayılıp yeni bir yazım açıyordu.
+  - Sonuç: bir saatlik metro yolculuğu kuyrukta ~240 yazım demekti. Spark kotasında günde
+    20.000 yazım var. Arkadaşlar da bağlantı gelince eski konumların hızla oynatılmasını
+    görüyordu.
+- **Çözüm:** `LocationTracker._publish` artık bir yazım onaylanmadan yenisini göndermiyor.
+  - Arada gelen örneklerden yalnız en sonuncusu tutuluyor. Onay gelince o gönderiliyor, sonra
+    durum normale dönüyor.
+  - Kuyrukta en çok bir yazım ve bir bekleyen konum kalıyor.
+  - Normal bağlantıda onay bir saniyenin altında geldiği için davranış değişmiyor.
+- **Hayalet mod:** silme, onay bekleyen yazımın arkasına sıralanıyor; sunucuda sonuç yine
+  "konum yok". Bekleyen konum da düşürülüyor, onay gelince gönderilmiyor.
+- **Kapsam:** Yalnız konum yazımı. Yaklaşık konum (D110) ve yer etiketi (D111) aynı yazım
+  yolundan geçiyor. Buluşma ilerlemesi zaten 30 sn'de bir ve buluşma süresince yazılıyor;
+  ona dokunulmadı.
+- **Test:** `location_tracker_test.dart`: onayı elle veren sahte depo. Onaysız yazım varken
+  dört yeni konum yeni yazım açmıyor; onay gelince yalnız sonuncusu gidiyor; hayalet mod
+  bekleyeni düşürüyor.

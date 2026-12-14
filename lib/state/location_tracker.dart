@@ -105,7 +105,35 @@ class LocationTracker extends Notifier<TrackerState> {
     return const TrackerState();
   }
 
+  /// Sunucu onayı bekleyen yazım varken gelen en yeni konum (§7.3 "toplu
+  /// yükleme", D114).
+  LocationSample? _pendingPublish;
+  bool _publishing = false;
+
+  /// Çevrimdışıyken Firestore her `set`'i kuyruğa alır ve bağlantı gelince
+  /// HEPSİNİ tek tek gönderir: bir saatlik tünel ~240 yazım demekti. Burada bir
+  /// yazım onaylanmadan yenisi gönderilmez; arada gelenlerden yalnız sonuncusu
+  /// onay gelince gönderilir. Kuyrukta en çok bir yazım kalır.
   Future<void> _publish(LocationSample s) async {
+    if (_publishing) {
+      _pendingPublish = s;
+      return;
+    }
+    _publishing = true;
+    try {
+      await _publishNow(s);
+    } finally {
+      _publishing = false;
+      final next = _pendingPublish;
+      _pendingPublish = null;
+      if (next != null) unawaited(_publish(next).catchError((Object _) {}));
+    }
+  }
+
+  @visibleForTesting
+  bool get debugPublishPending => _pendingPublish != null;
+
+  Future<void> _publishNow(LocationSample s) async {
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
     _place = placeAt(s.point, ref.read(myPlacesProvider), previous: _place);
@@ -127,6 +155,8 @@ class LocationTracker extends Notifier<TrackerState> {
   }
 
   Future<void> _clear() async {
+    // Hayalet mod: onay bekleyen konumdan sonra bir şey gönderilmesin.
+    _pendingPublish = null;
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
     _approx.forget();

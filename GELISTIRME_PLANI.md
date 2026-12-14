@@ -802,7 +802,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 - **Hareket tanıma** (P2 · M): Android Activity Recognition / iOS CoreMotion. "Durgun" kesinleşince
   GPS tamamen kapanır, yalnız hareket algılanınca açılır. Pilde en büyük kazanç; Play'de ek izin
   beyanı gerektirir.
-- **Toplu yükleme** (P2 · S): kötü bağlantıda örnekler biriktirilir, yalnız sonuncusu gönderilir
+- ✅ **Toplu yükleme** (D114): kötü bağlantıda örnekler biriktirilir, yalnız sonuncusu gönderilir
   (zaten son konum modeli; kuyrukta tek yazım kalmalı).
 - Pil ölçümü (📱): Android Battery Historian ile 1 saatlik gerçek kullanım; hedef < %4/saat.
 
@@ -826,8 +826,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D113):
-- 612 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
+**Bugün** (14 Aralık 2026, D114):
+- 613 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
