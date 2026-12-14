@@ -2220,10 +2220,18 @@ void main() {
           ),
           screenState(tester),
         );
+        // Bildirim, giriş ekranı göründükten sonra, telefondaki kayıtlar (yerler,
+        // "Bugün") da silinince çıkıyor: hemen değil, gelene kadar bekle (CI #50
+        // iOS'ta giriş ekranı bildirimden önce geldi).
         checks.check(
           'hesap silindi bildirimi',
-          find.textContaining('Hesabın silindi').evaluate().isNotEmpty ||
-              find.textContaining('account has been deleted').evaluate().isNotEmpty,
+          await waitUntil(
+            tester,
+            () =>
+                find.textContaining('Hesabın silindi').evaluate().isNotEmpty ||
+                find.textContaining('account has been deleted').evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 10),
+          ),
         );
         await checkpoint(tester, '18_deleted');
         debugPrint('E2E_DELETED_UID:$uid');
