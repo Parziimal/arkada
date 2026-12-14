@@ -356,5 +356,19 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **API 36:** ana E2E 92/92; düşen yine yalnız bilinen izin akışı testi (D84).
      - D123–D126 (avatar kümeleme, çemberler, kare yer iğnesi, yön oku) sonraki koşuda
        denenecek; kümeleme için "avatara dokun" adımı önce Ayşe kümede mi diye bakıyor.
+  21. CI #52 (14.12.2026; 3f401cb, D123–D126) ve CI #53 (84e1332, D127–D128): **İkisi de
+     geçti, demo yayınlandı.**
+     - CI #52: kural testleri, analiz, birim testleri, APK; Android ana kol 92/92, Firebase
+       kolu 89/89 (kümeleme, çemberler, kare yer iğnesi, yön oku ile). iOS ilk denemede Flutter
+       SDK indirilirken ağdan düştü (`curl` 56): altyapı sorunu, iş yeniden çalıştırıldı ve
+       87/87 geçti. İş akışına "Flutter kurulamazsa bir kez daha dene" adımı eklendi.
+     - CI #52'de `demo` etiketi taşınamadı (APK ve notlar güncellendi): CI sürerken dala
+       `ci.yml` değişikliği gönderilmişti (CI #45'teki durum). CI #53'te 84e1332'ye taşındı.
+     - CI #53: kural testleri (82, kapsam tam), Android ana kol 92/92, Firebase kolu 89/89,
+       iOS 87/87 (konum kartı, yaylı alt pencereler, avatar zıplaması ile).
+     - **API 36:** iki koşuda da ana E2E 92/92; düşen yine yalnız bilinen izin akışı testi
+       (D84).
+     - D129–D132 (harita temaları 5–10, birebir sohbet, pil rehberi, nabız dalgası) sonraki
+       koşuda denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
