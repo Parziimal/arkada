@@ -20,7 +20,6 @@ String statusPresetLabel(AppLocalizations l, StatusPreset p) => switch (p) {
       StatusPreset.alone => l.statusAlone,
     };
 
-/// Kişinin yazdığı metin, yoksa hazır durumun metni.
 /// "Ayşe geliyor", "Ayşe ve Can geliyor", "Ayşe ve 2 kişi daha geliyor" (D65).
 String comingText(AppLocalizations l, List<String> names) => switch (names) {
       [final a] => l.comingOne(a),
@@ -29,6 +28,22 @@ String comingText(AppLocalizations l, List<String> names) => switch (names) {
       [] => '',
     };
 
+/// "Ayşe: ben de!", "Ayşe ve Can: ben de!", "Ayşe ve 2 kişi daha: ben de!" (D118).
+String meTooText(AppLocalizations l, List<String> names) => switch (names) {
+      [final a] => l.meTooOne(a),
+      [final a, final b] => l.meTooTwo(a, b),
+      [final a, ...final rest] => l.meTooMany(a, rest.length),
+      [] => '',
+    };
+
+/// Durumuma yanıt verenler satırı: "Müsaitim"de "👋 Ayşe geliyor", öbür
+/// durumlarda durumun simgesiyle "☕ Ayşe: ben de!".
+String replyLine(AppLocalizations l, UserStatus mine, List<String> names) =>
+    mine.preset == StatusPreset.available
+        ? '👋 ${comingText(l, names)}'
+        : '${mine.emoji} ${meTooText(l, names)}';
+
+/// Kişinin yazdığı metin, yoksa hazır durumun metni.
 String statusText(AppLocalizations l, UserStatus s) {
   if (s.text.isNotEmpty) return s.text;
   final p = s.preset;

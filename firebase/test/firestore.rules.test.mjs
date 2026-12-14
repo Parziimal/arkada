@@ -804,6 +804,34 @@ describe('durum yanıtları: "Geliyorum 👋" (D65)', () => {
     await assertFails(setDoc(ref, reply(at, { expireAt: 'yarın' })));
     const { expireAt: _e, ...noExpire } = reply(at);
     await assertSucceeds(setDoc(ref, noExpire));
+    // "Müsaitim"e "Ben de" olmaz (D118).
+    await assertFails(setDoc(ref, reply(at, { kind: 'metoo' })));
+  });
+
+  test('"Ben de" (D118): Müsaitim ve Yalnız kalmak istiyorum dışındaki etkin duruma', async () => {
+    await makeFriends('ali', 'banu');
+    const ref = doc(db('banu'), 'statuses/ali/replies/banu');
+    const metoo = (at, extra = {}) => reply(at, { kind: 'metoo', ...extra });
+    await assertFails(setDoc(ref, metoo(hoursAgo(0.5)))); // durum yok
+    await setStatus('ali', { preset: 'coffee', emoji: '☕' });
+    let at = await statusAt('ali');
+    await assertFails(setDoc(ref, reply(at))); // "Geliyorum" yalnız Müsaitim'e
+    await assertSucceeds(setDoc(ref, metoo(at)));
+    await assertSucceeds(getDoc(doc(db('ali'), 'statuses/ali/replies/banu')));
+    // Kendi metniyle (hazır durum yok) olur.
+    const { preset: _p, ...custom } = { emoji: '🎸', text: 'prova', hours: 2, updatedAt: hoursAgo(0.5) };
+    await seed((f) => setDoc(doc(f, 'statuses/ali'), custom));
+    await assertSucceeds(setDoc(ref, metoo(await statusAt('ali'))));
+    // Yalnız kalmak isteyene, bitmiş duruma ve eski duruma olmaz.
+    await setStatus('ali', { preset: 'alone', emoji: '🎧' });
+    await assertFails(setDoc(ref, metoo(await statusAt('ali'))));
+    await setStatus('ali', { preset: 'reading', emoji: '📖', updatedAt: hoursAgo(3) });
+    await assertFails(setDoc(ref, metoo(await statusAt('ali'))));
+    await setStatus('ali', { preset: 'reading', emoji: '📖' });
+    at = await statusAt('ali');
+    await assertFails(setDoc(ref, metoo(Timestamp.fromMillis(at.toMillis() - 1000))));
+    await assertFails(setDoc(ref, metoo(at, { emoji: '☕' })));
+    await assertSucceeds(setDoc(ref, metoo(at)));
   });
 
   test('yanıtlayan geri alır, sahibi temizler; başkası silemez', async () => {

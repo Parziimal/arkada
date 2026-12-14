@@ -1056,6 +1056,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String replyMeToo(String emoji) {
+    return 'Me too $emoji';
+  }
+
+  @override
+  String meTooOne(String name) {
+    return '$name: me too!';
+  }
+
+  @override
+  String meTooTwo(String a, String b) {
+    return '$a and $b: me too!';
+  }
+
+  @override
+  String meTooMany(String name, int count) {
+    return '$name and $count more: me too!';
+  }
+
+  @override
   String get inviteLoadFailed =>
       'Couldn\'t create your invite link. Check your connection and try again.';
 

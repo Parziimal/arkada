@@ -1859,6 +1859,30 @@ abstract class AppLocalizations {
   /// **'{name} and {count} more are coming'**
   String comingMany(String name, int count);
 
+  /// No description provided for @replyMeToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Me too {emoji}'**
+  String replyMeToo(String emoji);
+
+  /// No description provided for @meTooOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: me too!'**
+  String meTooOne(String name);
+
+  /// No description provided for @meTooTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b}: me too!'**
+  String meTooTwo(String a, String b);
+
+  /// No description provided for @meTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count} more: me too!'**
+  String meTooMany(String name, int count);
+
   /// No description provided for @inviteLoadFailed.
   ///
   /// In en, this message translates to:

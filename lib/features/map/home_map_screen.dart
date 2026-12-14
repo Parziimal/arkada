@@ -610,16 +610,18 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
     final invites = ref.watch(pendingInvitesCountProvider);
     final myStatus = ref.watch(myStatusProvider);
-    // "Geliyorum 👋" diyen arkadaşlar (D65): şeritte adları, yenisi gelince
-    // kısa bildirim (uygulama açıkken; anlık bildirim yok).
-    final coming = ref.watch(comingFriendsProvider);
-    ref.listen(comingFriendsProvider, (previous, next) {
+    // Durumuma "Geliyorum 👋" (D65) ya da "Ben de" (D118) diyen arkadaşlar:
+    // şeritte adları, yenisi gelince kısa bildirim (uygulama açıkken; anlık
+    // bildirim yok).
+    final coming = ref.watch(replyingFriendsProvider);
+    ref.listen(replyingFriendsProvider, (previous, next) {
       final seen = {for (final c in previous?.items ?? const []) c.uid};
       final fresh = [for (final c in next.items) if (!seen.contains(c.uid)) c.name];
-      if (fresh.isEmpty) return;
+      final mine = ref.read(myStatusProvider);
+      if (fresh.isEmpty || mine == null) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         key: const Key('coming-snack'),
-        content: Text('👋 ${comingText(l, fresh)}'),
+        content: Text(replyLine(l, mine, fresh)),
       ));
     });
     // Varış kaydı ve yarış modunda yoldayken ETA yayını (D67); yarışta biri
@@ -763,7 +765,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                                           if (!coming.isEmpty)
                                             Text(
                                               key: const Key('coming-line'),
-                                              '👋 ${comingText(l, coming.names)}',
+                                              replyLine(l, myStatus, coming.names),
                                               style: const TextStyle(fontWeight: FontWeight.w600),
                                             ),
                                         ],

@@ -19,7 +19,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
 - **Davet bağlantıların:** oluşturduğun davet bağlantısının kodu, kullanıcı kimliğin ve görünen adın. Bağlantıyı (ya da QR kodunu) alan kişi bunları görür ve sana arkadaşlık isteği gönderebilir; bağlantı kendiliğinden arkadaş yapmaz.
 - **Durum:** isteğe bağlı "ne yapıyorum" durumun (ör. "Kitap okuyorum", "Müsaitim, gelin!" ya da kendi yazdığın en çok 80 karakterlik metin), emojisi ve süresi.
-- **Durum yanıtları:** bir arkadaşının "Müsaitim" durumuna "Geliyorum 👋" dediğinde, kimin hangi duruma ne zaman yanıt verdiği. Yanıtta metin ya da konum yoktur.
+- **Durum yanıtları:** bir arkadaşının "Müsaitim" durumuna "Geliyorum 👋" ya da başka bir durumuna "Ben de" dediğinde, kimin hangi duruma hangi yanıtı ne zaman verdiği. Yanıtta metin ya da konum yoktur.
 - **Hızlı tepkiler:** bir arkadaşına 👋 ❤️ 😂 🔥 🤗 gönderdiğinde, kime hangi tepkiyi ne zaman gönderdiğin. Kişi başına yalnız son tepki tutulur; metin ya da konum yoktur.
 - **Buluşmalar:** başlık, buluşma noktası, bitiş zamanı, davetliler, katılım yanıtları, buluşmaya kalan mesafe ile tahmini varış süresi ve noktaya varış zamanın. Varış zamanı, kabul ettiğin buluşmanın noktasına 75 metre yaklaşınca bir kez kaydedilir ve buluşmadakilere görünür; hayalet moddayken kaydedilmez. **Yarış modundaki** bir buluşmayı kabul ettiysen yoldayken kalan mesafen ve tahmini varış süren, arka planda konum paylaşımın açıksa uygulama arka plandayken de buluşmadakilerle paylaşılır. Konumunun kendisi (koordinat) buluşmada paylaşılmaz.
 - **Engellediklerin ve şikâyetler:** engellediğin kişilerin listesi (yalnızca sen görürsün) ve gönderdiğin şikâyetler (kimi, hangi nedenle, isteğe bağlı açıklamanla). Şikâyet ettiğin kişi şikâyetini göremez.
@@ -41,7 +41,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz; yalnızca çökmeleri bulup
 
 - **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin. Aynı ekranda "Yalnız semt" seçtiğin arkadaşın tam konumunu göremez, yalnız yaklaşık 1 km'lik alanı görür.
 - **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez).
-- **"Geliyorum" yanıtını:** yalnız yanıtladığın arkadaşın. Durumunu görmeyen biri yanıt veremez.
+- **"Geliyorum" ve "Ben de" yanıtını:** yalnız yanıtladığın arkadaşın. Durumunu görmeyen biri yanıt veremez.
 - **Hızlı tepkini:** yalnız gönderdiğin arkadaşın. Arkadaşın olmayan biri sana tepki gönderemez.
 - **Profilini:** kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler).
 - **Hiç kimse** e-posta adresini ya da telefon numaranı uygulamada göremez.

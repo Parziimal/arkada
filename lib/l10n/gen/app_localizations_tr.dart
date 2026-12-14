@@ -1052,6 +1052,26 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String replyMeToo(String emoji) {
+    return 'Ben de $emoji';
+  }
+
+  @override
+  String meTooOne(String name) {
+    return '$name: ben de!';
+  }
+
+  @override
+  String meTooTwo(String a, String b) {
+    return '$a ve $b: ben de!';
+  }
+
+  @override
+  String meTooMany(String name, int count) {
+    return '$name ve $count kişi daha: ben de!';
+  }
+
+  @override
   String get inviteLoadFailed =>
       'Davet bağlantısı oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene.';
 

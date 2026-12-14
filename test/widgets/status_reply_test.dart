@@ -60,7 +60,7 @@ void main() {
     return env;
   }
 
-  testWidgets('arkadaş kartı: "Geliyorum" gönderilir, geri alınır; başka durumda düğme yok',
+  testWidgets('arkadaş kartı: "Geliyorum" gönderilir, geri alınır; başka durumda "Ben de"',
       (tester) async {
     final env = await signedIn(tester);
     await tester.pumpWidget(env.wrap(const Scaffold(body: FriendSheet(uid: 'u_mehmet'))));
@@ -88,9 +88,27 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('reply-coming')), findsOneWidget);
 
+    // "📖 Okuyorum" diyen Zeynep'e "Geliyorum" değil "Ben de 📖" (D118).
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(env.wrap(const Scaffold(body: FriendSheet(uid: 'u_zeynep'))));
     await _settle(tester);
     expect(find.textContaining('Reading'), findsOneWidget);
+    expect(find.byKey(const Key('reply-coming')), findsNothing);
+    expect(find.text('Me too 📖'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reply-metoo')));
+    await _settle(tester);
+    final metoo = (await env.db.doc('statuses/u_zeynep/replies/u_demo').get()).data()!;
+    expect(metoo['kind'], 'metoo');
+    expect(find.text('Sent ✓ Zeynep Demir will see it in the app.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reply-cancel')));
+    await _settle(tester);
+    expect((await env.db.doc('statuses/u_zeynep/replies/u_demo').get()).exists, isFalse);
+
+    // Yalnız kalmak isteyene yanıt düğmesi yok.
+    await StatusRepository(env.db)
+        .set('u_zeynep', emoji: '🎧', preset: StatusPreset.alone, hours: 1);
+    await _settle(tester);
+    expect(find.byKey(const Key('reply-metoo')), findsNothing);
     expect(find.byKey(const Key('reply-coming')), findsNothing);
   });
 
@@ -136,5 +154,45 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('coming-line')), findsNothing);
     expect((await env.db.doc('statuses/u_demo/replies/u_ayse').get()).exists, isFalse);
+  });
+
+  testWidgets('"Ben de" (D118): başka durumda şeritte durumun simgesiyle', (tester) async {
+    final env = await signedIn(tester);
+    final previousMap = MapLibrePlatform.createInstance;
+    MapLibrePlatform.createInstance = FakeMapPlatform.new;
+    addTearDown(() => MapLibrePlatform.createInstance = previousMap);
+    final statuses = StatusRepository(env.db);
+    await statuses.set('u_demo', emoji: '☕', preset: StatusPreset.coffee, hours: 1);
+    final mine = await _statusOf(env, 'u_demo');
+
+    await tester.pumpWidget(env.wrap(
+      const HomeMapScreen(),
+      overrides: [locationSourceProvider.overrideWithValue(_QuietLocation())],
+    ));
+    await _settle(tester, rounds: 20);
+    expect(find.byKey(const Key('my-status-pill')), findsOneWidget);
+
+    await statuses.reply('u_demo', 'u_ayse', mine);
+    // Türü uymayan yanıt ("Geliyorum" kahveye) sayılmaz.
+    await env.db.doc('statuses/u_demo/replies/u_mehmet').set({
+      'kind': 'coming',
+      'statusAt': Timestamp.fromDate(mine.updatedAt),
+      'createdAt': Timestamp.now(),
+    });
+    await _settle(tester);
+    expect(find.text('☕ Ayşe Yılmaz: me too!'), findsNWidgets(2), reason: 'şerit + bildirim');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await statuses.reply('u_demo', 'u_can', mine);
+    await _settle(tester);
+    expect(find.text('☕ Ayşe Yılmaz and Can Öztürk: me too!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // "Yalnız kalmak istiyorum"a geçince satır gider.
+    await statuses.set('u_demo', emoji: '🎧', preset: StatusPreset.alone, hours: 1);
+    await _settle(tester);
+    expect(find.byKey(const Key('coming-line')), findsNothing);
   });
 }

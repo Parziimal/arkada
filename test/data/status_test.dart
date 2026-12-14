@@ -106,4 +106,32 @@ void main() {
     expect((await db.doc('statuses/a').get()).exists, isFalse);
     await sub.cancel();
   });
+
+  test('yanıt türü durumdan (D118): Müsaitim → Geliyorum, yalnız → yok, öbürleri → Ben de', () async {
+    UserStatus status(StatusPreset? preset) => UserStatus(
+          uid: 'a',
+          emoji: preset?.emoji ?? '🎸',
+          preset: preset,
+          text: preset == null ? 'prova' : '',
+          updatedAt: DateTime(2026, 1, 1),
+          hours: 1,
+        );
+    expect(StatusReply.kindFor(status(StatusPreset.available)), StatusReply.coming);
+    expect(StatusReply.kindFor(status(StatusPreset.alone)), isNull);
+    for (final p in [...StatusPreset.values.where((p) => p != StatusPreset.available && p != StatusPreset.alone), null]) {
+      expect(StatusReply.kindFor(status(p)), StatusReply.meToo, reason: '$p');
+    }
+
+    final db = FakeFirebaseFirestore();
+    final repo = StatusRepository(db);
+    await repo.set('a', emoji: '☕', preset: StatusPreset.coffee, hours: 2);
+    final coffee = UserStatus.fromMap('a', (await db.doc('statuses/a').get()).data()!);
+    await repo.reply('a', 'b', coffee);
+    expect((await db.doc('statuses/a/replies/b').get()).data()!['kind'], 'metoo');
+    final replies = await repo.watchReplies('a').first;
+    expect(replies.single.kind, StatusReply.meToo);
+    expect(replies.single.answers(coffee), isTrue);
+    // Eski (türsüz) belgeler "Geliyorum" sayılır.
+    expect(StatusReply.fromMap('c', const {}).kind, StatusReply.coming);
+  });
 }

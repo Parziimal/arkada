@@ -285,36 +285,39 @@ final myStatusProvider = Provider<UserStatus?>((ref) {
   return uid == null ? null : ref.watch(liveStatusProvider(uid));
 });
 
-/// Arkadaşın durumuna benim "Geliyorum 👋" yanıtım (D65).
+/// Arkadaşın durumuna benim yanıtım: "Geliyorum 👋" (D65) ya da "Ben de" (D118).
 final myReplyProvider = StreamProvider.family<StatusReply?, String>((ref, owner) {
   final me = ref.watch(currentUidProvider);
   if (me == null) return Stream.value(null);
   return whileVisible(ref, () => ref.watch(statusRepoProvider).watchReply(owner, me));
 });
 
-/// Etkin "🙋 Müsaitim" durumuma "Geliyorum" diyenler, ilk gelen önce (D65).
-/// Durumum yoksa ya da başka bir durumsa dinlenmez; eski durumlara verilmiş
-/// yanıtlar sayılmaz.
-final comingToMeProvider = StreamProvider<List<StatusReply>>((ref) {
+/// Etkin durumuma gelen yanıtlar, ilk gelen önce: "Müsaitim"e "Geliyorum"
+/// (D65), öbürlerine "Ben de" (D118). Durumum yoksa ya da yanıt alamayan bir
+/// durumsa dinlenmez; eski durumlara verilmiş ve türü uymayan yanıtlar
+/// sayılmaz.
+final repliesToMeProvider = StreamProvider<List<StatusReply>>((ref) {
   final me = ref.watch(currentUidProvider);
-  final at = ref.watch(myStatusProvider
-      .select((s) => s?.preset == StatusPreset.available ? s!.updatedAt : null));
-  if (me == null || at == null) return Stream.value(const []);
+  final key = ref.watch(myStatusProvider.select((s) => switch (s) {
+        final s? when StatusReply.kindFor(s) != null => (at: s.updatedAt, kind: StatusReply.kindFor(s)),
+        _ => null,
+      }));
+  if (me == null || key == null) return Stream.value(const []);
   return whileVisible(
     ref,
     () => ref.watch(statusRepoProvider).watchReplies(me).map((all) =>
-        [for (final r in all) if (r.statusAt == at) r]
+        [for (final r in all) if (r.statusAt == key.at && r.kind == key.kind) r]
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt))),
   );
 });
 
-/// "Geliyorum" diyen arkadaşlar. Değer eşitliği var: arkadaş listesi her konum
-/// güncellemesinde yenilenir, içerik aynıysa ana ekran yeniden çizilmez.
+/// Durumuma yanıt veren arkadaşlar. Değer eşitliği var: arkadaş listesi her
+/// konum güncellemesinde yenilenir, içerik aynıysa ana ekran yeniden çizilmez.
 @immutable
-class ComingFriends {
-  const ComingFriends(this.items);
+class ReplyingFriends {
+  const ReplyingFriends(this.items);
 
-  static const none = ComingFriends([]);
+  static const none = ReplyingFriends([]);
 
   final List<({String uid, String name})> items;
 
@@ -322,18 +325,18 @@ class ComingFriends {
   List<String> get names => [for (final c in items) c.name];
 
   @override
-  bool operator ==(Object other) => other is ComingFriends && listEquals(other.items, items);
+  bool operator ==(Object other) => other is ReplyingFriends && listEquals(other.items, items);
 
   @override
   int get hashCode => Object.hashAll(items);
 }
 
-/// Gelenlerin adları; arkadaşım olmayanlar (silinmiş, engellenmiş) sayılmaz.
-final comingFriendsProvider = Provider<ComingFriends>((ref) {
-  final replies = ref.watch(comingToMeProvider).value ?? const [];
-  if (replies.isEmpty) return ComingFriends.none;
+/// Yanıt verenlerin adları; arkadaşım olmayanlar (silinmiş, engellenmiş) sayılmaz.
+final replyingFriendsProvider = Provider<ReplyingFriends>((ref) {
+  final replies = ref.watch(repliesToMeProvider).value ?? const [];
+  if (replies.isEmpty) return ReplyingFriends.none;
   final names = {for (final f in ref.watch(friendViewsProvider)) f.uid: f.user?.displayName};
-  return ComingFriends([
+  return ReplyingFriends([
     for (final r in replies)
       if (names[r.from] case final name? when name.isNotEmpty) (uid: r.from, name: name),
   ]);

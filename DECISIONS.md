@@ -3212,3 +3212,34 @@ onay → silme → çıkış.
     yok.
 - **Kalan (§5.13):** şerit/ok simgeleri, yeniden hesaplama sesi. Gerçek telefonda ses
   denenmedi (📱): Türkçe ses paketi çoğu Android'de kurulu, iOS'ta var.
+
+### D118 — Durumlara "Ben de" yanıtı
+- **Ne:** GELISTIRME_PLANI §5.17'nin "başka durumlara tepki" maddesi. Arkadaşın durumu
+  "🙋 Müsaitim" değilse kartında "Geliyorum 👋" yerine "Ben de ☕" düğmesi var (durumun simgesiyle:
+  "Ben de 📖", "Ben de 🏃"). Durum sahibi haritadaki durum şeridinde "☕ Ayşe: ben de!" görüyor;
+  uygulama açıkken yenisi gelince kısa bildirim. "Geliyorum" ile aynı akış: geri alınabiliyor,
+  o duruma bağlı (sahibi yeni durum koyunca sayılmıyor), durum kalkınca siliniyor.
+- **Hangi duruma ne:** `StatusReply.kindFor`.
+  - "🙋 Müsaitim" → yalnız "Geliyorum" (`kind: 'coming'`).
+  - "🎧 Yalnız kalmak istiyorum" → yanıt yok. Yalnız kalmak isteyene tepki göndermek, durumun
+    amacına ters.
+  - Öbür hazır durumlar ve kendi metni → "Ben de" (`kind: 'metoo'`).
+- **Ayrı koleksiyon yok:** aynı `statuses/{owner}/replies/{from}` belgesi, yalnız `kind`
+  değişiyor. Kişi başına tek yanıt sürüyor; hesap silme, veri indirme ve yönetici betikleri
+  değişmeden kapsıyor.
+- **Kurallar:** `availableNow` yerine `replyFits(uid, kind)`: durum var ve süresi dolmamış;
+  `coming` ise durum `available`, `metoo` ise durum `available` ya da `alone` değil. Başka tür
+  kabul edilmiyor. Eski uygulama sürümleri yalnız `coming` yazıyor; o yol değişmedi.
+- **Sahibinin tarafı:** `repliesToMeProvider` artık "Müsaitim"e değil, yanıt alabilen her
+  durumuma bakıyor; o durumun zamanı ve türü tutmayan yanıtları saymıyor. Satır "Müsaitim"de
+  "👋 Ayşe geliyor", öbür durumlarda durumun simgesiyle "☕ Ayşe: ben de!".
+- **Türkçe:** "Ayşe de" yazmadık: "de/da" ünlü uyumuyla değişiyor ("Can da"); adlarda hata
+  çıkardı. "Ayşe: ben de!" her adla doğru.
+- **Test:** kural testi (1): kahve durumuna "Ben de" olur, "Geliyorum" olmaz; kendi metnine
+  olur; yalnız kalmak isteyene, bitmiş ve eski duruma olmaz; başka alan olmaz. "Müsaitim"e
+  "Ben de" olmaz. 77 kural testi, kapsam 1.723 ifade. Birim (1): tür eşlemesi, yazılan
+  `kind`, türsüz eski belge "Geliyorum" sayılıyor. Ekran: Zeynep'in kartında "Me too 📖"
+  gönderiliyor ve geri alınıyor, "Yalnız"a geçince düğme yok; kahve durumumda şerit ve
+  bildirim "☕ Ayşe Yılmaz: me too!", türü uymayan yanıt sayılmıyor. Erişilebilirlik:
+  "arkadaş kartı (Ben de)".
+- **Kalan (§5.17):** anlık bildirim (FCM, §5.1), yalnız seçili arkadaşlara durum.

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/geo/geo.dart';
 import '../../core/location/motion.dart';
 import '../../data/models/poke.dart';
+import '../../data/models/status_reply.dart';
 import '../../data/models/user_status.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
@@ -93,10 +94,11 @@ class FriendSheet extends ConsumerWidget {
             ],
             const SizedBox(height: 20),
             // "Geliyorum" yol tarifinin hemen üstünde: önce haber ver, sonra git.
-            if (view?.status?.preset == StatusPreset.available) ...[
-              _ComingReply(
+            // Öbür durumlara "Ben de" (D118); yalnız kalmak isteyene yanıt yok.
+            if (view?.status case final status? when StatusReply.kindFor(status) != null) ...[
+              _StatusReplyButton(
                 owner: uid,
-                status: view!.status!,
+                status: status,
                 name: user?.displayName ?? '',
               ),
               const SizedBox(height: 8),
@@ -163,20 +165,21 @@ class FriendSheet extends ConsumerWidget {
   }
 }
 
-/// "🙋 Müsaitim" diyen arkadaşa tek dokunuşla "Geliyorum 👋" (D65). Bildirim
-/// yok: arkadaş uygulamayı açınca haritadaki durum şeridinde görür.
-class _ComingReply extends ConsumerStatefulWidget {
-  const _ComingReply({required this.owner, required this.status, required this.name});
+/// "🙋 Müsaitim" diyen arkadaşa tek dokunuşla "Geliyorum 👋" (D65), öbür
+/// durumlara "Ben de ☕" (D118). Bildirim yok: arkadaş uygulamayı açınca
+/// haritadaki durum şeridinde görür.
+class _StatusReplyButton extends ConsumerStatefulWidget {
+  const _StatusReplyButton({required this.owner, required this.status, required this.name});
 
   final String owner;
   final UserStatus status;
   final String name;
 
   @override
-  ConsumerState<_ComingReply> createState() => _ComingReplyState();
+  ConsumerState<_StatusReplyButton> createState() => _StatusReplyButtonState();
 }
 
-class _ComingReplyState extends ConsumerState<_ComingReply> {
+class _StatusReplyButtonState extends ConsumerState<_StatusReplyButton> {
   bool _busy = false;
 
   Future<void> _run(Future<void> Function(String me) action) async {
@@ -217,10 +220,11 @@ class _ComingReplyState extends ConsumerState<_ComingReply> {
         ],
       );
     }
+    final coming = StatusReply.kindFor(widget.status) == StatusReply.coming;
     return SizedBox(
       width: double.infinity,
       child: FilledButton.tonal(
-        key: const Key('reply-coming'),
+        key: Key(coming ? 'reply-coming' : 'reply-metoo'),
         onPressed: _busy
             ? null
             : () {
@@ -228,7 +232,7 @@ class _ComingReplyState extends ConsumerState<_ComingReply> {
                 HapticFeedback.lightImpact();
                 _run((me) => repo.reply(widget.owner, me, widget.status));
               },
-        child: Text(l.replyComing),
+        child: Text(coming ? l.replyComing : l.replyMeToo(widget.status.emoji)),
       ),
     );
   }

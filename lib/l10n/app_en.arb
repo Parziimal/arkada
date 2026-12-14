@@ -547,6 +547,44 @@
       }
     }
   },
+  "replyMeToo": "Me too {emoji}",
+  "@replyMeToo": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "meTooOne": "{name}: me too!",
+  "@meTooOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meTooTwo": "{a} and {b}: me too!",
+  "@meTooTwo": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "meTooMany": "{name} and {count} more: me too!",
+  "@meTooMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "inviteLoadFailed": "Couldn't create your invite link. Check your connection and try again.",
   "raceMode": "🏁 Race mode",
   "raceModeHint": "Everyone's arrival time and place are shown. On the way, your distance and ETA are shared in the background too.",

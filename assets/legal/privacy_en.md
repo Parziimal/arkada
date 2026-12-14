@@ -19,7 +19,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
 - **Your invite links:** the code of the invite link you create, your user ID and your display name. Whoever receives the link (or QR code) sees these and can send you a friend request; the link does not make anyone your friend by itself.
 - **Status:** your optional "what I'm doing" status (for example "Reading", "Free, come join!" or your own text of up to 80 characters), its emoji and duration.
-- **Status replies:** when you answer a friend's "Free" status with "I'm coming 👋": who replied to which status and when. A reply has no text and no location.
+- **Status replies:** when you answer a friend's "Free" status with "I'm coming 👋" or another status with "Me too": who gave which reply to which status and when. A reply has no text and no location.
 - **Quick reactions:** when you send a friend 👋 ❤️ 😂 🔥 🤗: which reaction you sent to whom and when. Only the latest reaction per person is kept; it has no text and no location.
 - **Meetups:** title, meeting point, end time, invitees, their answers, the remaining distance and estimated arrival time, and when you arrived at the point. Your arrival time is recorded once when you come within 75 meters of the point of a meetup you accepted, and the people in the meetup can see it; it is not recorded in ghost mode. If you accept a meetup in **race mode**, your remaining distance and estimated arrival time are shared with the people in it while you're on the way, also with the app in the background if background sharing is on. Your location itself (coordinates) is never shared in a meetup.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
@@ -41,7 +41,7 @@ We use no advertising, analytics or tracking tools; we use Firebase Crashlytics 
 
 - **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen. A friend you set to "Area only" on the same screen cannot see your exact location, only an area of about 1 km.
 - **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either).
-- **Your "I'm coming" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
+- **Your "I'm coming" or "Me too" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
 - **Your quick reaction:** only the friend you sent it to. Someone who isn't your friend can't send you one.
 - **Your profile:** users who know your user ID (friends, people who sent you a request, people in the same meetup).
 - **Nobody** can see your email address or phone number in the app.

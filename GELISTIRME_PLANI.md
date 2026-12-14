@@ -735,8 +735,9 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 - 8 hazır durum + kendi metni, 1/3/8 saat; haritada rozet, kartta ve listede metin.
 - ✅ "🙋 Müsaitim" diyen arkadaşa tek dokunuşla "Geliyorum 👋" (D65); sahibi haritadaki durum
   şeridinde görür.
+- ✅ Başka durumlara "Ben de ☕" (D118); "🎧 Yalnız kalmak istiyorum"a yanıt yok.
 - Sonra (P2 · S–M): "🙋 Müsaitim" diyen yakındaki arkadaş için ve "Geliyorum" için anlık
-  bildirim (FCM, §5.1); başka durumlara tepki ("☕ Ben de"); yalnız seçili arkadaşlara durum.
+  bildirim (FCM, §5.1); yalnız seçili arkadaşlara durum.
 
 ### 5.14 Ana ekran widget'ı: P3 · L
 - Android `home_widget`: en yakın 3 arkadaş ve mesafeleri.
@@ -828,8 +829,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D117):
-- 642 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 76 kural testi.
+**Bugün** (14 Aralık 2026, D118):
+- 657 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 77 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
@@ -840,7 +841,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
 | Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
-| Kural kapsamı | ✅ D102 | §2.11: 1.712 kural ifadesinin hepsi iki yönde de denenmiş (D116); eksik kalırsa CI düşer. |
+| Kural kapsamı | ✅ D102 | §2.11: 1.723 kural ifadesinin hepsi iki yönde de denenmiş (D118); eksik kalırsa CI düşer. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | ✅ D99 | Demo sürümünün notlarında önceki yayından bu yana commit başlıkları (en çok 20). İngilizce not Play'e çıkınca mağaza alanı için yazılacak. |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |

@@ -42,11 +42,15 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/statuses/$(uid));
     }
 
-    // uid'nin süresi dolmamış "🙋 Müsaitim" durumu var mı (D65)?
-    function availableNow(uid) {
+    // uid'nin süresi dolmamış durumu bu yanıt türünü kabul ediyor mu? "Geliyorum"
+    // yalnız "🙋 Müsaitim"e (D65); "Ben de" "Müsaitim" ve "🎧 Yalnız kalmak
+    // istiyorum" dışındakilere (D118). Uygulamada StatusReply.kindFor.
+    function replyFits(uid, kind) {
       return exists(/databases/$(database)/documents/statuses/$(uid))
-        && statusOf(uid).data.get('preset', '') == 'available'
-        && request.time < statusOf(uid).data.updatedAt + duration.value(statusOf(uid).data.hours, 'h');
+        && request.time < statusOf(uid).data.updatedAt + duration.value(statusOf(uid).data.hours, 'h')
+        && (kind == 'coming'
+          ? statusOf(uid).data.get('preset', '') == 'available'
+          : kind == 'metoo' && !(statusOf(uid).data.get('preset', '') in ['available', 'alone']));
     }
 
     function pendingRequest(from, to) {
@@ -316,19 +320,19 @@ service cloud.firestore {
       // Durumu kaldırma / çıkış / hesabı silme.
       allow delete: if signedIn() && me() == uid;
 
-      // Duruma hızlı yanıt (D65): "Geliyorum 👋". Belge kimliği yanıtlayanın
-      // uid'si (kişi başına tek yanıt). Yalnız durumu görebilen arkadaş, yalnız
-      // süresi dolmamış "🙋 Müsaitim" durumuna ve o duruma bağlı (statusAt)
-      // yazar: durum değişince eski yanıtlar yeni duruma sayılmaz.
+      // Duruma hızlı yanıt: "Geliyorum 👋" (D65) ya da "Ben de" (D118). Belge
+      // kimliği yanıtlayanın uid'si (kişi başına tek yanıt). Yalnız durumu
+      // görebilen arkadaş, yalnız süresi dolmamış ve türe uyan duruma
+      // (replyFits) ve o duruma bağlı (statusAt) yazar: durum değişince eski
+      // yanıtlar yeni duruma sayılmaz.
       match /replies/{from} {
         allow read: if signedIn() && (me() == uid || me() == from);
 
         allow create, update: if signedIn() && me() == from && from != uid
           && sharesLocationWith(uid, from)
-          && availableNow(uid)
           && request.resource.data.keys().hasOnly(['kind', 'statusAt', 'createdAt', 'expireAt'])
           && request.resource.data.keys().hasAll(['kind', 'statusAt', 'createdAt'])
-          && request.resource.data.kind == 'coming'
+          && replyFits(uid, request.resource.data.kind)
           && request.resource.data.statusAt == statusOf(uid).data.updatedAt
           && request.resource.data.createdAt == request.time
           && optionalExpireAt(request.resource.data);

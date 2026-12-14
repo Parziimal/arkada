@@ -47,7 +47,8 @@ class StatusRepository {
     }
   }
 
-  /// "Geliyorum 👋": [owner]'ın etkin "Müsaitim" durumuna [from] adına yanıt.
+  /// [owner]'ın etkin durumuna [from] adına yanıt: "Müsaitim"e "Geliyorum 👋"
+  /// (D65), öbürlerine "Ben de" (D118); tür durumdan çıkar.
   Future<void> reply(String owner, String from, UserStatus status) =>
       _replies(owner).doc(from).set(StatusReply.draft(status));
 

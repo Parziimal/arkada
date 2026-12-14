@@ -130,6 +130,8 @@ final _screens = <String, (bool, Widget Function())>{
   'arkadaş kartı': (true, () => const Scaffold(body: FriendSheet(uid: 'u_ayse'))),
   // Mehmet "🙋 Müsaitim": "Geliyorum 👋" düğmesi (D65).
   'arkadaş kartı (Müsaitim)': (true, () => const Scaffold(body: FriendSheet(uid: 'u_mehmet'))),
+  // Zeynep "📖 Okuyorum": "Ben de 📖" düğmesi (D118).
+  'arkadaş kartı (Ben de)': (true, () => const Scaffold(body: FriendSheet(uid: 'u_zeynep'))),
   'konumumu kimler görüyor': (true, () => const VisibilityScreen()),
   // Yeni izleyici şeridi ve "Yeni" etiketi (D71).
   'harita (yeni izleyici)': (true, () => const HomeMapScreen()),
@@ -273,6 +275,7 @@ void main() {
           expect(find.byKey(const Key('viewer-new-u_ayse')), findsOneWidget);
         }
         if (name.contains('Müsaitim')) expect(find.byKey(const Key('reply-coming')), findsOneWidget);
+        if (name.contains('Ben de')) expect(find.byKey(const Key('reply-metoo')), findsOneWidget);
         // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
         // ekranın, QR kodun ölçüldüğünden emin ol (D66).
         if (name == 'davet bağlantısı') expect(find.byKey(const Key('invite-qr')), findsOneWidget);
