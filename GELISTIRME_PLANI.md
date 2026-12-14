@@ -678,7 +678,12 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
     yaşamasın).
   - Kalan: konum kartı, birebir sohbet, anlık bildirim (Spark'ta Functions yok, §3).
 
-### 5.8 Gruplar / aile çemberleri: P2 · L
+### 5.8 Gruplar / aile çemberleri: P2 · L (yalnız cihazda ✅ D124)
+- ✅ Yalnız cihazda sürüm (D124): Ayarlar → Çemberlerim; ad + simge, üyeler, toplu "konumumu
+  bu çemberle paylaş" (mevcut kişi bazlı `shareLocation`'ı topluca değiştirir); arkadaş
+  listesinde çember çipleri, seçilen çember haritayı da süzer ("👪 Haritada yalnız Aile").
+  Sunucuda karşılığı yok, kurallar değişmedi.
+- Kalan (paylaşılan çember): herkesin gördüğü ortak çember, üyelik onayı, çember sohbeti.
 - "Aile", "Okul", "Takım" gibi çemberler. Konum paylaşımı çember bazında açılıp kapanır.
 - Model: `circles/{id}` = `{owner, members[], name}` + üyelik onayı. Paylaşım kuralı mevcut
   `friends.shareLocation` mantığının çember versiyonu.
@@ -836,8 +841,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D123):
-- 692 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
+**Bugün** (14 Aralık 2026, D124):
+- 705 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

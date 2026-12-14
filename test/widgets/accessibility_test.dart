@@ -15,8 +15,10 @@ import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/core/places/place.dart';
+import 'package:arkada/data/models/friend_circle.dart';
 import 'package:arkada/features/auth/login_screen.dart';
 import 'package:arkada/features/auth/profile_setup_screen.dart';
+import 'package:arkada/features/friends/circles_screen.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/friends/invite_sheet.dart';
@@ -38,6 +40,7 @@ import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
+import 'package:arkada/state/circles.dart';
 import 'package:arkada/state/day_history.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
@@ -163,6 +166,10 @@ final _screens = <String, (bool, Widget Function())>{
   ),
   'yer kartı': (true, () => const Scaffold(body: PlaceSheet(place: _mcd))),
   'durum': (true, () => const Scaffold(body: StatusSheet())),
+  // Çemberler (D124): liste, bir çember, çipli arkadaş listesi.
+  'çemberler': (true, () => const CirclesScreen()),
+  'çember': (true, () => const CircleScreen(id: 'c1')),
+  'arkadaşlar (çember)': (true, () => const FriendsScreen()),
   // Aynı yerdeki arkadaşların listesi (D123).
   'aynı yerdekiler': (
     true,
@@ -217,6 +224,19 @@ void main() {
         if (name.contains('yarış')) await seedRaceMeetup(env);
         if (name.contains('gece teması')) await env.prefs.setString('mapTheme', 'night');
         if (name == 'bugün (rota)') await _seedDayHistory(env);
+        if (name.contains('çember')) {
+          await env.prefs.setString(
+            MyCircles.keyFor('u_demo'),
+            encodeCircles([
+              const FriendCircle(
+                id: 'c1',
+                name: 'Aile',
+                emoji: '👪',
+                members: {'u_ayse', 'u_zeynep'},
+              ),
+            ]),
+          );
+        }
         if (name.contains('yeni izleyici') && build() is HomeMapScreen) {
           final seeded = (await env.db.collection('users/u_demo/friends').get()).docs;
           await env.prefs.setStringList(
@@ -289,6 +309,8 @@ void main() {
         if (name.contains('Ben de')) expect(find.byKey(const Key('reply-metoo')), findsOneWidget);
         if (name == 'yer kartı') expect(find.byKey(const Key('place-hours')), findsOneWidget);
         if (name == 'buluşma sohbeti') expect(find.text('Yoldayım 🚶'), findsOneWidget);
+        if (name == 'çember') expect(find.byKey(const Key('circle-share')), findsOneWidget);
+        if (name == 'arkadaşlar (çember)') expect(find.byKey(const Key('circle-chip-c1')), findsOneWidget);
         if (name == 'aynı yerdekiler') expect(find.byKey(const Key('cluster-u_zeynep')), findsOneWidget);
         // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
         // ekranın, QR kodun ölçüldüğünden emin ol (D66).

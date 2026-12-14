@@ -3397,3 +3397,33 @@ onay → silme → çıkış.
   adım), "+N" görselinin pikseli, haritada akış (zoom 14,5'te üçü bir arada; dokununca
   `newLatLngZoom`; 17'de biri ayrılıyor; ikinci dokunuşta liste, Mehmet seçilince kartı;
   19,5'te hepsi ayrı), erişilebilirlik taramasında liste.
+
+### D124 — Arkadaş çemberleri, yalnız telefonda
+- **Ne:** GELISTIRME_PLANI §5.8'in sunucusuz ilk adımı.
+  - Ayarlar → **Çemberlerim**: "Aile", "Okul" gibi en çok 10 çember; ad (en çok 30 karakter)
+    ve 8 simgeden biri (👪 🎓 💼 ⚽ 🎉 🏠 ❤️ ⭐; eski Android'de kutu çıkmasın diye birleşik
+    emoji yok). Çemberin ekranında arkadaşlar işaretlenerek üye yapılıyor; ad düzenleme, silme.
+  - **Toplu paylaşım:** "Konumumu bu çemberle paylaş" anahtarı, üyelerin her biri için var olan
+    `shareLocation`'ı değiştiriyor ("2 kişiden 2 kişi seni görüyor"). Çemberde olmayana
+    dokunulmuyor; hayalet modda "şu an kimse seni görmüyor" yazıyor.
+  - **Süzgeç:** arkadaş listesinin üstünde çember çipleri ("Herkes", "👪 Aile", "Çemberleri
+    düzenle"). Seçilen çember listeyi ve haritayı süzüyor; haritada "👪 Haritada yalnız Aile"
+    şeridi, dokununca herkes. Kendi avatarım her zaman görünüyor.
+- **Neden yalnız telefonda:** plandaki ortak çember (`circles/{id}`, üyelik onayı) yeni bir
+  koleksiyon, kurallar ve onay akışı demek; kişiye özel bir süzgeç ve toplu anahtar için
+  gerekmiyor. Konum paylaşımının tek kaynağı yine kişi bazlı `shareLocation` (D71'deki "kimler
+  görüyor" listesi ve uyarıları aynen geçerli); kurallar değişmedi. Arkadaşlar hangi çemberde
+  olduklarını görmüyor (yer adları gibi, D111).
+- **Saklama:** `circles.<uid>` (hesap başına) JSON; bozuk kayıt boş liste. Hesap silinince
+  telefondan da siliniyor. Sunucuda olmadığı için "Verilerimi indir"de yok (yerler gibi).
+  Arkadaşlıktan çıkan biri kayıtta kalabiliyor ama hiçbir ekranda görünmüyor (sayılar yalnız
+  hâlâ arkadaş olanları sayıyor).
+- **Seçili çember** uygulama yeniden açılınca sıfırlanıyor: "arkadaşlarım nerede"
+  şaşkınlığı olmasın. Seçili çember silinirse süzgeç kalkıyor.
+- **Gizlilik metni:** §2 "Cihazdaki ayarlar"a çemberler eklendi; politika sürümü değişmedi
+  (sunucuya yeni veri gitmiyor).
+- **Test:** kayıt biçimi ve bozuk kayıt; ad kırpma, boş ad, 10 sınırı, silinen çemberin
+  süzgeci, hesap silmede temizlik; ekranda oluşturma → üye → toplu paylaşım (yalnız üyelerin
+  `shareLocation`'ı değişiyor) → yeniden adlandırma → silme, sunucuda çember adı yok; arkadaş
+  listesinde çip ve haritada süzgeç + şerit; erişilebilirlik taramasında üç ekran.
+- **Kalan (§5.8):** ortak çember (herkesin gördüğü, onaylı üyelik), çember sohbeti.

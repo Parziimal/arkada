@@ -1002,5 +1002,57 @@
         "type": "int"
       }
     }
+  },
+  "circles": "Circles",
+  "circlesDesc": "Family, school… Filter the map, share with a whole group",
+  "circlesInfo": "Circles are only on this phone. Your friends don't see which circles they're in. Pick a circle in your friends list to see only those friends on the map.",
+  "circlesEmpty": "No circles yet. Create one, for example “Family”.",
+  "circleNew": "New circle",
+  "circleName": "Name",
+  "circleNameHint": "Family, School, Team…",
+  "circleIcon": "Icon",
+  "circleLimit": "You can have up to 10 circles.",
+  "circleMembers": "{count, plural, =0{No one yet} =1{1 person} other{{count} people}}",
+  "circleWho": "Who's in this circle?",
+  "circleShare": "Share my location with this circle",
+  "circleShareState": "{on} of {total} can see you",
+  "circleShareGhost": "Ghost mode is on: no one sees you right now.",
+  "circleRename": "Edit name",
+  "circleDelete": "Delete circle",
+  "circleDeleteConfirm": "Delete “{name}”? Your friends and sharing settings stay as they are.",
+  "circleAll": "Everyone",
+  "circleEdit": "Edit circles",
+  "circleOnMapPill": "Only {name} on the map",
+  "circleNoFriends": "Add friends first; then you can put them in circles.",
+  "@circleMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@circleShareState": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@circleDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@circleOnMapPill": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

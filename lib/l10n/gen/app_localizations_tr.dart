@@ -1579,4 +1579,84 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clusterHint => 'Haritada ayrılamayacak kadar yakınlar.';
+
+  @override
+  String get circles => 'Çemberlerim';
+
+  @override
+  String get circlesDesc => 'Aile, okul… Haritayı süz, paylaşımı toplu aç/kapa';
+
+  @override
+  String get circlesInfo =>
+      'Çemberler yalnız bu telefonda. Arkadaşların hangi çemberde olduklarını görmez. Arkadaş listesinde bir çember seçersen haritada yalnız onlar görünür.';
+
+  @override
+  String get circlesEmpty =>
+      'Henüz çember yok. Örneğin “Aile” diye bir tane oluştur.';
+
+  @override
+  String get circleNew => 'Yeni çember';
+
+  @override
+  String get circleName => 'Ad';
+
+  @override
+  String get circleNameHint => 'Aile, Okul, Takım…';
+
+  @override
+  String get circleIcon => 'Simge';
+
+  @override
+  String get circleLimit => 'En çok 10 çember olabilir.';
+
+  @override
+  String circleMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kişi',
+      zero: 'Henüz kimse yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get circleWho => 'Bu çemberde kimler var?';
+
+  @override
+  String get circleShare => 'Konumumu bu çemberle paylaş';
+
+  @override
+  String circleShareState(int on, int total) {
+    return '$total kişiden $on kişi seni görüyor';
+  }
+
+  @override
+  String get circleShareGhost => 'Hayalet mod açık: şu an kimse seni görmüyor.';
+
+  @override
+  String get circleRename => 'Adı düzenle';
+
+  @override
+  String get circleDelete => 'Çemberi sil';
+
+  @override
+  String circleDeleteConfirm(String name) {
+    return '“$name” silinsin mi? Arkadaşların ve paylaşım ayarların olduğu gibi kalır.';
+  }
+
+  @override
+  String get circleAll => 'Herkes';
+
+  @override
+  String get circleEdit => 'Çemberleri düzenle';
+
+  @override
+  String circleOnMapPill(String name) {
+    return 'Haritada yalnız $name';
+  }
+
+  @override
+  String get circleNoFriends =>
+      'Önce arkadaş ekle; sonra onları çemberlere koyabilirsin.';
 }

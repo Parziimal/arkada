@@ -20,6 +20,7 @@ import '../../data/models/meetup.dart';
 import '../../data/models/user_status.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../state/app_lifecycle.dart';
+import '../../state/circles.dart';
 import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
 import '../../state/map_theme_provider.dart';
@@ -352,9 +353,12 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final me = ref.read(locationTrackerProvider).point;
     final myProfile = ref.read(myProfileProvider).value;
     final friends = ref.read(friendViewsProvider);
+    // Seçili çember (D124): haritada yalnız onun üyeleri.
+    final circle = ref.read(activeCircleProvider);
     final markers = <PersonMarker>[
       for (final f in friends)
-        if (f.user != null && f.location != null)
+        if (f.user != null && f.location != null &&
+            (circle == null || circle.members.contains(f.uid)))
           PersonMarker(
             user: f.user!,
             point: f.location!.point,
@@ -740,6 +744,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
     final invites = ref.watch(pendingInvitesCountProvider);
     final myStatus = ref.watch(myStatusProvider);
+    final activeCircle = ref.watch(activeCircleProvider);
     // Durumuma "Geliyorum 👋" (D65) ya da "Ben de" (D118) diyen arkadaşlar:
     // şeritte adları, yenisi gelince kısa bildirim (uygulama açıkken; anlık
     // bildirim yok).
@@ -774,6 +779,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ref.listen(acceptedMeetupsProvider, (_, _) => _scheduleSync());
     ref.listen(myProfileProvider, (_, _) => _scheduleSync());
     ref.listen(myStatusProvider, (_, _) => _scheduleSync());
+    ref.listen(activeCircleProvider, (_, _) => _scheduleSync());
     // Kendi avatarım: 👻 rozeti ve vurgu rengindeki halka (D101, D106).
     ref.listen(settingsProvider.select((s) => (s.ghostMode, s.accent)), (_, _) => _scheduleSync());
     ref.listen(pendingInviteProvider, (_, code) {
@@ -902,6 +908,17 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                                       ),
                                     ),
                                   ),
+                                ),
+                              // Seçili çember (D124); dokununca herkes görünür.
+                              if (activeCircle != null)
+                                _ActionPill(
+                                  key: const Key('pill-circle'),
+                                  color: const Color(0xFFE8F5E9),
+                                  text: '${activeCircle.emoji} '
+                                      '${l.circleOnMapPill(activeCircle.name)}',
+                                  icon: Icons.close_rounded,
+                                  onTap: () =>
+                                      ref.read(activeCircleIdProvider.notifier).select(null),
                                 ),
                               // Haritadaki arama sonuçları; dokununca temizlenir (D121).
                               if (_places.isNotEmpty)

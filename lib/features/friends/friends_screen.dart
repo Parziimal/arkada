@@ -6,12 +6,14 @@ import '../../core/geo/geo.dart';
 import '../../data/models/app_user.dart';
 import '../../data/models/friendship.dart';
 import '../../data/repositories/friend_repository.dart';
+import '../../state/circles.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../safety/safety_actions.dart';
 import '../status/status_sheet.dart';
+import 'circles_screen.dart';
 import 'friend_sheet.dart';
 import 'invite_sheet.dart';
 import '../../theme/arkada_theme.dart';
@@ -39,7 +41,11 @@ class FriendsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final me = ref.watch(locationTrackerProvider.select((s) => s.point));
-    final friends = sortByDistance(ref.watch(friendViewsProvider), me);
+    final all = sortByDistance(ref.watch(friendViewsProvider), me);
+    // Seçili çember listeyi de süzer (D124).
+    final circle = ref.watch(activeCircleProvider);
+    final hasCircles = ref.watch(myCirclesProvider).isNotEmpty;
+    final friends = circle == null ? all : [for (final f in all) if (circle.members.contains(f.uid)) f];
     final incoming = ref.watch(incomingRequestsProvider).value ?? const [];
     final outgoing = ref.watch(outgoingRequestsProvider).value ?? const [];
     return Scaffold(
@@ -79,7 +85,14 @@ class FriendsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
           _Header(l.friends),
-          if (friends.isEmpty) const _NoFriends(),
+          if (hasCircles && all.isNotEmpty) const CircleChips(),
+          if (all.isEmpty) const _NoFriends(),
+          if (all.isNotEmpty && friends.isEmpty)
+            Padding(
+              key: const Key('circle-empty'),
+              padding: const EdgeInsets.all(24),
+              child: Text(l.circleMembers(0), textAlign: TextAlign.center),
+            ),
           for (final f in friends)
             Card(
               child: ListTile(

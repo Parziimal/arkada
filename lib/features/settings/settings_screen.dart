@@ -7,6 +7,7 @@ import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
 import '../../widgets/time_format.dart';
+import '../friends/circles_screen.dart';
 import '../legal/privacy_policy_screen.dart';
 import '../safety/blocked_users_screen.dart';
 import '../sharing/permission_flow.dart';
@@ -133,6 +134,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: Text(l.myPlacesDesc),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => PlacesScreen.open(context),
+                ),
+                ListTile(
+                  key: const Key('my-circles'),
+                  leading: const Icon(Icons.workspaces_outline),
+                  title: Text(l.circles),
+                  subtitle: Text(l.circlesDesc),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CirclesScreen.open(context),
                 ),
                 ListTile(
                   key: const Key('day-history'),

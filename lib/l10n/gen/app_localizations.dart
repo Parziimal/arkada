@@ -2692,6 +2692,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too close to tell apart on the map.'**
   String get clusterHint;
+
+  /// No description provided for @circles.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles'**
+  String get circles;
+
+  /// No description provided for @circlesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Family, school… Filter the map, share with a whole group'**
+  String get circlesDesc;
+
+  /// No description provided for @circlesInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles are only on this phone. Your friends don\'t see which circles they\'re in. Pick a circle in your friends list to see only those friends on the map.'**
+  String get circlesInfo;
+
+  /// No description provided for @circlesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No circles yet. Create one, for example “Family”.'**
+  String get circlesEmpty;
+
+  /// No description provided for @circleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New circle'**
+  String get circleNew;
+
+  /// No description provided for @circleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get circleName;
+
+  /// No description provided for @circleNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Family, School, Team…'**
+  String get circleNameHint;
+
+  /// No description provided for @circleIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get circleIcon;
+
+  /// No description provided for @circleLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to 10 circles.'**
+  String get circleLimit;
+
+  /// No description provided for @circleMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No one yet} =1{1 person} other{{count} people}}'**
+  String circleMembers(int count);
+
+  /// No description provided for @circleWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s in this circle?'**
+  String get circleWho;
+
+  /// No description provided for @circleShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my location with this circle'**
+  String get circleShare;
+
+  /// No description provided for @circleShareState.
+  ///
+  /// In en, this message translates to:
+  /// **'{on} of {total} can see you'**
+  String circleShareState(int on, int total);
+
+  /// No description provided for @circleShareGhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost mode is on: no one sees you right now.'**
+  String get circleShareGhost;
+
+  /// No description provided for @circleRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get circleRename;
+
+  /// No description provided for @circleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete circle'**
+  String get circleDelete;
+
+  /// No description provided for @circleDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? Your friends and sharing settings stay as they are.'**
+  String circleDeleteConfirm(String name);
+
+  /// No description provided for @circleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get circleAll;
+
+  /// No description provided for @circleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit circles'**
+  String get circleEdit;
+
+  /// No description provided for @circleOnMapPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} on the map'**
+  String circleOnMapPill(String name);
+
+  /// No description provided for @circleNoFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friends first; then you can put them in circles.'**
+  String get circleNoFriends;
 }
 
 class _AppLocalizationsDelegate

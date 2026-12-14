@@ -1597,4 +1597,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clusterHint => 'Too close to tell apart on the map.';
+
+  @override
+  String get circles => 'Circles';
+
+  @override
+  String get circlesDesc =>
+      'Family, school… Filter the map, share with a whole group';
+
+  @override
+  String get circlesInfo =>
+      'Circles are only on this phone. Your friends don\'t see which circles they\'re in. Pick a circle in your friends list to see only those friends on the map.';
+
+  @override
+  String get circlesEmpty =>
+      'No circles yet. Create one, for example “Family”.';
+
+  @override
+  String get circleNew => 'New circle';
+
+  @override
+  String get circleName => 'Name';
+
+  @override
+  String get circleNameHint => 'Family, School, Team…';
+
+  @override
+  String get circleIcon => 'Icon';
+
+  @override
+  String get circleLimit => 'You can have up to 10 circles.';
+
+  @override
+  String circleMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'No one yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get circleWho => 'Who\'s in this circle?';
+
+  @override
+  String get circleShare => 'Share my location with this circle';
+
+  @override
+  String circleShareState(int on, int total) {
+    return '$on of $total can see you';
+  }
+
+  @override
+  String get circleShareGhost => 'Ghost mode is on: no one sees you right now.';
+
+  @override
+  String get circleRename => 'Edit name';
+
+  @override
+  String get circleDelete => 'Delete circle';
+
+  @override
+  String circleDeleteConfirm(String name) {
+    return 'Delete “$name”? Your friends and sharing settings stay as they are.';
+  }
+
+  @override
+  String get circleAll => 'Everyone';
+
+  @override
+  String get circleEdit => 'Edit circles';
+
+  @override
+  String circleOnMapPill(String name) {
+    return 'Only $name on the map';
+  }
+
+  @override
+  String get circleNoFriends =>
+      'Add friends first; then you can put them in circles.';
 }
