@@ -986,6 +986,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Friends who can see your location see it on your avatar and card. It clears itself when time is up.';
 
   @override
+  String get statusAudience => 'Who sees it';
+
+  @override
+  String statusAudienceAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count friends who see your location',
+      one: 'The 1 friend who sees your location',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusAudienceSome(int count, int total) {
+    return '$count of the $total friends who see your location';
+  }
+
+  @override
+  String get statusAudienceTitle => 'Who sees my status';
+
+  @override
+  String get statusAudienceDesc =>
+      'Only friends who see your location can see your status. You can hide it from some of them here; they still see your location.';
+
+  @override
+  String get statusAudienceEveryone => 'Everyone';
+
+  @override
+  String get statusAudienceNoLocation =>
+      'Doesn\'t see your location, so can\'t see your status either';
+
+  @override
   String get statusCustomHint => 'Write your own…';
 
   @override

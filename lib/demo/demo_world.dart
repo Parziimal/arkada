@@ -238,6 +238,10 @@ class DemoWorld implements DemoSimulation {
       if (still == null || UserStatus.fromMap(seed.meUid, still).updatedAt != status.updatedAt) {
         return;
       }
+      // Durumumu ondan gizlediysem (D136) göremez, yanıtlayamaz (kurallar gibi).
+      final link = await db.collection('users').doc(seed.meUid).collection('friends').doc(friend).get();
+      final l = link.data();
+      if (l == null || l['shareLocation'] == false || l['noStatus'] == true) return;
       await StatusRepository(db).reply(seed.meUid, friend, status);
     });
   }

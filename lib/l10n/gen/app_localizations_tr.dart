@@ -983,6 +983,38 @@ class AppLocalizationsTr extends AppLocalizations {
       'Konumunu görebilen arkadaşların haritada simgende ve kartında görür. Süre dolunca kendiliğinden silinir.';
 
   @override
+  String get statusAudience => 'Kimler görsün';
+
+  @override
+  String statusAudienceAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Konumunu gören $count arkadaşın hepsi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusAudienceSome(int count, int total) {
+    return 'Konumunu gören $total arkadaştan $count kişi';
+  }
+
+  @override
+  String get statusAudienceTitle => 'Durumumu kimler görsün';
+
+  @override
+  String get statusAudienceDesc =>
+      'Durumunu yalnız konumunu gören arkadaşların görebilir. Buradan bazılarından gizleyebilirsin; konumunu görmeye devam ederler.';
+
+  @override
+  String get statusAudienceEveryone => 'Herkes';
+
+  @override
+  String get statusAudienceNoLocation =>
+      'Konumunu görmüyor, durumunu da göremez';
+
+  @override
   String get statusCustomHint => 'Kendi durumunu yaz…';
 
   @override

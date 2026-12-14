@@ -95,6 +95,10 @@ class FriendRepository {
   Future<void> setApprox(String me, String friend, bool approx) =>
       friendsOf(me).doc(friend).update({'approx': approx});
 
+  /// [friend] durumumu görsün mü (D136). Konumu görmeyen zaten göremez.
+  Future<void> setStatusVisible(String me, String friend, bool visible) =>
+      friendsOf(me).doc(friend).update({'noStatus': !visible});
+
   /// Arkadaşlıktan çıkar (iki taraf da silinir).
   Future<void> removeFriend(String me, String friend) async {
     final batch = _db.batch();

@@ -1769,6 +1769,48 @@ abstract class AppLocalizations {
   /// **'Friends who can see your location see it on your avatar and card. It clears itself when time is up.'**
   String get statusHint;
 
+  /// No description provided for @statusAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees it'**
+  String get statusAudience;
+
+  /// No description provided for @statusAudienceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The 1 friend who sees your location} other{All {count} friends who see your location}}'**
+  String statusAudienceAll(int count);
+
+  /// No description provided for @statusAudienceSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of the {total} friends who see your location'**
+  String statusAudienceSome(int count, int total);
+
+  /// No description provided for @statusAudienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees my status'**
+  String get statusAudienceTitle;
+
+  /// No description provided for @statusAudienceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only friends who see your location can see your status. You can hide it from some of them here; they still see your location.'**
+  String get statusAudienceDesc;
+
+  /// No description provided for @statusAudienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get statusAudienceEveryone;
+
+  /// No description provided for @statusAudienceNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t see your location, so can\'t see your status either'**
+  String get statusAudienceNoLocation;
+
   /// No description provided for @statusCustomHint.
   ///
   /// In en, this message translates to:

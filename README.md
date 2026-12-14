@@ -333,14 +333,14 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 799 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 806 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
 flutter test test/screenshots/      # gerçek yazı tipiyle ekran görüntüleri (TR/EN dikey ve yatay,
                                     # TR koyu); PNG'ler build/screenshots/<dil>/ altında (D66)
 cd firebase && npm install && npm run test:rules
-                                    # 62 Firestore kural testi + 4 yönetici silme betiği testi;
+                                    # 84 Firestore kural testi + 4 yönetici silme betiği testi;
                                     # ardından kural kapsamı denetimi (D102): her kural dalı iki
                                     # yönde de denenmiş olmalı (emulator'ü kendisi açar)
 flutter test integration_test/app_test.dart -d <cihaz>
@@ -515,7 +515,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   talimat listesi; toplu taşıma (metro, vapur, otobüs) tek dokunuşla Google Maps'te
 - **Durum** (D53): arama çubuğunun sağındaki avatarına ya da haritada kendine dokun → "📖 Kitap
   okuyorum", "🙋 Müsaitim, gelin!", "🎧 Yalnız kalmak istiyorum" ya da kendi metnin, 1/3/8 saat.
-  Arkadaşların haritada avatarındaki rozette ve kartında görür
+  Arkadaşların haritada avatarındaki rozette ve kartında görür. **Kimler görsün** ile bazı
+  arkadaşlardan ya da bir çember dışındakilerden gizlenir; konumları değişmez (D136).
 - ORS → düz çizgi fallback, OSRM'e hazır soyut rota katmanı
 - Buluşma noktası: oluştur, davet et, kabul/ret, pin sadece kabul edenlerde, katılımcı mesafe/ETA listesi, manuel ve süreli bitiş
 - Pastel MapLibre stili (OpenFreeMap): Araç modu 2B, Yürüyüş modu 3B (fill-extrusion; OSM

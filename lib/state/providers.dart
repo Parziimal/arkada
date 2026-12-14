@@ -276,6 +276,22 @@ final friendShareModeProvider = StreamProvider.family<ShareMode, String>((ref, u
   );
 });
 
+/// Arkadaş durumunu bana gösteriyor mu (onun tarafındaki belge, D136):
+/// konumunu paylaşıyor ve "durumumu görmesin" dememiş. Değişince durum
+/// dinlemesi yeniden kurulur (kural reddi dinlemeyi kapatır).
+final friendShowsStatusProvider = StreamProvider.family<bool, String>((ref, uid) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(false);
+  return whileVisible(
+    ref,
+    () => ref
+        .watch(friendRepoProvider)
+        .watchFriendSide(me, uid)
+        .map((f) => f?.seesStatus ?? false)
+        .handleError((Object _) {}),
+  );
+});
+
 final friendLocationProvider = StreamProvider.family<UserLocation?, String>((ref, uid) {
   // Yalnız değer değişince yeniden kur (arka plan/ön plan geçişindeki
   // "yükleniyor" ara hali dinlemeyi boşuna kapatıp açmasın).
@@ -291,14 +307,14 @@ final friendLocationProvider = StreamProvider.family<UserLocation?, String>((ref
 
 /// Bir kişinin "ne yapıyorum" durumu (D53), süresi dolmuşsa null. Kendi
 /// durumum her zaman dinlenir; arkadaşınki yalnız konumunu benimle
-/// paylaşıyorsa (kurallar da aynı koşulla okumaya izin verir).
+/// paylaşıyor ve durumunu benden gizlememişse (kurallar da aynı koşulla
+/// okumaya izin verir, D136).
 final statusProvider = StreamProvider.family<UserStatus?, String>((ref, uid) {
   final me = ref.watch(currentUidProvider);
   if (me == null) return Stream.value(null);
   if (uid != me) {
-    final shares = ref.watch(
-        friendShareModeProvider(uid).select((s) => (s.value ?? ShareMode.off) != ShareMode.off));
-    if (!shares) return Stream.value(null);
+    final shows = ref.watch(friendShowsStatusProvider(uid).select((s) => s.value ?? false));
+    if (!shows) return Stream.value(null);
   }
   return whileVisible(ref, () => ref.watch(statusRepoProvider).watch(uid));
 });

@@ -374,5 +374,13 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        (D84).
      - D129–D132 (harita temaları 5–10, birebir sohbet, pil rehberi, nabız dalgası) sonraki
        koşuda denenecek.
+  22. CI #54 (14.12.2026, elle; 9438fd9, D129–D132): **Her şey geçti, demo yayınlandı.**
+     - Kural testleri, analiz, birim testleri ve APK geçti: pil rehberinin Android kodu
+       (`arkada/battery` kanalı) derleniyor.
+     - Android ana kol 93/93 (yeni "pil kısıtlaması okunuyor" adımıyla), Firebase kolu 90/90,
+       iOS 87/87. Harita temaları 5–10, birebir sohbet ve nabız dalgası emülatörde sorunsuz.
+     - **API 36:** ana E2E 93/93; düşen yine yalnız bilinen izin akışı testi (D84).
+     - `demo` etiketi 9438fd9'a taşındı. D133–D135 ve yeni E2E adımları (birebir sohbet,
+       buluşma sohbeti, süreli hayalet) CI #55'te deneniyor.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

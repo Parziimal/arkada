@@ -43,7 +43,7 @@ We use no advertising, analytics or tracking tools; we use Firebase Crashlytics 
 ## 4. Who can see what
 
 - **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen. A friend you set to "Area only" on the same screen cannot see your exact location, only an area of about 1 km.
-- **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either).
+- **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either). With **Who sees it** in the status window you can hide your status from some friends, or from everyone outside a circle; they still see your location.
 - **Your "I'm coming" or "Me too" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
 - **Your quick reaction:** only the friend you sent it to. Someone who isn't your friend can't send you one.
 - **Your meetup chat messages** (including any location card you send): only the people invited to that meetup, even if they aren't your friends. You can delete your message at any time; the meetup's owner can delete it too.

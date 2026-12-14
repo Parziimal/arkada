@@ -97,6 +97,12 @@ void main() {
     await statuses.clear(seed.meUid);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect((await db.collection('statuses/${seed.meUid}/replies').get()).docs, isEmpty);
+
+    // Durumu Ayşe'den gizleyince (D136) o da yanıtlamaz.
+    await db.doc('users/${seed.meUid}/friends/u_ayse').update({'noStatus': true});
+    await statuses.set(seed.meUid, emoji: '🙋', preset: StatusPreset.available, hours: 2);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect((await db.collection('statuses/${seed.meUid}/replies').get()).docs, isEmpty);
     world.dispose();
   });
 

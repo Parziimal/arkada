@@ -817,6 +817,29 @@ describe('durumlar (D53)', () => {
     await assertFails(getDocs(collection(db('banu'), 'statuses')));
   });
 
+  test('"durumumu görmesin" denen arkadaş okuyamaz ve yanıtlayamaz (D136)', async () => {
+    await seed((f) => setDoc(doc(f, 'statuses/ali'), { emoji: '🙋', preset: 'available', hours: 2, updatedAt: Timestamp.now() }));
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem');
+    // Yalnız sahibi kendi tarafında işaretler; işaret yalnız doğru/yanlış.
+    await assertFails(updateDoc(doc(db('banu'), 'users/ali/friends/banu'), { noStatus: false }));
+    await assertFails(updateDoc(doc(db('ali'), 'users/ali/friends/banu'), { noStatus: 'evet' }));
+    await assertSucceeds(updateDoc(doc(db('ali'), 'users/ali/friends/banu'), { noStatus: true }));
+    await assertFails(getDoc(doc(db('banu'), 'statuses/ali')));
+    await assertSucceeds(getDoc(doc(db('cem'), 'statuses/ali')));
+    // Konum paylaşımı sürer: işaret yalnız durumu gizler.
+    await assertSucceeds(getDoc(doc(db('banu'), 'users/ali/friends/banu')));
+    let at;
+    await seed(async (f) => { at = (await getDoc(doc(f, 'statuses/ali'))).data().updatedAt; });
+    const reply = { kind: 'coming', statusAt: at, createdAt: serverTimestamp() };
+    await assertFails(setDoc(doc(db('banu'), 'statuses/ali/replies/banu'), reply));
+    await assertSucceeds(setDoc(doc(db('cem'), 'statuses/ali/replies/cem'), reply));
+    // Geri açınca yine görür.
+    await assertSucceeds(updateDoc(doc(db('ali'), 'users/ali/friends/banu'), { noStatus: false }));
+    await assertSucceeds(getDoc(doc(db('banu'), 'statuses/ali')));
+    await assertSucceeds(setDoc(doc(db('banu'), 'statuses/ali/replies/banu'), reply));
+  });
+
   test('yalnız kendi durumunu yazar ve siler', async () => {
     await makeFriends('ali', 'banu');
     await assertSucceeds(setDoc(doc(db('ali'), 'statuses/ali'), status()));

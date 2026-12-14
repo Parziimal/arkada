@@ -31,6 +31,14 @@ service cloud.firestore {
         && get(friendDoc(owner, viewer)).data.shareLocation == true;
     }
 
+    // owner durumunu viewer'a gösteriyor mu? Konumu gören arkadaş durumu da
+    // görür; sahibi o arkadaş için "durumumu görmesin" (noStatus) dediyse
+    // görmez (D136).
+    function showsStatusTo(owner, viewer) {
+      return sharesLocationWith(owner, viewer)
+        && get(friendDoc(owner, viewer)).data.get('noStatus', false) == false;
+    }
+
     // owner, viewer'a TAM konumunu gösteriyor mu? "Yalnız semt" seçilen
     // arkadaş (approx == true) tam konumu okuyamaz, yalnız yuvarlanmışı (D110).
     function sharesExactWith(owner, viewer) {
@@ -217,9 +225,10 @@ service cloud.firestore {
 
         // Sadece sahibi, sadece paylaşım ayarlarını değiştirebilir.
         allow update: if signedIn() && me() == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareLocation', 'approx'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareLocation', 'approx', 'noStatus'])
           && request.resource.data.shareLocation is bool
-          && request.resource.data.get('approx', false) is bool;
+          && request.resource.data.get('approx', false) is bool
+          && request.resource.data.get('noStatus', false) is bool;
 
         // Arkadaşlıktan çıkma: iki taraf da iki belgeyi de silebilir.
         allow delete: if signedIn() && (me() == uid || me() == fid);
@@ -315,11 +324,12 @@ service cloud.firestore {
 
     // ---------------- Durumlar (D53) ----------------
     // statuses/{uid}: "Kitap okuyorum", "Müsaitim, gelin!" gibi kısa durum.
-    // Konumumu görebilen arkadaşlar görür (konumla aynı kural). Süre sunucu
-    // saatinden: updatedAt == request.time, bitiş = updatedAt + hours.
+    // Konumumu görebilen arkadaşlar görür; "durumumu görmesin" dediklerim
+    // hariç (D136). Süre sunucu saatinden: updatedAt == request.time, bitiş =
+    // updatedAt + hours.
     match /statuses/{uid} {
       allow read: if signedIn()
-        && (me() == uid || sharesLocationWith(uid, me()));
+        && (me() == uid || showsStatusTo(uid, me()));
 
       allow create, update: if signedIn() && me() == uid
         && request.resource.data.keys().hasOnly(['emoji', 'preset', 'text', 'hours', 'updatedAt', 'expireAt'])
@@ -350,7 +360,7 @@ service cloud.firestore {
         allow read: if signedIn() && (me() == uid || me() == from);
 
         allow create, update: if signedIn() && me() == from && from != uid
-          && sharesLocationWith(uid, from)
+          && showsStatusTo(uid, from)
           && request.resource.data.keys().hasOnly(['kind', 'statusAt', 'createdAt', 'expireAt'])
           && request.resource.data.keys().hasAll(['kind', 'statusAt', 'createdAt'])
           && replyFits(uid, request.resource.data.kind)

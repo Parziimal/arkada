@@ -44,6 +44,7 @@ import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/sharing/battery_guide.dart';
 import 'package:arkada/features/sharing/ghost_duration.dart';
+import 'package:arkada/features/status/status_audience_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/circles.dart';
 import 'package:arkada/state/day_history.dart';
@@ -182,6 +183,8 @@ final _screens = <String, (bool, Widget Function())>{
   'hayalet süresi': (true, () => const Scaffold(body: GhostDurationSheet())),
   // Hesap silmeden önce kimlik doğrulama (D135).
   'kimlik doğrulama': (true, () => const ReauthScreen()),
+  // Durumumu kimler görsün (D136).
+  'durum görünürlüğü': (true, () => const StatusAudienceScreen()),
   // Çemberler (D124): liste, bir çember, çipli arkadaş listesi.
   'çemberler': (true, () => const CirclesScreen()),
   'çember': (true, () => const CircleScreen(id: 'c1')),

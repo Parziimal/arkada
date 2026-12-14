@@ -7,6 +7,7 @@ import '../../data/models/user_status.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
+import 'status_audience_screen.dart';
 
 /// Hazır durumun bu dildeki metni.
 String statusPresetLabel(AppLocalizations l, StatusPreset p) => switch (p) {
@@ -148,6 +149,9 @@ class _StatusSheetState extends ConsumerState<StatusSheet> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final current = ref.watch(myStatusProvider);
+    final friends = ref.watch(friendViewsProvider);
+    final sharing = friends.where((f) => f.link.shareLocation).length;
+    final seeing = friends.where((f) => f.link.seesStatus).length;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -216,6 +220,21 @@ class _StatusSheetState extends ConsumerState<StatusSheet> {
               ),
               const SizedBox(height: 10),
               Text(l.statusHint, style: theme.textTheme.bodySmall),
+              // Kimler görsün (D136): konumumu görenlerin hepsi ya da bir kısmı.
+              if (sharing > 0)
+                ListTile(
+                  key: const Key('status-audience'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.visibility_outlined),
+                  title: Text(l.statusAudience),
+                  subtitle: Text(
+                    seeing == sharing
+                        ? l.statusAudienceAll(sharing)
+                        : l.statusAudienceSome(seeing, sharing),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => StatusAudienceScreen.open(context),
+                ),
               const SizedBox(height: 14),
               Row(
                 children: [

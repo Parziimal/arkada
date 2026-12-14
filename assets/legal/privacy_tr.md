@@ -43,7 +43,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz; yalnızca çökmeleri bulup
 ## 4. Kimler görür?
 
 - **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin. Aynı ekranda "Yalnız semt" seçtiğin arkadaşın tam konumunu göremez, yalnız yaklaşık 1 km'lik alanı görür.
-- **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez).
+- **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez). Durum penceresindeki **Kimler görsün** ile durumunu bazı arkadaşlarından ya da bir çember dışındakilerden gizleyebilirsin; konumlarını görmeye devam ederler.
 - **"Geliyorum" ve "Ben de" yanıtını:** yalnız yanıtladığın arkadaşın. Durumunu görmeyen biri yanıt veremez.
 - **Hızlı tepkini:** yalnız gönderdiğin arkadaşın. Arkadaşın olmayan biri sana tepki gönderemez.
 - **Buluşma sohbetindeki mesajlarını** (gönderdiğin konum kartı dahil): yalnız o buluşmaya davet edilenler; arkadaşın olmasalar da. Mesajını istediğin an silebilirsin; buluşmanın sahibi de silebilir.

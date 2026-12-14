@@ -3700,3 +3700,29 @@ onay → silme → çıkış.
   vazgeçince oturum açık), ekrandan geri dönülünce gelen bağlantının yok sayılması, sarılmış
   ve yapıştırılmış bağlantı, hedefsiz hesap açıklaması, erişilebilirlik taraması.
 - **Kalan (plan §2.3):** numara/e-posta değiştirme özelliği gelince aynı ekran kullanılacak.
+
+### D136 — Durumu yalnız seçili arkadaşlar görsün
+- **Ne:** Durum penceresinde **Kimler görsün** satırı ("Konumunu gören 6 arkadaşın hepsi" /
+  "6 arkadaştan 4 kişi") → **Durumumu kimler görsün** ekranı: konumumu gören her arkadaş için
+  bir kutu, üstte **Herkes** ve her çember için tek dokunuşluk çip ("👪 Aile": durumu yalnız
+  bu çember görür). Konum paylaşımı değişmez.
+- **Neden durum başına değil kişi başına:** seçim her durumda yeniden sorulmuyor, kalıcı
+  (yalnız semt D110 ve çemberle paylaşım D124 gibi). Durum başına bir alıcı listesi
+  (`to: [uid…]`) düşünüldü, iki sebeple bırakıldı: (1) listeyi okuyan herkes başka kimlerin
+  gördüğünü de görürdü; (2) kural belgenin içeriğine (`resource.data`) bakınca dışarıda
+  kalan arkadaşın dinlemesi reddedilip kapanır, sonraki durum ona açılsa bile görmez.
+- **Veri:** sahibinin arkadaşlık belgesinde `noStatus: true` (`users/{ben}/friends/{o}`).
+  Alan yoksa eskisi gibi konumu gören durumu da görür.
+- **Kurallar:** `showsStatusTo(sahip, okuyan)` = konumu paylaşıyor ve `noStatus` değil.
+  Durumu okuma ve yanıtlar (Geliyorum, Ben de) bu koşula bağlandı. Arkadaşlık belgesinde
+  yalnız sahibi ve yalnız doğru/yanlış değerle değiştirir. Koşul durum belgesine değil
+  arkadaşlık belgesine baktığı için okuyanın uygulaması değişikliği o belgeden görür ve
+  dinlemeyi yeniden kurar (`friendShowsStatusProvider`).
+- **Bilinen sınır:** sonradan eklenen arkadaş varsayılan olarak durumu görür (konumda da
+  öyle; yeni izleyici uyarısı D71 bunu hatırlatıyor).
+- **Demo:** bot arkadaş, durumu ondan gizlenmişse "Geliyorum" demez (kurallarla aynı).
+- **Test:** kural testi (gizlenen arkadaş okuyamaz ve yanıtlayamaz, diğeri okur; başkası
+  işaret koyamaz; geri açınca görür; 88 test, 2.085 ifade tam kapsam), durum penceresi
+  satırı ve sayı, kişi kutusu, çember ve "Herkes" çipi, konumu görmeyenin kutusu kapalı,
+  okuyan tarafta gizlenince durumun kaybolup açınca geri gelmesi, demo botu,
+  erişilebilirlik taraması.
