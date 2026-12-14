@@ -534,7 +534,7 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 - ✅ **Dokunsal geri bildirim** (D90, D100): istek kabul, "Geliyorum", uzun basma (buluşma
   oluştur), navigasyonda varış, yarışta biri varınca.
 - **Hareket azaltma:** sistem ayarı açıksa (`MediaQuery.disableAnimations`) animasyonlar kısa ve
-  sade. ✅ Avatar kayması bu ayarda kapalı (D107).
+  sade. ✅ Avatar kayması ve kamera geçişleri bu ayarda kapalı (D107, D108).
 
 ### 4.8 Yazı tipi ve simge: P1/P2 · S
 - ✅ Yuvarlak, sıcak bir yazı tipi (D103): **Nunito** (OFL lisansı, uygulamaya gömülü, 5
@@ -744,7 +744,7 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 | Anlamlı etiketler | ✅ D57, D106 | Bütün düğmelerin ekran okuyucu etiketi ve çift dokunma eylemi var; `accessibility_test.dart` her ekranda denetliyor. |
 | Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
 | Kontrast | ✅ uygulama / P2 harita | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Kalan: yüksek kontrast harita teması (§4.5 #4). |
-| Hareket azaltma | kısmen ✅ D107 / P2 · S | §4.7. Avatar kayması bu ayarda kapalı (D107). Kalan: kamera geçişleri (ana harita ve navigasyon) bu ayarda da kayarak gidiyor. |
+| Hareket azaltma | ✅ D107, D108 | §4.7. Sistemde "animasyonları kaldır" açıkken avatarlar kaymıyor (D107), kamera ana haritada ve navigasyonda doğrudan yeni yerine geçiyor (D108). |
 | Renk körlüğü | P2 · S | §4.6: şekil + renk. |
 | Dokunma hedefleri | ✅ D57 | En az 48×48 dp; harita üstü düğmeler dahil testli. |
 | Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. Eksik çeviri kontrolü ✅: `test/core/l10n_test.dart` iki dosyada aynı anahtarları, boş metin olmamasını ve aynı yer tutucuları denetliyor. |

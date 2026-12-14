@@ -73,11 +73,20 @@ class FakeMapPlatform extends MapLibrePlatform {
   ) async =>
       const [];
 
-  @override
-  Future<bool?> animateCamera(CameraUpdate cameraUpdate, {Duration? duration}) async => true;
+  /// Kamera çağrıları sırayla: `animate` (kayarak) ya da `move` (doğrudan).
+  final cameraCalls = <String>[];
 
   @override
-  Future<bool?> moveCamera(CameraUpdate cameraUpdate) async => true;
+  Future<bool?> animateCamera(CameraUpdate cameraUpdate, {Duration? duration}) async {
+    cameraCalls.add('animate');
+    return true;
+  }
+
+  @override
+  Future<bool?> moveCamera(CameraUpdate cameraUpdate) async {
+    cameraCalls.add('move');
+    return true;
+  }
 
   /// Geri kalan bütün yöntemler (kaynak/katman/görsel ekleme vb.) boş yanıt verir.
   @override

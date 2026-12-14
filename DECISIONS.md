@@ -2848,3 +2848,19 @@ onay → silme → çıkış.
   - Yarıda gelen yeni konumda eski hedef hiç çizilmiyor.
   - "Animasyonları kaldır" açıkken doğrudan yeni yerde.
 
+### D108 — "Animasyonları kaldır" kamera geçişlerinde de geçerli
+- GELISTIRME_PLANI §4.7 ve §6. Sistem ayarı (Android: "Animasyonları kaldır", iOS: "Hareketi
+  azalt") açıkken avatar kayması D107'de kapanmıştı. Harita kamerası ise hâlâ kayarak
+  gidiyordu.
+- **Şimdi:** bu ayar açıkken kamera doğrudan yeni yerine geçiyor (`moveCamera`). Geçerli
+  durumlar:
+  - Ana haritada "Konumum" düğmesi.
+  - Yürüyüş/araç kipi değişince eğim ve yakınlık.
+  - Aranan yere gitme.
+  - Navigasyonda beni izleyen kamera, "hepsini göster" ve kip değişince eğim.
+- Ayar kapalıyken (varsayılan) hiçbir şey değişmedi. E2E ve ekran görüntüleri etkilenmiyor.
+- Ortak yardımcı: `moveCameraTo(controller, update, animate:)` (`map_layers.dart`).
+- Test: `avatar_slide_test.dart`. "Konumum"a dokununca ayar kapalıyken kamera kayıyor; açıkken
+  doğrudan geçiyor ve açılışta da hiç kayma olmuyor. Sahte harita kamera çağrılarını
+  kaydediyor.
+

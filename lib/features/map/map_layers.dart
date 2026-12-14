@@ -74,6 +74,22 @@ Future<void> safeCamera(
   }
 }
 
+/// Kamerayı [update]'e götürür: [animate] doğruysa kayarak, değilse doğrudan.
+/// Sistemde "animasyonları kaldır" açıkken ekranlar `animate: false` verir
+/// (D108).
+Future<void> moveCameraTo(
+  MapLibreMapController? c,
+  CameraUpdate update, {
+  required bool animate,
+  Duration? duration,
+}) =>
+    safeCamera(
+      c,
+      (c) async => animate
+          ? await c.animateCamera(update, duration: duration)
+          : await c.moveCamera(update),
+    );
+
 /// Avatar / buluşma / rota katmanlarını yönetir. GeoJSON kaynakları sadece
 /// veri değiştiğinde güncellenir.
 class MapLayers {

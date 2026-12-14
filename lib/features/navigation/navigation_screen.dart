@@ -68,6 +68,9 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   @visibleForTesting
   NavigationSnapshot get debugSnapshot => _snap;
   bool _followMe = true;
+
+  /// Kamera kayarak mı gidiyor (sistemde "animasyonları kaldır" kapalıysa).
+  bool _animateCamera = true;
   Timer? _progressTimer;
 
   @override
@@ -208,9 +211,10 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       dashed: route?.approximate ?? false,
     );
     if (follow && me != null && mounted) {
-      await safeCamera(
+      await moveCameraTo(
         _controller,
-        (c) => c.animateCamera(CameraUpdate.newLatLng(toLatLng(me))),
+        CameraUpdate.newLatLng(toLatLng(me)),
+        animate: _animateCamera,
       );
     }
   }
@@ -222,17 +226,16 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     _followMe = false;
     final sw = LatLng(math.min(me.lat, t.lat), math.min(me.lng, t.lng));
     final ne = LatLng(math.max(me.lat, t.lat), math.max(me.lng, t.lng));
-    await safeCamera(
+    await moveCameraTo(
       _controller,
-      (c) => c.animateCamera(
-        CameraUpdate.newLatLngBounds(
-          LatLngBounds(southwest: sw, northeast: ne),
-          left: 60,
-          right: 60,
-          top: 160,
-          bottom: 260,
-        ),
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(southwest: sw, northeast: ne),
+        left: 60,
+        right: 60,
+        top: 160,
+        bottom: 260,
       ),
+      animate: _animateCamera,
     );
   }
 
@@ -241,9 +244,10 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     if (!mounted) return;
     await _layers?.setBuildings3d(m == TravelMode.walking);
     if (!mounted) return;
-    await safeCamera(
+    await moveCameraTo(
       _controller,
-      (c) => c.animateCamera(CameraUpdate.tiltTo(m == TravelMode.walking ? 55 : 0)),
+      CameraUpdate.tiltTo(m == TravelMode.walking ? 55 : 0),
+      animate: _animateCamera,
     );
     if (mounted) setState(() {});
   }
@@ -275,6 +279,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // "Animasyonları kaldır" açıksa kamera kaymadan yeni yerine geçer (D108).
+    _animateCamera = !MediaQuery.disableAnimationsOf(context);
     ref.listen(appForegroundProvider, (_, visible) {
       if (visible && _syncWhenVisible) {
         _syncWhenVisible = false;

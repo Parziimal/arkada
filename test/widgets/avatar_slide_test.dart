@@ -38,6 +38,23 @@ class _Quiet implements LocationSource {
       const Stream.empty();
 }
 
+/// Konum izni var, konumum sabit.
+class _Here extends _Quiet {
+  @override
+  Future<LocationAccess> checkAccess() async => LocationAccess.always;
+  @override
+  Future<LocationSample?> current() async =>
+      LocationSample(point: const GeoPoint(40.99, 29.03), time: DateTime.now());
+  @override
+  Stream<LocationSample> samples({
+    required bool background,
+    required int distanceFilterM,
+    required String notificationTitle,
+    required String notificationText,
+  }) =>
+      Stream.value(LocationSample(point: const GeoPoint(40.99, 29.03), time: DateTime.now()));
+}
+
 const _uid = 'u_slide';
 const _user = AppUser(uid: _uid, displayName: 'Kayan Kişi');
 const _a = GeoPoint(41.0000, 29.0000);
@@ -51,7 +68,10 @@ List<double> _writtenLats(FakeMapPlatform map) => [
           if (f['id'] == _uid) ((f['geometry']['coordinates'] as List)[1] as num).toDouble(),
     ];
 
-Future<(FakeMapPlatform, HomeMapScreenState)> _pumpMap(WidgetTester tester) async {
+Future<(FakeMapPlatform, HomeMapScreenState)> _pumpMap(
+  WidgetTester tester, {
+  LocationSource? location,
+}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
@@ -63,7 +83,7 @@ Future<(FakeMapPlatform, HomeMapScreenState)> _pumpMap(WidgetTester tester) asyn
   await env.prefs.setBool('onboardingDone', true);
   await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
   await tester.pumpWidget(env.wrap(const HomeMapScreen(), overrides: [
-    locationSourceProvider.overrideWithValue(_Quiet()),
+    locationSourceProvider.overrideWithValue(location ?? _Quiet()),
   ]));
   for (var i = 0; i < 10; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -163,4 +183,27 @@ void main() {
     expect(layers.debugAnimating, isFalse);
     expect(_writtenLats(map), [_a.lat, _b.lat]);
   });
+
+  for (final reduce in [false, true]) {
+    testWidgets('konumuma dön: kamera ${reduce ? 'doğrudan geçer ("animasyonları kaldır")' : 'kayarak gider'} (D108)',
+        (tester) async {
+      if (reduce) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      }
+      final (map, _) = await _pumpMap(tester, location: _Here());
+      expect(map.cameraCalls, isNotEmpty, reason: 'açılışta kamera konumlandı');
+      if (reduce) {
+        expect(map.cameraCalls.toSet(), {'move'}, reason: 'açılışta da hiç kayma yok');
+      }
+      map.cameraCalls.clear();
+      await tester.tap(find.byTooltip('My location'));
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(map.cameraCalls, [reduce ? 'move' : 'animate']);
+    });
+  }
 }

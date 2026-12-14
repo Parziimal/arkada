@@ -363,11 +363,11 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       tilt: mode == MapMode.walking ? 60 : 0,
       bearing: mode == MapMode.walking ? (pos?.bearing ?? 0) : 0,
     ));
-    await safeCamera(
+    await moveCameraTo(
       c,
-      (c) => animate
-          ? c.animateCamera(update, duration: const Duration(milliseconds: 900))
-          : c.moveCamera(update),
+      update,
+      animate: animate && _animateMoves,
+      duration: const Duration(milliseconds: 900),
     );
   }
 
@@ -377,9 +377,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       await _startSharing();
       return;
     }
-    await safeCamera(
+    await moveCameraTo(
       _controller,
-      (c) => c.animateCamera(CameraUpdate.newLatLng(toLatLng(me))),
+      CameraUpdate.newLatLng(toLatLng(me)),
+      animate: _animateMoves,
     );
   }
 
@@ -491,12 +492,11 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   Future<void> showPlace(Place place) async {
     await _layers?.setPlace(place.point, title: place.name);
     if (!mounted) return;
-    unawaited(safeCamera(
+    unawaited(moveCameraTo(
       _controller,
-      (c) => c.animateCamera(
-        CameraUpdate.newLatLngZoom(toLatLng(place.point), 16),
-        duration: const Duration(milliseconds: 800),
-      ),
+      CameraUpdate.newLatLngZoom(toLatLng(place.point), 16),
+      animate: _animateMoves,
+      duration: const Duration(milliseconds: 800),
     ));
     _sheetOpen = true;
     final action = await showModalBottomSheet<PlaceAction>(
@@ -562,8 +562,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    // Avatarlar yeni konuma kayarak gider; "animasyonları kaldır" açıksa
-    // sıçrar (D107).
+    // Avatarlar yeni konuma, kamera yeni yere kayarak gider; "animasyonları
+    // kaldır" açıksa doğrudan (D107, D108).
     _animateMoves = !MediaQuery.disableAnimationsOf(context);
     _layers?.animateMoves = _animateMoves;
     final settings = ref.watch(settingsProvider);
