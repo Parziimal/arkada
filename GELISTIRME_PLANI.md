@@ -249,7 +249,7 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   geri alma).
 
 ### 2.11 Güvenlik testleri: P1 · S (sürekli)
-- Kural testleri her kural değişikliğinde genişler (şu an 87; ayrıca yönetici silme betiğinin
+- Kural testleri her kural değişikliğinde genişler (şu an 88; ayrıca yönetici silme betiğinin
   testleri).
 - ✅ Kural kapsamı (D102): `npm run test:rules` testlerden sonra emulator'ün kapsam raporunu
   denetliyor (`firebase/scripts/rules_coverage.mjs`). Hiç denenmemiş ya da hep aynı sonucu veren
@@ -257,7 +257,8 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   `http://localhost:8080/emulator/v1/projects/demo-arkada-rules:ruleCoverage.html`.
 - Yılda bir **OWASP MASVS L1** kontrol listesiyle elden geçirme: depolama, ağ, kimlik, kod
   kalitesi, platform etkileşimi.
-- Firebase modunda uçtan uca "hesabı sil" testi (CI'ın Firebase emulator işine eklenebilir).
+- ✅ Firebase modunda uçtan uca "hesabı sil" testi (D94): CI'ın Firebase emulator kolunda
+  hesap silinip sunucuda verinin kalmadığı denetleniyor.
 
 ### 2.12 Olay müdahale planı: P1 · S ✅ (D76)
 `docs/OLAY_MUDAHALE.md`: kim, ne zaman, ne yapar. Gerekenler:
