@@ -22,6 +22,7 @@ import '../../state/meetup_reporter.dart';
 import '../../state/map_theme_provider.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
+import '../../theme/motion.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../map/android_map_view.dart';
@@ -345,6 +346,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     final steps = _snap.route?.steps ?? const <RouteStep>[];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (context) => _StepsSheet(steps: steps),
     );

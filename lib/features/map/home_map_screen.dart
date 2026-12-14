@@ -26,6 +26,7 @@ import '../../state/meetup_reporter.dart';
 import '../../state/map_theme_provider.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
+import '../../theme/motion.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
 import '../friends/friend_sheet.dart';
@@ -192,6 +193,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   void _openInvite() => showModalBottomSheet<void>(
         context: context,
+        sheetAnimationStyle: sheetMotion(context),
         isScrollControlled: true,
         builder: (_) => const InviteSheet(),
       );
@@ -537,6 +539,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   /// Haritadaki bir avatara dokununca: kümeyse (D123) kümeyi aç, değilse
   /// kişinin kartını.
   void _openPersonPin(String uid) {
+    _layers?.bounce(uid);
     final members = _layers?.clusterAt(uid);
     if (members == null || members.length < 2) {
       _openPerson(uid);
@@ -576,6 +579,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     _sheetOpen = true;
     final uid = await showModalBottomSheet<String>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (_) => ClusterSheet(uids: [for (final m in members) m.uid]),
     ).whenComplete(() => _sheetOpen = false);
@@ -591,6 +595,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     _sheetOpen = true;
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       builder: (_) => FriendSheet(uid: uid),
     ).whenComplete(() => _sheetOpen = false);
   }
@@ -602,6 +607,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     _sheetOpen = true;
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (_) => const StatusSheet(),
     ).whenComplete(() => _sheetOpen = false);
@@ -683,6 +689,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     _sheetOpen = true;
     final action = await showModalBottomSheet<PlaceAction>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       builder: (_) => PlaceSheet(place: place),
     ).whenComplete(() => _sheetOpen = false);
     if (!mounted) return;
@@ -695,6 +702,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
         _sheetOpen = true;
         await showModalBottomSheet<void>(
           context: context,
+          sheetAnimationStyle: sheetMotion(context),
           isScrollControlled: true,
           builder: (_) => CreateMeetupSheet(
             point: place.point,
@@ -736,6 +744,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     unawaited(HapticFeedback.mediumImpact());
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (_) => CreateMeetupSheet(point: toGeo(latLng)),
     ).whenComplete(() => _sheetOpen = false);

@@ -17,6 +17,7 @@ import 'circles_screen.dart';
 import 'friend_sheet.dart';
 import 'invite_sheet.dart';
 import '../../theme/arkada_theme.dart';
+import '../../theme/motion.dart';
 
 /// Arkadaşlar yakından uzağa; konumu görünmeyenler sonda, ada göre. Liste,
 /// ekran okuyucu kullananlar için haritanın yerini de tutar (D58). Haritadaki
@@ -54,6 +55,7 @@ class FriendsScreen extends ConsumerWidget {
         key: const Key('add-friend'),
         onPressed: () => showModalBottomSheet<void>(
           context: context,
+          sheetAnimationStyle: sheetMotion(context),
           isScrollControlled: true,
           builder: (_) => const AddFriendSheet(),
         ),
@@ -131,6 +133,7 @@ class FriendsScreen extends ConsumerWidget {
                 ),
                 onTap: () => showModalBottomSheet<void>(
                   context: context,
+                  sheetAnimationStyle: sheetMotion(context),
                   builder: (_) => FriendSheet(uid: f.uid),
                 ),
                 trailing: PopupMenuButton<String>(
@@ -371,6 +374,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             label: Text(l.inviteByLink),
             onPressed: () => showModalBottomSheet<void>(
               context: context,
+              sheetAnimationStyle: sheetMotion(context),
               isScrollControlled: true,
               builder: (_) => const InviteSheet(),
             ),
@@ -410,6 +414,7 @@ class _NoFriends extends StatelessWidget {
     final theme = Theme.of(context);
     void open(Widget sheet) => showModalBottomSheet<void>(
           context: context,
+          sheetAnimationStyle: sheetMotion(context),
           isScrollControlled: true,
           builder: (_) => sheet,
         );

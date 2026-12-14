@@ -3486,3 +3486,27 @@ onay → silme → çıkış.
 - **Test:** 1 yeni kural testi ve alan denetimleri (82 test, 1.846 ifade tam kapsam); ekranda
   konum yokken ve hayalet modda gitmiyor, vazgeçince gitmiyor, onaylayınca enlem/boylamla
   gidiyor; gelen kartta "400 m north" ve yol tarifi doğru noktaya.
+
+### D128 — Yaylı alt pencereler, dokununca zıplayan avatar
+- **Ne:** GELISTIRME_PLANI §4.7'deki iki "zıplayan his" maddesi.
+  - Bütün alt pencereler (arkadaş kartı, yer kartı, buluşma, davet, küme listesi, rota
+    seçenekleri…) yay eğrisiyle açılıyor: 420 ms, hedefi ~%3 geçip yerine oturuyor. Kapanış
+    Material'ın varsayılanı. Ortak `sheetMotion(context)` (lib/theme/motion.dart); 12 çağrı
+    yerinde aynı stil.
+  - Haritada avatara dokununca avatar 450 ms'de ~%14 büyüyüp hafifçe (~%5) çöküyor, sonra
+    eski boyuna dönüyor. Kümede saklı biri için önder zıplıyor; aynı dokunuşun iki olayı
+    (onFeatureTapped + onMapClick) zıplamayı baştan başlatmıyor.
+- **Nasıl (avatar):** kişi katmanının boyu `0.75 × ('s' ?? 1)`; zıplama karesinde yalnız o
+  kişinin özelliğine 's' yazılıyor. Kayma (D107) ile aynı kare döngüsü ve aynı ~25 kare/sn
+  sınırı; ikisi aynı anda sürerse tek GeoJSON gönderiliyor, son kare her zaman gidiyor.
+  `setLayerProperties` seçilmedi: maplibre_gl verilmeyen özellikleri de boş gönderip
+  katmanın simge/yazı ayarlarını sıfırlıyor.
+- **Yay eğrisi:** sönümlü yayın basamak yanıtı (ζ = 0,75, ω = 7); hedefe sürenin ~%52'sinde
+  varıyor, ~%3 geçiyor. Daha çok sekme alt pencerenin altında boşluk açıyor (pencere
+  yüksekliğiyle orantılı); %3 ≈ 300 dp'lik pencerede 9 dp, ~80 ms.
+- **Hareket azaltma:** sistemde "animasyonları kaldır" açıksa pencereler animasyonsuz açılıyor
+  (`AnimationStyle.noAnimation`), avatar zıplamıyor (D107, D108 ile aynı ilke).
+- **Test:** eğri (0→1, ~%3 sekme, sonda oturmuş), zıplama eğrisi, alt pencerenin bir an
+  yerinin üstüne çıkıp oturması, hareket azaltmada doğrudan açılması; avatarın zıplayıp eski
+  boyuna dönmesi, kaymayla birlikte bitmesi, hareket azaltmada zıplamaması ve ana haritada
+  dokununca zıplayıp kartın açılması.

@@ -1,17 +1,20 @@
 // D107: konumu değişen avatar haritada eski yerinden yenisine 600 ms'de kayar;
 // "animasyonları kaldır" açıksa ve uzak sıçramada doğrudan yeni yerde çizilir.
+// D128: dokunulan avatar hafifçe zıplar (aynı kare döngüsü).
 import 'dart:convert';
+import 'dart:math' show Point;
 
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/data/models/app_user.dart';
+import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/map/map_layers.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maplibre_gl/maplibre_gl.dart' show MapLibrePlatform;
+import 'package:maplibre_gl/maplibre_gl.dart' show LatLng, MapLibrePlatform;
 
 import 'fake_map_platform.dart';
 import 'helpers.dart';
@@ -67,6 +70,20 @@ List<double> _writtenLats(FakeMapPlatform map) => [
         for (final f in (jsonDecode(w)['features'] as List))
           if (f['id'] == _uid) ((f['geometry']['coordinates'] as List)[1] as num).toDouble(),
     ];
+
+/// Test kişisinin her yazımdaki boyut çarpanı ('s', yoksa 1).
+List<double> _writtenScales(FakeMapPlatform map) => [
+      for (final w in map.geoJsonWrites[MapLayers.peopleSource] ?? const <String>[])
+        for (final f in (jsonDecode(w)['features'] as List))
+          if (f['id'] == _uid) ((f['properties']['s'] ?? 1) as num).toDouble(),
+    ];
+
+Future<void> _frames(WidgetTester tester, int n, [int ms = 50]) async {
+  for (var i = 0; i < n; i++) {
+    await tester.pump(Duration(milliseconds: ms));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  }
+}
 
 Future<(FakeMapPlatform, HomeMapScreenState)> _pumpMap(
   WidgetTester tester, {
@@ -206,4 +223,75 @@ void main() {
       expect(map.cameraCalls, [reduce ? 'move' : 'animate']);
     });
   }
+
+  testWidgets('dokunulan avatar zıplar, sonunda eski boyuna döner (D128)', (tester) async {
+    final (map, state) = await _pumpMap(tester);
+    expect(map.layers[MapLayers.peopleLayer]!.properties['icon-size'], [
+      '*',
+      0.75,
+      ['coalesce', ['get', 's'], 1],
+    ]);
+    final layers = await _layers(tester, state, animate: true);
+    await _set(tester, layers, _a);
+    layers.bounce('yok'); // haritada olmayan kişi
+    expect(layers.debugAnimating, isFalse);
+
+    layers.bounce(_uid);
+    expect(layers.debugAnimating, isTrue);
+    await tester.pump(const Duration(milliseconds: 16)); // ilk kare: başlangıç
+    await _frames(tester, 2, 30);
+    expect(layers.debugBounce!.uid, _uid);
+    expect(layers.debugBounce!.scale, greaterThan(1.05), reason: 'büyüdü');
+    layers.bounce(_uid); // aynı dokunuşun ikinci olayı baştan başlatmaz
+    await _frames(tester, 12);
+    expect(layers.debugAnimating, isFalse);
+    expect(layers.debugBounce, isNull);
+    final scales = _writtenScales(map);
+    expect(scales.last, 1, reason: 'son kare eski boyda: $scales');
+    expect(scales.any((v) => v > 1.05), isTrue, reason: '$scales');
+    expect(scales.any((v) => v < 1), isTrue, reason: 'hafif çöküş: $scales');
+    expect(scales.length, lessThanOrEqualTo(16), reason: '~25 kare/sn sınırı: $scales');
+    expect(_writtenLats(map).toSet(), {_a.lat}, reason: 'yerinden oynamadı');
+  });
+
+  testWidgets('kayarken zıplama: ikisi birlikte biter, avatar hedefte (D128)', (tester) async {
+    final (map, state) = await _pumpMap(tester);
+    final layers = await _layers(tester, state, animate: true);
+    await _set(tester, layers, _a);
+    await _set(tester, layers, _b);
+    layers.bounce(_uid);
+    await tester.pump(const Duration(milliseconds: 16));
+    await _frames(tester, 4);
+    // Kayma sürerken yeni konum (kayma yok, aynı yer): zıplama sürer.
+    await _set(tester, layers, _b);
+    expect(layers.debugAnimating, isTrue, reason: 'zıplama sürüyor');
+    await _frames(tester, 16);
+    expect(layers.debugAnimating, isFalse);
+    expect(layers.debugShownPeople[_uid], _b);
+    expect(_writtenLats(map).last, _b.lat);
+    expect(_writtenScales(map).last, 1);
+  });
+
+  testWidgets('"animasyonları kaldır" açıksa avatar zıplamaz; haritada dokununca zıplar (D128)',
+      (tester) async {
+    final (map, state) = await _pumpMap(tester);
+    final still = await _layers(tester, state, animate: false);
+    await _set(tester, still, _a);
+    still.bounce(_uid);
+    expect(still.debugAnimating, isFalse);
+
+    // Ana haritada arkadaşa dokunuş: önce zıplar, kartı da açılır.
+    final ayse = state.debugLayers!.debugShownPeople['u_ayse'];
+    expect(ayse, isNotNull);
+    map.onFeatureTappedPlatform({
+      'id': 'u_ayse',
+      'layerId': MapLayers.peopleLayer,
+      'point': const Point<double>(10, 10),
+      'latLng': LatLng(ayse!.lat, ayse.lng),
+    });
+    expect(state.debugLayers!.debugBounce?.uid, 'u_ayse');
+    await _frames(tester, 14);
+    expect(state.debugLayers!.debugBounce, isNull);
+    expect(find.byType(FriendSheet), findsOneWidget);
+  });
 }

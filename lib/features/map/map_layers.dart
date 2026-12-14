@@ -12,6 +12,7 @@ import '../../core/geo/avatar_clusters.dart';
 import '../../core/geo/geo.dart';
 import '../../core/map_style/map_style.dart';
 import '../../data/models/app_user.dart';
+import '../../theme/motion.dart';
 import '../../widgets/avatar_renderer.dart';
 
 /// Haritada gösterilecek bir kişi.
@@ -179,6 +180,7 @@ class MapLayers {
   var _shown = <String, GeoPoint>{};
   var _from = <String, GeoPoint>{};
   var _to = <String, GeoPoint>{};
+  bool _sliding = false;
   Duration? _animStart;
   Duration? _lastFrameSent;
   int? _frameCallback;
@@ -192,9 +194,21 @@ class MapLayers {
   @visibleForTesting
   Map<String, GeoPoint> get debugShownPeople => Map.unmodifiable(_shown);
 
-  /// Kayma sürüyor mu.
+  /// Kayma ya da zıplama sürüyor mu.
   @visibleForTesting
   bool get debugAnimating => _frameCallback != null || _frameInFlight;
+
+  /// Dokunulan avatarın zıplaması (§4.7, D128): kimin, ne zaman başladı ve
+  /// o anki boyut çarpanı.
+  static const bounceDuration = Duration(milliseconds: 450);
+  String? _bounceUid;
+  Duration? _bounceStart;
+  double _bounceScale = 1;
+
+  /// Zıplayan avatarın o anki boyut çarpanı, testler için.
+  @visibleForTesting
+  ({String uid, double scale})? get debugBounce =>
+      _bounceUid == null ? null : (uid: _bounceUid!, scale: _bounceScale);
 
   bool get ready => _ready && !_disposed;
 
@@ -203,15 +217,26 @@ class MapLayers {
   void dispose() {
     _disposed = true;
     _ready = false;
-    _stopSlide();
+    _stopAnimations();
   }
 
+  /// Kaymayı durdurur; avatar zıplıyorsa kareler onun için sürer.
   void _stopSlide() {
+    _sliding = false;
+    _animStart = null;
+    if (_bounceUid == null) _stopAnimations();
+  }
+
+  void _stopAnimations() {
     final id = _frameCallback;
     if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
     _frameCallback = null;
+    _sliding = false;
     _animStart = null;
     _lastFrameSent = null;
+    _bounceUid = null;
+    _bounceStart = null;
+    _bounceScale = 1;
   }
 
   /// Harita işlemlerini sırayla çalıştırır (aynı anda gelen iki güncelleme
@@ -244,7 +269,7 @@ class MapLayers {
     _imageSignatures.clear();
     _placePins.clear();
     _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastPlaces = _lastAlt = null;
-    _stopSlide();
+    _stopAnimations();
     _shown = {};
     const empty = {'type': 'FeatureCollection', 'features': <dynamic>[]};
     await controller.addImage(meetupPinImage, await AvatarRenderer.renderMeetupPin());
@@ -396,7 +421,8 @@ class MapLayers {
         // 128 px'lik avatar ≈ 37 dp (Zenly'deki gibi belirgin, parmakla
         // rahat dokunulur).
         iconImage: ['get', 'icon'],
-        iconSize: 0.75,
+        // Dokunulan avatar zıplarken 's' çarpanı (D128).
+        iconSize: ['*', 0.75, ['coalesce', ['get', 's'], 1]],
         iconAnchor: 'bottom',
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
@@ -467,8 +493,25 @@ class MapLayers {
     _from = {for (final e in targets.entries) e.key: from[e.key] ?? e.value};
     _to = targets;
     _shown = Map.of(_from);
+    _sliding = true;
     _animStart = null;
-    _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_slideFrame);
+    _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_frame);
+  }
+
+  /// Haritada dokunulan avatar hafifçe zıplar (§4.7, D128). Hareket
+  /// azaltma açıkken ([animateMoves] kapalı) ya da kişi haritada yoksa bir
+  /// şey yapmaz. Kümede saklı biri için önder zıplar.
+  void bounce(String uid) {
+    if (!animateMoves || !ready) return;
+    final leader = _hidden.contains(uid)
+        ? _clusters.entries.firstWhere((e) => e.value.contains(uid)).key
+        : uid;
+    // Aynı dokunuş iki olay olarak gelebilir: zıplama baştan başlamasın.
+    if (!_targets.containsKey(leader) || _bounceUid == leader) return;
+    _bounceUid = leader;
+    _bounceStart = null;
+    _bounceScale = 1;
+    _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_frame);
   }
 
   /// Avatar görselleri (kümede önderin "+2"li görseli dahil) haritada yoksa
@@ -568,29 +611,52 @@ class MapLayers {
     ];
   }
 
-  void _slideFrame(Duration now) {
+  /// Kayma (D107) ve zıplama (D128) karesi: ikisi aynı GeoJSON gönderimini
+  /// paylaşır.
+  void _frame(Duration now) {
     _frameCallback = null;
     if (_disposed || !_ready) return;
-    _animStart ??= now;
-    final t = ((now - _animStart!).inMicroseconds / moveDuration.inMicroseconds).clamp(0.0, 1.0);
-    if (t >= 1) {
+    var animating = false;
+    if (_sliding) {
+      _animStart ??= now;
+      final t =
+          ((now - _animStart!).inMicroseconds / moveDuration.inMicroseconds).clamp(0.0, 1.0);
+      if (t >= 1) {
+        _sliding = false;
+        _animStart = null;
+        _shown = Map.of(_to);
+      } else {
+        animating = true;
+        final e = Curves.easeInOut.transform(t);
+        _shown = {
+          for (final uid in _to.keys)
+            uid: GeoPoint(
+              _from[uid]!.lat + (_to[uid]!.lat - _from[uid]!.lat) * e,
+              _from[uid]!.lng + (_to[uid]!.lng - _from[uid]!.lng) * e,
+            ),
+        };
+      }
+    }
+    if (_bounceUid != null) {
+      _bounceStart ??= now;
+      final p = (now - _bounceStart!).inMicroseconds / bounceDuration.inMicroseconds;
+      if (p >= 1) {
+        _bounceUid = null;
+        _bounceStart = null;
+        _bounceScale = 1;
+      } else {
+        animating = true;
+        _bounceScale = avatarPop(p);
+      }
+    }
+    if (!animating) {
       // Son kare her zaman gönderilir (sırayla, yeni bir güncellemeden önce).
-      _shown = Map.of(_to);
-      _animStart = null;
       _lastFrameSent = null;
-      final fc = _peopleCollection(_people, _to);
+      final fc = _peopleCollection(_people, _shown);
       final gen = _peopleGen;
-      _run('slide-end', () => gen == _peopleGen ? _sendPeople(fc) : Future<void>.value());
+      _run('anim-end', () => gen == _peopleGen ? _sendPeople(fc) : Future<void>.value());
       return;
     }
-    final e = Curves.easeInOut.transform(t);
-    _shown = {
-      for (final uid in _to.keys)
-        uid: GeoPoint(
-          _from[uid]!.lat + (_to[uid]!.lat - _from[uid]!.lat) * e,
-          _from[uid]!.lng + (_to[uid]!.lng - _from[uid]!.lng) * e,
-        ),
-    };
     // Önceki kare hâlâ yerel haritaya gidiyorsa ya da çok yeniyse bu kare
     // atlanır: yavaş cihazda kuyruk birikmez.
     final last = _lastFrameSent;
@@ -599,11 +665,11 @@ class MapLayers {
       _frameInFlight = true;
       final fc = _peopleCollection(_people, _shown);
       final gen = _peopleGen;
-      _run('slide', () => gen == _peopleGen ? _sendPeople(fc) : Future<void>.value())
+      _run('anim', () => gen == _peopleGen ? _sendPeople(fc) : Future<void>.value())
           .whenComplete(() => _frameInFlight = false)
           .ignore();
     }
-    _frameCallback = SchedulerBinding.instance.scheduleFrameCallback(_slideFrame);
+    _frameCallback = SchedulerBinding.instance.scheduleFrameCallback(_frame);
   }
 
   Map<String, dynamic> _peopleCollection(
@@ -624,6 +690,7 @@ class MapLayers {
                 // Kendi avatarım en üstte, sonra kümeler (D123).
                 'sort': p.isMe ? 1 : (_clusters.containsKey(p.user.uid) ? 0.5 : 0),
                 if (_hidden.contains(p.user.uid)) 'hide': true,
+                if (p.user.uid == _bounceUid && _bounceScale != 1) 's': _bounceScale,
                 if (_clusters[p.user.uid] case final m?) 'more': m.length - 1,
                 if (p.heading case final h?) ...{
                   'heading': (h % 360 + 360) % 360,

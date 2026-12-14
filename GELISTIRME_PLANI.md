@@ -532,15 +532,16 @@ birlikte), mevsimsel tema ve 4–10. temalar.
   (ya da "🚗 araçta"), altında "3 dk önce güncellendi". Hareket yalnız konum 2 dakikadan
   tazeyse yazılır.
 
-### 4.7 Hareket ve etkileşim: P2 · M
+### 4.7 Hareket ve etkileşim: P2 · M ✅ (D128)
 - Zenly'nin sevilen "zıplayan" hissi:
-  - Alt pencereler yay (spring) eğrisiyle açılır.
-  - Avatarlar dokununca hafif zıplar.
+  - ✅ Alt pencereler yay (spring) eğrisiyle açılır (D128): 420 ms, hedefi ~%3 geçip oturur.
+  - ✅ Avatarlar dokununca hafif zıplar (D128): 450 ms'de ~%14 büyüyüp hafifçe çöker.
   - ✅ Ağır işlem bitince küçük bir konfeti (buluşmaya herkes varınca, D112).
 - ✅ **Dokunsal geri bildirim** (D90, D100): istek kabul, "Geliyorum", uzun basma (buluşma
   oluştur), navigasyonda varış, yarışta biri varınca.
 - **Hareket azaltma:** sistem ayarı açıksa (`MediaQuery.disableAnimations`) animasyonlar kısa ve
-  sade. ✅ Avatar kayması ve kamera geçişleri bu ayarda kapalı (D107, D108).
+  sade. ✅ Avatar kayması ve kamera geçişleri bu ayarda kapalı (D107, D108); alt pencereler
+  doğrudan açılıyor, avatar zıplamıyor (D128).
 
 ### 4.8 Yazı tipi ve simge: P1/P2 · S
 - ✅ Yuvarlak, sıcak bir yazı tipi (D103): **Nunito** (OFL lisansı, uygulamaya gömülü, 5
@@ -848,8 +849,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D127):
-- 724 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 82 kural testi.
+**Bugün** (14 Aralık 2026, D128):
+- 732 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 82 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
