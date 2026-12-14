@@ -21,11 +21,13 @@ import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/core/device/battery_optimization.dart';
 import 'package:arkada/data/models/friend_circle.dart';
 import 'package:arkada/data/models/my_place.dart';
 import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:arkada/features/auth/login_screen.dart';
+import 'package:arkada/features/chat/direct_chat_screen.dart';
 import 'package:arkada/features/friends/circles_screen.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
@@ -46,6 +48,7 @@ import 'package:arkada/features/meetups/meetups_screen.dart';
 import 'package:arkada/features/navigation/navigation_screen.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
+import 'package:arkada/features/sharing/battery_guide.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/day_history.dart';
 import 'package:arkada/state/location_tracker.dart';
@@ -310,6 +313,18 @@ final _shots = <String, _Shot>{
   // Çemberler (D124): bir çember (üyeler, toplu paylaşım) ve çipli arkadaş listesi.
   '24_cember': (signedIn: true, build: () => const CircleScreen(id: 'c1'), prepare: _circles),
   '25_arkadaslar_cember': (signedIn: true, build: () => const FriendsScreen(), prepare: _circles),
+  // Birebir sohbet (D130): başlıkta Ayşe, demo mesajları, hazır yanıtlar.
+  '26_birebir_sohbet': (
+    signedIn: true,
+    build: () => const DirectChatScreen(peer: 'u_ayse'),
+    prepare: null,
+  ),
+  // Pil tasarrufu adımları (D131), Xiaomi telefonda.
+  '27_pil_rehberi': (
+    signedIn: true,
+    build: () => const _AsSheet(BatteryGuideSheet(vendor: PhoneVendor.xiaomi)),
+    prepare: null,
+  ),
   // Ayarlar → Görünüm: uygulama teması, harita teması kartları, otomatik gece (D87).
   '19_gorunum': (
     signedIn: true,

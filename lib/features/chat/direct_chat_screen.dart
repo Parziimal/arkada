@@ -116,7 +116,8 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
+        // Geri düğmesinin hemen yanında avatar; düğme yoksa kenara yapışmasın.
+        titleSpacing: Navigator.of(context).canPop() ? 0 : null,
         title: Row(
           children: [
             UserAvatar(user: peer, radius: 16),
