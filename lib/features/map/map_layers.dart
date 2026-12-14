@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'dart:convert';
 
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -106,6 +108,40 @@ class MapLayers {
   String? _lastPlace;
   String? _lastAlt;
 
+  /// Konumu değişen avatar eski yerinden yenisine kayarak gitsin mi (§4.6,
+  /// D107). Ekran, sistemdeki "animasyonları kaldır" ayarına göre verir.
+  bool animateMoves = false;
+
+  /// Kayma süresi ve en sık gönderim aralığı (~25 kare/sn yeter; her karede
+  /// GeoJSON göndermek pil yer).
+  static const moveDuration = Duration(milliseconds: 600);
+  static const _frameGap = Duration(milliseconds: 40);
+
+  /// Bu uzaklığın üstündeki sıçrama kaydırılmaz (uygulamaya dönüş, ışınlanma):
+  /// kilometrelerce kayan avatar yanlış yol izlenimi verir.
+  static const _maxSlideMeters = 2000.0;
+
+  List<PersonMarker> _people = const [];
+  var _shown = <String, GeoPoint>{};
+  var _from = <String, GeoPoint>{};
+  var _to = <String, GeoPoint>{};
+  Duration? _animStart;
+  Duration? _lastFrameSent;
+  int? _frameCallback;
+  bool _frameInFlight = false;
+
+  /// Her setPeople bir artırır: eski kaymanın sırada bekleyen karesi, yeni
+  /// konumların üstüne yazılmasın.
+  int _peopleGen = 0;
+
+  /// Ekranda şu an çizilen avatar konumları (kayma sürerken ara konum).
+  @visibleForTesting
+  Map<String, GeoPoint> get debugShownPeople => Map.unmodifiable(_shown);
+
+  /// Kayma sürüyor mu.
+  @visibleForTesting
+  bool get debugAnimating => _frameCallback != null || _frameInFlight;
+
   bool get ready => _ready && !_disposed;
 
   /// Harita ekranı kapanırken çağrılır: sırada bekleyen ve yarım kalan
@@ -113,6 +149,15 @@ class MapLayers {
   void dispose() {
     _disposed = true;
     _ready = false;
+    _stopSlide();
+  }
+
+  void _stopSlide() {
+    final id = _frameCallback;
+    if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
+    _frameCallback = null;
+    _animStart = null;
+    _lastFrameSent = null;
   }
 
   /// Harita işlemlerini sırayla çalıştırır (aynı anda gelen iki güncelleme
@@ -143,6 +188,8 @@ class MapLayers {
     _ready = false;
     _imageSignatures.clear();
     _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastAlt = null;
+    _stopSlide();
+    _shown = {};
     const empty = {'type': 'FeatureCollection', 'features': <dynamic>[]};
     await controller.addImage(meetupPinImage, await AvatarRenderer.renderMeetupPin());
 
@@ -282,26 +329,98 @@ class MapLayers {
         );
       }
     }
-    final fc = {
-      'type': 'FeatureCollection',
-      'features': [
-        for (final p in people)
-          {
-            'type': 'Feature',
-            'id': p.user.uid,
-            'properties': {
-              'uid': p.user.uid,
-              'icon': p.imageId,
-              'name': p.isMe ? '' : p.user.displayName.split(' ').first,
-              'sort': p.isMe ? 1 : 0,
-            },
-            'geometry': {
-              'type': 'Point',
-              'coordinates': [p.point.lng, p.point.lat],
-            },
-          },
-      ],
+    _peopleGen++;
+    final targets = {for (final p in people) p.user.uid: p.point};
+    final from = <String, GeoPoint>{};
+    if (animateMoves) {
+      // Kayma, ekranda o an çizilen yerden başlar (önceki kayma yarıdaysa
+      // oradan devam eder, geri sıçramaz).
+      for (final p in people) {
+        final cur = _shown[p.user.uid];
+        if (cur == null) continue;
+        final d = haversineMeters(cur, p.point);
+        if (d > 0.5 && d < _maxSlideMeters) from[p.user.uid] = cur;
+      }
+    }
+    _people = people;
+    if (from.isEmpty) {
+      _stopSlide();
+      _shown = targets;
+      await _sendPeople(_peopleCollection(people, targets));
+      return;
+    }
+    _from = {for (final e in targets.entries) e.key: from[e.key] ?? e.value};
+    _to = targets;
+    _shown = Map.of(_from);
+    _animStart = null;
+    _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_slideFrame);
+  }
+
+  void _slideFrame(Duration now) {
+    _frameCallback = null;
+    if (_disposed || !_ready) return;
+    _animStart ??= now;
+    final t = ((now - _animStart!).inMicroseconds / moveDuration.inMicroseconds).clamp(0.0, 1.0);
+    if (t >= 1) {
+      // Son kare her zaman gönderilir (sırayla, yeni bir güncellemeden önce).
+      _shown = Map.of(_to);
+      _animStart = null;
+      _lastFrameSent = null;
+      final fc = _peopleCollection(_people, _to);
+      final gen = _peopleGen;
+      _run('slide-end', () => gen == _peopleGen ? _sendPeople(fc) : Future<void>.value());
+      return;
+    }
+    final e = Curves.easeInOut.transform(t);
+    _shown = {
+      for (final uid in _to.keys)
+        uid: GeoPoint(
+          _from[uid]!.lat + (_to[uid]!.lat - _from[uid]!.lat) * e,
+          _from[uid]!.lng + (_to[uid]!.lng - _from[uid]!.lng) * e,
+        ),
     };
+    // Önceki kare hâlâ yerel haritaya gidiyorsa ya da çok yeniyse bu kare
+    // atlanır: yavaş cihazda kuyruk birikmez.
+    final last = _lastFrameSent;
+    if (!_frameInFlight && (last == null || now - last >= _frameGap)) {
+      _lastFrameSent = now;
+      _frameInFlight = true;
+      final fc = _peopleCollection(_people, _shown);
+      final gen = _peopleGen;
+      _run('slide', () => gen == _peopleGen ? _sendPeople(fc) : Future<void>.value())
+          .whenComplete(() => _frameInFlight = false)
+          .ignore();
+    }
+    _frameCallback = SchedulerBinding.instance.scheduleFrameCallback(_slideFrame);
+  }
+
+  Map<String, dynamic> _peopleCollection(
+    List<PersonMarker> people,
+    Map<String, GeoPoint> at,
+  ) =>
+      {
+        'type': 'FeatureCollection',
+        'features': [
+          for (final p in people)
+            {
+              'type': 'Feature',
+              'id': p.user.uid,
+              'properties': {
+                'uid': p.user.uid,
+                'icon': p.imageId,
+                'name': p.isMe ? '' : p.user.displayName.split(' ').first,
+                'sort': p.isMe ? 1 : 0,
+              },
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [at[p.user.uid]!.lng, at[p.user.uid]!.lat],
+              },
+            },
+        ],
+      };
+
+  Future<void> _sendPeople(Map<String, dynamic> fc) async {
+    if (!_ready) return;
     final json = jsonEncode(fc);
     if (json == _lastPeople) return;
     _lastPeople = json;

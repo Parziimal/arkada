@@ -166,11 +166,13 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     c.onFeatureTapped.add(_onFeatureTapped);
   }
 
+  bool _animateMoves = true;
+
   Future<void> _onStyleLoaded() async {
     final c = _controller;
     if (c == null || !mounted) return;
     _layers?.dispose();
-    final layers = _layers = MapLayers(c);
+    final layers = _layers = MapLayers(c)..animateMoves = _animateMoves;
     await layers.init();
     if (!mounted) return;
     _tallerCount = 0;
@@ -560,6 +562,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // Avatarlar yeni konuma kayarak gider; "animasyonları kaldır" açıksa
+    // sıçrar (D107).
+    _animateMoves = !MediaQuery.disableAnimationsOf(context);
+    _layers?.animateMoves = _animateMoves;
     final settings = ref.watch(settingsProvider);
     final style = ref.watch(mapStyleProvider);
     final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;

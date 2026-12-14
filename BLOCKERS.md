@@ -288,5 +288,19 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        `ci.yml` değişikliği (D98, D99) gönderildi. APK ve notlar yine güncellendi; etiket bir
        önceki yayının commit'inde (o da bugünkü geçmişte). Bir CI sürerken iş akışı dosyası
        değiştirilmezse sonraki yayında taşınır.
+  15. CI #46 (12.12.2026, D98–D104): **Android geçti, demo 0.1.46 yayınlandı; iOS düştü.**
+     - Kural testleri ve yeni kapsam denetimi (D102) geçti: 1540 ifadenin hepsi denendi.
+     - Analiz, 566 birim testi ve APK geçti. Yeni arm64 APK 34 MB (evrensel APK 92 MB, D98).
+       Sürümde iki dosya da var; notlarda "Bu sürümde" listesi çıktı (D99). `demo` etiketi
+       bu kez taşındı.
+     - Ana kol ve Firebase kolu geçti: Nunito yazı tipi, rozetler, titreşim ve "Verilerimi
+       indir" E2E'yi bozmadı.
+     - **iOS:** harita stili yüklendi, avatarlar çizildi ama vektör karolarından hiçbir öğe
+       çizilmedi (yol, bina, su, yazı = 0). Buna bağlı 12 denetim düştü. CI #45'teki iOS işi
+       aynı makine görüntüsünde 50 dk önce 85/85 geçmişti. Arada haritaya dokunan bir kod
+       değişikliği yok. Günlükte tile isteklerinin 200 döndüğü görülüyor; OpenFreeMap bugün
+       aynı karoyu sorunsuz veriyor. Geçici bir ortam sorunu sanılıyor. Sonraki CI iOS açık
+       çalıştırılıyor; tekrarlarsa ayrıca incelenecek.
+     - `main-api36` (deneme kolu): yine yalnız izin testi düştü (CI #45'teki gibi).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

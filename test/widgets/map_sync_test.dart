@@ -125,11 +125,20 @@ void main() {
     expect(people().length, before, reason: 'arka planda harita kanalına yazım olmamalı');
 
     // Ön plan: tek eşitlemeyle en güncel hal (kendi son konumum + arkadaşınki).
+    // Avatarlar eski yerlerinden yeni yerlerine kayar (D107): yazımlar o tek
+    // kaymanın kareleri. Arka plandaki ara konumlar sırayla oynatılmaz.
     await setLifecycle(AppLifecycleState.resumed);
     await settle();
-    expect(people().length, before + 1, reason: 'dönünce tek eşitleme');
-    expect(people().last, contains(walked.last.lat.toString()));
-    expect(people().last, contains(p2.lng.toString()));
+    final after = people().sublist(before);
+    expect(after, isNotEmpty, reason: 'dönünce eşitleme');
+    expect(after.length, lessThanOrEqualTo(17), reason: 'tek kayma (~25 kare/sn, 600 ms)');
+    expect(after.last, contains(walked.last.lat.toString()));
+    expect(after.last, contains(p2.lng.toString()));
+    for (final w in after) {
+      for (final p in walked.take(2)) {
+        expect(w, isNot(contains(p.lat.toString())), reason: 'ara konum oynatılmamalı');
+      }
+    }
 
     await tester.pumpWidget(const SizedBox());
     await settle();

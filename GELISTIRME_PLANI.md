@@ -517,8 +517,8 @@ birlikte), mevsimsel tema ve 4–10. temalar.
   🎧 meşgul, 👻 hayalet (yalnız kendime).
   - ✅ Durum rozeti (D53, 🎧 dahil), araçtaki arkadaşa 🚗 ve hayalet modda kendi avatarıma 👻
     (D101). 🔋 için pil seviyesi paylaşılmıyor; ayrı bir rıza konusu, şimdilik yok.
-- **Hareket animasyonu:** konum güncellenince avatar eski yerden yenisine 600 ms'de kayar.
-  Hareket ediyorsa altında hafif "nabız" dalgası.
+- ✅ **Hareket animasyonu** (D107): konum güncellenince avatar eski yerden yenisine 600 ms'de
+  kayar. Hareket ediyorsa altında hafif "nabız" dalgası (*henüz yok*).
 - **Kümeleme:** çok yakın arkadaşlar üst üste binince "+3" balonu; dokununca yakınlaşır.
 - **Renk körlüğü:** iğne türleri yalnız renkle değil şekille de ayrılır (buluşma: damla;
   ev/iş: kare; ben: ok).
@@ -534,7 +534,7 @@ birlikte), mevsimsel tema ve 4–10. temalar.
 - ✅ **Dokunsal geri bildirim** (D90, D100): istek kabul, "Geliyorum", uzun basma (buluşma
   oluştur), navigasyonda varış, yarışta biri varınca.
 - **Hareket azaltma:** sistem ayarı açıksa (`MediaQuery.disableAnimations`) animasyonlar kısa ve
-  sade.
+  sade. ✅ Avatar kayması bu ayarda kapalı (D107).
 
 ### 4.8 Yazı tipi ve simge: P1/P2 · S
 - ✅ Yuvarlak, sıcak bir yazı tipi (D103): **Nunito** (OFL lisansı, uygulamaya gömülü, 5
@@ -741,10 +741,10 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 | İş | Öncelik | Ayrıntı |
 |---|---|---|
 | Ekran okuyucu için harita alternatifi | ✅ D58, D92 | Arkadaş listesi yakından uzağa, "Ayşe, 1,2 km kuzeydoğuda, 3 dk önce"; karttan "Yanına git". Ekran okuyucu açıkken haritada en yakın arkadaşı söyleyen ve listeyi açan şerit; buluşmalar listesinde de uzaklık ve yön (D92). |
-| Anlamlı etiketler | ✅ D57 | Bütün düğmelerin ekran okuyucu etiketi var; `accessibility_test.dart` her ekranda denetliyor. |
+| Anlamlı etiketler | ✅ D57, D106 | Bütün düğmelerin ekran okuyucu etiketi ve çift dokunma eylemi var; `accessibility_test.dart` her ekranda denetliyor. |
 | Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
 | Kontrast | ✅ uygulama / P2 harita | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Kalan: yüksek kontrast harita teması (§4.5 #4). |
-| Hareket azaltma | P2 · S | §4.7 |
+| Hareket azaltma | kısmen ✅ D107 / P2 · S | §4.7. Avatar kayması bu ayarda kapalı (D107). Kalan: kamera geçişleri (ana harita ve navigasyon) bu ayarda da kayarak gidiyor. |
 | Renk körlüğü | P2 · S | §4.6: şekil + renk. |
 | Dokunma hedefleri | ✅ D57 | En az 48×48 dp; harita üstü düğmeler dahil testli. |
 | Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. Eksik çeviri kontrolü ✅: `test/core/l10n_test.dart` iki dosyada aynı anahtarları, boş metin olmamasını ve aynı yer tutucuları denetliyor. |

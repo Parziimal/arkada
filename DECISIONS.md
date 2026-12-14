@@ -2819,3 +2819,32 @@ onay → silme → çıkış.
   uygulama kabuğu, halka pikseli), `avatar_badge_test.dart` (renk değişince kendi avatarım yeni
   halkayla yeniden çiziliyor).
 
+### D107 — Avatar yeni konumuna kayarak gidiyor
+- GELISTIRME_PLANI §4.6. Önceden arkadaşın konumu güncellenince avatarı haritada yeni yerine
+  sıçrıyordu. Araçtaki biri, demo dünyasında 3 saniyede ~40 m sıçrıyordu.
+- **Şimdi:** avatar eski yerinden yenisine 600 ms'de, yumuşak başlayıp yumuşak duran bir eğriyle
+  kayıyor. Ana haritada herkes için geçerli, kendi avatarım dahil.
+- **Nasıl:**
+  - `MapLayers`, ekranın kare çağrısıyla (`scheduleFrameCallback`) ara konumları hesaplıyor ve
+    GeoJSON kaynağına yazıyor.
+  - Uygulama arka plandayken kare gelmediği için kayma da duruyor.
+  - Yazım en sık 40 ms'de bir (~25 kare/sn). Önceki yazım yerel haritaya ulaşmadıysa kare
+    atlanıyor; yavaş cihazda kuyruk birikmiyor. Son kare her zaman tam hedefe yazılıyor.
+  - Kayma yarıdayken yeni konum gelirse kayma ekrandaki ara konumdan yeni hedefe devam ediyor.
+    Eski hedef hiç çizilmiyor: her güncellemenin bir sıra numarası var, sırada bekleyen eski
+    kareler atılıyor.
+- **Kaymayan durumlar:**
+  - İlk görünüş.
+  - 0,5 m'den kısa oynama.
+  - 2 km'den uzun sıçrama (ör. saatler sonra açılış). Kilometrelerce kayan avatar yanlış bir
+    yol izlenimi veriyor.
+  - Sistemde "animasyonları kaldır" açıksa (`MediaQuery.disableAnimations`).
+- **Navigasyon ekranında yok:** orada kamera benim konumumu izliyor. Avatar 600 ms geriden
+  gelse kamerayla arası açılıp kapanırdı.
+- Dokunma ve E2E sorguları haritada çizilen konumu görüyor; avatar kayarken dokunuş onu buluyor.
+- Test: `test/widgets/avatar_slide_test.dart`:
+  - Ara konumlar gönderiliyor, sayıları sınırlı, geri sıçrama yok, son kare tam hedefte.
+  - Uzak sıçrama kaymıyor.
+  - Yarıda gelen yeni konumda eski hedef hiç çizilmiyor.
+  - "Animasyonları kaldır" açıkken doğrudan yeni yerde.
+
