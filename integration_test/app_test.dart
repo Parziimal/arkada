@@ -593,7 +593,13 @@ void main() {
         // Release duman testi "Atla"ya adb ile dokunur.
         reportCoord(tester, 'intro_skip', find.byKey(const Key('intro-skip')));
         await checkpoint(tester, '00_intro');
-        for (var i = 0; i < IntroScreen.pageCount; i++) {
+        // Sayfa kayması yavaş bir simülatörde 900 ms'yi aşabiliyor: son
+        // dokunuş kayma bitmeden gelince "Başlayalım" yerine yine "İleri"
+        // sayılıyordu (iOS, CI #47). Karşılama kapanana kadar, en çok iki
+        // tur dokunulur.
+        for (var i = 0;
+            i < IntroScreen.pageCount * 2 && intro.evaluate().isNotEmpty;
+            i++) {
           await tester.tap(find.byKey(const Key('intro-next')));
           await pumpFor(tester, const Duration(milliseconds: 900));
         }
