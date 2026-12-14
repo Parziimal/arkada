@@ -641,14 +641,18 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
 - Avatarda %15 altında 🔋 rozeti. Arkadaşa "telefonu ölmek üzere" ipucu.
 - Kişi bazında gizlenebilir.
 
-### 5.5 Yerler: Ev, İş, Okul: P2 · M
+### 5.5 Yerler: Ev, İş, Okul: P2 · M ✅ D111 (yalnız cihazda; geofence ve bildirim hariç)
 - Kullanıcı kendi yerlerini işaretler. Yerler yalnız cihazda ya da `users/{uid}/private/places`
   içinde tutulur.
+  - ✅ Ayarlar → Yerlerim, "Buradayım" ile; yalnız cihazda (D111). Haritadan seçmek yok.
 - Cihaz içi geofence:
   - Android Geofencing API.
   - iOS `CLCircularRegion` (en fazla 20 bölge).
 - Giriş/çıkışta arkadaşa "Ayşe eve vardı" bildirimi (§5.1) ya da avatar altında "🏠 evde"
   etiketi. Koordinat paylaşmadan.
+  - ✅ Etiket (D111): konum her yüklendiğinde telefonda hesaplanıyor (150 m'de girer, 250 m'de
+    çıkar), konum belgesine yalnız `place: home|work|school`. Geofence yok: etiket konum
+    yüklemesinin hızında değişiyor. Bildirim §5.1'i bekliyor.
 - Gizlilik: yerin kendisi paylaşılmaz, yalnız "evde" durumu.
 
 ### 5.6 "Dürt" ve hızlı tepkiler: P2 · S–M ✅ D109 (anlık bildirim hariç)
@@ -822,8 +826,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D110):
-- 593 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 74 kural testi.
+**Bugün** (14 Aralık 2026, D111):
+- 602 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
@@ -834,7 +838,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
 | Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
-| Kural kapsamı | ✅ D102 | §2.11: 1.677 kural ifadesinin hepsi iki yönde de denenmiş (D110); eksik kalırsa CI düşer. |
+| Kural kapsamı | ✅ D102 | §2.11: 1.684 kural ifadesinin hepsi iki yönde de denenmiş (D111); eksik kalırsa CI düşer. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | ✅ D99 | Demo sürümünün notlarında önceki yayından bu yana commit başlıkları (en çok 20). İngilizce not Play'e çıkınca mağaza alanı için yazılacak. |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |

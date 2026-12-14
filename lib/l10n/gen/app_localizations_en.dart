@@ -927,6 +927,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get motionDriving => '🚗 driving';
 
   @override
+  String atPlace(String place) {
+    String _temp0 = intl.Intl.selectLogic(place, {
+      'home': '🏠 at home',
+      'work': '💼 at work',
+      'school': '🎓 at school',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String placeName(String place) {
+    String _temp0 = intl.Intl.selectLogic(place, {
+      'home': 'Home',
+      'work': 'Work',
+      'school': 'School',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get myPlaces => 'My places';
+
+  @override
+  String get myPlacesDesc =>
+      'Home, work, school: friends see a label like \"🏠 at home\"';
+
+  @override
+  String get myPlacesInfo =>
+      'Your places stay on this phone and are never sent to the server. When you are within 150 m of one, friends see 🏠 / 💼 / 🎓 on your avatar and a label like \"at home\" on your card; they never see the place itself. Friends who see only your area do not get this label either.';
+
+  @override
+  String get placeNotSet => 'Not set';
+
+  @override
+  String get placeSetHere => 'I\'m here';
+
+  @override
+  String placeSetHereHint(String place) {
+    return 'Save your current location as $place';
+  }
+
+  @override
+  String get placeRemove => 'Remove';
+
+  @override
+  String placeDistance(String distance) {
+    return 'Saved · $distance away';
+  }
+
+  @override
+  String get placeYouAreHere => 'Saved · you are here now';
+
+  @override
+  String placeSaved(String place) {
+    return '$place saved';
+  }
+
+  @override
+  String get placeNeedsLocation =>
+      'Your location is not known yet. Is location permission on?';
+
+  @override
   String nearestFriendPill(Object name, Object where) {
     return 'Nearest: $name, $where · Open list';
   }

@@ -137,6 +137,15 @@ describe('konumlar', () => {
     await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), lat: 123 }));
     await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), extra: 1 }));
   });
+
+  test('yer etiketi yalnız ev / iş / okul; yerin koordinatı yazılamaz (D111)', async () => {
+    for (const place of ['home', 'work', 'school']) {
+      await assertSucceeds(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), place }));
+    }
+    await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), place: 'Moda Cad. 12' }));
+    await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), place: 1 }));
+    await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), place: 'home', homeLat: 40.99 }));
+  });
 });
 
 describe('yaklaşık konum: yalnız semt (D110)', () => {

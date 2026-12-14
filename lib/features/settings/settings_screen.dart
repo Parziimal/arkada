@@ -14,6 +14,7 @@ import 'account_actions.dart';
 import 'appearance_setting.dart';
 import 'language_toggle.dart';
 import 'photo_picker.dart';
+import 'places_screen.dart';
 import 'visibility_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -123,6 +124,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   )),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => VisibilityScreen.open(context),
+                ),
+                ListTile(
+                  key: const Key('my-places'),
+                  leading: const Icon(Icons.home_outlined),
+                  title: Text(l.myPlaces),
+                  subtitle: Text(l.myPlacesDesc),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => PlacesScreen.open(context),
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.nightlight_outlined),

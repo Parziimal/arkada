@@ -924,6 +924,70 @@ class AppLocalizationsTr extends AppLocalizations {
   String get motionDriving => '🚗 araçta';
 
   @override
+  String atPlace(String place) {
+    String _temp0 = intl.Intl.selectLogic(place, {
+      'home': '🏠 evde',
+      'work': '💼 işte',
+      'school': '🎓 okulda',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String placeName(String place) {
+    String _temp0 = intl.Intl.selectLogic(place, {
+      'home': 'Ev',
+      'work': 'İş',
+      'school': 'Okul',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get myPlaces => 'Yerlerim';
+
+  @override
+  String get myPlacesDesc =>
+      'Ev, iş, okul: arkadaşların \"🏠 evde\" gibi bir etiket görür';
+
+  @override
+  String get myPlacesInfo =>
+      'Yerlerin yalnız bu telefonda kalır, sunucuya gitmez. Birine 150 m yaklaşınca arkadaşların avatarında 🏠 / 💼 / 🎓 ve kartında \"evde\" gibi bir etiket görür; yerin kendisini göremez. \"Yalnız semt\" gören arkadaşların bu etiketi de görmez.';
+
+  @override
+  String get placeNotSet => 'Ayarlanmadı';
+
+  @override
+  String get placeSetHere => 'Buradayım';
+
+  @override
+  String placeSetHereHint(String place) {
+    return '$place olarak şu anki konumunu kaydet';
+  }
+
+  @override
+  String get placeRemove => 'Kaldır';
+
+  @override
+  String placeDistance(String distance) {
+    return 'Kayıtlı · $distance uzakta';
+  }
+
+  @override
+  String get placeYouAreHere => 'Kayıtlı · şu an buradasın';
+
+  @override
+  String placeSaved(String place) {
+    return '$place kaydedildi';
+  }
+
+  @override
+  String get placeNeedsLocation =>
+      'Konumun henüz bilinmiyor. Konum izni açık mı?';
+
+  @override
   String nearestFriendPill(Object name, Object where) {
     return 'En yakın: $name, $where · Listeyi aç';
   }

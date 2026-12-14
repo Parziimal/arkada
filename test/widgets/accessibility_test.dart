@@ -30,6 +30,7 @@ import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/places/place_sheet.dart';
 import 'package:arkada/features/safety/blocked_users_screen.dart';
+import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
@@ -135,6 +136,8 @@ final _screens = <String, (bool, Widget Function())>{
   ),
   'ayarlar': (true, () => const SettingsScreen()),
   'engellenenler': (true, () => const BlockedUsersScreen()),
+  // Ev / iş / okul (D111).
+  'yerlerim': (true, () => const PlacesScreen()),
   'buluşmalar': (true, () => const MeetupsScreen()),
   'buluşma ayrıntısı': (true, () => const MeetupDetailScreen(meetupId: 'm_kahve')),
   // Yarış modu: madalyalı sıralama, varış saatleri, güvenlik notu (D67).

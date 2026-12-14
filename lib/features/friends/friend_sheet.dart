@@ -34,6 +34,8 @@ class FriendSheet extends ConsumerWidget {
     final where = <String>[
       // Yalnız semt (D110): uzaklık hücre merkezine, ~1 km oynar.
       if (loc != null && loc.approximate) l.approxShown,
+      // "🏠 evde" (D111): yerin kendisi değil, yalnız etiketi.
+      if (loc?.place case final place?) l.atPlace(place.name),
       if (me != null && loc != null)
         l.distanceDirection(
           formatDistance(distance!, locale: context.lang),

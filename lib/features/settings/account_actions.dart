@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/auth/auth_service.dart';
 import '../../data/repositories/data_export_repository.dart';
 import '../../state/location_tracker.dart';
+import '../../state/places.dart';
 import '../../state/providers.dart';
 import '../../state/viewer_watch.dart';
 import '../../widgets/time_format.dart';
@@ -122,6 +123,8 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
     await auth.deleteAccount();
     // Cihazda kalan izleyici kayıtları (arkadaş kimlikleri, D71).
     await ViewerWatch.forget(ref.read(sharedPrefsProvider), user.uid);
+    // Telefonda kalan yerler (ev, iş, okul; D111).
+    await MyPlaces.forget(ref.read(sharedPrefsProvider), user.uid);
   } on AuthFailure catch (e) {
     error = e.code == 'requires-recent-login'
         ? l.deleteAccountReauthBody

@@ -441,6 +441,54 @@
   "noFriendsPill": "No friends yet · Invite someone",
   "motionWalking": "🚶 walking",
   "motionDriving": "🚗 driving",
+  "atPlace": "{place, select, home{🏠 at home} work{💼 at work} school{🎓 at school} other{}}",
+  "@atPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeName": "{place, select, home{Home} work{Work} school{School} other{}}",
+  "@placeName": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "myPlaces": "My places",
+  "myPlacesDesc": "Home, work, school: friends see a label like \"🏠 at home\"",
+  "myPlacesInfo": "Your places stay on this phone and are never sent to the server. When you are within 150 m of one, friends see 🏠 / 💼 / 🎓 on your avatar and a label like \"at home\" on your card; they never see the place itself. Friends who see only your area do not get this label either.",
+  "placeNotSet": "Not set",
+  "placeSetHere": "I'm here",
+  "placeSetHereHint": "Save your current location as {place}",
+  "@placeSetHereHint": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeRemove": "Remove",
+  "placeDistance": "Saved · {distance} away",
+  "@placeDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "placeYouAreHere": "Saved · you are here now",
+  "placeSaved": "{place} saved",
+  "@placeSaved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeNeedsLocation": "Your location is not known yet. Is location permission on?",
   "nearestFriendPill": "Nearest: {name}, {where} · Open list",
   "@nearestFriendPill": {
     "description": "Map strip shown only while a screen reader is on (D92).",

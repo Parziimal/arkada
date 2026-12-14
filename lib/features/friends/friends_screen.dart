@@ -97,6 +97,7 @@ class FriendsScreen extends ConsumerWidget {
                           ? l.locationHidden
                           : [
                               if (f.location!.approximate) l.approxShown,
+                              if (f.location!.place case final place?) l.atPlace(place.name),
                               if (me != null)
                                 l.distanceDirection(
                                   formatDistance(

@@ -2975,3 +2975,40 @@ onay → silme → çıkış.
     yazma kararı, paylaşan taraf (hayalet mod dahil), gören taraf, kişi kartı, harita
     katmanı ve sırası, ayar ekranı.
   - `repositories_test.dart` (hesap silme, TTL alanı) ve `data_export_test.dart`.
+
+### D111 — Yerlerim: ev, iş, okul (yalnız telefonda)
+- **Ne:** GELISTIRME_PLANI §5.5. Ayarlar → **Yerlerim**: Ev 🏠, İş 💼, Okul 🎓. Her biri için
+  **Buradayım** şu anki konumu kaydediyor, **Kaldır** siliyor. Kayıtlı yere 150 m
+  yaklaşınca arkadaşların avatarında 🏠 rozetini, kartında ve listede "🏠 evde" yazısını
+  görüyor. Yer yoksa hiçbir şey değişmiyor.
+- **Neden yalnız telefonda:** Plan iki seçenek veriyordu: cihaz ya da
+  `users/{uid}/private/places`. Ev adresi en hassas konum bilgisi; sunucuda durması (sızıntı,
+  yanlış kural, yönetici erişimi) gereksiz bir risk. Etiketi hesaplamak için sunucuya gerek
+  yok: konum zaten telefonda. Bu yüzden:
+  - Yerler `SharedPreferences`'ta, hesap başına (`places.<uid>`). Uygulama verisi bulut
+    yedeğine alınmıyor (D39), yani telefon değişince yeniden kaydetmek gerekiyor. Bilinçli.
+  - Sunucuya yalnız `locations/{uid}.place` = `home | work | school` gidiyor. Kural başka
+    değeri ve başka alanı reddediyor, yerin koordinatı hiçbir belgeye yazılamıyor.
+  - "Yalnız semt" gören arkadaş (D110) etiketi de görmüyor: yuvarlanmış belgede alan yok.
+    "Evde" ile semt birlikte evin semtini ele verirdi.
+  - Hayalet modda konumla birlikte etiket de gitmiyor.
+  - Hesap silinince telefondaki yerler de siliniyor. Çıkışta kalıyor: aynı hesapla geri
+    gelince yeniden kurmak gerekmesin; başka hesap onları görmüyor.
+- **Giriş/çıkış:** konum her yüklendiğinde (`LocationTracker._publish`) hesaplanıyor. 150 m
+  içinde giriyor, 250 m dışına çıkmadan çıkmıyor; kapının önünde oynayan GPS etiketi
+  titretmesin. İki yer üst üsteyse en yakını. Geofence (Android Geofencing API, iOS
+  `CLCircularRegion`) kullanılmadı: yeni yerel kod ve izin demek, etiket de zaten konumla
+  aynı hızda gidiyor. Yer eklenip kaldırılınca son konum hemen yeniden yükleniyor; yoksa
+  hareketsizken 10 dk bekleyecekti.
+- **Rozet sırası:** durum (D53) > yer > araçta 🚗 (D101).
+- **Dışarıda kalanlar:** haritadan yer seçmek (yalnız "Buradayım"), yarıçap ayarı, "eve
+  vardı" bildirimi (§5.1, sunucu kodu gerekiyor).
+- **Gizlilik politikası** (TR/EN): konum maddesine "yerlerden birindeysen yalnız hangisi",
+  cihazdaki ayarlara "Yerlerim'de kaydettiğin konumlar". Rıza sürümü değişmedi (4): yeni bir
+  amaç yok, sunucuya giden tek şey konumdan türeyen bir etiket.
+- **Verilerimi indir** (D104): etiket `location` içinde zaten geliyor; yerler sunucuda
+  olmadığı için dosyada yok.
+- **Test:** kural testi (yalnız üç değer, fazladan alan yok; 75 test, kapsam tam, 1684
+  ifade); `places_test.dart`: giriş/çıkış payı, saklama, "Buradayım" → yalnız etiket,
+  kaldırınca etiket hemen kalkar, evden çıkınca kalkar, hayalet mod, konum bilinmezken,
+  arkadaş kartı ve avatar rozeti. Erişilebilirlik testine Yerlerim ekranı eklendi.

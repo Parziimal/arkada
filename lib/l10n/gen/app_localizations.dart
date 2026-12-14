@@ -1679,6 +1679,84 @@ abstract class AppLocalizations {
   /// **'🚗 driving'**
   String get motionDriving;
 
+  /// No description provided for @atPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{place, select, home{🏠 at home} work{💼 at work} school{🎓 at school} other{}}'**
+  String atPlace(String place);
+
+  /// No description provided for @placeName.
+  ///
+  /// In en, this message translates to:
+  /// **'{place, select, home{Home} work{Work} school{School} other{}}'**
+  String placeName(String place);
+
+  /// No description provided for @myPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'My places'**
+  String get myPlaces;
+
+  /// No description provided for @myPlacesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Home, work, school: friends see a label like \"🏠 at home\"'**
+  String get myPlacesDesc;
+
+  /// No description provided for @myPlacesInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your places stay on this phone and are never sent to the server. When you are within 150 m of one, friends see 🏠 / 💼 / 🎓 on your avatar and a label like \"at home\" on your card; they never see the place itself. Friends who see only your area do not get this label either.'**
+  String get myPlacesInfo;
+
+  /// No description provided for @placeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get placeNotSet;
+
+  /// No description provided for @placeSetHere.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m here'**
+  String get placeSetHere;
+
+  /// No description provided for @placeSetHereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your current location as {place}'**
+  String placeSetHereHint(String place);
+
+  /// No description provided for @placeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get placeRemove;
+
+  /// No description provided for @placeDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved · {distance} away'**
+  String placeDistance(String distance);
+
+  /// No description provided for @placeYouAreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved · you are here now'**
+  String get placeYouAreHere;
+
+  /// No description provided for @placeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} saved'**
+  String placeSaved(String place);
+
+  /// No description provided for @placeNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is not known yet. Is location permission on?'**
+  String get placeNeedsLocation;
+
   /// Map strip shown only while a screen reader is on (D92).
   ///
   /// In en, this message translates to:

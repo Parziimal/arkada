@@ -247,13 +247,15 @@ service cloud.firestore {
         && (me() == uid || sharesExactWith(uid, me()));
 
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt'])
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt', 'place'])
         && optionalExpireAt(request.resource.data)
         && validLatLng(request.resource.data)
         && optionalNumber(request.resource.data, 'accuracy')
         && optionalNumber(request.resource.data, 'heading')
         && optionalNumber(request.resource.data, 'speed')
-        && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.updatedAt is timestamp
+        // "Evde / işte / okulda" etiketi (D111); yerin koordinatı hiç yazılmaz.
+        && request.resource.data.get('place', 'home') in ['home', 'work', 'school'];
 
       // Hayalet mod / çıkış / hesabı silme: konum belgesi silinir.
       allow delete: if signedIn() && me() == uid;

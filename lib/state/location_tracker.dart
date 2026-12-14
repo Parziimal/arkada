@@ -10,7 +10,9 @@ import '../core/location/approx_sharing.dart';
 import '../core/location/location_source.dart';
 import '../core/location/sharing_engine.dart';
 import '../core/location/upload_policy.dart';
+import '../data/models/my_place.dart';
 import '../data/models/user_location.dart';
+import 'places.dart';
 import 'providers.dart';
 import 'settings_controller.dart';
 
@@ -61,6 +63,7 @@ class LocationTracker extends Notifier<TrackerState> {
   String notificationText = '';
   bool? _streamStationary;
   bool _streamFailed = false;
+  PlaceKind? _place;
 
   LocationSource get _source => ref.read(locationSourceProvider);
 
@@ -81,6 +84,12 @@ class LocationTracker extends Notifier<TrackerState> {
       },
       fireImmediately: true,
     );
+    // Yerlerimden biri eklenip kaldırılınca etiket hemen düzelsin (D111);
+    // yoksa hareketsizken 10 dk beklerdi.
+    ref.listen(myPlacesProvider, (_, _) {
+      final last = _engine.lastUploaded;
+      if (last != null && !_engine.ghost) unawaited(_publish(last).catchError((Object _) {}));
+    });
     ref.listen(settingsProvider.select((s) => s.ghostMode), (_, ghost) async {
       await _engine.setGhost(ghost);
       final uid = ref.read(currentUidProvider);
@@ -99,6 +108,7 @@ class LocationTracker extends Notifier<TrackerState> {
   Future<void> _publish(LocationSample s) async {
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
+    _place = placeAt(s.point, ref.read(myPlacesProvider), previous: _place);
     await ref.read(locationRepoProvider).publish(UserLocation(
           uid: uid,
           point: s.point,
@@ -106,6 +116,7 @@ class LocationTracker extends Notifier<TrackerState> {
           accuracyM: s.accuracyM,
           heading: s.heading,
           speedMps: s.speedMps,
+          place: _place,
         ));
     state = state.copyWith(lastUploadAt: DateTime.now());
     try {
