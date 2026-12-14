@@ -26,6 +26,9 @@ void main() {
 
   test('formatDistance / formatDuration TR & EN', () {
     expect(formatDistance(850), '850 m');
+    // Yuvarlanınca 1000 olan: "1000 m" değil.
+    expect(formatDistance(999.6), '1,0 km');
+    expect(formatDistance(999.4), '999 m');
     expect(formatDistance(1234), '1,2 km');
     expect(formatDistance(1234, locale: 'en'), '1.2 km');
     expect(formatDistance(15200), '15 km');

@@ -3139,6 +3139,9 @@ onay → silme → çıkış.
     silinmesi; ekranda çizim, özet ve duraklar, Dün, sil, kapatma onayı.
   - Hesap silme testi telefondaki yerleri ve geçmişi de denetliyor.
   - Erişilebilirlik testine iki ekran eklendi.
+  - Gerçek yazı tipiyle ekran görüntüleri: `21_bugun`, `22_yerlerim` (TR/EN, yatay, koyu).
+    Bunlar ortak bir hatayı gösterdi: `formatDistance` 999,6 m'yi "1000 m" yazıyordu;
+    artık "1,0 km" (bütün ekranlarda).
 
 ### D116 — Pil durumu (isteğe bağlı)
 - **Ne:** GELISTIRME_PLANI §5.4. Ayarlar → **🔋 Pil durumumu paylaş**. Açıksa her konum

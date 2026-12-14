@@ -137,7 +137,8 @@ double alongPolylineMeters(GeoPoint p, List<GeoPoint> line) {
 
 /// Mesafeyi okunur hale getirir: 850 m, 1,2 km.
 String formatDistance(double meters, {String locale = 'tr'}) {
-  if (meters < 1000) return '${meters.round()} m';
+  // 999,6 m "1000 m" değil "1,0 km" yazılsın.
+  if (meters.round() < 1000) return '${meters.round()} m';
   final km = meters / 1000;
   final text = km >= 10 ? km.round().toString() : km.toStringAsFixed(1);
   return '${locale.startsWith('tr') ? text.replaceAll('.', ',') : text} km';

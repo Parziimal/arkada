@@ -18,8 +18,10 @@ import 'dart:ui' as ui;
 
 import 'package:arkada/app.dart' show buildTheme;
 import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
+import 'package:arkada/data/models/my_place.dart';
 import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:arkada/features/auth/login_screen.dart';
@@ -30,6 +32,8 @@ import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/settings/appearance_setting.dart';
+import 'package:arkada/features/settings/day_history_screen.dart';
+import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/core/map_style/map_theme.dart';
 import 'package:arkada/widgets/map_theme_preview.dart' show hexColor;
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
@@ -39,7 +43,9 @@ import 'package:arkada/features/navigation/navigation_screen.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
+import 'package:arkada/state/day_history.dart';
 import 'package:arkada/state/location_tracker.dart';
+import 'package:arkada/state/places.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
@@ -190,6 +196,26 @@ Future<void> _newViewers(TestEnv env) async {
   }
 }
 
+/// Bugün (D115): evde bir saat, 1 km yürüyüş, kafede yarım saat; ev kayıtlı.
+Future<void> _dayHistory(TestEnv env) async {
+  final n = DateTime.now();
+  final t0 = DateTime(n.year, n.month, n.day, 8);
+  const home = GeoPoint(40.9876, 29.0287);
+  final cafe = offsetMeters(home, 600, 800);
+  await env.prefs.setString(MyPlaces.keyFor('u_demo'), encodePlaces({PlaceKind.home: home}));
+  await env.prefs.setBool(DayHistoryNotifier.onKey('u_demo'), true);
+  await env.prefs.setString(DayHistoryNotifier.dayPrefix('u_demo') + DayHistory.dayKey(t0), DayHistory.encode([
+    TrackPoint(t0, home),
+    TrackPoint(t0.add(const Duration(hours: 1)), offsetMeters(home, 10, 10)),
+    for (var i = 1; i <= 20; i++)
+      TrackPoint(t0.add(Duration(hours: 1, minutes: i)), offsetMeters(home, 30.0 * i, 40.0 * i)),
+    TrackPoint(t0.add(const Duration(hours: 1, minutes: 50)), cafe),
+  ]));
+  final y = DateTime(n.year, n.month, n.day - 1, 18);
+  await env.prefs.setString(DayHistoryNotifier.dayPrefix('u_demo') + DayHistory.dayKey(y),
+      DayHistory.encode([TrackPoint(y, home), TrackPoint(y.add(const Duration(minutes: 3)), cafe)]));
+}
+
 /// Bazı görüntülerin kendine özgü ortamı.
 final _shotOverrides = <String, List<Override> Function()>{
   '16_harita_seritler': () => [
@@ -259,6 +285,9 @@ final _shots = <String, _Shot>{
   ),
   '18_yeni_izleyici': (signedIn: true, build: () => const HomeMapScreen(), prepare: _newViewers),
   '20_harita_gece': (signedIn: true, build: () => const HomeMapScreen(), prepare: _nightMap),
+  // Ayarlar → Bugün: rota çizimi, özet, duraklar (D115); Yerlerim (D111).
+  '21_bugun': (signedIn: true, build: () => const DayHistoryScreen(), prepare: _dayHistory),
+  '22_yerlerim': (signedIn: true, build: () => const PlacesScreen(), prepare: _dayHistory),
   // Ayarlar → Görünüm: uygulama teması, harita teması kartları, otomatik gece (D87).
   '19_gorunum': (
     signedIn: true,
