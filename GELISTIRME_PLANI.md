@@ -991,7 +991,8 @@ Firestore (tek bölge, yaklaşık):
 ## 12. Kod ve mimari bakımı
 
 ### 12.1 Bilinen küçük borçlar: P2 · S
-- `buildTheme()` sabit renkler kullanıyor → tema belirteçlerine (§4.2).
+- ~~`buildTheme()` sabit renkler kullanıyor → tema belirteçlerine (§4.2)~~ ✅: kalan yedi sabit
+  (koyu şemanın ikincil/başarı/hata renkleri, pembe düğme yazısı, açık yüzey) `AppColors`'ta.
 - ~~Profil kurulumunda isim sınırı (60) ve buluşma başlığı sınırı (80) arayüzde~~ ✅ D41.
 - ~~Kayıtta şifre kuralı 6 → 8~~ ✅ D41.
 - ~~`AppUser.initials` emoji/birleşik karakterlerde `characters` paketiyle daha doğru olur~~ ✅ D105

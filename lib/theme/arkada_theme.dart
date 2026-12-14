@@ -16,12 +16,22 @@ class AppColors {
   static const cream = Color(0xFFFBF6EF);
   static const ink = Color(0xFF4A3F55);
 
+  /// Açık temada kart dışı yüzeyler (alt pencere, menü): kremden bir ton açık.
+  static const creamSurface = Color(0xFFFFFBF7);
+
   // Koyu tema (GELISTIRME_PLANI §4.3, D77).
   static const night = Color(0xFF17141F);
   static const nightSurface = Color(0xFF221D2E);
   static const nightInput = Color(0xFF2A2438);
   static const nightInk = Color(0xFFEDE7F6);
   static const nightMuted = Color(0xFFB9AFC8);
+  static const nightSecondary = Color(0xFFB79CED);
+  static const nightSuccess = Color(0xFF7EDC9B);
+  static const nightError = Color(0xFFFF6B81);
+  static const nightOnError = Color(0xFF3A0A14);
+
+  /// Koyu temada pembe düğmenin yazısı (aynı tonun çok koyusu).
+  static const nightOnPink = Color(0xFF3A1027);
 
   /// Gece haritasının üstündeki kartlar: harita zemininden (#1E1B2E) ayrışsın
   /// diye uygulamanın koyu kartından biraz açık (D88).
@@ -104,11 +114,11 @@ ThemeData buildTheme([
           seedColor: accent.color,
           brightness: Brightness.dark,
           primary: accent.color,
-          onPrimary: accent == AccentColor.pink ? const Color(0xFF3A1027) : accent.onColor,
-          secondary: const Color(0xFFB79CED),
-          tertiary: const Color(0xFF7EDC9B),
-          error: const Color(0xFFFF6B81),
-          onError: const Color(0xFF3A0A14),
+          onPrimary: accent == AccentColor.pink ? AppColors.nightOnPink : accent.onColor,
+          secondary: AppColors.nightSecondary,
+          tertiary: AppColors.nightSuccess,
+          error: AppColors.nightError,
+          onError: AppColors.nightOnError,
           surface: AppColors.nightSurface,
           onSurface: AppColors.nightInk,
           onSurfaceVariant: AppColors.nightMuted,
@@ -116,7 +126,7 @@ ThemeData buildTheme([
       : ColorScheme.fromSeed(
           seedColor: accent.color,
           brightness: Brightness.light,
-          surface: const Color(0xFFFFFBF7),
+          surface: AppColors.creamSurface,
         );
   final background = dark ? AppColors.night : AppColors.cream;
   final card = dark ? AppColors.nightSurface : Colors.white;
