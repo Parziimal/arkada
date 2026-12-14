@@ -26,6 +26,7 @@ import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/core/map_style/height_grid.dart';
 import 'package:arkada/core/map_style/map_style.dart';
 import 'package:arkada/data/models/app_user.dart';
+import 'package:arkada/features/chat/direct_chat_screen.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
@@ -48,7 +49,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+import 'package:cloud_firestore/cloud_firestore.dart' show GetOptions, Source, Timestamp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
@@ -1843,6 +1844,67 @@ void main() {
             timeout: const Duration(seconds: 5),
           ),
         );
+      });
+
+      await section(tester, checks, 'birebir sohbet', () async {
+        // ------------------------------------- kişi kartından sohbete (D130)
+        // Uygulamanın toplu yazımı (mesaj + iki tarafın sohbet dizini):
+        // Firebase kolunda gerçek kurallardan geçmeli.
+        await toHome(tester);
+        await tester.tap(find.text('Friends'));
+        await waitUntil(
+          tester,
+          () => find.byType(FriendsScreen).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        await tester.tap(find.text('Ayşe Yılmaz').last);
+        await waitUntil(
+          tester,
+          () => find.byKey(const Key('friend-chat')).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 5),
+        );
+        final open = find.byKey(const Key('friend-chat'));
+        await tester.ensureVisible(open);
+        await pumpFor(tester, const Duration(milliseconds: 300));
+        await tester.tap(open);
+        final opened = await waitUntil(
+          tester,
+          () => find.byKey(const Key('chat-input')).evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 8),
+        );
+        checks.check('kişi kartından birebir sohbet açıldı', opened, screenState(tester));
+        if (opened) {
+          const text = 'E2E merhaba 👋';
+          await tester.enterText(find.byKey(const Key('chat-input')), text);
+          await tester.tap(find.byKey(const Key('chat-send')));
+          // Sunucudan okunur: kurallar reddederse yerel kopya sayılmaz.
+          checks.check(
+            'birebir mesaj gönderildi (mesaj ve iki tarafın dizini)',
+            await waitUntil(
+              tester,
+              () async {
+                final q = await backend.db
+                    .collection('chats/u_ayse~u_demo/messages')
+                    .where('from', isEqualTo: 'u_demo')
+                    .get(const GetOptions(source: Source.server));
+                final t = await backend.db
+                    .doc('users/u_ayse/threads/u_demo')
+                    .get(const GetOptions(source: Source.server));
+                return q.docs.any((d) => d.data()['text'] == text) &&
+                    t.data()?['from'] == 'u_demo';
+              },
+              timeout: const Duration(seconds: 15),
+            ),
+          );
+          checks.check(
+            'mesaj sohbette görünüyor',
+            find.descendant(of: find.byType(DirectChatScreen), matching: find.text(text))
+                .evaluate()
+                .isNotEmpty,
+          );
+          await checkpoint(tester, '13b_direct_chat');
+        }
+        await toHome(tester);
       });
 
       await section(tester, checks, 'ayarlar + dil', () async {
