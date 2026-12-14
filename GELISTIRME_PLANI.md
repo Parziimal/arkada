@@ -525,7 +525,8 @@ iğne rengi kullanmıyor: iğnenin koyu çerçevesi (D91) her zeminde yetiyor. K
   - ✅ Durum rozeti (D53, 🎧 dahil), araçtaki arkadaşa 🚗 ve hayalet modda kendi avatarıma 👻
     (D101). 🔋 düşük pil rozeti ✅ (D116): pil paylaşımı isteğe bağlı, varsayılan kapalı.
 - ✅ **Hareket animasyonu** (D107): konum güncellenince avatar eski yerden yenisine 600 ms'de
-  kayar. Hareket ediyorsa altında hafif "nabız" dalgası (*henüz yok*).
+  kayar. ✅ Hareket ediyorsa altında hafif "nabız" dalgası (D132): yalnız konum
+  güncellenince, 1,2 sn'de genişleyip söner (sürekli animasyon yok, harita boşta kare çizmez).
 - ✅ **Kümeleme** (D123): çok yakın arkadaşlar üst üste binince tek avatarda "+2"; dokununca
   kamera ayıracak kadar yaklaşır, aynı yerdeyseler "Burada 3 arkadaş" listesi açılır.
 - **Renk körlüğü:** iğne türleri yalnız renkle değil şekille de ayrılır (buluşma: damla;
@@ -860,8 +861,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D131):
-- 766 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 86 kural testi.
+**Bugün** (14 Aralık 2026, D132):
+- 768 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 86 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

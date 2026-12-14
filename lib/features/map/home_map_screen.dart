@@ -373,6 +373,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                 f.location!.place?.emoji ??
                 motionBadge(f.location!, now),
             approx: f.location!.approximate,
+            // Yürüyor ya da araçta: konumu güncellenince dibinde dalga (D132).
+            moving: motionOf(f.location!, now) != null,
           ),
       if (me != null && myProfile != null)
         PersonMarker(

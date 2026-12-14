@@ -1,6 +1,7 @@
 // D107: konumu değişen avatar haritada eski yerinden yenisine 600 ms'de kayar;
 // "animasyonları kaldır" açıksa ve uzak sıçramada doğrudan yeni yerde çizilir.
 // D128: dokunulan avatar hafifçe zıplar (aynı kare döngüsü).
+// D132: hareket eden arkadaşın dibinde nabız dalgası (aynı kare döngüsü).
 import 'dart:convert';
 import 'dart:math' show Point;
 
@@ -293,5 +294,84 @@ void main() {
     await _frames(tester, 14);
     expect(state.debugLayers!.debugBounce, isNull);
     expect(find.byType(FriendSheet), findsOneWidget);
+  });
+
+  pulseTests();
+}
+
+// D132: hareket eden arkadaşın konumu güncellenince avatarın dibinde bir
+// nabız dalgası; durana, bana, yalnız semtte olana ve hareket azaltmada yok.
+void pulseTests() {
+  /// Test kişisinin her yazımdaki dalga yarıçapı ('pr', yoksa null).
+  List<double?> radii(FakeMapPlatform map) => [
+        for (final w in map.geoJsonWrites[MapLayers.peopleSource] ?? const <String>[])
+          for (final f in (jsonDecode(w)['features'] as List))
+            if (f['id'] == _uid) (f['properties']['pr'] as num?)?.toDouble(),
+      ];
+
+  Future<void> setMarker(WidgetTester tester, MapLayers layers, GeoPoint p,
+      {bool moving = true, bool isMe = false, bool approx = false}) async {
+    await tester.runAsync(() => layers.setPeople([
+          PersonMarker(user: _user, point: p, moving: moving, isMe: isMe, approx: approx),
+        ]));
+  }
+
+  testWidgets('hareket eden arkadaş: konumu değişince dibinde bir dalga, sonra söner (D132)',
+      (tester) async {
+    final (map, state) = await _pumpMap(tester);
+    final pulse = map.layers[MapLayers.pulseLayer]!;
+    expect(pulse.properties['circle-radius'], ['get', 'pr']);
+    expect(pulse.filter, ['all', ['has', 'pr'], ['!', ['has', 'hide']]]);
+    final layers = await _layers(tester, state, animate: true);
+
+    await setMarker(tester, layers, _a);
+    expect(layers.debugPulses, isEmpty, reason: 'ilk görünüşte dalga yok');
+    await setMarker(tester, layers, _b);
+    await tester.pump(const Duration(milliseconds: 16));
+    await _frames(tester, 4);
+    expect(layers.debugPulses.keys, [_uid]);
+    await _frames(tester, 6, 100);
+    expect(layers.debugPulses[_uid], greaterThan(0.5), reason: 'kayma bitti, dalga sürüyor');
+    expect(layers.debugAnimating, isTrue);
+    await _frames(tester, 8, 100);
+    expect(layers.debugPulses, isEmpty);
+    expect(layers.debugAnimating, isFalse);
+
+    final r = radii(map);
+    final shown = r.whereType<double>().toList();
+    expect(shown.length, greaterThan(3), reason: '$r');
+    for (var i = 1; i < shown.length; i++) {
+      expect(shown[i], greaterThanOrEqualTo(shown[i - 1]), reason: 'genişler: $r');
+    }
+    expect(r.last, isNull, reason: 'son karede dalga yok: $r');
+    expect(MapLayers.pulseOpacity(0), closeTo(0.6, 1e-9));
+    expect(MapLayers.pulseOpacity(1), 0);
+    expect(MapLayers.pulseRadius(1), 30);
+
+    // Uzak sıçramada da (kayma yok) dalga var: kişi hareket halinde.
+    await setMarker(tester, layers, _far);
+    expect(layers.debugAnimating, isTrue);
+    await tester.pump(const Duration(milliseconds: 16));
+    await _frames(tester, 16, 100);
+    expect(layers.debugAnimating, isFalse);
+  });
+
+  testWidgets('duran arkadaşta, kendimde, yalnız semtte ve hareket azaltmada dalga yok (D132)',
+      (tester) async {
+    final (map, state) = await _pumpMap(tester);
+    final layers = await _layers(tester, state, animate: true);
+    for (final (moving, isMe, approx) in [(false, false, false), (true, true, false), (true, false, true)]) {
+      await setMarker(tester, layers, _a, moving: moving, isMe: isMe, approx: approx);
+      await setMarker(tester, layers, _b, moving: moving, isMe: isMe, approx: approx);
+      expect(layers.debugPulses, isEmpty, reason: '$moving $isMe $approx');
+      await _frames(tester, 10, 100);
+    }
+    expect(radii(map).whereType<double>(), isEmpty);
+
+    final still = await _layers(tester, state, animate: false);
+    await setMarker(tester, still, _a);
+    await setMarker(tester, still, _b);
+    expect(still.debugAnimating, isFalse);
+    expect(still.debugPulses, isEmpty);
   });
 }

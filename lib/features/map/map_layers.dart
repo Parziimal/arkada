@@ -26,6 +26,7 @@ class PersonMarker {
     this.ring = AvatarRenderer.defaultHighlight,
     this.approx = false,
     this.heading,
+    this.moving = false,
   });
 
   final AppUser user;
@@ -46,6 +47,10 @@ class PersonMarker {
   /// Gidilen yön (derece, kuzeyden saat yönünde); null: ok yok (D126).
   /// Yalnız kendi avatarımda, hareket ederken.
   final double? heading;
+
+  /// Yürüyor ya da araçta (konum taze; D96). Konumu her güncellenişinde
+  /// avatarın dibinde bir nabız dalgası (D132).
+  final bool moving;
 
   String get imageId => 'avatar-${user.uid}-${stale ? 's' : 'f'}${isMe ? '-me' : ''}';
 
@@ -114,6 +119,7 @@ class MapLayers {
   static const peopleLayer = 'people-layer';
   static const approxLayer = 'people-approx-layer';
   static const headingLayer = 'me-heading-layer';
+  static const pulseLayer = 'people-pulse-layer';
   static const meetupSource = 'meetups';
   static const meetupLayer = 'meetups-layer';
   static const routeSource = 'route';
@@ -205,6 +211,17 @@ class MapLayers {
   Duration? _bounceStart;
   double _bounceScale = 1;
 
+  /// Hareket eden arkadaşın konumu güncellenince dibinde genişleyip sönen
+  /// halka (§4.6, D132): uid → başlangıç (ilk karede konur). Sürekli değil,
+  /// yalnız güncellemede: harita boşta kare çizmez (pil).
+  static const pulseDuration = Duration(milliseconds: 1200);
+  final _pulseStart = <String, Duration?>{};
+  final _pulse = <String, double>{};
+
+  /// Süren dalgalar ve ilerlemeleri (0–1), testler için.
+  @visibleForTesting
+  Map<String, double> get debugPulses => Map.unmodifiable(_pulse);
+
   /// Zıplayan avatarın o anki boyut çarpanı, testler için.
   @visibleForTesting
   ({String uid, double scale})? get debugBounce =>
@@ -220,11 +237,12 @@ class MapLayers {
     _stopAnimations();
   }
 
-  /// Kaymayı durdurur; avatar zıplıyorsa kareler onun için sürer.
+  /// Kaymayı durdurur; avatar zıplıyorsa ya da dalga sürüyorsa kareler
+  /// onlar için sürer.
   void _stopSlide() {
     _sliding = false;
     _animStart = null;
-    if (_bounceUid == null) _stopAnimations();
+    if (_bounceUid == null && _pulseStart.isEmpty) _stopAnimations();
   }
 
   void _stopAnimations() {
@@ -237,6 +255,8 @@ class MapLayers {
     _bounceUid = null;
     _bounceStart = null;
     _bounceScale = 1;
+    _pulseStart.clear();
+    _pulse.clear();
   }
 
   /// Harita işlemlerini sırayla çalıştırır (aynı anda gelen iki güncelleme
@@ -414,6 +434,24 @@ class MapLayers {
       filter: ['==', ['get', 'approx'], true],
       enableInteraction: false,
     );
+    // Nabız dalgası (D132): avatarın sivri ucunda (konumun tam yeri),
+    // kişinin renginde, yere yatık halka. Yarıçap ve saydamlık her karede
+    // özellik olarak gelir ('pr', 'po').
+    await controller.addCircleLayer(
+      peopleSource,
+      pulseLayer,
+      const CircleLayerProperties(
+        circleRadius: ['get', 'pr'],
+        circleColor: ['get', 'pc'],
+        circleOpacity: ['*', 0.3, ['get', 'po']],
+        circleStrokeColor: ['get', 'pc'],
+        circleStrokeWidth: 2,
+        circleStrokeOpacity: ['get', 'po'],
+        circlePitchAlignment: 'map',
+      ),
+      filter: ['all', ['has', 'pr'], ['!', ['has', 'hide']]],
+      enableInteraction: false,
+    );
     await controller.addSymbolLayer(
       peopleSource,
       peopleLayer,
@@ -466,6 +504,7 @@ class MapLayers {
 
   Future<void> _setPeople(List<PersonMarker> people) async {
     if (!_ready) return;
+    final previous = _targets;
     final targets = {for (final p in people) p.user.uid: p.point};
     final clusters = _computeClusters(people, targets);
     await _ensureImages(people, clusters);
@@ -484,9 +523,21 @@ class MapLayers {
       }
     }
     _people = people;
+    // Dalga: hareket eden, yeri gerçekten değişen arkadaş (yalnız semtte
+    // ve kümede saklıyken değil; kendi avatarımda ok var, D126).
+    final pulses = [
+      if (animateMoves)
+        for (final p in people)
+          if (p.moving && !p.isMe && !p.approx && !_hidden.contains(p.user.uid))
+            if (previous[p.user.uid] case final old?)
+              if (haversineMeters(old, p.point) > 0.5) p.user.uid,
+    ];
+    _pulseStart.removeWhere((uid, _) => !targets.containsKey(uid));
+    _pulse.removeWhere((uid, _) => !targets.containsKey(uid));
     if (from.isEmpty) {
       _stopSlide();
       _shown = targets;
+      _startPulses(pulses);
       await _sendPeople(_peopleCollection(people, targets));
       return;
     }
@@ -495,6 +546,16 @@ class MapLayers {
     _shown = Map.of(_from);
     _sliding = true;
     _animStart = null;
+    _startPulses(pulses);
+    _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_frame);
+  }
+
+  /// Dalgalar bir sonraki karede baştan başlar.
+  void _startPulses(List<String> uids) {
+    if (uids.isEmpty) return;
+    for (final uid in uids) {
+      _pulseStart[uid] = null;
+    }
     _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_frame);
   }
 
@@ -611,8 +672,8 @@ class MapLayers {
     ];
   }
 
-  /// Kayma (D107) ve zıplama (D128) karesi: ikisi aynı GeoJSON gönderimini
-  /// paylaşır.
+  /// Kayma (D107), zıplama (D128) ve dalga (D132) karesi: üçü aynı GeoJSON
+  /// gönderimini paylaşır.
   void _frame(Duration now) {
     _frameCallback = null;
     if (_disposed || !_ready) return;
@@ -647,6 +708,18 @@ class MapLayers {
       } else {
         animating = true;
         _bounceScale = avatarPop(p);
+      }
+    }
+    for (final uid in _pulseStart.keys.toList()) {
+      final start = _pulseStart[uid] ?? now;
+      _pulseStart[uid] = start;
+      final p = (now - start).inMicroseconds / pulseDuration.inMicroseconds;
+      if (p >= 1) {
+        _pulseStart.remove(uid);
+        _pulse.remove(uid);
+      } else {
+        animating = true;
+        _pulse[uid] = p;
       }
     }
     if (!animating) {
@@ -691,6 +764,11 @@ class MapLayers {
                 'sort': p.isMe ? 1 : (_clusters.containsKey(p.user.uid) ? 0.5 : 0),
                 if (_hidden.contains(p.user.uid)) 'hide': true,
                 if (p.user.uid == _bounceUid && _bounceScale != 1) 's': _bounceScale,
+                if (_pulse[p.user.uid] case final t?) ...{
+                  'pr': pulseRadius(t),
+                  'po': pulseOpacity(t),
+                  'pc': _hex(p.user.colorValue ?? pastelColorFor(p.user.uid).toARGB32()),
+                },
                 if (_clusters[p.user.uid] case final m?) 'more': m.length - 1,
                 if (p.heading case final h?) ...{
                   'heading': (h % 360 + 360) % 360,
@@ -709,6 +787,14 @@ class MapLayers {
             },
         ],
       };
+
+  /// Dalganın yarıçapı (dp): 8'den 30'a, sona doğru yavaşlayarak.
+  @visibleForTesting
+  static double pulseRadius(double t) => 8 + 22 * Curves.easeOutCubic.transform(t.clamp(0, 1));
+
+  /// Dalganın saydamlığı: 0,6'dan sıfıra.
+  @visibleForTesting
+  static double pulseOpacity(double t) => 0.6 * (1 - t.clamp(0.0, 1.0));
 
   /// [ApproxGrid.displayRadiusM]'nin zoom 0'daki piksel karşılığı (512 px'lik
   /// dünya, enleme göre küçülen metre/piksel).

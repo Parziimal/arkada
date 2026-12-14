@@ -3614,3 +3614,21 @@ onay → silme → çıkış.
   (Xiaomi; bilinmeyen üretici), ayarı açıp dönünce kaybolması, "Kısıtlanmış" metni, arka plan
   kapalı / hayalet mod / kısıtlama yokken satırın olmaması, erişilebilirlik taraması; Android
   E2E'de kanalın emülatörde yanıt vermesi.
+
+### D132 — Hareket eden arkadaşın dibinde nabız dalgası
+- **Ne:** GELISTIRME_PLANI §4.6'nın son maddesi. Yürüyen ya da araçtaki arkadaşın (konum
+  taze, D96'daki hız eşikleri) konumu her güncellendiğinde avatarın sivri ucunda, kişinin
+  renginde bir halka 1,2 sn'de 8 dp'den 30 dp'ye genişleyip söner (saydamlık 0,6 → 0).
+  Halka yere yatık (`circle-pitch-alignment: map`), avatarların altında.
+- **Neden sürekli değil, güncellemede:** sürekli nabız, biri yürüdüğü sürece haritayı her
+  karede yeniden çizdirirdi (pil, §7.3). Hareketli arkadaş ~15 sn'de bir güncellendiği için
+  dalga "az önce hareket etti" anlamını da taşıyor.
+- **Kimde yok:** kendi avatarımda (yön oku var, D126), yalnız semt paylaşanda (hücre
+  değişimini vurgulamasın, D110), kümede saklananda (D123), duranlarda ve "animasyonları
+  kaldır" açıkken.
+- **Nasıl:** kayma (D107) ve zıplamayla (D128) aynı kare döngüsü ve aynı ~25 kare/sn sınırı;
+  özellikler (`pr` yarıçap, `po` saydamlık, `pc` renk) aynı GeoJSON'da, ayrı bir daire
+  katmanı (`people-pulse-layer`) çiziyor. Son karede özellikler kalkıyor, döngü duruyor.
+- **Test:** katman ve süzgeç; dalganın başlaması, kayma bittikten sonra sürmesi, genişlemesi,
+  sönüp döngünün durması; uzak sıçramada da dalga; duranda, bende, yalnız semtte ve hareket
+  azaltmada dalga olmaması.
