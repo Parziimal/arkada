@@ -3653,3 +3653,25 @@ onay → silme → çıkış.
 - **Test:** kural testi (doğru yazılır; `false` ve metin yazılamaz; 87 test, 2.068 ifade tam
   kapsam), model (yalnız sahteyse yazılır), yükleme (sahte örnekte işaret, gerçeğe dönünce
   kalkar), arkadaş kartı.
+
+### D134 — Süreli hayalet mod
+- **Ne:** Hayalet modu bir süreliğine açmak: 1 saat, 3 saat, sabaha kadar (bir sonraki
+  08:00) ya da ben kapatana kadar. Zenly'deki gibi "bir saatliğine gizlen" ve hayalet modu
+  açık unutmamak için.
+  - Ayarlar'da hayalet modun altında **Süreli hayalet mod** satırı (süreliyse "15:30 saatine
+    kadar"); haritadaki 👻 şeridinde bitiş saati, şeride dokununca aynı seçim penceresi.
+  - Haritadaki 🙂/👻 düğmesi eskisi gibi: dokununca süresiz açar/kapatır (alışkanlık ve E2E).
+- **Saklama:** bitiş anı yalnız telefonda (`ghostUntil`). Sunucuya bir şey eklenmedi:
+  arkadaşlar yine yalnız "konumunu paylaşmıyor" görür, ne kadar süreceğini görmez.
+- **Bitiş:** uygulama çalışırken zamanlayıcı kapatır (iOS'ta donmuş uygulama geri gelince
+  hemen); uygulama kapatılmışsa açılışta süresi dolmuş hayalet mod kapalı başlar.
+- **Arka planda bitince:** konum akışı orada yeniden kurulmuyor (D35: Android 12+ ön plan
+  servisini arka planda başlatmayı reddeder). Var olan akışla gelen konumlar hemen
+  gönderiliyor; ön plana dönünce kalp atışı akışı arka plan için kuruyor. Bu yüzden seçim
+  penceresinde not: "Arkada açıksa hemen, değilse uygulamayı açınca". Hayalet moddayken ön
+  plan servisini (ve bildirimini) açık tutmak düşünüldü: gizliyken "konumun paylaşılıyor"
+  bildirimi yanıltıcı olurdu.
+- **Test:** bitiş hesabı (ay ve yıl dönümü, sabah 8'den önce/sonra), saklama ve silme,
+  açılışta süresi dolmuş, zamanlayıcıyla kapanma ve araya süresiz açma girmesi, Ayarlar'dan
+  seçim ve satırdaki saat, haritadaki şerit (saat, 48 dp, dokununca pencere), arka planda
+  bitince akışın kurulmaması ve ön plana dönünce kurulması, erişilebilirlik taraması.

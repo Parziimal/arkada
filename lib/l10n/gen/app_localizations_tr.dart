@@ -67,6 +67,39 @@ class AppLocalizationsTr extends AppLocalizations {
       'Açıkken konumun hiç gönderilmez. Arkadaşların hiçbir şey görmez.';
 
   @override
+  String get ghostTimed => 'Süreli hayalet mod';
+
+  @override
+  String get ghostTimedDesc =>
+      'Bir saatliğine ya da sabaha kadar gizlen; süre dolunca paylaşım kendiliğinden açılır';
+
+  @override
+  String ghostUntil(String time) {
+    return '$time saatine kadar';
+  }
+
+  @override
+  String get ghostTimedTitle => 'Ne kadar gizlenmek istersin?';
+
+  @override
+  String get ghostFor1h => '1 saat';
+
+  @override
+  String get ghostFor3h => '3 saat';
+
+  @override
+  String ghostForMorning(String time) {
+    return 'Sabaha kadar ($time)';
+  }
+
+  @override
+  String get ghostForOff => 'Ben kapatana kadar';
+
+  @override
+  String get ghostTimedNote =>
+      'Süre dolunca paylaşım yeniden açılır: Arkada açıksa hemen, değilse uygulamayı açınca.';
+
+  @override
   String get friends => 'Arkadaşlar';
 
   @override

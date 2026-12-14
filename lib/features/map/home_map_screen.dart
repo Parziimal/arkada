@@ -40,6 +40,7 @@ import '../places/place_search_screen.dart';
 import '../places/place_sheet.dart';
 import '../settings/settings_screen.dart';
 import '../settings/visibility_screen.dart';
+import '../sharing/ghost_duration.dart';
 import '../sharing/permission_flow.dart';
 import '../status/status_sheet.dart';
 import 'android_map_view.dart';
@@ -907,13 +908,19 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                               // avatarlar okunmuyor.
                               if (MediaQuery.accessibleNavigationOf(context))
                                 _NearestFriendPill(onTap: openFriends),
+                              // Süreliyse bitiş saati; dokununca süre
+                              // seçimi (D134).
                               if (settings.ghostMode)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: _Pill(
-                                    color: const Color(0xFFEDE7F6),
-                                    child: Text('👻 ${l.ghostModeOn}'),
-                                  ),
+                                _ActionPill(
+                                  key: const Key('ghost-pill'),
+                                  color: const Color(0xFFEDE7F6),
+                                  text: [
+                                    '👻 ${l.ghostModeOn}',
+                                    if (settings.ghostUntil case final until?)
+                                      l.ghostUntil(clockText(context, until)),
+                                  ].join(' · '),
+                                  icon: Icons.timer_outlined,
+                                  onTap: () => GhostDurationSheet.open(context),
                                 ),
                               if (myStatus != null)
                                 Padding(

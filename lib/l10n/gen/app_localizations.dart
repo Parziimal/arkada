@@ -203,6 +203,60 @@ abstract class AppLocalizations {
   /// **'When on, your location is never sent. Friends see nothing.'**
   String get ghostModeDesc;
 
+  /// No description provided for @ghostTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed ghost mode'**
+  String get ghostTimed;
+
+  /// No description provided for @ghostTimedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide for an hour or until morning; sharing turns back on by itself'**
+  String get ghostTimedDesc;
+
+  /// No description provided for @ghostUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String ghostUntil(String time);
+
+  /// No description provided for @ghostTimedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide for how long?'**
+  String get ghostTimedTitle;
+
+  /// No description provided for @ghostFor1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get ghostFor1h;
+
+  /// No description provided for @ghostFor3h.
+  ///
+  /// In en, this message translates to:
+  /// **'3 hours'**
+  String get ghostFor3h;
+
+  /// No description provided for @ghostForMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Until morning ({time})'**
+  String ghostForMorning(String time);
+
+  /// No description provided for @ghostForOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I turn it off'**
+  String get ghostForOff;
+
+  /// No description provided for @ghostTimedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When the time is up, sharing turns back on: right away if Arkada is open, otherwise when you next open it.'**
+  String get ghostTimedNote;
+
   /// No description provided for @friends.
   ///
   /// In en, this message translates to:

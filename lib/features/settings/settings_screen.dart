@@ -11,6 +11,7 @@ import '../friends/circles_screen.dart';
 import '../legal/privacy_policy_screen.dart';
 import '../safety/blocked_users_screen.dart';
 import '../sharing/battery_guide.dart';
+import '../sharing/ghost_duration.dart';
 import '../sharing/permission_flow.dart';
 import 'account_actions.dart';
 import 'appearance_setting.dart';
@@ -112,6 +113,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   value: settings.ghostMode,
                   onChanged: (v) =>
                       ref.read(settingsProvider.notifier).setGhostMode(v),
+                ),
+                // Süreli hayalet mod (D134): bir saat, üç saat, sabaha kadar.
+                ListTile(
+                  key: const Key('ghost-timed'),
+                  leading: const Icon(Icons.timer_outlined),
+                  title: Text(l.ghostTimed),
+                  subtitle: Text(
+                    settings.ghostUntil != null
+                        ? l.ghostUntil(clockText(context, settings.ghostUntil!))
+                        : l.ghostTimedDesc,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => GhostDurationSheet.open(context),
                 ),
                 ListTile(
                   key: const Key('who-sees-me'),

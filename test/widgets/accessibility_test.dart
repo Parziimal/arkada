@@ -42,6 +42,7 @@ import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/sharing/battery_guide.dart';
+import 'package:arkada/features/sharing/ghost_duration.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/circles.dart';
 import 'package:arkada/state/day_history.dart';
@@ -176,6 +177,8 @@ final _screens = <String, (bool, Widget Function())>{
     true,
     () => const Scaffold(body: BatteryGuideSheet(vendor: PhoneVendor.samsung)),
   ),
+  // Süreli hayalet mod (D134): dört seçenek ve not.
+  'hayalet süresi': (true, () => const Scaffold(body: GhostDurationSheet())),
   // Çemberler (D124): liste, bir çember, çipli arkadaş listesi.
   'çemberler': (true, () => const CirclesScreen()),
   'çember': (true, () => const CircleScreen(id: 'c1')),

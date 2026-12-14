@@ -23,6 +23,29 @@
   "ghostMode": "Ghost mode",
   "ghostModeOn": "Ghost mode is on — nobody sees you",
   "ghostModeDesc": "When on, your location is never sent. Friends see nothing.",
+  "ghostTimed": "Timed ghost mode",
+  "ghostTimedDesc": "Hide for an hour or until morning; sharing turns back on by itself",
+  "ghostUntil": "until {time}",
+  "@ghostUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostTimedTitle": "Hide for how long?",
+  "ghostFor1h": "1 hour",
+  "ghostFor3h": "3 hours",
+  "ghostForMorning": "Until morning ({time})",
+  "@ghostForMorning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostForOff": "Until I turn it off",
+  "ghostTimedNote": "When the time is up, sharing turns back on: right away if Arkada is open, otherwise when you next open it.",
   "friends": "Friends",
   "meetups": "Meetups",
   "settings": "Settings",

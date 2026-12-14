@@ -102,7 +102,15 @@ class LocationTracker extends Notifier<TrackerState> {
       if (uid != null) {
         unawaited(ref.read(userRepoProvider).setGhostMode(uid, ghost));
       }
-      if (state.tracking) _restart();
+      if (!state.tracking) return;
+      // Süreli hayalet mod uygulama arka plandayken bitebilir (D134): akış
+      // orada yeniden kurulamaz (D35). Var olan akışla gelen konumlar artık
+      // gönderilir; ön plana dönünce kalp atışı akışı arka plan için kurar.
+      if (appInForeground()) {
+        _restart();
+      } else {
+        _streamFailed = true;
+      }
     });
     ref.listen(settingsProvider.select((s) => s.backgroundSharing), (_, _) {
       if (state.tracking) _restart();

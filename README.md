@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 771 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 791 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -435,6 +435,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Yer arama | Üstteki arama çubuğu → `mcdonalds` yaz (ya da yazmadan ☕ **Kafe** çipine dokun) → en yakını en üstte → dokun → haritada iğne + kart → **Yol tarifi** (yürüyüş/araç, rota seçenekleri, adımlar, 🚇 toplu taşıma Google Maps'te) ya da **Burada buluşma ayarla** |
 | Durum | Arama çubuğunun sağındaki kendi avatarına dokun → ör. **🙋 Müsaitim, gelin!** + 1 saat → Paylaş. Zeynep 📖, Mehmet 🙋, Ayşe ☕ durumlarını haritada avatar rozetinde ve kartlarında görürsün |
 | Hayalet mod | Sağ üstteki 🙂 / 👻 düğmesi. Açıkken konum hiç gönderilmez, sunucudaki konum silinir |
+| Süreli hayalet mod | Ayarlar → **Süreli hayalet mod** ya da haritadaki 👻 şeridine dokun: 1 saat, 3 saat, sabaha (08:00) kadar ya da ben kapatana kadar. Şeritte bitiş saati; süre dolunca kendiliğinden kapanır (D134) |
 | Konumumu kimler görüyor | Ayarlar → Konumumu kimler görüyor → kişi bazında aç/kapat; açık olanın altında **Yalnız semt (~1 km)**: o kişi tam yerini değil yaklaşık 1 km'lik bir alanı görür. Deniz'i kabul edince haritada "👀 Deniz Koç artık konumunu görebilir" şeridi çıkar → dokun → listede **Yeni** etiketi |
 | Buluşma | Ayşe'nin "Kahve ☕" davetini Buluşmalar'dan kabul et → pin haritada belirir → katılımcı mesafe/ETA listesi → Yol tarifi al |
 | Buluşma oluşturma | Haritaya **uzun bas** → başlık, süre, davetliler → Oluştur. Süre dolunca ya da "Buluşmayı bitir" ile pin kaybolur |

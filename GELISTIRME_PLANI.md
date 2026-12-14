@@ -566,7 +566,8 @@ iğne rengi kullanmıyor: iğnenin koyu çerçevesi (D91) her zeminde yetiyor. K
 ### 4.9 Karşılama (onboarding): ✅ (D85)
 3–4 sayfalık kaydırmalı tanıtım:
 1. "Arkadaşların haritada": canlı avatar animasyonu.
-2. "Kontrol sende": hayalet mod ve kişi bazında gizleme.
+2. "Kontrol sende": hayalet mod (✅ süreli: 1 saat / 3 saat / sabaha kadar, D134) ve kişi bazında
+   gizleme.
 3. "Buluş": uzun basıp buluşma noktası.
 4. Açık rıza (§3.2) ve izinlere geçiş.
 
@@ -861,8 +862,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D133):
-- 771 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 87 kural testi.
+**Bugün** (14 Aralık 2026, D134):
+- 791 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 87 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

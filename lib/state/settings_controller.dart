@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ class AppSettings {
   const AppSettings({
     required this.localeCode,
     required this.ghostMode,
+    this.ghostUntil,
     required this.mapMode,
     required this.backgroundSharing,
     required this.onboardingDone,
@@ -32,6 +35,10 @@ class AppSettings {
 
   final String localeCode; // 'tr' | 'en'
   final bool ghostMode;
+
+  /// Süreli hayalet mod (D134): bu anda kendiliğinden kapanır; null: ben
+  /// kapatana kadar (ya da hayalet mod kapalı).
+  final DateTime? ghostUntil;
   final MapMode mapMode;
 
   /// Kullanıcı arka planda paylaşmayı istedi mi (izin ayrıca gerekli).
@@ -68,9 +75,12 @@ class AppSettings {
 
   Locale get locale => Locale(localeCode);
 
+  static const _keep = Object();
+
   AppSettings copyWith({
     String? localeCode,
     bool? ghostMode,
+    Object? ghostUntil = _keep,
     MapMode? mapMode,
     bool? backgroundSharing,
     bool? onboardingDone,
@@ -87,6 +97,7 @@ class AppSettings {
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
         ghostMode: ghostMode ?? this.ghostMode,
+        ghostUntil: identical(ghostUntil, _keep) ? this.ghostUntil : ghostUntil as DateTime?,
         mapMode: mapMode ?? this.mapMode,
         backgroundSharing: backgroundSharing ?? this.backgroundSharing,
         onboardingDone: onboardingDone ?? this.onboardingDone,
@@ -105,6 +116,7 @@ class AppSettings {
 class SettingsController extends Notifier<AppSettings> {
   static const _kLocale = 'locale';
   static const _kGhost = 'ghost';
+  static const _kGhostUntil = 'ghostUntil';
   static const _kMapMode = 'mapMode';
   static const _kBackground = 'backgroundSharing';
   static const _kOnboarding = 'onboardingDone';
@@ -118,15 +130,33 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kShareBattery = 'shareBattery';
   static const _kNavVoice = 'navVoice';
 
+  Timer? _ghostTimer;
+
   @override
   AppSettings build() {
     final prefs = ref.watch(sharedPrefsProvider);
     final systemLang =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    ref.onDispose(() => _ghostTimer?.cancel());
+    // Süreli hayalet mod (D134): uygulama kapalıyken süre dolduysa açılışta
+    // kapalı başlar; dolmadıysa bitişte kendiliğinden kapanır.
+    var ghost = prefs.getBool(_kGhost) ?? false;
+    final untilMs = prefs.getInt(_kGhostUntil);
+    DateTime? until = untilMs == null ? null : DateTime.fromMillisecondsSinceEpoch(untilMs);
+    if (!ghost) {
+      until = null;
+    } else if (until != null && !until.isAfter(DateTime.now())) {
+      ghost = false;
+      until = null;
+      prefs.setBool(_kGhost, false);
+      prefs.remove(_kGhostUntil);
+    }
+    _scheduleGhostEnd(until);
     return AppSettings(
       localeCode:
           prefs.getString(_kLocale) ?? (systemLang == 'tr' ? 'tr' : 'en'),
-      ghostMode: prefs.getBool(_kGhost) ?? false,
+      ghostMode: ghost,
+      ghostUntil: until,
       mapMode: MapMode.values.firstWhere(
         (m) => m.name == prefs.getString(_kMapMode),
         orElse: () => MapMode.driving,
@@ -169,9 +199,30 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(localeCode: code);
   }
 
-  void setGhostMode(bool ghost) {
-    ref.read(sharedPrefsProvider).setBool(_kGhost, ghost);
-    state = state.copyWith(ghostMode: ghost);
+  /// [until] verilirse hayalet mod o anda kendiliğinden kapanır (D134).
+  void setGhostMode(bool ghost, {DateTime? until}) {
+    final prefs = ref.read(sharedPrefsProvider);
+    final end = ghost ? until : null;
+    prefs.setBool(_kGhost, ghost);
+    if (end == null) {
+      prefs.remove(_kGhostUntil);
+    } else {
+      prefs.setInt(_kGhostUntil, end.millisecondsSinceEpoch);
+    }
+    _scheduleGhostEnd(end);
+    state = state.copyWith(ghostMode: ghost, ghostUntil: end);
+  }
+
+  /// Uygulama arka planda donmuşsa (iOS) zamanlayıcı geri dönünce hemen
+  /// çalışır; kapatılmışsa açılışta [build] kapatır.
+  void _scheduleGhostEnd(DateTime? until) {
+    _ghostTimer?.cancel();
+    _ghostTimer = null;
+    if (until == null) return;
+    final left = until.difference(DateTime.now());
+    _ghostTimer = Timer(left.isNegative ? Duration.zero : left, () {
+      if (state.ghostMode && state.ghostUntil == until) setGhostMode(false);
+    });
   }
 
   void setMapMode(MapMode mode) {

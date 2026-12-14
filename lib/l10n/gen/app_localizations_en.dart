@@ -68,6 +68,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'When on, your location is never sent. Friends see nothing.';
 
   @override
+  String get ghostTimed => 'Timed ghost mode';
+
+  @override
+  String get ghostTimedDesc =>
+      'Hide for an hour or until morning; sharing turns back on by itself';
+
+  @override
+  String ghostUntil(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String get ghostTimedTitle => 'Hide for how long?';
+
+  @override
+  String get ghostFor1h => '1 hour';
+
+  @override
+  String get ghostFor3h => '3 hours';
+
+  @override
+  String ghostForMorning(String time) {
+    return 'Until morning ($time)';
+  }
+
+  @override
+  String get ghostForOff => 'Until I turn it off';
+
+  @override
+  String get ghostTimedNote =>
+      'When the time is up, sharing turns back on: right away if Arkada is open, otherwise when you next open it.';
+
+  @override
   String get friends => 'Friends';
 
   @override
