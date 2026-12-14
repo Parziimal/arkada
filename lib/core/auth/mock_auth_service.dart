@@ -137,8 +137,43 @@ class MockAuthService implements AuthService {
   @override
   Future<AuthUser?> reload() async => _current;
 
+  /// Demo hesabı yakın zamanda giriş istemez; testler yeniden doğrulama
+  /// akışını (D135) denemek için açar.
+  bool requireRecentLogin = false;
+
   @override
-  bool get needsRecentLoginToDelete => false;
+  bool get needsRecentLoginToDelete => requireRecentLogin;
+
+  @override
+  Future<void> reauthenticateWithLink(String email, String link) async {
+    final me = _current;
+    if (me == null) throw AuthFailure('unknown', 'no user');
+    final sentTo = _links[link];
+    if (sentTo == null) throw AuthFailure('link-invalid');
+    if (sentTo != email.trim().toLowerCase() ||
+        me.email?.toLowerCase() != sentTo) {
+      throw AuthFailure('link-email-mismatch');
+    }
+    _links.remove(link);
+    requireRecentLogin = false;
+  }
+
+  @override
+  Future<PhoneVerification> startPhoneReauth(
+    String phone, {
+    void Function()? onAutoVerified,
+  }) async {
+    final me = _current;
+    if (me == null || me.phone != phone) throw AuthFailure('invalid-phone');
+    return PhoneVerification(
+      (code) async {
+        if (code.trim() != demoSmsCode) throw AuthFailure('invalid-code');
+        requireRecentLogin = false;
+        return me;
+      },
+      hint: 'Demo: kod $demoSmsCode',
+    );
+  }
 
   @override
   Future<void> deleteAccount() async {

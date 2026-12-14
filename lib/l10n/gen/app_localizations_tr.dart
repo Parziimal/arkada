@@ -532,11 +532,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String get accountDeleted => 'Hesabın silindi.';
 
   @override
-  String get deleteAccountReauthTitle => 'Önce yeniden giriş yap';
+  String get deleteAccountReauthTitle => 'Önce kimliğini doğrula';
 
   @override
   String get deleteAccountReauthBody =>
-      'Güvenliğin için hesabını silmeden önce son birkaç dakika içinde giriş yapmış olman gerekiyor. Çıkış yap, tekrar giriş yap ve “Hesabımı sil”e yeniden dokun.';
+      'Güvenliğin için hesabın silinmeden önce bunun sen olduğunu doğrulamamız gerekiyor. Çıkış yapman gerekmez.';
+
+  @override
+  String get reauthTitle => 'Kimliğini doğrula';
+
+  @override
+  String reauthIntroEmail(String email) {
+    return '$email adresine tek kullanımlık bir bağlantı göndereceğiz. Bu telefonda aç: buraya dönersin ve hesabını silmeye devam edebilirsin.';
+  }
+
+  @override
+  String reauthIntroPhone(String phone) {
+    return '$phone numarasına SMS ile tek kullanımlık bir kod göndereceğiz.';
+  }
+
+  @override
+  String get reauthSendLink => 'Bağlantıyı gönder';
+
+  @override
+  String get reauthSendCode => 'Kodu gönder';
+
+  @override
+  String get reauthNoTarget =>
+      'Bu hesapta doğrulama için e-posta adresi ya da telefon numarası yok. Çıkış yap, tekrar giriş yap ve “Hesabımı sil”e yeniden dokun.';
+
+  @override
+  String reauthLinkSent(String email) {
+    return '$email adresine bir doğrulama bağlantısı gönderdik.';
+  }
+
+  @override
+  String get reauthLinkHelp =>
+      'E-postayı bu telefonda aç ve bağlantıya dokun. Oturumun açık kalır; sen yeniden onaylamadan hiçbir şey silinmez.';
 
   @override
   String deleteAccountFailed(Object message) {

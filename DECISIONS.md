@@ -3675,3 +3675,28 @@ onay → silme → çıkış.
   açılışta süresi dolmuş, zamanlayıcıyla kapanma ve araya süresiz açma girmesi, Ayarlar'dan
   seçim ve satırdaki saat, haritadaki şerit (saat, 48 dp, dokununca pencere), arka planda
   bitince akışın kurulmaması ve ön plana dönünce kurulması, erişilebilirlik taraması.
+
+### D135 — Hesap silmede çıkış yapmadan kimlik doğrulama
+- **Ne:** Firebase hesabı silmek için son birkaç dakikada giriş yapılmış olmasını ister
+  (D38). Önceden uygulama "çıkış yap, tekrar gir, yeniden dene" diyordu. Artık "Hesabımı
+  sil" → **Önce kimliğini doğrula** → **Doğrula** → aynı yerde açılan ekranda oturumdaki
+  hesabın e-postasına tek kullanımlık bağlantı (Spark, ücretsiz) ya da telefonuna SMS kodu
+  gider. Doğrulanınca ekran kapanır ve silme onayı hemen gelir; oturum hiç kapanmaz.
+- **Hedef değiştirilemez:** adres/numara oturumdaki hesaptan alınır (e-posta öncelikli:
+  Spark'ta SMS gönderilemez, D47). Başka bir adrese giden bağlantı `link-email-mismatch`
+  verir ve oturum değişmez. Firebase tarafında `reauthenticateWithCredential`
+  (`EmailAuthProvider.credentialWithLink` / `PhoneAuthProvider.credential`); başka hesabın
+  kimliği (`user-mismatch`) aynı hata ile reddedilir.
+- **Bağlantı yönlendirmesi:** oturum açıkken gelen giriş bağlantısı önceden yok sayılıyordu.
+  Şimdi yalnız doğrulama ekranı bağlantı beklerken o ekrana gider; ekran kapalıysa (geri
+  dönüldüyse) yine yok sayılır, bağlantı harcanmaz. Bağlantı tarayıcıda açılırsa giriş
+  ekranındaki gibi "Kopyaladığım bağlantıyı kullan" düğmesi var.
+- **"Yakın zamanda" ölçüsü:** `metadata.lastSignInTime` yeniden doğrulamadan hemen sonra
+  tazelenmeyebilir; uygulama son doğrulama anını (hesap kimliğiyle) ayrıca tutar ve ikisinden
+  yeni olanı 4 dakika sınırına göre kullanır. Emulator bu kontrolü yapmadığı için CI'da
+  gerçek Firebase akışı denenmiyor (mock ve birim testlerle sınanıyor, BLOCKERS §9).
+- **Test:** e-posta hesabı (vazgeç, yanlış adrese giden bağlantı reddedilir, doğru bağlantıyla
+  ekran kapanır ve silme tamamlanır), telefon hesabı (yanlış kod, demo kutusuyla doğru kod,
+  vazgeçince oturum açık), ekrandan geri dönülünce gelen bağlantının yok sayılması, sarılmış
+  ve yapıştırılmış bağlantı, hedefsiz hesap açıklaması, erişilebilirlik taraması.
+- **Kalan (plan §2.3):** numara/e-posta değiştirme özelliği gelince aynı ekran kullanılacak.

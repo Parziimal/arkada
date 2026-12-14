@@ -534,11 +534,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDeleted => 'Your account has been deleted.';
 
   @override
-  String get deleteAccountReauthTitle => 'Sign in again first';
+  String get deleteAccountReauthTitle => 'Confirm it\'s you first';
 
   @override
   String get deleteAccountReauthBody =>
-      'For your security, you must have signed in within the last few minutes to delete your account. Sign out, sign back in and tap “Delete my account” again.';
+      'For your security, we need to confirm it\'s you before your account is deleted. You don\'t need to sign out.';
+
+  @override
+  String get reauthTitle => 'Confirm it\'s you';
+
+  @override
+  String reauthIntroEmail(String email) {
+    return 'We\'ll email a one-time link to $email. Open it on this phone: you\'ll come back here and can continue deleting your account.';
+  }
+
+  @override
+  String reauthIntroPhone(String phone) {
+    return 'We\'ll text a one-time code to $phone.';
+  }
+
+  @override
+  String get reauthSendLink => 'Send link';
+
+  @override
+  String get reauthSendCode => 'Send code';
+
+  @override
+  String get reauthNoTarget =>
+      'This account has no email address or phone number to confirm with. Sign out, sign back in and tap “Delete my account” again.';
+
+  @override
+  String reauthLinkSent(String email) {
+    return 'We emailed a confirmation link to $email.';
+  }
+
+  @override
+  String get reauthLinkHelp =>
+      'Open the email on this phone and tap the link. You stay signed in; nothing is deleted until you confirm again.';
 
   @override
   String deleteAccountFailed(Object message) {

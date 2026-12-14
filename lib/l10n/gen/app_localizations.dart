@@ -1016,14 +1016,62 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountReauthTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in again first'**
+  /// **'Confirm it\'s you first'**
   String get deleteAccountReauthTitle;
 
   /// No description provided for @deleteAccountReauthBody.
   ///
   /// In en, this message translates to:
-  /// **'For your security, you must have signed in within the last few minutes to delete your account. Sign out, sign back in and tap “Delete my account” again.'**
+  /// **'For your security, we need to confirm it\'s you before your account is deleted. You don\'t need to sign out.'**
   String get deleteAccountReauthBody;
+
+  /// No description provided for @reauthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you'**
+  String get reauthTitle;
+
+  /// No description provided for @reauthIntroEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email a one-time link to {email}. Open it on this phone: you\'ll come back here and can continue deleting your account.'**
+  String reauthIntroEmail(String email);
+
+  /// No description provided for @reauthIntroPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll text a one-time code to {phone}.'**
+  String reauthIntroPhone(String phone);
+
+  /// No description provided for @reauthSendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get reauthSendLink;
+
+  /// No description provided for @reauthSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get reauthSendCode;
+
+  /// No description provided for @reauthNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no email address or phone number to confirm with. Sign out, sign back in and tap “Delete my account” again.'**
+  String get reauthNoTarget;
+
+  /// No description provided for @reauthLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed a confirmation link to {email}.'**
+  String reauthLinkSent(String email);
+
+  /// No description provided for @reauthLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the email on this phone and tap the link. You stay signed in; nothing is deleted until you confirm again.'**
+  String get reauthLinkHelp;
 
   /// No description provided for @deleteAccountFailed.
   ///

@@ -15,6 +15,7 @@ import '../../state/places.dart';
 import '../../state/providers.dart';
 import '../../state/viewer_watch.dart';
 import '../../widgets/time_format.dart';
+import 'reauth_screen.dart';
 
 /// Çıkış: takibi durdurur, son konumumu ve durumumu siler (arkadaşlar beni
 /// eski bir konumda "donmuş" görmesin, DECISIONS D38, D53) ve oturumu kapatır.
@@ -46,11 +47,13 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
   final danger = Theme.of(context).colorScheme.error;
 
   // Firebase hesabı silmek için yakın zamanda giriş ister. Bunu EN BAŞTA
-  // soruyoruz: veriler silinip hesap silinemezse yarım kalmasın.
+  // soruyoruz: veriler silinip hesap silinemezse yarım kalmasın. Kimlik
+  // çıkış yapmadan aynı yerde doğrulanır (D135).
   if (auth.needsRecentLoginToDelete) {
-    final signOut = await showDialog<bool>(
+    final verify = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        key: const Key('reauth-needed'),
         title: Text(l.deleteAccountReauthTitle),
         content: Text(l.deleteAccountReauthBody),
         actions: [
@@ -59,17 +62,18 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
             child: Text(l.cancel),
           ),
           FilledButton(
+            key: const Key('reauth-start'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.signOut),
+            child: Text(l.verify),
           ),
         ],
       ),
     );
-    if (signOut == true) {
-      await signOutAndForgetLocation(ref);
-      navigator.popUntil((r) => r.isFirst);
-    }
-    return;
+    if (verify != true || !context.mounted) return;
+    final verified = await navigator.push<bool>(
+      MaterialPageRoute(builder: (_) => const ReauthScreen()),
+    );
+    if (verified != true || auth.needsRecentLoginToDelete) return;
   }
 
   if (!context.mounted) return;

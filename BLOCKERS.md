@@ -54,6 +54,10 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
     - Spark'ta uygulama "Telefonla giriş şu an kullanılamıyor, e-postanla dene" der.
   - **iOS:** e-posta bağlantısının uygulamayı açması için Universal Links (Associated Domains
     ve Apple geliştirici hesabı) gerekir. O zamana kadar iOS'ta kopyala-yapıştır.
+- **Hesap silmede yeniden doğrulama (D135):** Auth emülatörü "yakın zamanda giriş" kontrolü
+  yapmadığı için çıkış yapmadan doğrulama akışı CI'da gerçek Firebase'le denenemiyor (mock ve
+  birim testleriyle sınanıyor). İlk gerçek projede 🧑: giriş yaptıktan 5 dk sonra
+  "Hesabımı sil" → Doğrula → e-postadaki bağlantı → silme onayı gelmeli.
 
 ## 4. Uygulama tamamen kapatılınca paylaşım durur
 - Android'de ön plan servisi + bildirim, iOS'ta arka plan konum modu ile uygulama **arka plandayken**

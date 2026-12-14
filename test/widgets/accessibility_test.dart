@@ -39,6 +39,7 @@ import 'package:arkada/features/places/place_sheet.dart';
 import 'package:arkada/features/safety/blocked_users_screen.dart';
 import 'package:arkada/features/settings/day_history_screen.dart';
 import 'package:arkada/features/settings/places_screen.dart';
+import 'package:arkada/features/settings/reauth_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/sharing/battery_guide.dart';
@@ -179,6 +180,8 @@ final _screens = <String, (bool, Widget Function())>{
   ),
   // Süreli hayalet mod (D134): dört seçenek ve not.
   'hayalet süresi': (true, () => const Scaffold(body: GhostDurationSheet())),
+  // Hesap silmeden önce kimlik doğrulama (D135).
+  'kimlik doğrulama': (true, () => const ReauthScreen()),
   // Çemberler (D124): liste, bir çember, çipli arkadaş listesi.
   'çemberler': (true, () => const CirclesScreen()),
   'çember': (true, () => const CircleScreen(id: 'c1')),

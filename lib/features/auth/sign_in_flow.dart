@@ -7,6 +7,7 @@ import '../../core/auth/auth_service.dart';
 import '../../core/auth/login_identifier.dart';
 import '../../data/models/invite.dart';
 import '../../state/providers.dart';
+import 'reauth_flow.dart';
 
 /// Şifresiz giriş akışı (D47): tek alan → telefona SMS kodu ya da e-postaya
 /// giriş bağlantısı.
@@ -164,9 +165,14 @@ class SignInFlow extends Notifier<SignInState> {
   /// Uygulamaya gelen bir bağlantı (e-postadaki bağlantıya dokunuldu ya da
   /// kullanıcı kopyalayıp yapıştırdı). Giriş bağlantısı değilse false.
   Future<bool> handleLink(String raw) async {
-    final link = _signInLinkIn(raw);
+    final link = signInLinkIn(_auth, raw);
     if (link == null) return false;
-    if (_auth.currentUser != null) return true; // zaten girilmiş
+    if (_auth.currentUser != null) {
+      // Zaten girilmiş. Hesap silmeden önce yeniden doğrulama bekleniyorsa
+      // bağlantı onun içindir (D135); değilse yok sayılır.
+      await ref.read(reauthFlowProvider.notifier).handleLink(link);
+      return true;
+    }
     final prefs = ref.read(sharedPrefsProvider);
     final email = prefs.getString(_kPendingEmail) ??
         (state.step == SignInStep.checkEmail ? state.target : null);
@@ -215,19 +221,21 @@ class SignInFlow extends Notifier<SignInState> {
     return v;
   }
 
-  /// Bağlantı ya da içine sarılmış hali (`…/__/auth/links?link=<asıl>`).
-  String? _signInLinkIn(String raw) {
-    final s = raw.trim();
-    if (s.isEmpty) return null;
-    if (_auth.isSignInLink(s)) return s;
-    final uri = Uri.tryParse(s);
-    if (uri == null) return null;
-    for (final k in const ['link', 'deep_link_id']) {
-      final inner = uri.queryParameters[k];
-      if (inner != null && _auth.isSignInLink(inner)) return inner;
-    }
-    return null;
+}
+
+/// Bağlantı ya da içine sarılmış hali (`…/__/auth/links?link=<asıl>`).
+/// Giriş bağlantısı değilse null.
+String? signInLinkIn(AuthService auth, String raw) {
+  final s = raw.trim();
+  if (s.isEmpty) return null;
+  if (auth.isSignInLink(s)) return s;
+  final uri = Uri.tryParse(s);
+  if (uri == null) return null;
+  for (final k in const ['link', 'deep_link_id']) {
+    final inner = uri.queryParameters[k];
+    if (inner != null && auth.isSignInLink(inner)) return inner;
   }
+  return null;
 }
 
 final signInFlowProvider =

@@ -93,6 +93,20 @@ abstract class AuthService {
   /// silinip hesap silinemezse yarım kalmasın diye en başta sorulur.
   bool get needsRecentLoginToDelete;
 
+  /// Çıkış yapmadan yeniden doğrulama (D135): oturumdaki e-posta hesabına
+  /// [sendSignInLink] ile giden bağlantıyla kimliği tazeler. [email]
+  /// oturumdaki hesabın adresi olmalı; başka hesabın bağlantısı
+  /// `link-email-mismatch` verir ve oturum değişmez.
+  Future<void> reauthenticateWithLink(String email, String link);
+
+  /// Çıkış yapmadan yeniden doğrulama (D135): oturumdaki telefona SMS kodu
+  /// gönderir; kod doğrulanınca kimlik tazelenir (oturum değişmez).
+  /// Android kodu kendiliğinden okursa [onAutoVerified] çağrılır.
+  Future<PhoneVerification> startPhoneReauth(
+    String phone, {
+    void Function()? onAutoVerified,
+  });
+
   /// Oturumdaki hesabı Firebase Auth'tan siler (veriler önceden silinmeli).
   /// Yeniden giriş gerekirse `AuthFailure('requires-recent-login')`.
   Future<void> deleteAccount();

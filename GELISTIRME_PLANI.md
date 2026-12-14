@@ -129,7 +129,7 @@ Bu, anahtar çalınsa bile başka uygulamadan ya da başka API'ye kullanılması
 | Şifresiz giriş | ✅ | Telefona SMS kodu (Blaze, ~0,03 $/SMS) ya da e-postaya tek kullanımlık bağlantı (Spark, ücretsiz). Hesap ilk girişte açılıyor; "Şifremi unuttum" kaldırıldı (D47). |
 | iOS Universal Links | P1 · S · 🧑 | E-posta bağlantısı iOS'ta bugün tarayıcıda açılıyor; kullanıcı "Bağlantıyı yapıştır" ile tamamlıyor. `apple-app-site-association` (Hosting) + Associated Domains (Xcode, Apple Team ID) ile doğrudan uygulamada açılır. |
 | Android bağlantı doğrulaması | P1 · S · 🧑 | `.env`'e yayın anahtarının SHA-256'sını `ANDROID_CERT_SHA256` olarak yaz → `npm run deploy:hosting`. Yoksa bağlantı tarayıcıda açılır, yapıştırma yolu çalışır. |
-| Hassas işlemde yeniden giriş | ✅ / P1 | Hesap silmede var (D38): "çıkış yap, tekrar gir" istiyor; şifresiz girişte bu yeni bir SMS kodu/bağlantı demek, yani şifresiz hesaplarda da çalışıyor (D47). Kalan: çıkmadan, aynı ekranda yeni kod isteyen akış; numara/e-posta değiştirmeye de eklenecek. |
+| Hassas işlemde yeniden giriş | ✅ | Hesap silmede (D38): çıkış yapmadan, aynı yerde açılan ekranda oturumdaki e-postaya bağlantı ya da telefona SMS kodu; doğrulanınca silme onayı sürer (D135). Numara/e-posta değiştirme eklenince aynı ekran kullanılacak. |
 | Oturum iptali | P2 · S ☁️ | Numara/e-posta değişince veya "tüm cihazlardan çık" denince diğer cihazlardaki oturumları kapat (`revokeRefreshTokens`, Admin SDK). |
 | Google / Apple ile giriş | P2 · M | Şifresiz girişe tek dokunuşla ek. Google girişi eklenirse App Store kuralı gereği **Apple ile giriş** de eklenmeli. Aynı kişinin telefon + e-posta yöntemlerini tek hesaba bağlamak (`linkWithCredential`) da burada. |
 | İki adımlı doğrulama (MFA) | P3 · M ☁️ | Identity Platform'a yükseltme gerekir. Konum uygulaması için iyi bir isteğe bağlı seçenek. |
@@ -862,8 +862,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D134):
-- 791 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 87 kural testi.
+**Bugün** (14 Aralık 2026, D135):
+- 799 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 87 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

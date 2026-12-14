@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 791 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 799 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -536,7 +536,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   - E-posta ve telefon profilde tutulmuyor. Arkadaş bulma, listelenemeyen özetlerle çalışıyor;
     yalnızca e-postanı ya da telefonunu tam bilen biri seni bulabiliyor. Başkası adına kayıt
     açılamıyor.
-  - **Hesabımı sil**: bütün veri ve hesap silinir. Çıkışta son konum silinir.
+  - **Hesabımı sil**: bütün veri ve hesap silinir. Firebase yakın zamanda giriş isterse kimlik
+    çıkış yapmadan, e-postaya bağlantı ya da SMS koduyla aynı yerde doğrulanır (D135). Çıkışta son
+    konum silinir.
   - Android'de HTTP kapalı, yedekleme kapalı.
   - Giriş şifresiz (D47): SMS kodu ya da e-posta bağlantısı; sızabilecek bir şifre yok.
   - **Karşılama sayfaları** (D85): ilk açılışta girişten önce 4 kaydırmalı sayfa (haritadaki

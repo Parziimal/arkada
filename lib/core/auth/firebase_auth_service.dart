@@ -192,13 +192,97 @@ class FirebaseAuthService implements AuthService {
     return _map(_auth.currentUser);
   }
 
+  /// Son yeniden doğrulama (D135). `metadata.lastSignInTime` yeniden
+  /// doğrulamadan sonra hemen tazelenmeyebilir; bu yüzden ayrıca tutulur.
+  DateTime? _reauthAt;
+  String? _reauthUid;
+
   /// Firebase "yakın zamanda giriş" için ~5 dk tanır; 4 dk güvenli sınır.
   @override
   bool get needsRecentLoginToDelete {
-    final last = _auth.currentUser?.metadata.lastSignInTime;
+    final user = _auth.currentUser;
     if (isEmulator) return false; // Emulator bu kontrolü yapmaz.
+    var last = user?.metadata.lastSignInTime;
+    final re = _reauthAt;
+    if (re != null && _reauthUid == user?.uid && (last == null || re.isAfter(last))) {
+      last = re;
+    }
     return last == null ||
         DateTime.now().difference(last) > const Duration(minutes: 4);
+  }
+
+  @override
+  Future<void> reauthenticateWithLink(String email, String link) async {
+    final user = _auth.currentUser;
+    if (user == null) throw AuthFailure('unknown', 'no user');
+    if (user.email == null ||
+        user.email!.toLowerCase() != email.trim().toLowerCase()) {
+      throw AuthFailure('link-email-mismatch');
+    }
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credentialWithLink(email: email.trim(), emailLink: link),
+      );
+      _markReauth(user.uid);
+    } on FirebaseAuthException catch (e) {
+      // Bağlantı başka bir adrese gönderilmişse Firebase "invalid-email",
+      // başka bir hesaba aitse "user-mismatch" der.
+      if (e.code == 'invalid-email' || e.code == 'user-mismatch') {
+        throw AuthFailure('link-email-mismatch', e.message);
+      }
+      throw _convert(e);
+    }
+  }
+
+  @override
+  Future<PhoneVerification> startPhoneReauth(
+    String phone, {
+    void Function()? onAutoVerified,
+  }) {
+    final user = _auth.currentUser;
+    if (user == null) return Future.error(AuthFailure('unknown', 'no user'));
+    final completer = Completer<PhoneVerification>();
+    Future<AuthUser> reauth(PhoneAuthCredential credential) async {
+      try {
+        await user.reauthenticateWithCredential(credential);
+        _markReauth(user.uid);
+        return _map(_auth.currentUser)!;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'user-mismatch') throw AuthFailure('invalid-code', e.message);
+        throw _convert(e);
+      }
+    }
+
+    _auth.verifyPhoneNumber(
+      phoneNumber: phone,
+      verificationCompleted: (credential) async {
+        // Android otomatik doğrulama: kod alanı beklenmeden tazelenir.
+        try {
+          await reauth(credential);
+          onAutoVerified?.call();
+        } catch (_) {}
+      },
+      verificationFailed: (e) {
+        if (!completer.isCompleted) completer.completeError(_convert(e));
+      },
+      codeSent: (verificationId, _) {
+        if (completer.isCompleted) return;
+        completer.complete(PhoneVerification(
+          (code) => reauth(PhoneAuthProvider.credential(
+            verificationId: verificationId,
+            smsCode: code.trim(),
+          )),
+          hint: isEmulator ? 'Emulator: Emulator UI > Authentication > kodlar' : null,
+        ));
+      },
+      codeAutoRetrievalTimeout: (_) {},
+    );
+    return completer.future;
+  }
+
+  void _markReauth(String uid) {
+    _reauthAt = DateTime.now();
+    _reauthUid = uid;
   }
 
   @override
