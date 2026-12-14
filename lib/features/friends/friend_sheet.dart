@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/geo/geo.dart';
 import '../../core/location/motion.dart';
+import '../../data/models/poke.dart';
 import '../../data/models/user_status.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
@@ -110,6 +111,9 @@ class FriendSheet extends ConsumerWidget {
                 label: Text(l.goToFriend),
               ),
             ),
+            const SizedBox(height: 12),
+            // Hızlı tepki: 👋 ❤️ 😂 🔥 🤗 (§5.6, D109).
+            _PokeRow(to: uid, name: user?.displayName ?? ''),
             const SizedBox(height: 4),
             // Wrap: büyük yazıda iki düğme yan yana sığmazsa alt alta (D57).
             Wrap(
@@ -223,3 +227,112 @@ class _ComingReplyState extends ConsumerState<_ComingReply> {
     );
   }
 }
+
+/// Arkadaşa tek dokunuşla hızlı tepki (D109). Anlık bildirim yok (Spark planı,
+/// §5.1): arkadaş uygulamayı açınca haritada görür. Sonuç kartın içinde yazar
+/// (alttaki SnackBar kartın arkasında kalırdı).
+class _PokeRow extends ConsumerStatefulWidget {
+  const _PokeRow({required this.to, required this.name});
+
+  final String to;
+  final String name;
+
+  @override
+  ConsumerState<_PokeRow> createState() => _PokeRowState();
+}
+
+class _PokeRowState extends ConsumerState<_PokeRow> {
+  bool _busy = false;
+  String? _note;
+
+  Future<void> _send(String emoji) async {
+    final me = ref.read(currentUidProvider);
+    if (me == null || _busy) return;
+    final l = context.l10n;
+    final now = DateTime.now();
+    final last = ref.read(pokesSentProvider)[widget.to];
+    if (last != null && now.difference(last) < Poke.cooldown) {
+      setState(() => _note = l.pokeWait);
+      return;
+    }
+    // Dokunsal geri bildirim (§4.7).
+    HapticFeedback.selectionClick();
+    setState(() => _busy = true);
+    String note;
+    try {
+      await ref.read(pokeRepoProvider).send(from: me, to: widget.to, emoji: emoji);
+      ref.read(pokesSentProvider.notifier).sent(widget.to, now);
+      note = l.pokeSent(emoji, widget.name);
+    } on FirebaseException {
+      note = l.pokeFailed;
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _note = note;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = Theme.of(context).colorScheme;
+    String what(String emoji) => switch (emoji) {
+          '👋' => l.pokeWave,
+          '❤️' => l.pokeHeart,
+          '😂' => l.pokeLaugh,
+          '🔥' => l.pokeFire,
+          _ => l.pokeHug,
+        };
+    return Column(
+      children: [
+        Text(l.pokeTitle, style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final (i, emoji) in Poke.emojis.indexed)
+              Semantics(
+                button: true,
+                label: l.pokeSend(what(emoji)),
+                enabled: !_busy,
+                onTap: _busy ? null : () => _send(emoji),
+                excludeSemantics: true,
+                child: InkResponse(
+                  key: Key('poke-$i'),
+                  radius: 26,
+                  onTap: _busy ? null : () => _send(emoji),
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.surfaceContainerHighest,
+                    ),
+                    child: Text(emoji, style: const TextStyle(fontSize: 24)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (_note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                key: const Key('poke-note'),
+                _note!,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+

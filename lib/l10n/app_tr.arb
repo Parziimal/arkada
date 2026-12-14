@@ -339,5 +339,17 @@
   "mapThemeNight": "Gece",
   "mapThemePaper": "Kâğıt",
   "autoNightMap": "Otomatik gece haritası",
-  "autoNightMapDesc": "Güneş battıktan yarım saat sonra harita Gece temasına geçer, doğunca geri döner. Saatler konumuna göre telefonda hesaplanır."
+  "autoNightMapDesc": "Güneş battıktan yarım saat sonra harita Gece temasına geçer, doğunca geri döner. Saatler konumuna göre telefonda hesaplanır.",
+  "pokeTitle": "Hızlı tepki",
+  "pokeWave": "El salla",
+  "pokeHeart": "Kalp",
+  "pokeLaugh": "Kahkaha",
+  "pokeFire": "Ateş",
+  "pokeHug": "Sarıl",
+  "pokeSend": "Gönder: {what}",
+  "pokeSent": "{emoji} gönderildi ✓ {name} uygulamada görecek.",
+  "pokeWait": "Az önce gönderdin. Birkaç saniye bekle.",
+  "pokeFailed": "Gönderilemedi. Bağlantını kontrol et.",
+  "pokeFromOne": "{emoji} {name} sana tepki gönderdi",
+  "pokeFromMany": "Tepkiler: {list}"
 }

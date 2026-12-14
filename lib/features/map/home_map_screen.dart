@@ -95,6 +95,38 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       // Giriş yapılmadan açılmış bir davet bağlantısı bekliyor olabilir (D63).
       _openPendingInvite();
     });
+    // Arkadaşlardan gelen tepkiler (D109): uygulama kapalıyken gelenler de
+    // açılınca bir kez gösterilir.
+    ref.listenManual(unseenPokesProvider, (_, next) {
+      if (next.isNotEmpty) _schedulePokeNotice();
+    }, fireImmediately: true);
+  }
+
+  bool _pokeNoticeScheduled = false;
+
+  /// Gösterim bir sonraki karede: listenManual derleme sırasında da
+  /// çağrılabilir; o an SnackBar açılamaz.
+  void _schedulePokeNotice() {
+    if (_pokeNoticeScheduled) return;
+    _pokeNoticeScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pokeNoticeScheduled = false;
+      if (!mounted) return;
+      final pokes = ref.read(unseenPokesProvider);
+      if (pokes.isEmpty) return;
+      final l = context.l10n;
+      final text = pokes.length == 1
+          ? l.pokeFromOne(pokes.single.emoji, pokes.single.name)
+          : l.pokeFromMany([for (final p in pokes) '${p.emoji} ${p.name}'].join(' · '));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        key: const Key('poke-snack'),
+        content: Text(text),
+      ));
+      HapticFeedback.lightImpact();
+      ref.read(pokesSeenProvider.notifier).markSeen(
+            pokes.map((p) => p.at).reduce((a, b) => a.isAfter(b) ? a : b),
+          );
+    });
   }
 
   void _openPendingInvite() {

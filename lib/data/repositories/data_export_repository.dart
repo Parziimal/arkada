@@ -18,8 +18,8 @@ class DataExportRepository {
 
   final FirebaseFirestore _db;
 
-  /// Biçim sürümü: alanlar değişirse artar.
-  static const format = 'arkada-export-1';
+  /// Biçim sürümü: alanlar değişirse artar. 2: tepkiler (D109).
+  static const format = 'arkada-export-2';
 
   Future<Map<String, Object?>> collect(AuthUser user, {DateTime? now}) async {
     final uid = user.uid;
@@ -53,6 +53,13 @@ class DataExportRepository {
       final r = await one(_db.collection('statuses').doc(fid).collection('replies').doc(uid));
       if (r != null) myReplies.add({'to': fid, ...r});
     }
+    // Arkadaşlara gönderdiğim son tepkiler (D109).
+    final myPokes = <Map<String, Object?>>[];
+    for (final f in friends) {
+      final fid = f['id']! as String;
+      final p = await one(users.doc(fid).collection('pokes').doc(uid));
+      if (p != null) myPokes.add({'to': fid, ...p});
+    }
     final lookup = <Map<String, Object?>>[];
     for (final key in UserRepository.lookupKeysFor(user)) {
       final r = await one(_db.collection('lookup').doc(key));
@@ -75,6 +82,8 @@ class DataExportRepository {
       'status': await one(status),
       'repliesToMyStatus': await many(status.collection('replies')),
       'myRepliesToFriends': myReplies,
+      'pokesToMe': await many(me.collection('pokes')),
+      'myPokesToFriends': myPokes,
       'friends': friends,
       'friendRequests': {
         'sent': await many(requests.where('from', isEqualTo: uid)),

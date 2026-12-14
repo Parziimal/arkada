@@ -2134,6 +2134,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.'**
   String get autoNightMapDesc;
+
+  /// No description provided for @pokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick reaction'**
+  String get pokeTitle;
+
+  /// No description provided for @pokeWave.
+  ///
+  /// In en, this message translates to:
+  /// **'Wave'**
+  String get pokeWave;
+
+  /// No description provided for @pokeHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get pokeHeart;
+
+  /// No description provided for @pokeLaugh.
+  ///
+  /// In en, this message translates to:
+  /// **'Laugh'**
+  String get pokeLaugh;
+
+  /// No description provided for @pokeFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire'**
+  String get pokeFire;
+
+  /// No description provided for @pokeHug.
+  ///
+  /// In en, this message translates to:
+  /// **'Hug'**
+  String get pokeHug;
+
+  /// No description provided for @pokeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send: {what}'**
+  String pokeSend(String what);
+
+  /// No description provided for @pokeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{emoji} sent ✓ {name} will see it in the app.'**
+  String pokeSent(String emoji, String name);
+
+  /// No description provided for @pokeWait.
+  ///
+  /// In en, this message translates to:
+  /// **'You just sent one. Wait a few seconds.'**
+  String get pokeWait;
+
+  /// No description provided for @pokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Check your connection.'**
+  String get pokeFailed;
+
+  /// No description provided for @pokeFromOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{emoji} {name} sent you a reaction'**
+  String pokeFromOne(String emoji, String name);
+
+  /// No description provided for @pokeFromMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions: {list}'**
+  String pokeFromMany(String list);
 }
 
 class _AppLocalizationsDelegate

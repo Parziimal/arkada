@@ -11,6 +11,7 @@ import 'package:arkada/data/repositories/consent_repository.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/location_repository.dart';
 import 'package:arkada/data/repositories/meetup_repository.dart';
+import 'package:arkada/data/repositories/poke_repository.dart';
 import 'package:arkada/data/repositories/safety_repository.dart';
 import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:arkada/data/repositories/user_repository.dart';
@@ -117,6 +118,11 @@ void main() {
     await SafetyRepository(db).block('a', 'x');
     await SafetyRepository(db).report(from: 'a', target: 'x', reason: ReportReason.spam);
     await SafetyRepository(db).report(from: 'b', target: 'a', reason: ReportReason.other);
+    // Tepkiler (D109): b'den bana, benden b'ye, c'den b'ye.
+    final pokes = PokeRepository(db);
+    await pokes.send(from: 'b', to: 'a', emoji: '👋');
+    await pokes.send(from: 'a', to: 'b', emoji: '🔥');
+    await pokes.send(from: 'c', to: 'b', emoji: '😂');
 
     const me = AuthUser(
         uid: 'a', email: 'ali@x.com', phone: '+905551112233', emailVerified: true);
@@ -131,6 +137,8 @@ void main() {
       'users/a/blocked/x',
       'statuses/a/replies/b',
       'statuses/b/replies/a',
+      'users/a/pokes/b',
+      'users/b/pokes/a',
     ]) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }
@@ -143,6 +151,7 @@ void main() {
     expect((await db.doc('users/b/private/consent').get()).exists, isTrue);
     expect((await db.doc('statuses/b').get()).exists, isTrue);
     expect((await db.doc('statuses/b/replies/c').get()).exists, isTrue);
+    expect((await db.doc('users/b/pokes/c').get()).exists, isTrue);
     final reports = (await db.collection('reports').get()).docs.map((d) => d['from']);
     expect(reports, ['b']);
     expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);

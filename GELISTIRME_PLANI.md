@@ -651,10 +651,15 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
   etiketi. Koordinat paylaşmadan.
 - Gizlilik: yerin kendisi paylaşılmaz, yalnız "evde" durumu.
 
-### 5.6 "Dürt" ve hızlı tepkiler: P2 · S–M
+### 5.6 "Dürt" ve hızlı tepkiler: P2 · S–M ✅ D109 (anlık bildirim hariç)
 - Arkadaşın avatarına uzun bas → 👋 ❤️ 😂 🔥 🫶.
+  - ✅ Arkadaş kartında beş düğme (D109); 🫶 yerine 🤗 (eski Android'de 🫶 kutu görünüyor).
+    Avatara uzun basmak haritada buluşma oluşturuyor; oraya konmadı.
 - `pokes/{id}` (TTL 1 gün), bildirim §5.1.
+  - ✅ `users/{alıcı}/pokes/{gönderen}`, TTL 1 gün. Bildirim yok (Spark): alıcı uygulamayı
+    açınca haritada görür.
 - Kurallar: yalnız arkadaşa, dakikada en çok 5 (hız sınırı §2.4).
+  - ✅ Yalnız arkadaşa; aynı kişiye en sık 10 sn'de bir (dakikada en çok 6).
 
 ### 5.7 Sohbet: P2 · L
 - Önce **buluşma sohbeti** (daha basit: katılımcılar belli), sonra birebir.

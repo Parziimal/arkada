@@ -1210,4 +1210,48 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get autoNightMapDesc =>
       'Güneş battıktan yarım saat sonra harita Gece temasına geçer, doğunca geri döner. Saatler konumuna göre telefonda hesaplanır.';
+
+  @override
+  String get pokeTitle => 'Hızlı tepki';
+
+  @override
+  String get pokeWave => 'El salla';
+
+  @override
+  String get pokeHeart => 'Kalp';
+
+  @override
+  String get pokeLaugh => 'Kahkaha';
+
+  @override
+  String get pokeFire => 'Ateş';
+
+  @override
+  String get pokeHug => 'Sarıl';
+
+  @override
+  String pokeSend(String what) {
+    return 'Gönder: $what';
+  }
+
+  @override
+  String pokeSent(String emoji, String name) {
+    return '$emoji gönderildi ✓ $name uygulamada görecek.';
+  }
+
+  @override
+  String get pokeWait => 'Az önce gönderdin. Birkaç saniye bekle.';
+
+  @override
+  String get pokeFailed => 'Gönderilemedi. Bağlantını kontrol et.';
+
+  @override
+  String pokeFromOne(String emoji, String name) {
+    return '$emoji $name sana tepki gönderdi';
+  }
+
+  @override
+  String pokeFromMany(String list) {
+    return 'Tepkiler: $list';
+  }
 }

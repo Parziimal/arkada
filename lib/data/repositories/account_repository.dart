@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/auth/auth_service.dart';
 import 'consent_repository.dart';
 import 'invite_repository.dart';
+import 'poke_repository.dart';
 import 'safety_repository.dart';
 import 'status_repository.dart';
 import 'user_repository.dart';
@@ -16,11 +17,12 @@ import 'user_repository.dart';
 /// Silinenler:
 /// 1. `locations/{uid}`, `statuses/{uid}` ve ona gelen yanıtlar
 /// 2. arkadaşlıklar, iki taraf da (`users/{uid}/friends/*` ve `users/*/friends/{uid}`);
-///    arkadaşların durumuna verdiğim yanıtlar (`statuses/*/replies/{uid}`)
+///    arkadaşların durumuna verdiğim yanıtlar (`statuses/*/replies/{uid}`) ve
+///    gönderdiğim son tepkiler (`users/*/pokes/{uid}`, D109)
 /// 3. gelen ve giden arkadaşlık istekleri
 /// 4. sahibi olduğum buluşmalar silinir; davetli olduklarımdan ayrılırım
 /// 5. `lookup/` arama kayıtlarım, `users/{uid}/private/consent` rıza kaydım,
-///    engel listem ve gönderdiğim şikâyetler
+///    engel listem, bana gelen tepkiler ve gönderdiğim şikâyetler
 /// 6. `users/{uid}` profilim
 class AccountRepository {
   AccountRepository(this._db);
@@ -54,10 +56,13 @@ class AccountRepository {
     // Durumum ve ona gelen yanıtlar (D65).
     await StatusRepository(_db).clear(uid);
 
-    // 2) Arkadaşlıklar (iki taraf) ve arkadaşların durumuna verdiğim yanıtlar.
+    // 2) Arkadaşlıklar (iki taraf), arkadaşların durumuna verdiğim yanıtlar ve
+    // onlara gönderdiğim son tepkiler.
+    final pokes = PokeRepository(_db);
     await _deleteAll([
       for (final f in friends.docs) ...[
         _db.collection('statuses').doc(f.id).collection('replies').doc(uid),
+        pokes.sentTo(f.id, uid),
         f.reference,
         _db.collection('users').doc(f.id).collection('friends').doc(uid),
       ],
@@ -93,6 +98,7 @@ class AccountRepository {
     final users = UserRepository(_db);
     await users.removeLookups(user);
     await ConsentRepository(_db).delete(uid);
+    await pokes.clearInbox(uid);
     await SafetyRepository(_db).deleteMine(uid);
     await users.deleteProfile(uid);
   }

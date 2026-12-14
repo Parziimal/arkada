@@ -14,6 +14,7 @@ import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/invite_repository.dart';
 import 'package:arkada/data/repositories/location_repository.dart';
 import 'package:arkada/data/repositories/meetup_repository.dart';
+import 'package:arkada/data/repositories/poke_repository.dart';
 import 'package:arkada/data/repositories/safety_repository.dart';
 import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:arkada/data/repositories/user_repository.dart';
@@ -58,12 +59,16 @@ void main() {
     await SafetyRepository(db).report(from: 'a', target: 'x', reason: ReportReason.spam);
     await SafetyRepository(db).report(from: 'b', target: 'a', reason: ReportReason.other);
     final invite = await InviteRepository(db).mine('a', 'Ali');
+    final pokes = PokeRepository(db);
+    await pokes.send(from: 'b', to: 'a', emoji: '🔥'); // bana
+    await pokes.send(from: 'a', to: 'b', emoji: '🤗'); // benden
+    await pokes.send(from: 'c', to: 'b', emoji: '😂'); // başkaları arasında
 
     final data = await DataExportRepository(db).collect(me, now: DateTime.utc(2026, 12, 12, 20));
     // Dosyaya yazılan metin geçerli JSON ve aynı içerik.
     final json = jsonDecode(DataExportRepository.encode(data)) as Map<String, dynamic>;
 
-    expect(json['format'], 'arkada-export-1');
+    expect(json['format'], 'arkada-export-2');
     expect(json['exportedAt'], '2026-12-12T20:00:00.000Z');
     expect(json['account'], {'uid': 'a', 'email': 'ali@x.com', 'phone': '+905551112233'});
     expect(json['profile']['displayName'], 'Ali');
@@ -73,6 +78,8 @@ void main() {
     expect(json['status']['preset'], 'available');
     expect([for (final r in json['repliesToMyStatus']) r['id']], ['b']);
     expect([for (final r in json['myRepliesToFriends']) r['to']], ['b']);
+    expect([for (final p in json['pokesToMe']) (p['id'], p['emoji'])], [('b', '🔥')]);
+    expect([for (final p in json['myPokesToFriends']) (p['to'], p['emoji'])], [('b', '🤗')]);
     expect([for (final f in json['friends']) (f['id'], f['displayName'])], [('b', 'Banu')]);
     expect([for (final r in json['friendRequests']['sent']) r['to']], ['c']);
     expect(json['friendRequests']['received'], isEmpty);
@@ -88,6 +95,7 @@ void main() {
     expect(text.contains('40.5'), isFalse, reason: "Banu'nun konumu");
     expect(text.contains('Yalnız Banu'), isFalse, reason: 'davetli olmadığım buluşma');
     expect(text.contains(emailLookupKey('banu@x.com')), isFalse);
+    expect(text.contains('😂'), isFalse, reason: 'başkaları arasındaki tepki');
     expect([for (final r in json['reports']) r['from']], everyElement('a'),
         reason: 'hakkımdaki şikâyet gizli (D43)');
   });

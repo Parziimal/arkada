@@ -731,6 +731,84 @@ describe('durum yanıtları: "Geliyorum 👋" (D65)', () => {
   });
 });
 
+describe('dürtmeler: hızlı tepkiler (D109)', () => {
+  const poke = (extra = {}) => ({
+    emoji: '👋', createdAt: serverTimestamp(),
+    expireAt: Timestamp.fromMillis(Date.now() + 24 * 3600e3), ...extra,
+  });
+
+  test('yalnız arkadaş gönderir; alıcı hepsini, gönderen kendininkini okur', async () => {
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem', { aShares: false, bShares: false });
+    await assertSucceeds(setDoc(doc(db('banu'), 'users/ali/pokes/banu'), poke()));
+    // Konum paylaşımı kapalı arkadaş da dürtebilir (tepkide konum yok).
+    await assertSucceeds(setDoc(doc(db('cem'), 'users/ali/pokes/cem'), poke({ emoji: '🔥' })));
+    const all = await assertSucceeds(getDocs(collection(db('ali'), 'users/ali/pokes')));
+    assert.equal(all.size, 2);
+    await assertSucceeds(getDoc(doc(db('banu'), 'users/ali/pokes/banu')));
+    await assertFails(getDocs(collection(db('banu'), 'users/ali/pokes')));
+    await assertFails(getDoc(doc(db('cem'), 'users/ali/pokes/banu')));
+    // Yabancı, başkası adına, kendine dürt olmaz.
+    await assertFails(setDoc(doc(db('dila'), 'users/ali/pokes/dila'), poke()));
+    await assertFails(setDoc(doc(db('banu'), 'users/ali/pokes/cem'), poke()));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/pokes/ali'), poke()));
+  });
+
+  test('alanlar denetlenir: listedeki emoji, sunucu zamanı, metin yok', async () => {
+    await makeFriends('ali', 'banu');
+    const ref = doc(db('banu'), 'users/ali/pokes/banu');
+    await assertFails(setDoc(ref, poke({ emoji: '💩' })));
+    await assertFails(setDoc(ref, poke({ emoji: 'merhaba' })));
+    await assertFails(setDoc(ref, poke({ note: 'neredesin?' })));
+    await assertFails(setDoc(ref, poke({ createdAt: Timestamp.now() })));
+    await assertFails(setDoc(ref, poke({ expireAt: 'yarın' })));
+    const { emoji: _x, ...noEmoji } = poke();
+    await assertFails(setDoc(ref, noEmoji));
+    for (const emoji of ['👋', '❤️', '😂', '🔥', '🤗']) {
+      await clearPoke();
+      await assertSucceeds(setDoc(ref, poke({ emoji })));
+    }
+    await clearPoke();
+    const { expireAt: _e, ...noExpire } = poke();
+    await assertSucceeds(setDoc(ref, noExpire));
+
+    async function clearPoke() {
+      await seed((f) => deleteDoc(doc(f, 'users/ali/pokes/banu')));
+    }
+  });
+
+  test('aynı kişiye en sık 10 sn\'de bir; süre geçince üstüne yazılır', async () => {
+    await makeFriends('ali', 'banu');
+    const ref = doc(db('banu'), 'users/ali/pokes/banu');
+    await assertSucceeds(setDoc(ref, poke()));
+    await assertFails(setDoc(ref, poke({ emoji: '❤️' })));
+    // Önceki tepki 11 sn önceymiş gibi.
+    await seed((f) => updateDoc(doc(f, 'users/ali/pokes/banu'), {
+      createdAt: Timestamp.fromMillis(Date.now() - 11e3),
+    }));
+    await assertSucceeds(setDoc(ref, poke({ emoji: '❤️' })));
+    const got = await assertSucceeds(getDoc(doc(db('ali'), 'users/ali/pokes/banu')));
+    assert.equal(got.data().emoji, '❤️');
+  });
+
+  test('engellenen (arkadaşlığı silinen) dürtemez; alıcı ve gönderen siler, başkası silemez', async () => {
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem');
+    await assertSucceeds(setDoc(doc(db('banu'), 'users/ali/pokes/banu'), poke()));
+    await assertSucceeds(setDoc(doc(db('cem'), 'users/ali/pokes/cem'), poke()));
+    await assertFails(deleteDoc(doc(db('cem'), 'users/ali/pokes/banu')));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'users/ali/pokes/banu')));
+    await assertSucceeds(deleteDoc(doc(db('ali'), 'users/ali/pokes/cem')));
+    // Ali Cem'i engelledi: arkadaşlık iki taraftan silinir (D43).
+    await seed(async (f) => {
+      await deleteDoc(doc(f, 'users/ali/friends/cem'));
+      await deleteDoc(doc(f, 'users/cem/friends/ali'));
+      await setDoc(doc(f, 'users/ali/blocked/cem'), { createdAt: Timestamp.now() });
+    });
+    await assertFails(setDoc(doc(db('cem'), 'users/ali/pokes/cem'), poke()));
+  });
+});
+
 describe('davet bağlantıları (D63)', () => {
   const inHours = (h) => Timestamp.fromMillis(Date.now() + h * 3600 * 1000);
   const invite = (owner, extra = {}) => ({
@@ -806,6 +884,8 @@ describe('hesabı silme', () => {
       await setDoc(doc(f, 'reports/rx'), { from: 'x', target: 'banu', reason: 'spam' });
       await setDoc(doc(f, 'invites/Banu234567'), { ownerUid: 'banu', ownerName: 'Banu', expiresAt: Timestamp.now() });
       await setDoc(doc(f, 'invites/Cem2345678'), { ownerUid: 'cem', ownerName: 'Cem', expiresAt: Timestamp.now() });
+      await setDoc(doc(f, 'users/banu/pokes/cem'), { emoji: '👋', createdAt: Timestamp.now() });
+      await setDoc(doc(f, 'users/ali/pokes/banu'), { emoji: '🔥', createdAt: Timestamp.now() });
     });
     const f = db('banu', banu);
     // 1) konum
@@ -818,6 +898,7 @@ describe('hesabı silme', () => {
     const b = writeBatch(f);
     for (const d of friends.docs) {
       b.delete(doc(f, `statuses/${d.id}/replies/banu`));
+      b.delete(doc(f, `users/${d.id}/pokes/banu`));
       b.delete(doc(f, `users/banu/friends/${d.id}`));
       b.delete(doc(f, `users/${d.id}/friends/banu`));
     }
@@ -840,6 +921,8 @@ describe('hesabı silme', () => {
     // 5) arama kaydı, rıza kaydı ve profil
     await assertSucceeds(deleteDoc(doc(f, `lookup/${phoneKey('+905551112233')}`)));
     await assertSucceeds(deleteDoc(doc(f, 'users/banu/private/consent')));
+    const pokes = await assertSucceeds(getDocs(collection(f, 'users/banu/pokes')));
+    for (const d of pokes.docs) await assertSucceeds(deleteDoc(d.ref));
     const blocked = await assertSucceeds(getDocs(collection(f, 'users/banu/blocked')));
     for (const d of blocked.docs) await assertSucceeds(deleteDoc(d.ref));
     const reports = await assertSucceeds(getDocs(query(collection(f, 'reports'), where('from', '==', 'banu'))));
@@ -854,7 +937,8 @@ describe('hesabı silme', () => {
       for (const p of ['users/banu', 'locations/banu', 'statuses/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
         'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`,
         'users/banu/private/consent', 'users/banu/blocked/x', 'reports/rb', 'invites/Banu234567',
-        'statuses/banu/replies/cem', 'statuses/ali/replies/banu']) {
+        'statuses/banu/replies/cem', 'statuses/ali/replies/banu',
+        'users/banu/pokes/cem', 'users/ali/pokes/banu']) {
         assert.equal((await getDoc(doc(a, p))).exists(), false, p);
       }
       // Başkasının şikâyeti (hakkında olsa da) kalır: kötüye kullanım incelemesi.
@@ -896,6 +980,7 @@ describe('giriş yapmamış istemci (D102)', () => {
         ownerUid: 'ali', ownerName: 'Ali', createdAt: serverTimestamp(), expiresAt: later(48),
       }, db('ali')],
       ['meetups/m1', meetup('ali', ['ali', 'banu']), db('ali')],
+      ['users/ali/pokes/banu', { emoji: '👋', createdAt: serverTimestamp(), expireAt: later(24) }, db('banu')],
       // En sonda: engel, sonraki istekleri (ali → cem) haklı olarak durdurur.
       ['users/ali/blocked/cem', { createdAt: serverTimestamp() }, db('ali')],
     ];
@@ -916,7 +1001,8 @@ describe('giriş yapmamış istemci (D102)', () => {
     }
     for (const path of ['users/ali', 'locations/banu', 'statuses/ali', 'meetups/m1', 'invites/AbCdEf2345',
       'users/cem/friends/ali', 'friendRequests/ali_cem', `lookup/${emailKey('ali@x.com')}`,
-      'statuses/ali/replies/banu', 'reports/r1', 'users/ali/blocked/cem', 'users/ali/private/consent']) {
+      'statuses/ali/replies/banu', 'reports/r1', 'users/ali/blocked/cem', 'users/ali/private/consent',
+      'users/ali/pokes/banu']) {
       await assertFails(deleteDoc(doc(a, path)));
     }
     // Sorgular: davetlerini, istekleri, şikâyetleri listeleyemez.

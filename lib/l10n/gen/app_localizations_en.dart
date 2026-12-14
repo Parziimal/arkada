@@ -1220,4 +1220,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoNightMapDesc =>
       'Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.';
+
+  @override
+  String get pokeTitle => 'Quick reaction';
+
+  @override
+  String get pokeWave => 'Wave';
+
+  @override
+  String get pokeHeart => 'Heart';
+
+  @override
+  String get pokeLaugh => 'Laugh';
+
+  @override
+  String get pokeFire => 'Fire';
+
+  @override
+  String get pokeHug => 'Hug';
+
+  @override
+  String pokeSend(String what) {
+    return 'Send: $what';
+  }
+
+  @override
+  String pokeSent(String emoji, String name) {
+    return '$emoji sent ✓ $name will see it in the app.';
+  }
+
+  @override
+  String get pokeWait => 'You just sent one. Wait a few seconds.';
+
+  @override
+  String get pokeFailed => 'Couldn\'t send. Check your connection.';
+
+  @override
+  String pokeFromOne(String emoji, String name) {
+    return '$emoji $name sent you a reaction';
+  }
+
+  @override
+  String pokeFromMany(String list) {
+    return 'Reactions: $list';
+  }
 }

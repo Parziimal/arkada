@@ -2762,7 +2762,7 @@ onay → silme → çıkış.
   eksik bir kopya "bütün verin" diye verilmiyor), girintili JSON'a çevriliyor, paylaşım menüsü
   açılıyor (`arkada-verilerim-YYYY-AA-GG.json`). Dosya yalnız telefonda oluşuyor; hiçbir
   sunucuya kendiliğinden gitmiyor.
-- **İçerik** (`lib/data/repositories/data_export_repository.dart`, biçim `arkada-export-1`):
+- **İçerik** (`lib/data/repositories/data_export_repository.dart`, biçim `arkada-export-1`; D109'dan beri `-2`):
   hesap (uid, e-posta, telefon), profil, rıza kaydı, son konum, durum, durumuma gelen ve
   arkadaşlarımın durumuna verdiğim yanıtlar, arkadaşlar (uid, görünen ad, paylaşım ayarı), gelen
   ve giden istekler, davetli olduğum buluşmalar, engellediklerim, gönderdiğim şikâyetler, davet
@@ -2863,4 +2863,51 @@ onay → silme → çıkış.
 - Test: `avatar_slide_test.dart`. "Konumum"a dokununca ayar kapalıyken kamera kayıyor; açıkken
   doğrudan geçiyor ve açılışta da hiç kayma olmuyor. Sahte harita kamera çağrılarını
   kaydediyor.
+
+### D109 — "Dürt": arkadaşa hızlı tepki
+- GELISTIRME_PLANI §5.6. Arkadaşa tek dokunuşla 👋 ❤️ 😂 🔥 🤗 gönderilebiliyor.
+- Plandaki 🫶 yerine 🤗: 🫶 Emoji 14 (2021). Android 12 ve öncesinin yazı tipinde yok, kutu
+  olarak görünüyordu (ekran görüntüsü testinde de). 🤗 2015'ten beri her yerde var.
+- **Kullanım:**
+  - Arkadaş kartında "Yanına git"in altında "Hızlı tepki" satırı: beş yuvarlak düğme (52 dp).
+  - Dokununca kartın içinde "👋 gönderildi ✓ Ayşe uygulamada görecek." yazıyor. Alttaki
+    SnackBar kartın arkasında kalırdı.
+  - Alıcı haritada kısa bir bildirim görüyor ("🔥 Can sana tepki gönderdi"), hafif bir
+    titreşimle. Birden fazla tepki tek bildirimde: "Tepkiler: 👋 Ayşe · 🤗 Zeynep".
+  - Uygulama kapalıyken gelenler açılınca bir kez gösteriliyor. Son gösterilen tepkinin zamanı
+    telefonda, hesap başına tutuluyor (mikrosaniye). İlk sürüm milisaniye tutuyordu;
+    Firestore zamanı mikrosaniyeli olduğu için aynı tepki her açılışta yeniden gösteriliyordu.
+    Test yakaladı.
+  - **Anlık bildirim yok:** Spark planında sunucu kodu yok (§5.1). "Geliyorum" (D65) ile
+    aynı.
+  - Avatara uzun basmak haritada buluşma oluşturuyor; tepki oraya konmadı.
+- **Veri:** `users/{alıcı}/pokes/{gönderen}` = `{emoji, createdAt (sunucu), expireAt (TTL)}`.
+  - Kişi başına tek belge: yeniden göndermek üstüne yazıyor, gelen kutusu şişmiyor.
+  - `expireAt` = gönderim + 1 gün; Firestore TTL siliyor (`firestore.indexes.json`).
+  - Metin, konum ya da ad yok. Ad, alıcının zaten okuyabildiği arkadaş profilinden geliyor.
+    Arkadaşı olmayanın (silinmiş, engellenmiş) tepkisi gösterilmiyor.
+- **Kurallar:**
+  - Yazma yalnız gönderenin kendi belgesine. Alıcının arkadaş listesinde olmalı. Konum
+    paylaşımı kapalı arkadaş da gönderebilir, çünkü tepkide konum yok.
+  - Engellemek arkadaşlığı sildiği için (D43) engellenen gönderemiyor.
+  - Yalnız beş emoji. Alan listesi sabit. `createdAt` sunucu zamanı.
+  - Aynı kişiye en sık 10 sn'de bir; plandaki "dakikada 5"e yakın, kuralla ölçülebilen en
+    basit sınır.
+  - Okuma: alıcı hepsini, gönderen yalnız kendininkini. Silme: ikisi de.
+  - Uygulama da 10 sn dolmadan ikinci tepkiyi göndermiyor; "Az önce gönderdin. Birkaç saniye
+    bekle." yazıyor.
+- **Hesap silme** (D38): gelen kutusu ve arkadaşlara gönderdiğim son tepkiler siliniyor.
+  Arkadaşlığı önceden bitmiş birine gönderdiğim tepkiyi bulmanın yolu yok; TTL bir günde
+  siliyor.
+- **Verilerimi indir** (D104): `pokesToMe` ve `myPokesToFriends` eklendi, biçim
+  `arkada-export-2`.
+- **Gizlilik politikası** (TR/EN): "Hızlı tepkiler" maddesi (ne tutulur, kim görür, ne zaman
+  silinir). Rıza sürümü değişmedi (4). Konum ya da yeni bir hassas veri yok; "Geliyorum"
+  yanıtıyla (D65) aynı türden.
+- **Test:**
+  - Kural testleri: arkadaş/yabancı/başkası adına/kendine, alanlar, beş emoji, 10 sn sınırı,
+    engelleme, silme, giriş yapmamış istemci, hesap silme. 70 test; kapsam denetimi (D102)
+    tam, 1618 ifade.
+  - `poke_test.dart`: kart, bekleme, harita bildirimi, yabancı, yeniden açılış.
+  - `repositories_test.dart` (hesap silme) ve `data_export_test.dart`.
 

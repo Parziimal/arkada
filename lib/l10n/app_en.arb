@@ -673,5 +673,51 @@
   "mapThemeNight": "Night",
   "mapThemePaper": "Paper",
   "autoNightMap": "Automatic night map",
-  "autoNightMapDesc": "Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location."
+  "autoNightMapDesc": "Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.",
+  "pokeTitle": "Quick reaction",
+  "pokeWave": "Wave",
+  "pokeHeart": "Heart",
+  "pokeLaugh": "Laugh",
+  "pokeFire": "Fire",
+  "pokeHug": "Hug",
+  "pokeSend": "Send: {what}",
+  "@pokeSend": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "pokeSent": "{emoji} sent ✓ {name} will see it in the app.",
+  "@pokeSent": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pokeWait": "You just sent one. Wait a few seconds.",
+  "pokeFailed": "Couldn't send. Check your connection.",
+  "pokeFromOne": "{emoji} {name} sent you a reaction",
+  "@pokeFromOne": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pokeFromMany": "Reactions: {list}",
+  "@pokeFromMany": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  }
 }

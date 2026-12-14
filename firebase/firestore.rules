@@ -138,6 +138,28 @@ service cloud.firestore {
         allow update: if false;
       }
 
+      // ------------- Dürtmeler (D109) -------------
+      // users/{uid}/pokes/{from}: arkadaşımın bana gönderdiği son hızlı tepki.
+      // Kişi başına tek belge; yeniden göndermek üstüne yazar. Yalnız
+      // arkadaş gönderebilir (engellemek arkadaşlığı siler, D43). Aynı kişiye
+      // en sık 10 sn'de bir. Metin yok, yalnız listedeki emojiler.
+      match /pokes/{from} {
+        allow read: if signedIn() && (me() == uid || me() == from);
+
+        allow create, update: if signedIn() && me() == from && from != uid
+          && exists(friendDoc(uid, from))
+          && request.resource.data.keys().hasOnly(['emoji', 'createdAt', 'expireAt'])
+          && request.resource.data.keys().hasAll(['emoji', 'createdAt'])
+          && request.resource.data.emoji in ['👋', '❤️', '😂', '🔥', '🤗']
+          && request.resource.data.createdAt == request.time
+          && optionalExpireAt(request.resource.data)
+          && (resource == null
+              || request.time > resource.data.createdAt + duration.value(10, 's'));
+
+        // Alıcı okuyup temizler; gönderen geri alır (hesabı silerken).
+        allow delete: if signedIn() && (me() == uid || me() == from);
+      }
+
       // ------------- Arkadaşlıklar -------------
       // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu.
       match /friends/{fid} {

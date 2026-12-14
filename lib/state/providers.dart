@@ -15,6 +15,7 @@ import '../core/routing/route_service.dart';
 import '../data/models/app_user.dart';
 import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
+import '../data/models/poke.dart';
 import '../data/models/user_location.dart';
 import '../data/models/status_reply.dart';
 import '../data/models/user_status.dart';
@@ -25,6 +26,7 @@ import '../data/repositories/friend_repository.dart';
 import '../data/repositories/invite_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../data/repositories/meetup_repository.dart';
+import '../data/repositories/poke_repository.dart';
 import '../data/repositories/safety_repository.dart';
 import '../data/repositories/status_repository.dart';
 import '../data/repositories/user_repository.dart';
@@ -119,6 +121,8 @@ final statusRepoProvider =
     Provider((ref) => StatusRepository(ref.watch(backendProvider).db));
 final inviteRepoProvider =
     Provider((ref) => InviteRepository(ref.watch(backendProvider).db));
+final pokeRepoProvider =
+    Provider((ref) => PokeRepository(ref.watch(backendProvider).db));
 
 /// Davet bağlantılarının alan adı (D63): Firebase Hosting, `<proje>.web.app`.
 /// Bağlantı uygulamayı açar (Android App Links); uygulama yoksa oradaki
@@ -317,6 +321,63 @@ final comingFriendsProvider = Provider<ComingFriends>((ref) {
       if (names[r.from] case final name? when name.isNotEmpty) (uid: r.from, name: name),
   ]);
 });
+
+/// Bana gelen hızlı tepkiler, "Dürt" (D109). Arka planda dinlenmez (D59).
+final pokesToMeProvider = StreamProvider<List<Poke>>((ref) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(const []);
+  return whileVisible(ref, () => ref.watch(pokeRepoProvider).watchInbox(me));
+});
+
+/// Gösterilmiş son tepkinin zamanı (kişi başına, telefonda). Uygulama
+/// kapalıyken gelen tepkiler açılınca bir kez gösterilir, sonra bir daha
+/// gösterilmez.
+class PokesSeen extends Notifier<DateTime> {
+  String get _key => 'pokesSeenAt.${ref.read(currentUidProvider) ?? '-'}';
+
+  @override
+  DateTime build() {
+    ref.watch(currentUidProvider);
+    // Mikrosaniye: Firestore zamanları mikrosaniyeli; milisaniyeye yuvarlanınca
+    // aynı tepki "görülmemiş" sayılıp yeniden gösteriliyordu.
+    final us = ref.read(sharedPrefsProvider).getInt(_key);
+    return DateTime.fromMicrosecondsSinceEpoch(us ?? 0);
+  }
+
+  void markSeen(DateTime at) {
+    if (!at.isAfter(state)) return;
+    ref.read(sharedPrefsProvider).setInt(_key, at.microsecondsSinceEpoch);
+    state = at;
+  }
+}
+
+final pokesSeenProvider = NotifierProvider<PokesSeen, DateTime>(PokesSeen.new);
+
+/// Henüz gösterilmemiş tepkiler, yalnız bugünkü arkadaşlardan (eski arkadaşın
+/// ya da engellenenin tepkisi gösterilmez).
+final unseenPokesProvider = Provider<List<({String name, String emoji, DateTime at})>>((ref) {
+  final pokes = ref.watch(pokesToMeProvider).value ?? const [];
+  if (pokes.isEmpty) return const [];
+  final seen = ref.watch(pokesSeenProvider);
+  final names = {for (final f in ref.watch(friendViewsProvider)) f.uid: f.user?.displayName};
+  return [
+    for (final p in pokes)
+      if (p.createdAt.isAfter(seen))
+        if (names[p.from] case final name? when name.isNotEmpty)
+          (name: name, emoji: p.emoji, at: p.createdAt),
+  ];
+});
+
+/// Aynı arkadaşa son gönderdiğim tepkinin zamanı (bu oturumda). Kuralların
+/// 10 sn sınırına takılmadan önce kibarca "biraz bekle" denir.
+class PokesSent extends Notifier<Map<String, DateTime>> {
+  @override
+  Map<String, DateTime> build() => const {};
+
+  void sent(String to, DateTime at) => state = {...state, to: at};
+}
+
+final pokesSentProvider = NotifierProvider<PokesSent, Map<String, DateTime>>(PokesSent.new);
 
 /// Sunucuya bağlı mı (D64)? "Çevrimdışı" ancak 5 sn sürerse bildirilir.
 /// Arka planda dinlenmez (D59).
