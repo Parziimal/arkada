@@ -39,7 +39,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: subosito/flutter-action@v2
+      # Runner'ın ağı bazen indirmenin ortasında kopuyor (CI #52, iOS): bir kez
+      # daha dene. Yarım indirme kurulmuyor, ikinci deneme baştan indiriyor.
+      - id: flutter
+        uses: subosito/flutter-action@v2
+        continue-on-error: true
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - if: steps.flutter.outcome == 'failure'
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
@@ -276,7 +286,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: subosito/flutter-action@v2
+      # Runner'ın ağı bazen indirmenin ortasında kopuyor (CI #52, iOS): bir kez
+      # daha dene. Yarım indirme kurulmuyor, ikinci deneme baştan indiriyor.
+      - id: flutter
+        uses: subosito/flutter-action@v2
+        continue-on-error: true
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - if: steps.flutter.outcome == 'failure'
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
@@ -584,7 +604,17 @@ jobs:
       # Simülatörün ilk açılışı ~5 dk (CI #41); derlemeyle aynı anda açılsın.
       - name: Boot iOS simulator (in background)
         run: bash scripts/ci/ios_e2e.sh boot
-      - uses: subosito/flutter-action@v2
+      # Runner'ın ağı bazen indirmenin ortasında kopuyor (CI #52, iOS): bir kez
+      # daha dene. Yarım indirme kurulmuyor, ikinci deneme baştan indiriyor.
+      - id: flutter
+        uses: subosito/flutter-action@v2
+        continue-on-error: true
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - if: steps.flutter.outcome == 'failure'
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
