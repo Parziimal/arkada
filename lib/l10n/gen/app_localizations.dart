@@ -1355,6 +1355,18 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get hoursClosed;
 
+  /// No description provided for @showResultsOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} on the map'**
+  String showResultsOnMap(int count);
+
+  /// No description provided for @placesOnMapPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} places on the map · Clear'**
+  String placesOnMapPill(int count);
+
   /// No description provided for @openInGoogleMaps.
   ///
   /// In en, this message translates to:

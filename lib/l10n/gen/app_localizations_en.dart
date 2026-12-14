@@ -737,6 +737,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hoursClosed => 'Closed';
 
   @override
+  String showResultsOnMap(int count) {
+    return 'Show all $count on the map';
+  }
+
+  @override
+  String placesOnMapPill(int count) {
+    return '$count places on the map · Clear';
+  }
+
+  @override
   String get openInGoogleMaps => 'Open in Google Maps';
 
   @override

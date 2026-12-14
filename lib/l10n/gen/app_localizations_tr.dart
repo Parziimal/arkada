@@ -734,6 +734,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hoursClosed => 'Kapalı';
 
   @override
+  String showResultsOnMap(int count) {
+    return '$count sonucun hepsini haritada göster';
+  }
+
+  @override
+  String placesOnMapPill(int count) {
+    return 'Haritada $count yer · Temizle';
+  }
+
+  @override
   String get openInGoogleMaps => 'Google Maps\'te aç';
 
   @override

@@ -379,6 +379,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ];
     await layers.setPeople(markers);
     await layers.setMeetups(meetups);
+    // Stil yeniden yüklenince (tema değişimi) arama iğneleri de geri gelsin.
+    await layers.setPlaces([for (final p in _places) (point: p.point, title: p.name)]);
   }
 
   Future<void> _applyMode(MapMode mode, {bool animate = true}) async {
@@ -434,6 +436,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       _openPerson(id);
     } else if (layerId == MapLayers.meetupLayer) {
       _openMeetup(id);
+    } else if (layerId == MapLayers.placesLayer) {
+      if (int.tryParse(id) case final i?) _openPlacePin(i);
     }
   }
 
@@ -442,6 +446,69 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     if (hit == null || !mounted) return;
     if (hit.uid != null) _openPerson(hit.uid!);
     if (hit.meetupId != null) _openMeetup(hit.meetupId!);
+    if (hit.placeIndex != null) _openPlacePin(hit.placeIndex!);
+  }
+
+  /// "Haritada göster" ile haritadaki arama sonuçları (D121).
+  List<Place> _places = const [];
+  PlaceCategory? _placesCategory;
+
+  DateTime _lastPlacePinOpen = DateTime(2000);
+
+  void _openPlacePin(int i) {
+    // onFeatureTapped ve onMapClick aynı dokunuşta ikisi birden gelebilir.
+    final now = DateTime.now();
+    if (_sheetOpen || i < 0 || i >= _places.length ||
+        now.difference(_lastPlacePinOpen) < const Duration(milliseconds: 800)) {
+      return;
+    }
+    _lastPlacePinOpen = now;
+    unawaited(showPlace(_places[i]));
+  }
+
+  /// Arama sonuçlarının hepsini küçük iğnelerle gösterir, kamerayı hepsini
+  /// içine alacak şekilde ayarlar (D121).
+  @visibleForTesting
+  Future<void> showPlaces(PlaceResults results) async {
+    final places = results.places;
+    setState(() {
+      _places = places;
+      _placesCategory = results.category;
+    });
+    await _layers?.setPlaces([for (final p in places) (point: p.point, title: p.name)]);
+    if (!mounted || places.isEmpty) return;
+    var south = places.first.point.lat, north = south;
+    var west = places.first.point.lng, east = west;
+    for (final p in places) {
+      south = math.min(south, p.point.lat);
+      north = math.max(north, p.point.lat);
+      west = math.min(west, p.point.lng);
+      east = math.max(east, p.point.lng);
+    }
+    // Hepsi aynı noktadaysa sınır kutusu sıfır olur: yakınlaşarak göster.
+    final update = haversineMeters(GeoPoint(south, west), GeoPoint(north, east)) < 50
+        ? CameraUpdate.newLatLngZoom(toLatLng(places.first.point), 16)
+        : CameraUpdate.newLatLngBounds(
+            LatLngBounds(southwest: LatLng(south, west), northeast: LatLng(north, east)),
+            left: 48,
+            top: 180,
+            right: 48,
+            bottom: 160,
+          );
+    unawaited(moveCameraTo(
+      _controller,
+      update,
+      animate: _animateMoves,
+      duration: const Duration(milliseconds: 800),
+    ));
+  }
+
+  void _clearPlaces() {
+    setState(() {
+      _places = const [];
+      _placesCategory = null;
+    });
+    unawaited(_layers?.setPlaces(const []));
   }
 
   bool _sheetOpen = false;
@@ -513,7 +580,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       }
     } catch (_) {}
     if (!mounted) return;
-    final place = await Navigator.of(context).push<Place>(
+    final result = await Navigator.of(context).push<Object>(
       MaterialPageRoute(
         builder: (_) => PlaceSearchScreen(
           near: near,
@@ -522,8 +589,15 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
         ),
       ),
     );
-    if (place == null || !mounted) return;
-    await showPlace(place);
+    if (result == null || !mounted) return;
+    // Yeni arama eskisinin iğnelerinin yerini alır.
+    if (_places.isNotEmpty) _clearPlaces();
+    switch (result) {
+      case PlaceResults():
+        await showPlaces(result);
+      case Place():
+        await showPlace(result);
+    }
   }
 
   /// Yeri iğneyle gösterir ve kartını açar.
@@ -772,6 +846,16 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                                       ),
                                     ),
                                   ),
+                                ),
+                              // Haritadaki arama sonuçları; dokununca temizlenir (D121).
+                              if (_places.isNotEmpty)
+                                _ActionPill(
+                                  key: const Key('pill-places'),
+                                  color: const Color(0xFFF3E8FF),
+                                  text: '${_placesCategory?.emoji ?? '📍'} '
+                                      '${l.placesOnMapPill(_places.length)}',
+                                  icon: Icons.close_rounded,
+                                  onTap: _clearPlaces,
                                 ),
                               if (locationOff)
                                 _ActionPill(
@@ -1148,11 +1232,18 @@ class _NearestFriendPill extends ConsumerWidget {
 }
 
 class _ActionPill extends StatelessWidget {
-  const _ActionPill({super.key, required this.text, required this.color, required this.onTap});
+  const _ActionPill({
+    super.key,
+    required this.text,
+    required this.color,
+    required this.onTap,
+    this.icon = Icons.chevron_right_rounded,
+  });
 
   final String text;
   final Color color;
   final VoidCallback onTap;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -1173,7 +1264,7 @@ class _ActionPill extends StatelessWidget {
                   children: [
                     Flexible(child: Text(text, style: const TextStyle(color: AppColors.ink))),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.ink),
+                    Icon(icon, size: 18, color: AppColors.ink),
                   ],
                 ),
               ),

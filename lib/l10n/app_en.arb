@@ -346,6 +346,22 @@
   },
   "hoursAlwaysOpen": "Open 24/7",
   "hoursClosed": "Closed",
+  "showResultsOnMap": "Show all {count} on the map",
+  "@showResultsOnMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placesOnMapPill": "{count} places on the map · Clear",
+  "@placesOnMapPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "openInGoogleMaps": "Open in Google Maps",
   "transitInGoogleMaps": "Public transport",
   "transitHelp": "Metro, bus and ferry directions open in Google Maps.",

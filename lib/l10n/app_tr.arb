@@ -210,6 +210,8 @@
   "hoursClosedUntil": "Kapalı · açılış {time}",
   "hoursAlwaysOpen": "7/24 açık",
   "hoursClosed": "Kapalı",
+  "showResultsOnMap": "{count} sonucun hepsini haritada göster",
+  "placesOnMapPill": "Haritada {count} yer · Temizle",
   "openInGoogleMaps": "Google Maps'te aç",
   "transitInGoogleMaps": "Toplu taşıma",
   "transitHelp": "Metro, otobüs ve vapur tarifi Google Maps'te açılır.",

@@ -720,7 +720,7 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
   otobüs) + kendi MOTIS/OpenTripPlanner sunucusu. Transitous bugün İstanbul'da yalnız otobüsü
   biliyor; kapsamı genişlerse sunucusuz kullanılabilir.
 
-### 5.16 Haritada yer arama: ✅ D51
+### 5.16 Haritada yer arama: ✅ D51, D120, D121
 - Photon (OSM, anahtarsız) + ORS yedeği, yakına göre sıralı; yer kartından yol tarifi, buluşma,
   Google Maps.
 - ✅ Son aramalar (yalnız cihazda, en çok 6).
@@ -729,7 +729,7 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 - ✅ "Haritadaki bölgede": harita başka semtteyse arama orada (D56).
 - ✅ Açık/kapalı saatleri (D120): OSM `opening_hours`, kart açılınca yalnız o yerin kimliğiyle
   Overpass'tan.
-- Sonra (P3 · S): kategoriye göre haritada çoklu iğne.
+- ✅ Sonuçların hepsi haritada, küçük iğnelerle; iğneden yer kartı (D121).
 - Ölçek (P2 · ☁️): Photon adil kullanım sınırına yaklaşınca kendi Photon sunucusu (Türkiye verisi,
   ~2 GB) ya da ücretli bir sağlayıcı.
 
@@ -831,8 +831,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D120):
-- 671 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 77 kural testi.
+**Bugün** (14 Aralık 2026, D121):
+- 673 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 77 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

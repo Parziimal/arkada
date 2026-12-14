@@ -114,6 +114,8 @@ class MapLayers {
   static const meetupPinImage = 'meetup-pin';
   static const placeSource = 'place';
   static const placeLayer = 'place-layer';
+  static const placesSource = 'places';
+  static const placesLayer = 'places-layer';
   static const altRouteSource = 'route-alternatives';
   static const altRouteLayer = 'route-alternatives-layer';
 
@@ -198,7 +200,7 @@ class MapLayers {
         if (_disposed) return;
         debugPrint('MapLayers.$what: ${e.code} ${e.message}');
         _imageSignatures.clear();
-        _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastAlt = null;
+        _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastPlaces = _lastAlt = null;
       }
     });
     _tail = next.catchError((Object _) {});
@@ -210,7 +212,7 @@ class MapLayers {
   Future<void> _init() async {
     _ready = false;
     _imageSignatures.clear();
-    _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastAlt = null;
+    _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastPlaces = _lastAlt = null;
     _stopSlide();
     _shown = {};
     const empty = {'type': 'FeatureCollection', 'features': <dynamic>[]};
@@ -277,6 +279,30 @@ class MapLayers {
         // iğne her zaman görünsün. (Varsayılanda MapLibre başlığı sığmayan
         // sembolün ikonunu da gizler: yan yana iki buluşmadan biri, ya da
         // bir arkadaşın adının yanındaki iğne haritadan kayboluyordu.)
+        textOptional: true,
+      ),
+    );
+
+    // Aramanın bütün sonuçları ("Haritada göster", D121): küçük iğneler,
+    // dokununca yer kartı. Seçilen yerin büyük iğnesinin altında.
+    await controller.addGeoJsonSource(placesSource, empty);
+    await controller.addSymbolLayer(
+      placesSource,
+      placesLayer,
+      const SymbolLayerProperties(
+        iconImage: meetupPinImage,
+        iconSize: 0.55,
+        iconAnchor: 'bottom',
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+        textField: ['get', 'title'],
+        textFont: ['Noto Sans Bold'],
+        textSize: 11,
+        textOffset: [0, 0.3],
+        textAnchor: 'top',
+        textColor: '#5B4B8A',
+        textHaloColor: '#FFFFFF',
+        textHaloWidth: 1.4,
         textOptional: true,
       ),
     );
@@ -541,6 +567,34 @@ class MapLayers {
         await controller.setGeoJsonSource(placeSource, fc);
       });
 
+  String? _lastPlaces;
+
+  /// Aramanın bütün sonuçları (D121); boş liste kaldırır. Özellik kimliği
+  /// listedeki sıra: dokunulunca hangi yerin kartı açılacağı.
+  Future<void> setPlaces(List<({GeoPoint point, String title})> places) =>
+      _run('setPlaces', () async {
+        if (!_ready) return;
+        final fc = {
+          'type': 'FeatureCollection',
+          'features': [
+            for (final (i, p) in places.indexed)
+              {
+                'type': 'Feature',
+                'id': i,
+                'properties': {'placeIndex': i, 'title': p.title},
+                'geometry': {
+                  'type': 'Point',
+                  'coordinates': [p.point.lng, p.point.lat],
+                },
+              },
+          ],
+        };
+        final json = jsonEncode(fc);
+        if (json == _lastPlaces) return;
+        _lastPlaces = json;
+        await controller.setGeoJsonSource(placesSource, fc);
+      });
+
   /// Seçilmemiş alternatif rotalar (gri çizgiler).
   Future<void> setAlternativeRoutes(List<List<GeoPoint>> routes) =>
       _run('setAlternativeRoutes', () async {
@@ -638,25 +692,31 @@ class MapLayers {
   }
 
   /// Tıklanan noktadaki kişi/buluşmayı bulur.
-  Future<({String? uid, String? meetupId})> hitTest(
+  Future<({String? uid, String? meetupId, int? placeIndex})> hitTest(
     math.Point<double> point,
   ) async {
-    if (_disposed) return (uid: null, meetupId: null);
+    const none = (uid: null, meetupId: null, placeIndex: null);
+    if (_disposed) return none;
     try {
       final features = await controller.queryRenderedFeatures(
         point,
-        [peopleLayer, meetupLayer],
+        [peopleLayer, meetupLayer, placesLayer],
         null,
       );
       for (final f in features) {
         final props = (f is Map ? f['properties'] : null) as Map?;
         if (props == null) continue;
-        if (props['uid'] != null) return (uid: props['uid'] as String, meetupId: null);
+        if (props['uid'] != null) {
+          return (uid: props['uid'] as String, meetupId: null, placeIndex: null);
+        }
         if (props['meetupId'] != null) {
-          return (uid: null, meetupId: props['meetupId'] as String);
+          return (uid: null, meetupId: props['meetupId'] as String, placeIndex: null);
+        }
+        if (props['placeIndex'] case final num i) {
+          return (uid: null, meetupId: null, placeIndex: i.toInt());
         }
       }
     } catch (_) {}
-    return (uid: null, meetupId: null);
+    return none;
   }
 }

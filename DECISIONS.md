@@ -3303,3 +3303,27 @@ onay → silme → çıkış.
 - **Gerçek Overpass denenmedi:** bu geliştirme ortamından bağlantı kesiliyordu. Yanıt biçimi
   Overpass belgelerindeki JSON çıktısı; hata olursa satır çıkmıyor, başka bir şey bozulmuyor.
 - **Kalan (§5.16):** kategoriye göre haritada çoklu iğne.
+
+### D121 — Arama sonuçlarının hepsi haritada
+- **Ne:** GELISTIRME_PLANI §5.16'nın son maddesi ("kategoriye göre haritada çoklu iğne").
+  - Yer aramasında iki ya da daha çok sonuç varsa listenin üstünde "12 sonucun hepsini
+    haritada göster" düğmesi. Kategori kısayolunda da ("☕ Kafe"), yazılı aramada da
+    ("mcdonalds") çalışıyor.
+  - Dokununca harita sonuçların hepsini küçük iğnelerle gösteriyor (adları altında, sığmazsa
+    yalnız iğne). Kamera hepsini içine alıyor.
+  - Üstte şerit: "☕ Haritada 12 yer · Temizle"; dokununca iğneler kalkıyor.
+  - Bir iğneye dokununca o yerin kartı açılıyor: açılış saati, yol tarifi, buluşma. Kart
+    kapanınca iğneler duruyor; başka yerlere de bakılabiliyor.
+  - Yeni bir arama öncekinin iğnelerini kaldırıyor.
+- **Neden ayrı katman:** seçilen yerin büyük iğnesi (`place-layer`) tek yer için. Sonuçlar
+  ayrı kaynakta (`places`), seçilen iğnenin altında, daha küçük (0,55). Simge buluşma iğnesiyle
+  aynı, yeni görsel yok.
+- **Dokunma:** özellik kimliği listedeki sıra (`placeIndex`). `onFeatureTapped` ve Hybrid
+  Composition için `hitTest` (queryRenderedFeatures) yedeği ikisi de bakıyor. İkisi aynı
+  dokunuşta gelirse 800 ms içinde ikinci açılmıyor (buluşma iğnesindeki gibi).
+- **Tema değişince** (stil yeniden yükleniyor) iğneler eşitlemede yeniden yazılıyor.
+- **Sonuç tipi:** arama ekranı ya tek `Place` ya da `PlaceResults` (yerler + kategori) döndürüyor.
+- **Test:** arama ekranında düğme yalnız sonuç varken; kategoriyle dönüyor. Haritada iğneler
+  sırasıyla yazılıyor, kamera hareket ediyor, şerit "☕ 3 places on the map · Clear". 2.
+  iğneye dokununca "Kafe B" kartı; kart kapanınca iğneler duruyor; stil yeniden yüklenince
+  geri geliyor; şeride dokununca temizleniyor.

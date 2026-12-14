@@ -44,6 +44,16 @@ class Place {
   String toString() => 'Place($name, ${point.lat}, ${point.lng})';
 }
 
+/// Arama ekranından "Haritada göster" ile dönen sonuçların hepsi (D121).
+class PlaceResults {
+  const PlaceResults(this.places, {this.category});
+
+  final List<Place> places;
+
+  /// Kategori kısayoluyla arandıysa o (şeritte simgesi görünür).
+  final PlaceCategory? category;
+}
+
 /// Arama sonucunda yerin yanında gösterilen simge.
 String placeEmoji(String? category) => switch (category) {
       'fast_food' => '🍔',

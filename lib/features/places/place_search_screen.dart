@@ -279,7 +279,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
     } else if (_results.isEmpty) {
       body = _Message(text: l.searchPlacesIntro);
     } else {
-      body = ListView.separated(
+      final list = ListView.separated(
         itemCount: _results.length,
         separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
         itemBuilder: (context, i) {
@@ -310,6 +310,31 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
           );
         },
       );
+      // Sonuçların hepsi haritada (D121): ör. yakındaki bütün kafeler.
+      body = _results.length < 2
+          ? list
+          : Column(
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 8, top: 4),
+                    child: TextButton.icon(
+                      key: const Key('places-on-map'),
+                      icon: const Icon(Icons.map_outlined),
+                      label: Text(l.showResultsOnMap(_results.length)),
+                      onPressed: () {
+                        if (_category == null) {
+                          unawaited(_remember(_searched.isNotEmpty ? _searched : _ctrl.text));
+                        }
+                        Navigator.of(context).pop(PlaceResults(_results, category: _category));
+                      },
+                    ),
+                  ),
+                ),
+                Expanded(child: list),
+              ],
+            );
     }
     return Scaffold(
       appBar: AppBar(

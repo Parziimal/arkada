@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 671 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 673 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -480,7 +480,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 - Uygulama içi navigasyon: canlı hedef, periyodik/sapma/hedef kayması ile yeniden hesaplama, kalan mesafe ve ETA
 - **Yer arama** (D51, D56): üstteki arama çubuğuna "mcdonalds" yaz → yakındakiler mesafesiyle
   listelenir. Yazmadan ☕ Kafe, 🍔 Yemek, 🌳 Park… çiplerine de dokunabilirsin. Harita başka
-  semtteyse arama orada yapılır ("Haritadaki bölgede").
+  semtteyse arama orada yapılır ("Haritadaki bölgede"). "Hepsini haritada göster" sonuçları
+  küçük iğnelerle haritaya koyar; iğneye dokununca kartı açılır (D121).
   Seçilen yer haritada iğneyle gösterilir; kartında açık/kapalı ve saati ("🟢 Açık · kapanış
   23:00", D120), **Yol tarifi**, **Burada buluşma ayarla**, **Google Maps'te aç**
 - **Yol tarifi** (D52): yürüyüş ve araç için en çok 3 rota seçeneği (en hızlısı ⚡), adım adım
