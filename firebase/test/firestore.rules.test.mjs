@@ -139,6 +139,71 @@ describe('konumlar', () => {
   });
 });
 
+describe('yaklaşık konum: yalnız semt (D110)', () => {
+  const approx = () => ({
+    lat: 41.005, lng: 29.006, updatedAt: Timestamp.now(), expireAt: Timestamp.fromMillis(Date.now() + 7 * 86400e3),
+  });
+  const setApprox = (owner, viewer, on) => seed(async (f) => {
+    await updateDoc(doc(f, `users/${owner}/friends/${viewer}`), { approx: on });
+  });
+
+  beforeEach(async () => {
+    await seed(async (f) => { await setDoc(doc(f, 'approxLocations/ali'), approx()); });
+  });
+
+  test('yalnız semt seçilen arkadaş tam konumu okuyamaz, yuvarlanmışı okur', async () => {
+    await makeFriends('ali', 'banu');
+    await makeFriends('ali', 'cem');
+    await setApprox('ali', 'banu', true);
+    await assertFails(getDoc(doc(db('banu'), 'locations/ali')));
+    await assertSucceeds(getDoc(doc(db('banu'), 'approxLocations/ali')));
+    // Tam konumu gören arkadaş ikisini de okur; sahibi de.
+    await assertSucceeds(getDoc(doc(db('cem'), 'locations/ali')));
+    await assertSucceeds(getDoc(doc(db('cem'), 'approxLocations/ali')));
+    await assertSucceeds(getDoc(doc(db('ali'), 'approxLocations/ali')));
+    // Seçim geri alınınca tam konum yeniden okunur.
+    await setApprox('ali', 'banu', false);
+    await assertSucceeds(getDoc(doc(db('banu'), 'locations/ali')));
+  });
+
+  test('paylaşım kapalıysa ya da arkadaş değilse yaklaşık konum da okunmaz', async () => {
+    await makeFriends('ali', 'banu', { aShares: false });
+    await setApprox('ali', 'banu', true);
+    await assertFails(getDoc(doc(db('banu'), 'approxLocations/ali')));
+    await assertFails(getDoc(doc(db('cem'), 'approxLocations/ali')));
+    await assertFails(getDoc(doc(anon(), 'approxLocations/ali')));
+  });
+
+  test('seçimi yalnız sahibi yapar, yalnız evet/hayır', async () => {
+    await makeFriends('ali', 'banu');
+    await assertSucceeds(updateDoc(doc(db('ali'), 'users/ali/friends/banu'), { approx: true }));
+    await assertSucceeds(updateDoc(doc(db('ali'), 'users/ali/friends/banu'), { approx: false, shareLocation: true }));
+    await assertFails(updateDoc(doc(db('banu'), 'users/ali/friends/banu'), { approx: false }));
+    await assertFails(updateDoc(doc(db('ali'), 'users/ali/friends/banu'), { approx: 'evet' }));
+    // Yeni arkadaşlık tam konumla başlar: alan oluştururken yazılamaz.
+    await assertSucceeds(setDoc(doc(db('ali'), 'friendRequests/ali_cem'), {
+      from: 'ali', to: 'cem', fromName: 'Ali', createdAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(db('cem'), 'users/cem/friends/ali'), {
+      since: serverTimestamp(), shareLocation: true, approx: true,
+    }));
+  });
+
+  test('yalnız sahibi yazar ve siler; doğruluk, hız, yön tutulmaz', async () => {
+    await makeFriends('ali', 'banu');
+    await assertSucceeds(setDoc(doc(db('banu'), 'approxLocations/banu'), approx()));
+    await assertSucceeds(setDoc(doc(db('banu'), 'approxLocations/banu'), { lat: 41.005, lng: 29.006, updatedAt: Timestamp.now() }));
+    await assertFails(setDoc(doc(db('banu'), 'approxLocations/ali'), approx()));
+    await assertFails(deleteDoc(doc(db('banu'), 'approxLocations/ali')));
+    await assertFails(setDoc(doc(db('banu'), 'approxLocations/banu'), { ...approx(), accuracy: 5 }));
+    await assertFails(setDoc(doc(db('banu'), 'approxLocations/banu'), { ...approx(), speed: 3 }));
+    await assertFails(setDoc(doc(db('banu'), 'approxLocations/banu'), { ...approx(), lat: 95 }));
+    await assertFails(setDoc(doc(db('banu'), 'approxLocations/banu'), { ...approx(), updatedAt: 'dün' }));
+    await assertFails(setDoc(doc(db('banu'), 'approxLocations/banu'), { ...approx(), expireAt: 7 }));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'approxLocations/banu')));
+  });
+});
+
 describe('arkadaşlık', () => {
   test('istek sadece kendi adına ve doğru kimlikle gönderilir', async () => {
     await assertFails(setDoc(doc(db('cem'), 'friendRequests/ali_banu'), {
@@ -866,6 +931,7 @@ describe('hesabı silme', () => {
     await makeFriends('banu', 'cem');
     await seed(async (f) => {
       await setDoc(doc(f, 'locations/banu'), loc());
+      await setDoc(doc(f, 'approxLocations/banu'), { lat: 41.005, lng: 29.006, updatedAt: Timestamp.now() });
       await setDoc(doc(f, 'statuses/banu'), { emoji: '📚', preset: 'studying', hours: 3, updatedAt: Timestamp.now() });
       await setDoc(doc(f, 'statuses/banu/replies/cem'), { kind: 'coming', statusAt: Timestamp.now(), createdAt: Timestamp.now() });
       await setDoc(doc(f, 'statuses/ali/replies/banu'), { kind: 'coming', statusAt: Timestamp.now(), createdAt: Timestamp.now() });
@@ -890,6 +956,7 @@ describe('hesabı silme', () => {
     const f = db('banu', banu);
     // 1) konum
     await assertSucceeds(deleteDoc(doc(f, 'locations/banu')));
+    await assertSucceeds(deleteDoc(doc(f, 'approxLocations/banu')));
     const replies = await assertSucceeds(getDocs(collection(f, 'statuses/banu/replies')));
     for (const d of replies.docs) await assertSucceeds(deleteDoc(d.ref));
     await assertSucceeds(deleteDoc(doc(f, 'statuses/banu')));
@@ -934,7 +1001,7 @@ describe('hesabı silme', () => {
 
     await env.withSecurityRulesDisabled(async (ctx) => {
       const a = ctx.firestore();
-      for (const p of ['users/banu', 'locations/banu', 'statuses/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
+      for (const p of ['users/banu', 'locations/banu', 'approxLocations/banu', 'statuses/banu', 'users/ali/friends/banu', 'users/cem/friends/banu',
         'friendRequests/banu_x', 'friendRequests/y_banu', 'meetups/own', `lookup/${phoneKey('+905551112233')}`,
         'users/banu/private/consent', 'users/banu/blocked/x', 'reports/rb', 'invites/Banu234567',
         'statuses/banu/replies/cem', 'statuses/ali/replies/banu',
@@ -972,6 +1039,7 @@ describe('giriş yapmamış istemci (D102)', () => {
       ['friendRequests/ali_cem', { from: 'ali', to: 'cem', fromName: 'Ali', createdAt: serverTimestamp() }, db('ali')],
       ['users/cem/friends/ali', { since: serverTimestamp(), shareLocation: true }, db('cem')],
       ['locations/banu', loc(), db('banu')],
+      ['approxLocations/banu', { lat: 41.005, lng: 29.006, updatedAt: serverTimestamp() }, db('banu')],
       ['statuses/ali', {
         emoji: '🙋', preset: 'available', hours: 2, updatedAt: serverTimestamp(), expireAt: later(3),
       }, db('ali')],
@@ -999,7 +1067,7 @@ describe('giriş yapmamış istemci (D102)', () => {
       await assertFails(getDoc(doc(a, path)));
       await assertSucceeds(getDoc(doc(owner, path)));
     }
-    for (const path of ['users/ali', 'locations/banu', 'statuses/ali', 'meetups/m1', 'invites/AbCdEf2345',
+    for (const path of ['users/ali', 'locations/banu', 'approxLocations/banu', 'statuses/ali', 'meetups/m1', 'invites/AbCdEf2345',
       'users/cem/friends/ali', 'friendRequests/ali_cem', `lookup/${emailKey('ali@x.com')}`,
       'statuses/ali/replies/banu', 'reports/r1', 'users/ali/blocked/cem', 'users/ali/private/consent',
       'users/ali/pokes/banu']) {

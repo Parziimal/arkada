@@ -53,6 +53,8 @@ class AccountRepository {
     // 1) Konum: arkadaşlar beni hemen görmez olur.
     final location = _db.collection('locations').doc(uid);
     await location.delete();
+    // Yalnız semt gören arkadaşlar için yuvarlanmış konum (D110).
+    await _db.collection('approxLocations').doc(uid).delete();
     // Durumum ve ona gelen yanıtlar (D65).
     await StatusRepository(_db).clear(uid);
 

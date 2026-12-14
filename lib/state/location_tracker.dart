@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/geo/geo.dart';
+import '../core/geo/geo.dart' show GeoPoint;
+import '../core/location/approx_sharing.dart';
 import '../core/location/location_source.dart';
 import '../core/location/sharing_engine.dart';
 import '../core/location/upload_policy.dart';
@@ -54,6 +56,7 @@ class LocationTracker extends Notifier<TrackerState> {
   StreamSubscription<LocationSample>? _sub;
   Timer? _heartbeat;
   late SharingEngine _engine;
+  late ApproxSharing _approx;
   String notificationTitle = 'Arkada';
   String notificationText = '';
   bool? _streamStationary;
@@ -64,7 +67,20 @@ class LocationTracker extends Notifier<TrackerState> {
   @override
   TrackerState build() {
     _engine = SharingEngine(publish: _publish, clear: _clear);
+    _approx = ApproxSharing(publish: _publishApprox, clear: _clearApprox);
     _engine.setGhost(ref.read(settingsProvider).ghostMode);
+    // Konumumu "yalnız semt" gören arkadaş var mı (D110)? Liste yüklenirken
+    // (null) bir şey değişmez.
+    ref.listen(
+      friendsProvider.select((v) => v.value?.any((f) => f.seesApprox)),
+      (_, any) {
+        if (any == null) return;
+        unawaited(_approx
+            .setEnabled(any, last: _engine.ghost ? null : _engine.lastUploaded)
+            .catchError((Object _) {}));
+      },
+      fireImmediately: true,
+    );
     ref.listen(settingsProvider.select((s) => s.ghostMode), (_, ghost) async {
       await _engine.setGhost(ghost);
       final uid = ref.read(currentUidProvider);
@@ -92,13 +108,35 @@ class LocationTracker extends Notifier<TrackerState> {
           speedMps: s.speedMps,
         ));
     state = state.copyWith(lastUploadAt: DateTime.now());
+    try {
+      await _approx.onPublish(s);
+    } catch (_) {
+      // Bir sonraki yüklemede yeniden denenir.
+    }
   }
 
   Future<void> _clear() async {
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
+    _approx.forget();
     try {
       await ref.read(locationRepoProvider).clear(uid);
+    } catch (_) {}
+    // Koşulsuz: hayalet modda eski bir semt belgesi de kalmasın.
+    await _clearApprox();
+  }
+
+  Future<void> _publishApprox(GeoPoint cell, DateTime at) async {
+    final uid = ref.read(currentUidProvider);
+    if (uid == null) return;
+    await ref.read(locationRepoProvider).publishApprox(uid, cell, at);
+  }
+
+  Future<void> _clearApprox() async {
+    final uid = ref.read(currentUidProvider);
+    if (uid == null) return;
+    try {
+      await ref.read(locationRepoProvider).clearApprox(uid);
     } catch (_) {}
   }
 

@@ -14,6 +14,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Profile:** your display name, optional profile photo, emoji and color. People who know your user ID (your friends, people who send you a request, people in the same meetup) can see them.
 - **Friend lookup record:** a one-way hash (SHA-256) of your verified email and phone. Only someone who knows your exact address or number can find you. The user list is not open to anyone.
 - **Location:** while sharing is on, **only your latest location**: latitude, longitude, accuracy, heading, speed and time. No location history is kept on the server; each new location overwrites the previous one.
+- **Approximate location:** if you chose "Area only" for a friend, your location rounded to the centre of an area of about 1 km, and the time. No accuracy, heading or speed. It is written only while you have such a friend and deleted when you remove the choice.
 - **Friends and requests:** who you are friends with, who you share your location with, and the requests you send and receive (with the sender's and recipient's names).
 - **Your invite links:** the code of the invite link you create, your user ID and your display name. Whoever receives the link (or QR code) sees these and can send you a friend request; the link does not make anyone your friend by itself.
 - **Status:** your optional "what I'm doing" status (for example "Reading", "Free, come join!" or your own text of up to 80 characters), its emoji and duration.
@@ -37,7 +38,7 @@ We use no advertising, analytics or tracking tools; we use Firebase Crashlytics 
 
 ## 4. Who can see what
 
-- **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen.
+- **Your location:** only friends you accepted and still share with. Turn it off at any time with ghost mode or the "Who sees my location" screen. A friend you set to "Area only" on the same screen cannot see your exact location, only an area of about 1 km.
 - **Your status:** friends who can see your location (same rule as location; if you hide your location from someone, they can't see your status either).
 - **Your "I'm coming" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
 - **Your quick reaction:** only the friend you sent it to. Someone who isn't your friend can't send you one.
@@ -56,7 +57,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 
 ## 6. Retention
 
-- **Latest location:** overwritten by each new location. Deleted when you sign out and when you delete your account. Deleted automatically if not updated for 7 days.
+- **Latest location and approximate location:** overwritten by each new location. Deleted when you turn on ghost mode, when you sign out and when you delete your account. Deleted automatically if not updated for 7 days.
 - **Status:** hidden from friends when the time you chose (at most 24 hours) is up, and deleted from the server automatically. Deleted immediately when you clear it, sign out or delete your account.
 - **Status replies:** deleted automatically at most 1 hour after the status they answer ends. Deleted immediately when you undo the reply, when the status owner clears their status or signs out, and when you delete your account.
 - **Quick reactions:** deleted automatically 1 day after they are sent. When you delete your account, the reactions sent to you and the latest ones you sent to your friends are deleted immediately.
@@ -72,7 +73,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 Under KVKK art. 11 and the GDPR you can: learn whether your data is processed, request information, ask for correction or deletion, learn which third parties receive it, object, claim compensation for damage, and withdraw consent.
 
 - **Correction:** change your name, photo and emoji in Settings.
-- **Access and portability:** Settings → **Download my data** gives you all your data on the server (profile, friends, requests, meetups, last location, status) in one file (JSON). The file is created only on your phone; you choose where to send it.
+- **Access and portability:** Settings → **Download my data** gives you all your data on the server (profile, friends, requests, meetups, last location and approximate location, status) in one file (JSON). The file is created only on your phone; you choose where to send it.
 - **Deletion:** Settings → **Delete my account** permanently deletes all your data and your account.
 - **Withdrawing consent:** turn on ghost mode or stop sharing per friend to stop location sharing at once. You can turn off crash reports in Settings. To withdraw consent entirely, delete your account.
 - Other requests: {{contact}}. We answer within 30 days. You may also complain to the Turkish Personal Data Protection Authority or your local data protection authority.

@@ -94,6 +94,8 @@ void main() {
     await friends.sendRequest(from: 'c', to: 'b', fromName: 'Cem');
     await locations.publish(UserLocation(
         uid: 'a', point: const GeoPoint(41, 29), updatedAt: DateTime.now()));
+    await locations.publishApprox('a', const GeoPoint(41.005, 29.006), DateTime.now());
+    await locations.publishApprox('b', const GeoPoint(40.515, 28.516), DateTime.now());
     final own = await meetups.create(
         ownerId: 'a', ownerName: 'Ali', title: 'Kahve',
         point: const GeoPoint(41, 29), inviteeUids: ['b'],
@@ -129,7 +131,8 @@ void main() {
     await AccountRepository(db).deleteAllData(me);
 
     for (final path in [
-      'users/a', 'locations/a', 'statuses/a', 'users/a/friends/b', 'users/b/friends/a',
+      'users/a', 'locations/a', 'approxLocations/a', 'statuses/a',
+      'users/a/friends/b', 'users/b/friends/a',
       'friendRequests/a_c', 'meetups/$own',
       'lookup/${emailLookupKey('ali@x.com')}',
       'lookup/${phoneLookupKey('+905551112233')}',
@@ -152,6 +155,7 @@ void main() {
     expect((await db.doc('statuses/b').get()).exists, isTrue);
     expect((await db.doc('statuses/b/replies/c').get()).exists, isTrue);
     expect((await db.doc('users/b/pokes/c').get()).exists, isTrue);
+    expect((await db.doc('approxLocations/b').get()).exists, isTrue);
     final reports = (await db.collection('reports').get()).docs.map((d) => d['from']);
     expect(reports, ['b']);
     expect((await db.doc('friendRequests/c_b').get()).exists, isTrue);
@@ -209,6 +213,11 @@ void main() {
         UserLocation(uid: 'a', point: const GeoPoint(41, 29), updatedAt: t));
     final loc = (await db.doc('locations/a').get()).data()!;
     expect((loc['expireAt'] as Timestamp).toDate(), t.add(const Duration(days: 7)));
+    await LocationRepository(db).publishApprox('a', const GeoPoint(41.005, 29.006), t);
+    final approx = (await db.doc('approxLocations/a').get()).data()!;
+    expect(approx.keys.toSet(), {'lat', 'lng', 'updatedAt', 'expireAt'},
+        reason: 'yalnız semt: doğruluk, hız, yön yok (D110)');
+    expect((approx['expireAt'] as Timestamp).toDate(), t.add(const Duration(days: 7)));
 
     final id = await MeetupRepository(db).create(
         ownerId: 'a', ownerName: 'Ali', title: 'Kahve',

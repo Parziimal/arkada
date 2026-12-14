@@ -173,6 +173,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sharingOff => 'Ondan gizli';
 
   @override
+  String get sharingApprox => 'Yalnız semtini görüyor';
+
+  @override
+  String get approxToggle => 'Yalnız semt (~1 km)';
+
+  @override
+  String get approxToggleDesc =>
+      'Tam yerin yerine yaklaşık 1 km\'lik bir alan görür.';
+
+  @override
+  String get approxShown => '📍 yaklaşık konum, ~1 km';
+
+  @override
   String get whoSeesMeGhost =>
       'Hayalet mod açık: şu anda kimse konumunu görmüyor.';
 

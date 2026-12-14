@@ -32,6 +32,8 @@ class FriendSheet extends ConsumerWidget {
     final distance =
         me != null && loc != null ? haversineMeters(me, loc.point) : null;
     final where = <String>[
+      // Yalnız semt (D110): uzaklık hücre merkezine, ~1 km oynar.
+      if (loc != null && loc.approximate) l.approxShown,
       if (me != null && loc != null)
         l.distanceDirection(
           formatDistance(distance!, locale: context.lang),

@@ -88,8 +88,21 @@ class FakeMapPlatform extends MapLibrePlatform {
     return true;
   }
 
+  /// Eklenen katmanlar, kimliğine göre: kaynak, özellikler ve süzgeç.
+  final layers = <String, ({String source, Map<String, dynamic> properties, Object? filter})>{};
+
+  static const _layerMethods = {
+    #addCircleLayer, #addSymbolLayer, #addLineLayer, #addFillLayer, #addFillExtrusionLayer,
+  };
+
   /// Geri kalan bütün yöntemler (kaynak/katman/görsel ekleme vb.) boş yanıt verir.
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      invocation.isMethod ? Future<Null>.value() : super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) {
+    if (_layerMethods.contains(invocation.memberName)) {
+      final [source as String, id as String, props as Map<String, dynamic>, ...] =
+          invocation.positionalArguments;
+      layers[id] = (source: source, properties: props, filter: invocation.namedArguments[#filter]);
+    }
+    return invocation.isMethod ? Future<Null>.value() : super.noSuchMethod(invocation);
+  }
 }

@@ -85,6 +85,9 @@ void main() {
   });
 
   testWidgets('konumumu kimler görüyor: tek kişiye kapat', (tester) async {
+    // Uzun ekran: altı arkadaşın hepsi (yalnız semt kutusuyla, D110) sığsın.
+    tester.view.physicalSize = const Size(2400, 7200);
+    addTearDown(tester.view.reset);
     final env = await TestEnv.create();
     await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
     await tester.pumpWidget(env.wrap(const VisibilityScreen()));

@@ -353,6 +353,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             stale: f.isStale(now),
             // Durum yoksa araçtaki arkadaşa 🚗 rozeti (D101).
             statusEmoji: f.status?.emoji ?? motionBadge(f.location!, now),
+            approx: f.location!.approximate,
           ),
       if (me != null && myProfile != null)
         PersonMarker(

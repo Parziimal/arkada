@@ -389,6 +389,30 @@ abstract class AppLocalizations {
   /// **'Hidden from them'**
   String get sharingOff;
 
+  /// No description provided for @sharingApprox.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees only your area'**
+  String get sharingApprox;
+
+  /// No description provided for @approxToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Area only (~1 km)'**
+  String get approxToggle;
+
+  /// No description provided for @approxToggleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees a roughly 1 km area instead of your exact spot.'**
+  String get approxToggleDesc;
+
+  /// No description provided for @approxShown.
+  ///
+  /// In en, this message translates to:
+  /// **'📍 approximate, ~1 km'**
+  String get approxShown;
+
   /// No description provided for @whoSeesMeGhost.
   ///
   /// In en, this message translates to:

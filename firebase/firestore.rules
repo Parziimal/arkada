@@ -25,10 +25,17 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(owner)/friends/$(other);
     }
 
-    // owner, konumunu viewer ile paylaşıyor mu?
+    // owner, konumunu viewer ile paylaşıyor mu (tam ya da yalnız semt)?
     function sharesLocationWith(owner, viewer) {
       return exists(friendDoc(owner, viewer))
         && get(friendDoc(owner, viewer)).data.shareLocation == true;
+    }
+
+    // owner, viewer'a TAM konumunu gösteriyor mu? "Yalnız semt" seçilen
+    // arkadaş (approx == true) tam konumu okuyamaz, yalnız yuvarlanmışı (D110).
+    function sharesExactWith(owner, viewer) {
+      return sharesLocationWith(owner, viewer)
+        && get(friendDoc(owner, viewer)).data.get('approx', false) != true;
     }
 
     function statusOf(uid) {
@@ -161,7 +168,8 @@ service cloud.firestore {
       }
 
       // ------------- Arkadaşlıklar -------------
-      // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu.
+      // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu,
+      // approx = paylaşıyorsa yalnız semt kadarını mı (D110; yoksa tam konum).
       match /friends/{fid} {
         allow read: if signedIn() && (me() == uid || me() == fid);
 
@@ -178,10 +186,11 @@ service cloud.firestore {
             || (me() == fid && pendingRequest(uid, fid))
           );
 
-        // Sadece sahibi, sadece paylaşım ayarını değiştirebilir.
+        // Sadece sahibi, sadece paylaşım ayarlarını değiştirebilir.
         allow update: if signedIn() && me() == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareLocation'])
-          && request.resource.data.shareLocation is bool;
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareLocation', 'approx'])
+          && request.resource.data.shareLocation is bool
+          && request.resource.data.get('approx', false) is bool;
 
         // Arkadaşlıktan çıkma: iki taraf da iki belgeyi de silebilir.
         allow delete: if signedIn() && (me() == uid || me() == fid);
@@ -235,7 +244,7 @@ service cloud.firestore {
     // ---------------- Konumlar ----------------
     match /locations/{uid} {
       allow read: if signedIn()
-        && (me() == uid || sharesLocationWith(uid, me()));
+        && (me() == uid || sharesExactWith(uid, me()));
 
       allow create, update: if signedIn() && me() == uid
         && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt'])
@@ -247,6 +256,25 @@ service cloud.firestore {
         && request.resource.data.updatedAt is timestamp;
 
       // Hayalet mod / çıkış / hesabı silme: konum belgesi silinir.
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    // ---------------- Yaklaşık konumlar (D110) ----------------
+    // approxLocations/{uid}: ~1 km'lik ızgara hücresinin merkezi. Sahibi
+    // yalnız "yalnız semt" gören bir arkadaşı varken yazar. Konumu görebilen
+    // her arkadaş okuyabilir (tam konumu görenler için yeni bir şey değil).
+    // Doğruluk, hız, yön tutulmaz.
+    match /approxLocations/{uid} {
+      allow read: if signedIn()
+        && (me() == uid || sharesLocationWith(uid, me()));
+
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'updatedAt', 'expireAt'])
+        && validLatLng(request.resource.data)
+        && request.resource.data.updatedAt is timestamp
+        && optionalExpireAt(request.resource.data);
+
+      // Hayalet mod / çıkış / hesabı silme / son "yalnız semt" kalkınca.
       allow delete: if signedIn() && me() == uid;
     }
 

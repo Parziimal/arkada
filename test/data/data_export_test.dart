@@ -39,6 +39,8 @@ void main() {
     final locations = LocationRepository(db);
     await locations.publish(UserLocation(uid: 'a', point: const GeoPoint(41, 29), updatedAt: DateTime.now()));
     await locations.publish(UserLocation(uid: 'b', point: const GeoPoint(40.5, 28.5), updatedAt: DateTime.now()));
+    await locations.publishApprox('a', const GeoPoint(41.005, 29.006), DateTime.now());
+    await locations.publishApprox('b', const GeoPoint(40.515, 28.516), DateTime.now());
     final meetups = MeetupRepository(db);
     final own = await meetups.create(
         ownerId: 'a', ownerName: 'Ali', title: 'Kahve',
@@ -68,13 +70,14 @@ void main() {
     // Dosyaya yazılan metin geçerli JSON ve aynı içerik.
     final json = jsonDecode(DataExportRepository.encode(data)) as Map<String, dynamic>;
 
-    expect(json['format'], 'arkada-export-2');
+    expect(json['format'], 'arkada-export-3');
     expect(json['exportedAt'], '2026-12-12T20:00:00.000Z');
     expect(json['account'], {'uid': 'a', 'email': 'ali@x.com', 'phone': '+905551112233'});
     expect(json['profile']['displayName'], 'Ali');
     expect(json['consent']['locale'], 'tr');
     expect(json['consent']['acceptedAt'], isA<String>(), reason: 'zaman ISO metni');
     expect(json['location']['lat'], 41);
+    expect(json['approxLocation']['lat'], 41.005);
     expect(json['status']['preset'], 'available');
     expect([for (final r in json['repliesToMyStatus']) r['id']], ['b']);
     expect([for (final r in json['myRepliesToFriends']) r['to']], ['b']);
@@ -93,6 +96,7 @@ void main() {
     // Başkalarının verisi yok.
     final text = jsonEncode(json);
     expect(text.contains('40.5'), isFalse, reason: "Banu'nun konumu");
+    expect(text.contains('28.516'), isFalse, reason: "Banu'nun yaklaşık konumu");
     expect(text.contains('Yalnız Banu'), isFalse, reason: 'davetli olmadığım buluşma');
     expect(text.contains(emailLookupKey('banu@x.com')), isFalse);
     expect(text.contains('😂'), isFalse, reason: 'başkaları arasındaki tepki');
@@ -105,6 +109,7 @@ void main() {
     await UserRepository(db).saveProfile(const AppUser(uid: 'n', displayName: 'Yeni'));
     final data = await DataExportRepository(db).collect(const AuthUser(uid: 'n'));
     expect(data['location'], isNull);
+    expect(data['approxLocation'], isNull);
     expect(data['status'], isNull);
     expect(data['friends'], isEmpty);
     expect(data['account'], {'uid': 'n'});

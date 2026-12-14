@@ -18,8 +18,9 @@ class DataExportRepository {
 
   final FirebaseFirestore _db;
 
-  /// Biçim sürümü: alanlar değişirse artar. 2: tepkiler (D109).
-  static const format = 'arkada-export-2';
+  /// Biçim sürümü: alanlar değişirse artar. 2: tepkiler (D109), 3: yaklaşık
+  /// konum (D110).
+  static const format = 'arkada-export-3';
 
   Future<Map<String, Object?>> collect(AuthUser user, {DateTime? now}) async {
     final uid = user.uid;
@@ -79,6 +80,7 @@ class DataExportRepository {
       'profile': await one(me),
       'consent': await one(me.collection('private').doc('consent')),
       'location': await one(_db.collection('locations').doc(uid)),
+      'approxLocation': await one(_db.collection('approxLocations').doc(uid)),
       'status': await one(status),
       'repliesToMyStatus': await many(status.collection('replies')),
       'myRepliesToFriends': myReplies,

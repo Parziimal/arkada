@@ -3,18 +3,25 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// `users/{ownerUid}/friends/{friendUid}`
 ///
 /// [shareLocation]: sahibi (ownerUid) konumunu bu arkadaşla paylaşıyor mu.
+/// [approx]: paylaşıyorsa yalnız semt kadarını mı (~1 km, D110). Alan
+/// yoksa tam konum (eski belgeler ve yeni arkadaşlıklar).
 class Friendship {
   const Friendship({
     required this.ownerUid,
     required this.friendUid,
     required this.shareLocation,
+    this.approx = false,
     this.since,
   });
 
   final String ownerUid;
   final String friendUid;
   final bool shareLocation;
+  final bool approx;
   final DateTime? since;
+
+  /// Bu arkadaş benim konumumu yalnız semt olarak mı görüyor.
+  bool get seesApprox => shareLocation && approx;
 
   factory Friendship.fromDoc(
     String ownerUid,
@@ -25,6 +32,7 @@ class Friendship {
       ownerUid: ownerUid,
       friendUid: doc.id,
       shareLocation: d['shareLocation'] as bool? ?? true,
+      approx: d['approx'] as bool? ?? false,
       since: (d['since'] as Timestamp?)?.toDate(),
     );
   }

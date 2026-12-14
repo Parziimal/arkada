@@ -14,6 +14,7 @@ Arkada'nın geliştiricisi veri sorumlusudur. İletişim için: {{contact}}.
 - **Profil:** görünen adın, isteğe bağlı profil fotoğrafın, emojin ve renk seçimin. Kullanıcı kimliğini bilen kişiler (arkadaşların, sana istek gönderenler, aynı buluşmadakiler) bunları görebilir.
 - **Arkadaş bulma kaydı:** doğrulanmış e-postanın ve telefonunun geri çevrilemez özeti (SHA-256). Yalnızca adresini ya da numaranı tam olarak bilen biri seni bulabilir. Kullanıcı listesi kimseye açık değildir.
 - **Konum:** paylaşım açıkken **yalnızca son konumun**: enlem, boylam, doğruluk, yön, hız ve zaman. Konum geçmişi sunucuda tutulmaz; her yeni konum bir öncekinin üzerine yazılır.
+- **Yaklaşık konum:** bir arkadaşın için "Yalnız semt" seçtiysen, konumunun yaklaşık 1 km'lik bir alanın merkezine yuvarlanmış hali ve zamanı. Doğruluk, yön ve hız tutulmaz. Yalnız böyle bir arkadaşın varken yazılır; seçimi kaldırınca silinir.
 - **Arkadaşlıklar ve istekler:** kiminle arkadaş olduğun, kiminle konum paylaştığın, gönderdiğin ve aldığın istekler (gönderenin ve alanın adıyla).
 - **Davet bağlantıların:** oluşturduğun davet bağlantısının kodu, kullanıcı kimliğin ve görünen adın. Bağlantıyı (ya da QR kodunu) alan kişi bunları görür ve sana arkadaşlık isteği gönderebilir; bağlantı kendiliğinden arkadaş yapmaz.
 - **Durum:** isteğe bağlı "ne yapıyorum" durumun (ör. "Kitap okuyorum", "Müsaitim, gelin!" ya da kendi yazdığın en çok 80 karakterlik metin), emojisi ve süresi.
@@ -37,7 +38,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz; yalnızca çökmeleri bulup
 
 ## 4. Kimler görür?
 
-- **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin.
+- **Konumunu:** yalnızca kabul ettiğin ve konum paylaşımını açık bıraktığın arkadaşların. Hayalet mod ve "Konumumu kimler görüyor" ekranıyla istediğin an kapatabilirsin. Aynı ekranda "Yalnız semt" seçtiğin arkadaşın tam konumunu göremez, yalnız yaklaşık 1 km'lik alanı görür.
 - **Durumunu:** konumunu görebilen arkadaşların (konumla aynı kural; tek kişiye kapattığında o kişi durumunu da göremez).
 - **"Geliyorum" yanıtını:** yalnız yanıtladığın arkadaşın. Durumunu görmeyen biri yanıt veremez.
 - **Hızlı tepkini:** yalnız gönderdiğin arkadaşın. Arkadaşın olmayan biri sana tepki gönderemez.
@@ -56,7 +57,7 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 
 ## 6. Saklama süreleri
 
-- **Son konum:** yeni konum geldikçe üzerine yazılır. Çıkış yaptığında ve hesabını sildiğinde silinir. 7 gün boyunca güncellenmezse kendiliğinden silinir.
+- **Son konum ve yaklaşık konum:** yeni konum geldikçe üzerine yazılır. Hayalet modu açtığında, çıkış yaptığında ve hesabını sildiğinde silinir. 7 gün boyunca güncellenmezse kendiliğinden silinir.
 - **Durum:** seçtiğin süre (en çok 24 saat) bitince arkadaşlarına görünmez ve sunucudan kendiliğinden silinir. Kaldırdığında, çıkış yaptığında ve hesabını sildiğinde hemen silinir.
 - **Durum yanıtları:** yanıt verilen durum bittikten en geç 1 saat sonra kendiliğinden silinir. Geri aldığında, durum sahibi durumunu kaldırdığında ya da çıkış yaptığında ve hesabını sildiğinde hemen silinir.
 - **Hızlı tepkiler:** gönderildikten 1 gün sonra kendiliğinden silinir. Hesabını sildiğinde sana gelenler ve arkadaşlarına gönderdiğin son tepkiler hemen silinir.
@@ -72,7 +73,7 @@ Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezs
 KVKK md. 11 ve GDPR kapsamında şu haklara sahipsin: verilerinin işlenip işlenmediğini öğrenmek, bilgi istemek, düzeltilmesini ya da silinmesini istemek, aktarıldığı üçüncü kişileri öğrenmek, itiraz etmek, zararın giderilmesini istemek ve rızanı geri almak.
 
 - **Düzeltme:** Ayarlar ekranında adını, fotoğrafını ve emojini değiştirebilirsin.
-- **Erişim ve taşınabilirlik:** Ayarlar → **Verilerimi indir** ile sunucudaki bütün verini (profil, arkadaşlar, istekler, buluşmalar, son konum, durum) tek bir dosyada (JSON) alabilirsin. Dosya yalnız telefonunda oluşur; nereye göndereceğini sen seçersin.
+- **Erişim ve taşınabilirlik:** Ayarlar → **Verilerimi indir** ile sunucudaki bütün verini (profil, arkadaşlar, istekler, buluşmalar, son konum ve yaklaşık konum, durum) tek bir dosyada (JSON) alabilirsin. Dosya yalnız telefonunda oluşur; nereye göndereceğini sen seçersin.
 - **Silme:** Ayarlar → **Hesabımı sil** ile bütün verilerin ve hesabın kalıcı olarak silinir.
 - **Rızayı geri alma:** hayalet modu açarak ya da arkadaş bazında paylaşımı kapatarak konum paylaşımını hemen durdurabilirsin. Çökme raporlarını Ayarlar'dan kapatabilirsin. Rızanı tamamen geri almak için hesabını silebilirsin.
 - Diğer talepler için: {{contact}}. Başvurunu en geç 30 gün içinde yanıtlarız. Kişisel Verileri Koruma Kurulu'na şikâyet hakkın saklıdır.

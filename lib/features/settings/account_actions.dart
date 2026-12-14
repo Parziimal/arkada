@@ -24,6 +24,7 @@ Future<void> signOutAndForgetLocation(WidgetRef ref) async {
       // bekletme (yazım kuyrukta kalır, aynı hesap tekrar girince gönderilir).
       await Future.wait([
         ref.read(locationRepoProvider).clear(uid),
+        ref.read(locationRepoProvider).clearApprox(uid),
         ref.read(statusRepoProvider).clear(uid),
       ]).timeout(const Duration(seconds: 3));
     } catch (_) {}

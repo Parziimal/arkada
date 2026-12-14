@@ -218,30 +218,38 @@ final friendsProvider = StreamProvider<List<Friendship>>((ref) {
   return ref.watch(friendRepoProvider).watchFriends(uid);
 });
 
-/// Arkadaş konumunu benimle paylaşıyor mu (onun tarafındaki arkadaşlık belgesi).
-final friendSharesWithMeProvider = StreamProvider.family<bool, String>((ref, uid) {
+/// Arkadaşın konumunu benimle nasıl paylaştığı (onun tarafındaki arkadaşlık
+/// belgesi): kapalı, tam ya da yalnız semt (D110).
+enum ShareMode { off, exact, approx }
+
+final friendShareModeProvider = StreamProvider.family<ShareMode, String>((ref, uid) {
   final me = ref.watch(currentUidProvider);
-  if (me == null) return Stream.value(false);
+  if (me == null) return Stream.value(ShareMode.off);
   return whileVisible(
     ref,
     () => ref
         .watch(friendRepoProvider)
         .watchFriendSide(me, uid)
-        .map((f) => f?.shareLocation ?? false)
+        .map((f) => switch (f) {
+              Friendship(shareLocation: true, approx: true) => ShareMode.approx,
+              Friendship(shareLocation: true) => ShareMode.exact,
+              _ => ShareMode.off,
+            })
         .handleError((Object _) {}),
   );
 });
 
-/// Arkadaşın canlı konumu. Paylaşım kapalıysa hiç dinlenmez; tekrar açılınca
-/// dinleme otomatik yeniden başlar (kurallar zaten okumayı engeller).
-/// Uygulama arka plandayken de dinlenmez: arkadaşlar yürürken ~15 sn'de bir
-/// gelen güncellemeler cepteki telefonu uyandırmasın (D59).
 final friendLocationProvider = StreamProvider.family<UserLocation?, String>((ref, uid) {
   // Yalnız değer değişince yeniden kur (arka plan/ön plan geçişindeki
   // "yükleniyor" ara hali dinlemeyi boşuna kapatıp açmasın).
-  final shares = ref.watch(friendSharesWithMeProvider(uid).select((s) => s.value ?? false));
-  if (!shares) return Stream.value(null);
-  return whileVisible(ref, () => ref.watch(locationRepoProvider).watch(uid));
+  final mode = ref.watch(friendShareModeProvider(uid).select((s) => s.value ?? ShareMode.off));
+  final repo = ref.watch(locationRepoProvider);
+  return switch (mode) {
+    ShareMode.off => Stream.value(null),
+    ShareMode.exact => whileVisible(ref, () => repo.watch(uid)),
+    // Yalnız semt: kurallar tam konumu zaten okutmaz (D110).
+    ShareMode.approx => whileVisible(ref, () => repo.watchApprox(uid)),
+  };
 });
 
 /// Bir kişinin "ne yapıyorum" durumu (D53), süresi dolmuşsa null. Kendi
@@ -251,7 +259,8 @@ final statusProvider = StreamProvider.family<UserStatus?, String>((ref, uid) {
   final me = ref.watch(currentUidProvider);
   if (me == null) return Stream.value(null);
   if (uid != me) {
-    final shares = ref.watch(friendSharesWithMeProvider(uid).select((s) => s.value ?? false));
+    final shares = ref.watch(
+        friendShareModeProvider(uid).select((s) => (s.value ?? ShareMode.off) != ShareMode.off));
     if (!shares) return Stream.value(null);
   }
   return whileVisible(ref, () => ref.watch(statusRepoProvider).watch(uid));

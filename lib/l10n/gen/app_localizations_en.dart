@@ -174,6 +174,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharingOff => 'Hidden from them';
 
   @override
+  String get sharingApprox => 'Sees only your area';
+
+  @override
+  String get approxToggle => 'Area only (~1 km)';
+
+  @override
+  String get approxToggleDesc =>
+      'Sees a roughly 1 km area instead of your exact spot.';
+
+  @override
+  String get approxShown => '📍 approximate, ~1 km';
+
+  @override
   String get whoSeesMeGhost =>
       'Ghost mode is on: currently nobody sees your location.';
 

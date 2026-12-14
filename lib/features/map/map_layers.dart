@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../core/geo/approx_grid.dart';
 import '../../core/geo/geo.dart';
 import '../../core/map_style/map_style.dart';
 import '../../data/models/app_user.dart';
@@ -21,12 +22,17 @@ class PersonMarker {
     this.stale = false,
     this.statusEmoji,
     this.ring = AvatarRenderer.defaultHighlight,
+    this.approx = false,
   });
 
   final AppUser user;
   final GeoPoint point;
   final bool isMe;
   final bool stale;
+
+  /// Yalnız semt (D110): [point] hücre merkezi; altına ~800 m'lik yarı
+  /// saydam bir daire çizilir.
+  final bool approx;
 
   /// Avatarın sağ üstündeki küçük durum rozeti (D53), yoksa null.
   final String? statusEmoji;
@@ -99,6 +105,7 @@ class MapLayers {
 
   static const peopleSource = 'people';
   static const peopleLayer = 'people-layer';
+  static const approxLayer = 'people-approx-layer';
   static const meetupSource = 'meetups';
   static const meetupLayer = 'meetups-layer';
   static const routeSource = 'route';
@@ -299,6 +306,30 @@ class MapLayers {
     );
 
     await controller.addGeoJsonSource(peopleSource, empty);
+    // Yalnız semt paylaşan arkadaşın alanı (D110): haritada gerçek
+    // büyüklüğüyle, avatarın altında. Yarıçap metre değil piksel istediği için
+    // her özellik zoom 0'daki piksel karşılığını (`r0`) taşır; zoom başına iki
+    // katına çıkar.
+    await controller.addCircleLayer(
+      peopleSource,
+      approxLayer,
+      const CircleLayerProperties(
+        circleRadius: [
+          'interpolate', ['exponential', 2], ['zoom'],
+          0, ['get', 'r0'],
+          22, ['*', ['get', 'r0'], 4194304],
+        ],
+        circleColor: ['get', 'area'],
+        circleOpacity: 0.22,
+        circleStrokeColor: ['get', 'area'],
+        circleStrokeWidth: 2,
+        circleStrokeOpacity: 0.6,
+        circlePitchAlignment: 'map',
+        circlePitchScale: 'map',
+      ),
+      filter: ['==', ['get', 'approx'], true],
+      enableInteraction: false,
+    );
     await controller.addSymbolLayer(
       peopleSource,
       peopleLayer,
@@ -426,6 +457,11 @@ class MapLayers {
                 'icon': p.imageId,
                 'name': p.isMe ? '' : p.user.displayName.split(' ').first,
                 'sort': p.isMe ? 1 : 0,
+                if (p.approx) ...{
+                  'approx': true,
+                  'r0': approxRadiusAtZoom0(at[p.user.uid]!.lat),
+                  'area': _hex(p.user.colorValue ?? pastelColorFor(p.user.uid).toARGB32()),
+                },
               },
               'geometry': {
                 'type': 'Point',
@@ -434,6 +470,18 @@ class MapLayers {
             },
         ],
       };
+
+  /// [ApproxGrid.displayRadiusM]'nin zoom 0'daki piksel karşılığı (512 px'lik
+  /// dünya, enleme göre küçülen metre/piksel).
+  @visibleForTesting
+  static double approxRadiusAtZoom0(double lat) {
+    const metersPerPixelZ0 = 40075016.686 / 512;
+    final c = math.max(0.01, math.cos(lat * math.pi / 180));
+    return ApproxGrid.displayRadiusM / (metersPerPixelZ0 * c);
+  }
+
+  static String _hex(int argb) =>
+      '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   Future<void> _sendPeople(Map<String, dynamic> fc) async {
     if (!_ready) return;

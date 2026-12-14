@@ -2900,7 +2900,7 @@ onay → silme → çıkış.
   Arkadaşlığı önceden bitmiş birine gönderdiğim tepkiyi bulmanın yolu yok; TTL bir günde
   siliyor.
 - **Verilerimi indir** (D104): `pokesToMe` ve `myPokesToFriends` eklendi, biçim
-  `arkada-export-2`.
+  `arkada-export-2` (D110'da `-3`).
 - **Gizlilik politikası** (TR/EN): "Hızlı tepkiler" maddesi (ne tutulur, kim görür, ne zaman
   silinir). Rıza sürümü değişmedi (4). Konum ya da yeni bir hassas veri yok; "Geliyorum"
   yanıtıyla (D65) aynı türden.
@@ -2911,3 +2911,67 @@ onay → silme → çıkış.
   - `poke_test.dart`: kart, bekleme, harita bildirimi, yabancı, yeniden açılış.
   - `repositories_test.dart` (hesap silme) ve `data_export_test.dart`.
 
+
+### D110 — Kişi bazında "yalnız semt" (yaklaşık konum)
+- **Ne:** GELISTIRME_PLANI §5.9. "Konumumu kimler görüyor" ekranında, paylaşımı açık her
+  arkadaşın altında **Yalnız semt (~1 km)** kutusu var. İşaretlenen arkadaş tam konumu
+  göremiyor, yalnız ~1 km'lik bir alanı görüyor. Varsayılan değişmedi: yeni ve eski
+  arkadaşlıklar tam konumla.
+- **Neden kurala dayanıyor:** Yuvarlamayı yalnız gören tarafın uygulamasında yapmak
+  gizlilik sağlamazdı; kurcalanmış bir istemci tam konumu okurdu. Bu yüzden:
+  - `users/{ben}/friends/{arkadaş}.approx == true` ise `locations/{ben}` o arkadaşa
+    **okunmuyor** (`sharesExactWith`).
+  - Yuvarlanmış konum ayrı bir belgede: `approxLocations/{ben}` =
+    `{lat, lng, updatedAt, expireAt}`. Doğruluk, hız ve yön yok, çünkü hız "araçta"yı,
+    doğruluk da hücre içindeki yeri ele verirdi. Okuma: konumu görebilen her arkadaş (tam
+    görenler için yeni bir şey değil).
+  - Seçimi yalnız sahibi değiştirebiliyor ve değer yalnız evet/hayır olabiliyor. Arkadaşlık
+    oluşturulurken alan yazılamıyor, yani her arkadaşlık tam konumla başlıyor.
+- **Izgara** (`core/geo/approx_grid.dart`):
+  - Enlemde 0,01°. Boylam adımı enleme göre genişliyor, böylece hücre ~1,1 × 1,1 km kare
+    oluyor. Yazılan nokta hücrenin merkezi.
+  - Sınırda oynayan GPS hücreyi titretip "şu sınırın yanında" bilgisini vermesin diye hücre,
+    sınırın 250 m dışına çıkılmadıkça değişmiyor.
+  - Haritadaki daire 800 m yarıçaplı, yani hücrenin köşesine kadar.
+- **Ne zaman yazılır** (`core/location/approx_sharing.dart`, saf mantık):
+  - Yalnız "yalnız semt" gören en az bir arkadaş varken. Takipçi `friendsProvider`'ı
+    dinliyor. İlk seçimde son konumla hemen yazıyor (hayalet moddaysa yazmıyor); son seçim
+    kalkınca belgeyi siliyor.
+  - Tam konum her yüklendiğinde: hücre değiştiyse ya da son yazımın üstünden 9 dk geçtiyse.
+    Hareketsizken tam konum 10 dk'da bir yüklendiği için "x dk önce" ikisinde aynı hızda
+    tazeleniyor; hücre içindeki yürüyüş sunucuya hiç gitmiyor. Spark kotasına ek yük, yalnız
+    bu seçeneği kullananlarda 10 dk'da bir yazım.
+  - Hayalet mod, çıkış ve hesap silme bu belgeyi de **koşulsuz** siliyor. Seçim kalktıktan
+    sonra kalmış eski bir belge bile hayalet modda okunamasın.
+- **Gören taraf:**
+  - `friendShareModeProvider` (eski `friendSharesWithMeProvider`) üç değer veriyor: kapalı,
+    tam, yalnız semt. Konum buna göre `locations` ya da `approxLocations` belgesinden
+    dinleniyor.
+  - `UserLocation.approximate`: harita avatarı hücre merkezine koyuyor ve altına arkadaşın
+    renginde yarı saydam bir daire çiziyor (`people-approx-layer`). Daire haritaya yapışık
+    ve gerçek büyüklüğünde: yarıçap metre değil piksel istediği için her özellik zoom 0'daki
+    karşılığını (`r0`) taşıyor, `interpolate exponential 2` ile zoom başına iki katına çıkıyor.
+  - Kişi kartında ve arkadaş listesinde "📍 yaklaşık konum, ~1 km". Uzaklık ve yön hücre
+    merkezine göre; hız olmadığı için yürüyor/araçta rozeti çıkmıyor. "Yanına git" hücre
+    merkezine götürüyor.
+- **Bilerek dışarıda kalanlar:**
+  - Kabul edilen buluşmada (D67) kalan mesafe ve tahmini varış zamanı paylaşılmaya devam
+    ediyor. Buluşmaya katılmak açık bir seçim; tek tek arkadaş ayarı onu değiştirmiyor.
+  - Demo dünyasında yaklaşık paylaşan bir bot yok. E2E'nin saydığı avatarlar ve pikseller
+    değişmesin diye eklenmedi. Seçenek demoda açılıp kapanabiliyor; gören taraf
+    `approx_location_test.dart`'ta deneniyor.
+- **Gizlilik politikası** (TR/EN): "Yaklaşık konum" maddesi (ne tutulur, kim görür, ne zaman
+  silinir). Son konumun silinme maddesine hayalet mod eklendi (zaten öyleydi). Rıza sürümü
+  değişmedi (4): yeni bir amaç ya da yeni bir veri türü yok, mevcut konumun daha az kesin bir
+  kopyası.
+- **Verilerimi indir** (D104): `approxLocation` eklendi, biçim `arkada-export-3`.
+- **Test:**
+  - Kurallar: yalnız semt seçilen arkadaş tam konumu okuyamıyor ama yuvarlanmışı okuyor,
+    seçim geri alınınca yeniden tam; paylaşım kapalı / yabancı / giriş yapmamış okuyamıyor;
+    seçimi yalnız sahibi ve yalnız bool yazıyor; oluştururken yazılamıyor; belgeye fazladan
+    alan (doğruluk, hız), geçersiz enlem ya da zaman yazılamıyor; hesap silme. 74 test,
+    kapsam denetimi (D102) tam, 1677 ifade.
+  - `approx_location_test.dart`: ızgara (hücre boyu, geçerli aralık, sınırda titremez),
+    yazma kararı, paylaşan taraf (hayalet mod dahil), gören taraf, kişi kartı, harita
+    katmanı ve sırası, ayar ekranı.
+  - `repositories_test.dart` (hesap silme, TTL alanı) ve `data_export_test.dart`.

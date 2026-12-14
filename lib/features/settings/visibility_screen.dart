@@ -58,47 +58,66 @@ class VisibilityScreen extends ConsumerWidget {
             ),
           for (final f in friends)
             Card(
-              child: SwitchListTile(
-                key: Key('share-${f.uid}'),
-                secondary: UserAvatar(user: f.user),
-                title: Row(
-                  children: [
-                    Flexible(child: Text(f.user?.displayName ?? '…')),
-                    if (fresh.contains(f.uid)) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        key: Key('viewer-new-${f.uid}'),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFE0B2),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        // Pastel etiket: iki temada da koyu yazı (D77).
-                        child: Text(
-                          l.viewerNewBadge,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SwitchListTile(
+                    key: Key('share-${f.uid}'),
+                    secondary: UserAvatar(user: f.user),
+                    title: Row(
+                      children: [
+                        Flexible(child: Text(f.user?.displayName ?? '…')),
+                        if (fresh.contains(f.uid)) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            key: Key('viewer-new-${f.uid}'),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFE0B2),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            // Pastel etiket: iki temada da koyu yazı (D77).
+                            child: Text(
+                              l.viewerNewBadge,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.ink,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                subtitle: Text([
-                  ghost
-                      ? l.sharingOff
-                      : (f.link.shareLocation ? l.sharingOn : l.sharingOff),
-                  if (f.link.since case final since?)
-                    l.viewerAddedOn(dates.formatShortDate(since.toLocal())),
-                ].join(' · ')),
-                value: f.link.shareLocation,
-                onChanged: me == null
-                    ? null
-                    : (v) => ref
-                        .read(friendRepoProvider)
-                        .setShareLocation(me, f.uid, v),
+                        ],
+                      ],
+                    ),
+                    subtitle: Text([
+                      ghost || !f.link.shareLocation
+                          ? l.sharingOff
+                          : (f.link.approx ? l.sharingApprox : l.sharingOn),
+                      if (f.link.since case final since?)
+                        l.viewerAddedOn(dates.formatShortDate(since.toLocal())),
+                    ].join(' · ')),
+                    value: f.link.shareLocation,
+                    onChanged: me == null
+                        ? null
+                        : (v) => ref
+                            .read(friendRepoProvider)
+                            .setShareLocation(me, f.uid, v),
+                  ),
+                  // Paylaşım açıksa: tam yer yerine yalnız semt (~1 km, D110).
+                  if (f.link.shareLocation)
+                    CheckboxListTile(
+                      key: Key('approx-${f.uid}'),
+                      contentPadding: const EdgeInsetsDirectional.only(start: 72, end: 16),
+                      title: Text(l.approxToggle),
+                      subtitle: Text(l.approxToggleDesc),
+                      value: f.link.approx,
+                      onChanged: me == null
+                          ? null
+                          : (v) => ref
+                              .read(friendRepoProvider)
+                              .setApprox(me, f.uid, v ?? false),
+                    ),
+                ],
               ),
             ),
         ],

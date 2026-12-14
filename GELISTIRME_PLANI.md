@@ -238,7 +238,7 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
 - Sunucu tarafında "vardı" bildirimi hesaplanamaz.
 
 Öneri: ürün oturana kadar ertele. Bunun yerine §3'teki şeffaflık ve saklama süreleri, ayrıca
-"yaklaşık konum" seçeneği (§5.9).
+"yaklaşık konum" seçeneği (§5.9, ✅ D110).
 
 ### 2.10 Günlük, izleme, alarm: P1 · S · 🧑
 - ✅ **Crashlytics** (D73; konsolda açmak 🧑). Rızaya bağlı, Ayarlar'dan kapatılır, varsayılan
@@ -675,7 +675,7 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
   `friends.shareLocation` mantığının çember versiyonu.
 - Haritada çember filtresi.
 
-### 5.9 Yaklaşık konum paylaşımı: P2 · S
+### 5.9 Yaklaşık konum paylaşımı: P2 · S ✅ D110
 - Kişi bazında "yalnız semt" seçeneği.
 - Gönderen cihaz o kişi için konumu ~1 km ızgaraya yuvarlar. Ayrı bir belge gerekir
   (`approxLocations/{uid}`), okuma kuralı da ona göre.

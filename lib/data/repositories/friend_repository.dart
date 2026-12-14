@@ -91,6 +91,10 @@ class FriendRepository {
   Future<void> setShareLocation(String me, String friend, bool share) =>
       friendsOf(me).doc(friend).update({'shareLocation': share});
 
+  /// Bu arkadaş konumumu yalnız semt kadar mı görsün (D110).
+  Future<void> setApprox(String me, String friend, bool approx) =>
+      friendsOf(me).doc(friend).update({'approx': approx});
+
   /// Arkadaşlıktan çıkar (iki taraf da silinir).
   Future<void> removeFriend(String me, String friend) async {
     final batch = _db.batch();
