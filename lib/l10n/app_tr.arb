@@ -23,6 +23,7 @@
   "settings": "Ayarlar",
   "goToFriend": "Yanına git",
   "updatedAgo": "{time} güncellendi",
+  "locationMocked": "⚠️ Konum doğrulanamadı: sahte konum uygulaması açık olabilir",
   "justNow": "az önce",
   "minutesAgo": "{n} dk önce",
   "hoursAgo": "{n} sa önce",

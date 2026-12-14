@@ -96,6 +96,7 @@ class LocationSample {
     this.speedMps = 0,
     this.accuracyM = 0,
     this.heading = 0,
+    this.mocked = false,
   });
 
   final GeoPoint point;
@@ -103,4 +104,8 @@ class LocationSample {
   final double speedMps;
   final double accuracyM;
   final double heading;
+
+  /// Konum bir sahte konum uygulamasından geliyor (Android'de "sahte konum",
+  /// iOS 15+'ta yazılımla taklit; D133).
+  final bool mocked;
 }

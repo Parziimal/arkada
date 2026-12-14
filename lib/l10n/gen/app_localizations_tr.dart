@@ -84,6 +84,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get locationMocked =>
+      '⚠️ Konum doğrulanamadı: sahte konum uygulaması açık olabilir';
+
+  @override
   String get justNow => 'az önce';
 
   @override

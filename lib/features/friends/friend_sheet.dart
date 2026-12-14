@@ -93,6 +93,16 @@ class FriendSheet extends ConsumerWidget {
                 l.updatedAgo(timeAgo(context, loc.updatedAt)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              // Sahte konum uygulamasından gelen konum (D133).
+              if (loc.mocked && !loc.approximate)
+                Text(
+                  key: const Key('friend-mock'),
+                  l.locationMocked,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                ),
             ],
             const SizedBox(height: 20),
             // "Geliyorum" yol tarifinin hemen üstünde: önce haber ver, sonra git.

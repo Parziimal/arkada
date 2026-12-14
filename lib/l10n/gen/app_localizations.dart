@@ -233,6 +233,12 @@ abstract class AppLocalizations {
   /// **'Updated {time}'**
   String updatedAgo(Object time);
 
+  /// No description provided for @locationMocked.
+  ///
+  /// In en, this message translates to:
+  /// **'⚠️ Location not verified: a mock location app may be on'**
+  String get locationMocked;
+
   /// No description provided for @justNow.
   ///
   /// In en, this message translates to:

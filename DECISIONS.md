@@ -3632,3 +3632,24 @@ onay → silme → çıkış.
 - **Test:** katman ve süzgeç; dalganın başlaması, kayma bittikten sonra sürmesi, genişlemesi,
   sönüp döngünün durması; uzak sıçramada da dalga; duranda, bende, yalnız semtte ve hareket
   azaltmada dalga olmaması.
+
+### D133 — Sahte konum (mock location) işareti
+- **Ne:** GELISTIRME_PLANI §2.8 "sahte GPS tespiti". Telefon konumu bir sahte konum
+  uygulamasından alıyorsa (geolocator `isMocked`: Android'de "sahte konum", iOS 15+'ta
+  yazılımla taklit) konum belgesine `mock: true` yazılıyor. Konumu tam gören arkadaşın
+  kartında kırmızı "⚠️ Konum doğrulanamadı: sahte konum uygulaması açık olabilir".
+  Gerçek konuma dönünce ilk yüklemede kalkıyor (belge her yüklemede baştan yazılıyor).
+- **Neden engellemiyoruz:** geliştiriciler ve test edenler sahte konum kullanır; konumu
+  hiç göndermemek arkadaşın "son konum"unu da eskitir. Amaç arkadaşın neye baktığını
+  bilmesi (güven), cezalandırmak değil.
+- **Kurallar:** `mock` isteğe bağlı ve yalnız `true` olabilir (yanlış değer ya da `false`
+  yazılamaz; yokluğu gerçek demek).
+- **Kimde yok:** yalnız semt görenlerde (yaklaşık konum belgesi ayrı, işaret taşımıyor,
+  D110). Haritada rozet yok: kart yeterli, rozet alanı durum / pil / yer için (D101).
+- **Yarış modu:** varış yine kaydediliyor (BLOCKERS §5c); kartta işaret görülüyor.
+  Sunucuda doğrulama Cloud Functions ister.
+- **Gizlilik:** §2'ye madde, Play "Kesin konum" notu. Rıza sürümü değişmedi (4): konumun
+  bir özelliği, yeni bir veri türü ya da alıcı yok.
+- **Test:** kural testi (doğru yazılır; `false` ve metin yazılamaz; 87 test, 2.068 ifade tam
+  kapsam), model (yalnız sahteyse yazılır), yükleme (sahte örnekte işaret, gerçeğe dönünce
+  kalkar), arkadaş kartı.

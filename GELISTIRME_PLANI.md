@@ -221,7 +221,7 @@ jetonunu `Authorization` başlığında gönderir.
 - Sertifika sabitleme (pinning) **önerilmez**: Google sertifikaları sık döner, uygulama kırılır.
   Firebase SDK'ları zaten TLS ve Google kök sertifikalarını kullanıyor.
 - Root/jailbreak tespiti: P3. Konum uygulamasında sahte GPS (mock location) tespiti daha anlamlı:
-  Android'de `isMock` bayrağı, arayüzde "konum doğrulanamadı" rozeti.
+  ✅ D133: `isMocked` ise belgede `mock: true`, arkadaşın kartında "konum doğrulanamadı".
 
 ### 2.9 Konumun uçtan uca şifrelenmesi (E2EE): P3 · XL
 Bugün Firestore konumu Google sunucularında şifreli saklıyor (at rest) ve TLS ile taşıyor. Ancak
@@ -249,7 +249,7 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   geri alma).
 
 ### 2.11 Güvenlik testleri: P1 · S (sürekli)
-- Kural testleri her kural değişikliğinde genişler (şu an 86; ayrıca yönetici silme betiğinin
+- Kural testleri her kural değişikliğinde genişler (şu an 87; ayrıca yönetici silme betiğinin
   testleri).
 - ✅ Kural kapsamı (D102): `npm run test:rules` testlerden sonra emulator'ün kapsam raporunu
   denetliyor (`firebase/scripts/rules_coverage.mjs`). Hiç denenmemiş ya da hep aynı sonucu veren
@@ -861,8 +861,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D132):
-- 768 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 86 kural testi.
+**Bugün** (14 Aralık 2026, D133):
+- 771 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 87 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.
@@ -873,7 +873,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Gerçek cihaz | P1 · M · 🧑 | **Firebase Test Lab**: Spark'ta günde 5 fiziksel + 10 sanal cihaz testi ücretsiz. Haftada bir Samsung + Xiaomi + Pixel üzerinde entegrasyon testi. |
 | Firebase modunda hesap silme | ✅ D94 | Uçtan uca testin son bölümü hesabı ayarlardan siliyor (iki modda); Firebase kolunda `check_deleted.mjs` emulator'de Auth kaydının ve bütün verinin gittiğini yönetici yetkisiyle denetliyor. |
 | Tema testleri | ✅ D87, D88 | §4.5: her harita temasında etiket kontrastı ≥ 4,5:1 (birim testi), Gece temasında harita denetimlerinin erişilebilirlik denetimi, gerçek yazı tipiyle ekran görüntüleri (`19_gorunum`, `20_harita_gece`); E2E'de gece renkleri piksel analiziyle. Renk denemesi için `tool/map_preview` (D93). |
-| Kural kapsamı | ✅ D102 | §2.11: 2.062 kural ifadesinin hepsi iki yönde de denenmiş (D130); eksik kalırsa CI düşer. |
+| Kural kapsamı | ✅ D102 | §2.11: 2.068 kural ifadesinin hepsi iki yönde de denenmiş (D133); eksik kalırsa CI düşer. |
 | CI dakika bütçesi | ✅ (D78) | Açık repoda standart Actions dakikaları ücretsiz. Özel repoda ayda 2.000 dakikaydı ve 10 Aralık'ta doldu (D55). Bir tam çalıştırma ~80 dakika; belge değişiklikleri CI'ı tetiklemiyor; iOS işi her push'ta (D83). |
 | Sürüm notları | ✅ D99 | Demo sürümünün notlarında önceki yayından bu yana commit başlıkları (en çok 20). İngilizce not Play'e çıkınca mağaza alanı için yazılacak. |
 | CI önbellek bütçesi | P2 · S | Depo başına 10 GB. Aşılınca GitHub eskileri siler; 10 Aralık'ta o zamanki önbellekteki imza anahtarı da gitti (D46). Artık önbellekte anahtar yok (D78): kalıcı anahtar gizli değişkenlerde. Gradle anahtarları sabitlendi (≈ 6,5 GB). Kalan risk yalnız derleme süresi: bağımlılık her değiştiğinde yeni 2 × 2,4 GB. İyileştirme: Gradle önbelleğinden `transforms`/`build-cache` klasörlerini çıkarmak. |

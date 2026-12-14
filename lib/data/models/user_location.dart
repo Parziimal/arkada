@@ -17,6 +17,7 @@ class UserLocation {
     this.approximate = false,
     this.place,
     this.battery,
+    this.mocked = false,
   });
 
   final String uid;
@@ -37,6 +38,10 @@ class UserLocation {
   /// Sahibi pil durumunu paylaşıyorsa (D116, varsayılan kapalı); %5'e
   /// yuvarlanmış. Yalnız semt görenlere gitmez.
   final BatteryReading? battery;
+
+  /// Sahibinin telefonu konumu sahte konum uygulamasından aldı (D133):
+  /// kartında "konum doğrulanamadı". Belgeye yalnız doğruysa yazılır.
+  final bool mocked;
 
   /// Pil azaldı ve şarjda değil: haritada 🔋 rozeti.
   bool get lowBattery {
@@ -64,6 +69,7 @@ class UserLocation {
             BatteryReading(level: level.toInt(), charging: d['charging'] == true),
           _ => null,
         },
+        mocked: d['mock'] == true,
       );
 
   /// `approxLocations/{uid}`: yalnız hücre merkezi ve zaman.
@@ -88,5 +94,6 @@ class UserLocation {
         'updatedAt': Timestamp.fromDate(updatedAt),
         if (place != null) 'place': place!.name,
         if (battery case final b?) ...{'battery': b.level, 'charging': b.charging},
+        if (mocked) 'mock': true,
       };
 }

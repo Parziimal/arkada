@@ -83,8 +83,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 
 ## 5c. Yarış modu: varış zamanını kişinin telefonu bildiriyor (D67)
 - Varış zamanı sunucu saatiyle ve bir kez yazılıyor (kurallar zorluyor), ama "noktaya vardım"
-  kararını telefon veriyor. Sahte GPS uygulamasıyla hile mümkün. Arkadaşlar arası eğlence
-  olduğu için kabul edildi; sunucuda doğrulama Cloud Functions (Blaze) gerektirir.
+  kararını telefon veriyor. Sahte GPS uygulamasıyla hile mümkün (arkadaşların kartında
+  "konum doğrulanamadı" görünür, D133). Arkadaşlar arası eğlence olduğu için kabul edildi; sunucuda doğrulama Cloud Functions (Blaze) gerektirir.
 - Uygulama tamamen kapatılmışsa (§4) ya da arka planda paylaşım kapalıysa varış, uygulama
   noktada açıldığında yazılır (gerçekte daha önce varılmış olabilir).
 - Arka plan tahmini kuş uçuşu ×1,3; yol tarifi ekranı açık değilse ETA kaba.

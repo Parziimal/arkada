@@ -160,6 +160,13 @@ describe('konumlar', () => {
     await assertFails(put({ battery: 50 }));
     await assertFails(put({ charging: true }));
   });
+
+  test('sahte konum işareti yalnız doğruysa yazılır (D133)', async () => {
+    const put = (extra) => setDoc(doc(db('banu'), 'locations/banu'), { ...loc(), ...extra });
+    await assertSucceeds(put({ mock: true }));
+    await assertFails(put({ mock: false }));
+    await assertFails(put({ mock: 'evet' }));
+  });
 });
 
 describe('yaklaşık konum: yalnız semt (D110)', () => {

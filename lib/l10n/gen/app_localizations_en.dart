@@ -85,6 +85,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get locationMocked =>
+      '⚠️ Location not verified: a mock location app may be on';
+
+  @override
   String get justNow => 'just now';
 
   @override

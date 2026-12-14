@@ -33,6 +33,7 @@
       "time": {}
     }
   },
+  "locationMocked": "⚠️ Location not verified: a mock location app may be on",
   "justNow": "just now",
   "minutesAgo": "{n} min ago",
   "@minutesAgo": {

@@ -276,7 +276,7 @@ service cloud.firestore {
         && (me() == uid || sharesExactWith(uid, me()));
 
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt', 'place', 'battery', 'charging'])
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'accuracy', 'heading', 'speed', 'updatedAt', 'expireAt', 'place', 'battery', 'charging', 'mock'])
         && optionalExpireAt(request.resource.data)
         && validLatLng(request.resource.data)
         && optionalNumber(request.resource.data, 'accuracy')
@@ -286,7 +286,9 @@ service cloud.firestore {
         // "Evde / işte / okulda" etiketi (D111); yerin koordinatı hiç yazılmaz.
         && request.resource.data.get('place', 'home') in ['home', 'work', 'school']
         // Pil durumu (D116, isteğe bağlı): 0–100 tam sayı ve şarjda mı.
-        && validBattery(request.resource.data);
+        && validBattery(request.resource.data)
+        // Sahte konum işareti (D133): yalnız varsa ve doğruysa.
+        && request.resource.data.get('mock', true) == true;
 
       // Hayalet mod / çıkış / hesabı silme: konum belgesi silinir.
       allow delete: if signedIn() && me() == uid;

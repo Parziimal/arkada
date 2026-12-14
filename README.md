@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 768 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 771 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -477,6 +477,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   yalnız telefonunda; arkadaşların hangi çemberde olduklarını görmez
 - **Yön oku** (D126): yürürken ya da araçtayken kendi avatarının ucunda, gittiğin yöne bakan
   küçük bir ok (vurgu renginde); durunca kaybolur. Yalnız sende görünür
+- **Sahte konum işareti** (D133): bir arkadaşın telefonu konumu sahte konum uygulamasından
+  alıyorsa kartında "⚠️ Konum doğrulanamadı" yazar
 - **Nabız dalgası** (D132): yürüyen ya da araçtaki arkadaşın konumu her güncellendiğinde
   avatarının dibinde onun renginde bir halka genişleyip söner. "Animasyonları kaldır" açıksa
   yok

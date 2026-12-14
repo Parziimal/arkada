@@ -98,6 +98,7 @@ class GeolocatorLocationSource implements LocationSource {
         speedMps: p.speed < 0 ? 0 : p.speed,
         accuracyM: p.accuracy,
         heading: p.heading < 0 ? 0 : p.heading,
+        mocked: p.isMocked,
       );
 
   @override

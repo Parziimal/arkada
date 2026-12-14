@@ -155,6 +155,7 @@ class LocationTracker extends Notifier<TrackerState> {
           speedMps: s.speedMps,
           place: _place,
           battery: battery,
+          mocked: s.mocked,
         ));
     state = state.copyWith(lastUploadAt: DateTime.now());
     try {
