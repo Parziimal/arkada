@@ -2975,6 +2975,9 @@ onay → silme → çıkış.
     yazma kararı, paylaşan taraf (hayalet mod dahil), gören taraf, kişi kartı, harita
     katmanı ve sırası, ayar ekranı.
   - `repositories_test.dart` (hesap silme, TTL alanı) ve `data_export_test.dart`.
+  - E2E (demo modu): Ayşe yalnız semt açınca dairenin yerel haritada çizildiği, kapatınca
+    kalktığı deneniyor (`16d_approx_area`). Yarıçap ifadesini birim testleri yerel haritada
+    deneyemiyor.
 
 ### D111 — Yerlerim: ev, iş, okul (yalnız telefonda)
 - **Ne:** GELISTIRME_PLANI §5.5. Ayarlar → **Yerlerim**: Ev 🏠, İş 💼, Okul 🎓. Her biri için

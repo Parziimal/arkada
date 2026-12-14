@@ -18,6 +18,7 @@ import 'dart:typed_data';
 
 import 'package:arkada/core/backend/backend.dart';
 import 'package:arkada/core/config/app_config.dart' show BackendMode;
+import 'package:arkada/core/geo/approx_grid.dart';
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
@@ -46,6 +47,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
@@ -2011,6 +2013,59 @@ void main() {
           final (ok, info) = await reloaded(night);
           checks.check('Pastel temaya dönüldü, harita yine tam', ok, info);
         }
+      });
+
+      await section(tester, checks, 'yalnız semt', () async {
+        // ----- D110: arkadaş konumunu yalnız semt olarak açınca haritada ~800 m'lik
+        // yarı saydam bir daire çizilir. Dairenin yarıçapı zoom'a bağlı bir
+        // ifade; yerel haritanın onu kabul edip çizdiğini burada görüyoruz.
+        // Yalnız demo modunda: Ayşe'nin belgesine onun adına yazmak gerekiyor.
+        if (backend.config.backend != BackendMode.mock) return;
+        await toHome(tester);
+        final db = backend.db;
+        final ayse = (await db.doc('locations/u_ayse').get()).data();
+        if (ayse == null) {
+          checks.check('yalnız semt: Ayşe\'nin konumu var', false);
+          return;
+        }
+        final cell = ApproxGrid.cellCenter(
+          GeoPoint((ayse['lat'] as num).toDouble(), (ayse['lng'] as num).toDouble()),
+        );
+        await db.doc('approxLocations/u_ayse').set({
+          'lat': cell.lat,
+          'lng': cell.lng,
+          'updatedAt': Timestamp.now(),
+        });
+        await db.doc('users/u_ayse/friends/u_demo').update({'approx': true});
+        try {
+          var circles = 0;
+          final ok = await waitUntil(
+            tester,
+            () async {
+              circles = await count(tester, c, [MapLayers.approxLayer]);
+              return circles > 0;
+            },
+            timeout: const Duration(seconds: 20),
+            step: const Duration(seconds: 1),
+          );
+          checks.check('yalnız semt: arkadaşın alanı haritada daire olarak çizildi', ok,
+              'circles=$circles');
+          await checkpoint(tester, '16d_approx_area');
+        } finally {
+          await db.doc('users/u_ayse/friends/u_demo').update({'approx': false});
+          await db.doc('approxLocations/u_ayse').delete();
+        }
+        var left = -1;
+        checks.check(
+          'yalnız semt kalkınca daire de kalkar',
+          await waitUntil(
+            tester,
+            () async => (left = await count(tester, c, [MapLayers.approxLayer])) == 0,
+            timeout: const Duration(seconds: 20),
+            step: const Duration(seconds: 1),
+          ),
+          'circles=$left',
+        );
       });
 
       await section(tester, checks, 'arka plandan dönüş', () async {
