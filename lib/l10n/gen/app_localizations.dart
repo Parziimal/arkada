@@ -2470,6 +2470,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friends who see your exact location see it, rounded to 5%'**
   String get shareBatteryDesc;
+
+  /// Spoken (D117).
+  ///
+  /// In en, this message translates to:
+  /// **'In {meters} meters, {instruction}'**
+  String voiceInMeters(String meters, String instruction);
+
+  /// Spoken (D117).
+  ///
+  /// In en, this message translates to:
+  /// **'In {km} kilometers, {instruction}'**
+  String voiceInKm(String km, String instruction);
+
+  /// No description provided for @voiceArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'You have arrived.'**
+  String get voiceArrived;
+
+  /// No description provided for @navVoiceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice guidance: on'**
+  String get navVoiceOn;
+
+  /// No description provided for @navVoiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice guidance: off'**
+  String get navVoiceOff;
 }
 
 class _AppLocalizationsDelegate

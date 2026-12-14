@@ -188,15 +188,15 @@ class NavigationSession {
     final speed = route.durationS > 0 && route.distanceM > 0
         ? route.distanceM / route.durationS
         : mode.averageSpeedMps;
+    // Sıradaki adım: rota boyunca benden en az 15 m ilerideki ilk adım.
+    // Eskiden "en yakın düğüm"e göre bakılıyordu; iki düğüm arasında, geride
+    // kalan adım ("Kuzeye ilerleyin") yeniden sıradaki sanılıyordu (D117).
+    final myAlong = alongPolylineMeters(me, route.points);
     RouteStep? next;
     for (final step in route.steps) {
-      if (haversineMeters(me, step.location) > 15) {
-        // ilk henüz geçilmemiş adım (kabaca): rota üzerinde öndeki adım
-        final stepRem = route.remainingFrom(step.location).distanceM;
-        if (stepRem < rem.distanceM) {
-          next = step;
-          break;
-        }
+      if (alongPolylineMeters(step.location, route.points) > myAlong + 15) {
+        next = step;
+        break;
       }
     }
     return NavigationSnapshot(

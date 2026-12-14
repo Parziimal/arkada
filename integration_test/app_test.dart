@@ -559,6 +559,30 @@ Future<bool> onScreen(WidgetTester t, Finder f, {Duration timeout = const Durati
     );
 
 /// Açık alt sayfaları/ekranları kapatıp haritaya döner.
+/// Alt çubuktaki Ayarlar sekmesine dokun. Yalnız dokunulabilir olanı seç:
+/// arka plandan dönünce ağaçta aynı yazının görünmeyen bir kopyası da
+/// kalabiliyordu ve ilki ona denk geliyordu (API 36, CI #49).
+Future<void> tapSettingsTab(WidgetTester t) async {
+  Finder target() {
+    for (final label in ['Ayarlar', 'Settings']) {
+      final f = find.text(label).hitTestable();
+      if (f.evaluate().isNotEmpty) return f.first;
+    }
+    return find.text('Ayarlar').evaluate().isNotEmpty
+        ? find.text('Ayarlar').first
+        : find.text('Settings').first;
+  }
+
+  await waitUntil(
+    t,
+    () =>
+        find.text('Ayarlar').hitTestable().evaluate().isNotEmpty ||
+        find.text('Settings').hitTestable().evaluate().isNotEmpty,
+    timeout: const Duration(seconds: 5),
+  );
+  await t.tap(target());
+}
+
 Future<void> toHome(WidgetTester t) async {
   t
       .state<NavigatorState>(find.byType(Navigator).first)
@@ -1805,7 +1829,7 @@ void main() {
 
       await section(tester, checks, 'ayarlar + dil', () async {
         // --------------------------------- ayarlar: kim görüyor + dil değişimi
-        await tester.tap(find.text('Settings'));
+        await tapSettingsTab(tester);
         checks.check(
           'ayarlar açıldı',
           await waitUntil(
@@ -1838,6 +1862,20 @@ void main() {
           checks.check('“Konumumu kimler görüyor” ekranı açıldı', false);
         }
         final tr = find.text('TR');
+        // Gizlilik kartı uzadı (Yerlerim, Bugün, Pil; D111, D115, D116): dil
+        // seçici kısa ekranda tembel listede henüz kurulmamış olabilir
+        // (iOS CI #49).
+        if (tr.hitTestable().evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            tr.hitTestable(),
+            300,
+            scrollable: find
+                .byWidgetPredicate(
+                  (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+                )
+                .first,
+          );
+        }
         await tester.ensureVisible(tr);
         await tester.tap(tr);
         await pumpFor(tester, const Duration(seconds: 1));
@@ -1866,8 +1904,7 @@ void main() {
         // Önceki bölümde dil Türkçe'ye geçti.
         Future<bool> openSettings() async {
           await toHome(tester);
-          final tr = find.text('Ayarlar');
-          await tester.tap(tr.evaluate().isNotEmpty ? tr.first : find.text('Settings').first);
+          await tapSettingsTab(tester);
           return waitUntil(
             tester,
             () => find.byType(SettingsScreen).evaluate().isNotEmpty,
@@ -1948,8 +1985,7 @@ void main() {
         // buluşma iğneleri geri gelmeli. Sonra Pastel'e dön (D87).
         Future<bool> pickTheme(String id) async {
           await toHome(tester);
-          final tr = find.text('Ayarlar');
-          await tester.tap(tr.evaluate().isNotEmpty ? tr.first : find.text('Settings').first);
+          await tapSettingsTab(tester);
           await waitUntil(
             tester,
             () => find.byType(SettingsScreen).evaluate().isNotEmpty,
@@ -2142,8 +2178,7 @@ void main() {
         // yetkisiyle bakar (firebase/scripts/check_deleted.mjs): Auth kaydı ve
         // bütün veriler gerçekten gitmiş mi. Mock modda burada bakılır.
         await toHome(tester);
-        final tr = find.text('Ayarlar');
-        await tester.tap(tr.evaluate().isNotEmpty ? tr.first : find.text('Settings').first);
+        await tapSettingsTab(tester);
         if (!await waitUntil(
           tester,
           () => find.byType(SettingsScreen).evaluate().isNotEmpty,

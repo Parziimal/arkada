@@ -710,7 +710,8 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
   uygulamayı ~500 m'de bir uyandırır.
 
 ### 5.13 Sesli navigasyon ve daha iyi rota: P2 · M
-- `flutter_tts`: ORS talimatlarını sesli okur (Türkçe ses cihazda var).
+- ✅ Sesli yönlendirme (D117): ORS talimatlarını telefonun kendi sesiyle okur. `flutter_tts`
+  yerine küçük yerel kanal (eklenti iOS'a CocoaPods getirecekti).
 - Şerit/ok simgeleri, yeniden hesaplama sesi.
 - ✅ Rota seçenekleri (en çok 3), adımlar listesi, her yere yol tarifi (D52).
 - ✅ Toplu taşıma: şimdilik Google Maps'e devrediliyor (D52).
@@ -827,8 +828,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D116):
-- 635 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 76 kural testi.
+**Bugün** (14 Aralık 2026, D117):
+- 642 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 76 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

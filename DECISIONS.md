@@ -3173,3 +3173,39 @@ onay → silme → çıkış.
 - **Test:** `test/state/battery_test.dart` (6): yuvarlama, belge alanları ve bozuk değer,
   eklenti kanalı (şarj/dolu = şarjda, -1 ve hata = yok), varsayılan kapalı / açınca ve
   kapatınca hemen, kartta "⚡ %85 · şarjda", listede ve haritada 🔋, ayarlar anahtarı.
+
+### D117 — Navigasyonda sesli yönlendirme
+- **Ne:** GELISTIRME_PLANI §5.13'ün ilk maddesi. Navigasyonun üst çubuğunda hoparlör düğmesi
+  (🔇/🔊). Varsayılan kapalı; seçim hatırlanıyor (`navVoice`). Açılınca hemen sıradaki adım
+  söyleniyor, kişi çalıştığını duyuyor.
+- **Ne zaman ne söyleniyor (`VoiceGuide`):** her adım için en çok iki kez.
+  - Adım sıraya girince uzaklığıyla: "350 metre sonra, Moda Caddesi'ne sağa dönün". Uzaklık
+    100 m'ye kadar 10'un, 1 km'ye kadar 50'nin katına yuvarlanıyor, üstü "1,2 kilometre".
+  - Adıma yaklaşınca yalnız talimat. Araçta 150 m kala (~10 sn), yürürken 30 m kala.
+  - Varışta bir kez "Vardın."
+  - En yeni talimat geçerli: söylenen önceki cümle kesiliyor.
+  - Talimat metni rota servisinden (ORS uygulamanın dilinde); ses dili uygulama diliyle aynı
+    (tr-TR / en-US).
+- **Eklenti yok, küçük yerel kanal (`arkada/speech`):** `flutter_tts` Swift Package Manager
+  desteklemiyor; iOS derlemesine CocoaPods'u getirecekti. Onun yerine:
+  - Android `NavigationSpeech.kt`: telefonun `TextToSpeech` motoru, ilk cümlede açılıyor.
+    Konuşurken müzik kısılıyor (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, kullanım "navigasyon
+    yönlendirmesi"). Android 11+ motoru görebilsin diye manifeste `TTS_SERVICE` sorgusu.
+  - iOS `AppDelegate.swift` içinde `NavigationSpeech`: `AVSpeechSynthesizer`, ses oturumu
+    `.playback` + `.voicePrompt`, diğer sesler kısılıyor, bitince oturum bırakılıyor. Ayrı
+    dosya değil: Xcode projesine dosya eklemek gerekmesin.
+  - Motor ya da dil yoksa sessizce geçiyor; testlerde kanal yok, bir şey olmuyor.
+- **Yan düzeltme: sıradaki adım.** Oturum "sıradaki adım"ı en yakın rota düğümüne göre
+  buluyordu. İki düğüm arasında, geride kalan adım ("Kuzeye ilerleyin") yeniden sıradaki
+  sanılıyordu; üst çubukta da yanlış talimat görünüyordu. Artık konumun rota üzerindeki
+  izdüşümüne bakılıyor (`alongPolylineMeters`): rota boyunca 15 m'den ileride olan ilk adım.
+- **Ekrandan çıkınca** konuşma kesiliyor (yalnız o ekranda konuşulduysa kanal çağrılıyor).
+- **Test:**
+  - `test/core/voice_guide_test.dart` (4): yürürken ve araçta eşikler, adım başına iki anons,
+    varış bir kez, boş talimat, reset, uzaklık yuvarlama.
+  - `test/widgets/voice_guidance_test.dart` (3): kapalı başlıyor; açınca "In 350 meters, …";
+    yolun ortasında tekrar yok; 150 m kala talimat; kapatınca susuyor ve varışta da
+    konuşmuyor; Türkçe "350 metre sonra" ve "Vardın."; kapanınca susuyor; kanal yokken hata
+    yok.
+- **Kalan (§5.13):** şerit/ok simgeleri, yeniden hesaplama sesi. Gerçek telefonda ses
+  denenmedi (📱): Türkçe ses paketi çoğu Android'de kurulu, iOS'ta var.

@@ -26,6 +26,7 @@ class AppSettings {
     this.autoNightMap = false,
     this.accent = AccentColor.pink,
     this.shareBattery = false,
+    this.navVoice = false,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -58,6 +59,9 @@ class AppSettings {
   /// Pil durumum konumumu tam görenlere gitsin mi (D116). Varsayılan kapalı.
   final bool shareBattery;
 
+  /// Navigasyonda sesli yönlendirme (D117). Varsayılan kapalı; seçim hatırlanır.
+  final bool navVoice;
+
   Locale get locale => Locale(localeCode);
 
   AppSettings copyWith({
@@ -73,6 +77,7 @@ class AppSettings {
     bool? autoNightMap,
     AccentColor? accent,
     bool? shareBattery,
+    bool? navVoice,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -87,6 +92,7 @@ class AppSettings {
         autoNightMap: autoNightMap ?? this.autoNightMap,
         accent: accent ?? this.accent,
         shareBattery: shareBattery ?? this.shareBattery,
+        navVoice: navVoice ?? this.navVoice,
       );
 }
 
@@ -103,6 +109,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kAutoNight = 'autoNightMap';
   static const _kAccent = 'accent';
   static const _kShareBattery = 'shareBattery';
+  static const _kNavVoice = 'navVoice';
 
   @override
   AppSettings build() {
@@ -130,6 +137,7 @@ class SettingsController extends Notifier<AppSettings> {
       autoNightMap: prefs.getBool(_kAutoNight) ?? false,
       accent: AccentColor.parse(prefs.getString(_kAccent)),
       shareBattery: prefs.getBool(_kShareBattery) ?? false,
+      navVoice: prefs.getBool(_kNavVoice) ?? false,
     );
   }
 
@@ -141,6 +149,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setShareBattery(bool value) {
     ref.read(sharedPrefsProvider).setBool(_kShareBattery, value);
     state = state.copyWith(shareBattery: value);
+  }
+
+  void setNavVoice(bool value) {
+    ref.read(sharedPrefsProvider).setBool(_kNavVoice, value);
+    state = state.copyWith(navVoice: value);
   }
 
   void setLocale(String code) {

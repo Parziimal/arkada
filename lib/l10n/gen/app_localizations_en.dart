@@ -1448,4 +1448,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareBatteryDesc =>
       'Friends who see your exact location see it, rounded to 5%';
+
+  @override
+  String voiceInMeters(String meters, String instruction) {
+    return 'In $meters meters, $instruction';
+  }
+
+  @override
+  String voiceInKm(String km, String instruction) {
+    return 'In $km kilometers, $instruction';
+  }
+
+  @override
+  String get voiceArrived => 'You have arrived.';
+
+  @override
+  String get navVoiceOn => 'Voice guidance: on';
+
+  @override
+  String get navVoiceOff => 'Voice guidance: off';
 }

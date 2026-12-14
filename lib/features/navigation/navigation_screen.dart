@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../app.dart';
+import '../../core/device/speech.dart';
 import '../../core/geo/geo.dart';
 import '../../core/map_style/map_theme.dart';
 import '../../core/navigation/navigation_session.dart';
+import '../../core/navigation/voice_guide.dart';
 import '../../core/places/external_maps.dart';
 import '../../core/places/place.dart';
 import '../../core/routing/route_service.dart';
@@ -73,6 +75,10 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   bool _animateCamera = true;
   Timer? _progressTimer;
 
+  /// Sesli yönlendirme (§5.13, D117).
+  late final Speaker _speaker;
+  late final VoiceGuide _voice;
+
   @override
   void initState() {
     super.initState();
@@ -81,12 +87,15 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       routeService: ref.read(routeServiceProvider),
       mode: mapMode == MapMode.driving ? TravelMode.driving : TravelMode.walking,
     );
+    _speaker = ref.read(speakerProvider);
+    _voice = VoiceGuide(driving: _session.mode == TravelMode.driving);
     _sub = _session.stream.listen((s) {
       if (!mounted) return;
       // Varış anı hissedilsin (§4.7, D100): yalnız "vardın"a geçişte bir kez.
       if (s.arrived && !_snap.arrived) unawaited(HapticFeedback.heavyImpact());
       setState(() => _snap = s);
       _syncMap();
+      _announce(s);
     });
     _session.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -104,9 +113,53 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     }
   }
 
+  /// Ses açıksa, sıradaki talimat zamanı geldiyse söyle.
+  void _announce(NavigationSnapshot s) {
+    if (!ref.read(settingsProvider).navVoice) return;
+    final p = _voice.update(s);
+    if (p == null) return;
+    final l = context.l10n;
+    final lang = context.lang;
+    final String text;
+    if (p.arrived) {
+      text = l.voiceArrived;
+    } else if (p.inMeters case final d?) {
+      final spoken = VoiceGuide.spokenDistance(d);
+      text = spoken.meters != null
+          ? l.voiceInMeters('${spoken.meters}', p.instruction)
+          : l.voiceInKm(
+              lang.startsWith('tr')
+                  ? spoken.km!.toStringAsFixed(1).replaceAll('.', ',')
+                  : spoken.km!.toStringAsFixed(1),
+              p.instruction,
+            );
+    } else {
+      text = p.instruction;
+    }
+    _spoke = true;
+    unawaited(_speaker.speak(text, lang: lang));
+  }
+
+  /// Bu ekranda hiç konuşuldu mu: kapanırken yalnız o zaman sustur.
+  bool _spoke = false;
+
+  void _toggleVoice() {
+    final on = !ref.read(settingsProvider).navVoice;
+    HapticFeedback.selectionClick();
+    ref.read(settingsProvider.notifier).setNavVoice(on);
+    if (on) {
+      // Açar açmaz sıradaki adım söylensin: çalıştığı duyulsun.
+      _voice.reset();
+      _announce(_snap);
+    } else {
+      unawaited(_speaker.stop());
+    }
+  }
+
   @override
   void dispose() {
     _sub?.cancel();
+    if (_spoke) unawaited(_speaker.stop());
     _progressTimer?.cancel();
     if (widget.meetupId != null) ActiveMeetupNavigation.leave(widget.meetupId!);
     _layers?.dispose();
@@ -350,6 +403,8 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                   avatar: targetUser,
                   step: _snap.nextStep?.instruction,
                   onClose: () => Navigator.of(context).pop(),
+                  voice: ref.watch(settingsProvider.select((s) => s.navVoice)),
+                  onVoice: _toggleVoice,
                 );
                 final approx = _snap.approximate
                     ? Padding(
@@ -445,6 +500,8 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.title,
     required this.onClose,
+    required this.voice,
+    required this.onVoice,
     this.avatar,
     this.step,
     this.emoji,
@@ -452,6 +509,8 @@ class _TopBar extends StatelessWidget {
 
   final String title;
   final VoidCallback onClose;
+  final bool voice;
+  final VoidCallback onVoice;
   final dynamic avatar;
   final String? step;
   final String? emoji;
@@ -463,7 +522,7 @@ class _TopBar extends StatelessWidget {
       elevation: 3,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+        padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
         child: Row(
           children: [
             IconButton(
@@ -493,6 +552,15 @@ class _TopBar extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+            // Sesli yönlendirme (D117): seçim hatırlanır.
+            IconButton(
+              key: const Key('nav-voice'),
+              tooltip: voice ? context.l10n.navVoiceOn : context.l10n.navVoiceOff,
+              isSelected: voice,
+              onPressed: onVoice,
+              icon: const Icon(Icons.volume_off_rounded),
+              selectedIcon: const Icon(Icons.volume_up_rounded),
             ),
           ],
         ),

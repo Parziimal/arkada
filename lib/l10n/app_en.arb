@@ -839,5 +839,32 @@
     }
   },
   "shareBattery": "Share my battery level",
-  "shareBatteryDesc": "Friends who see your exact location see it, rounded to 5%"
+  "shareBatteryDesc": "Friends who see your exact location see it, rounded to 5%",
+  "voiceInMeters": "In {meters} meters, {instruction}",
+  "@voiceInMeters": {
+    "description": "Spoken (D117).",
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      },
+      "instruction": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInKm": "In {km} kilometers, {instruction}",
+  "@voiceInKm": {
+    "description": "Spoken (D117).",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "instruction": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceArrived": "You have arrived.",
+  "navVoiceOn": "Voice guidance: on",
+  "navVoiceOff": "Voice guidance: off"
 }

@@ -395,5 +395,10 @@
   "historyDeleted": "Geçmiş silindi",
   "batteryLevel": "{charging, select, yes{⚡ %{level} · şarjda} other{🔋 %{level}}}",
   "shareBattery": "Pil durumumu paylaş",
-  "shareBatteryDesc": "Konumunu tam görenler görür, %5'e yuvarlanır"
+  "shareBatteryDesc": "Konumunu tam görenler görür, %5'e yuvarlanır",
+  "voiceInMeters": "{meters} metre sonra, {instruction}",
+  "voiceInKm": "{km} kilometre sonra, {instruction}",
+  "voiceArrived": "Vardın.",
+  "navVoiceOn": "Sesli yönlendirme: açık",
+  "navVoiceOff": "Sesli yönlendirme: kapalı"
 }

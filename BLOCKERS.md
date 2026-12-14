@@ -322,5 +322,18 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        tekrarlamadı: yol 947, bina 43, GHSL ile yükseltilen bina çizildi, Gece teması da
        tam. O koşudaki sorun geçici bir ortam sorunuymuş; kapatıldı.
      - `main-api36`: yine yalnız izin testi (deneme kolu, D84).
+  18. CI #49 (14.12.2026, elle, iOS açık; D111–D114): **Android geçti, demo yayınlandı; iOS
+     ve API 36 E2E'de birer adım düştü.**
+     - Kural testleri (kapsam tam), analiz, birim testleri ve APK geçti. Ana kol 90/90,
+       Firebase kolu 89/89. `demo` etiketi 369b9c2'ye taşındı.
+     - **iOS 83/84:** "ayarlar + dil". Ayarlar'ın gizlilik kartı uzadı (Yerlerim, D111);
+       kısa simülatör ekranında dil seçici tembel listede henüz kurulmamıştı. E2E artık
+       seçiciye kaydırıyor. Ardından Bugün (D115) ve Pil (D116) satırları eklendi; Android'de
+       de aynı sorun çıkacaktı.
+     - **API 36:** izin testinin yanında "ayarlar açıldı (hesap silme)": arka plandan
+       dönünce alt çubuktaki "Ayarlar" yazısının görünmeyen bir kopyası ağaçta kalmış,
+       dokunma ona denk gelmiş. E2E artık yalnız dokunulabilir yazıyı seçiyor
+       (`tapSettingsTab`).
+     - Düzeltmeler CI #50'de denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

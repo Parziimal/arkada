@@ -102,6 +102,39 @@ double distanceToPolylineMeters(GeoPoint p, List<GeoPoint> line) {
   return best;
 }
 
+/// [p]'nin çizgi üzerindeki izdüşümüne kadar çizgi boyunca kaç metre
+/// gidildiği (en yakın parçaya göre; yaklaşık, kısa mesafeler için).
+double alongPolylineMeters(GeoPoint p, List<GeoPoint> line) {
+  if (line.length < 2) return 0;
+  final cosLat = math.cos(_rad(p.lat));
+  (double, double) xy(GeoPoint g) => (
+        _rad(g.lng - p.lng) * _earthRadiusM * cosLat,
+        _rad(g.lat - p.lat) * _earthRadiusM,
+      );
+  var best = double.infinity;
+  var along = 0.0;
+  var travelled = 0.0;
+  for (var i = 1; i < line.length; i++) {
+    final (ax, ay) = xy(line[i - 1]);
+    final (bx, by) = xy(line[i]);
+    final dx = bx - ax;
+    final dy = by - ay;
+    final len2 = dx * dx + dy * dy;
+    final len = math.sqrt(len2);
+    var t = len2 == 0 ? 0.0 : -(ax * dx + ay * dy) / len2;
+    t = t.clamp(0.0, 1.0);
+    final cx = ax + t * dx;
+    final cy = ay + t * dy;
+    final d = math.sqrt(cx * cx + cy * cy);
+    if (d < best) {
+      best = d;
+      along = travelled + t * len;
+    }
+    travelled += len;
+  }
+  return along;
+}
+
 /// Mesafeyi okunur hale getirir: 850 m, 1,2 km.
 String formatDistance(double meters, {String locale = 'tr'}) {
   if (meters < 1000) return '${meters.round()} m';

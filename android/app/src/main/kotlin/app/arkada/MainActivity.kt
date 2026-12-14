@@ -9,6 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
+    private var speech: NavigationSpeech? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -16,6 +17,25 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "request" -> requestNotifications(result)
+                    else -> result.notImplemented()
+                }
+            }
+        // Navigasyonda sesli yönlendirme (D117).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arkada/speech")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "speak" -> {
+                        val engine = speech ?: NavigationSpeech(this).also { speech = it }
+                        engine.speak(
+                            call.argument<String>("text") ?: "",
+                            call.argument<String>("lang") ?: "tr-TR",
+                        )
+                        result.success(null)
+                    }
+                    "stop" -> {
+                        speech?.stop()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -44,6 +64,12 @@ class MainActivity : FlutterActivity() {
                     result.error("avatar", e.message, null)
                 }
             }
+    }
+
+    override fun onDestroy() {
+        speech?.shutdown()
+        speech = null
+        super.onDestroy()
     }
 
     // Kök ekranda (harita / giriş) GERİ: Flutter normalde aktiviteyi kapatır

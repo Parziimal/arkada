@@ -7,6 +7,7 @@ import '../core/auth/auth_service.dart';
 import '../core/backend/backend.dart';
 import '../core/config/app_config.dart';
 import '../core/device/battery.dart';
+import '../core/device/speech.dart';
 import '../core/location/location_source.dart';
 import '../core/location/notification_permission.dart';
 import '../core/map_style/map_style.dart';
@@ -50,6 +51,9 @@ final locationSourceProvider =
 
 /// Pil durumu (D116; testlerde sahtesiyle değiştirilir).
 final batterySourceProvider = Provider<BatterySource>((ref) => PlusBatterySource());
+
+/// Sesli yönlendirme (D117; testlerde sahtesiyle değiştirilir).
+final speakerProvider = Provider<Speaker>((ref) => const ChannelSpeaker());
 
 /// Bildirim izni isteği (testlerde sahtesiyle değiştirilir).
 final notificationPermissionProvider =

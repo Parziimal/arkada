@@ -1437,4 +1437,23 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get shareBatteryDesc =>
       'Konumunu tam görenler görür, %5\'e yuvarlanır';
+
+  @override
+  String voiceInMeters(String meters, String instruction) {
+    return '$meters metre sonra, $instruction';
+  }
+
+  @override
+  String voiceInKm(String km, String instruction) {
+    return '$km kilometre sonra, $instruction';
+  }
+
+  @override
+  String get voiceArrived => 'Vardın.';
+
+  @override
+  String get navVoiceOn => 'Sesli yönlendirme: açık';
+
+  @override
+  String get navVoiceOff => 'Sesli yönlendirme: kapalı';
 }
