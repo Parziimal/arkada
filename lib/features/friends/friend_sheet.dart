@@ -12,6 +12,7 @@ import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
+import '../chat/direct_chat_screen.dart';
 import '../navigation/navigation_screen.dart';
 import '../safety/safety_actions.dart';
 import '../status/status_sheet.dart';
@@ -30,6 +31,7 @@ class FriendSheet extends ConsumerWidget {
     final me = ref.watch(locationTrackerProvider.select((s) => s.point));
     final user = view?.user ?? ref.watch(userProfileProvider(uid)).value;
     final loc = view?.location;
+    final unread = ref.watch(directUnreadProvider(uid));
     final distance =
         me != null && loc != null ? haversineMeters(me, loc.point) : null;
     final where = <String>[
@@ -117,6 +119,26 @@ class FriendSheet extends ConsumerWidget {
                       },
                 icon: const Icon(Icons.navigation_rounded),
                 label: Text(l.goToFriend),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // Birebir sohbet (D130); okunmamış mesaj varsa "Mesaj · yeni".
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                key: const Key('friend-chat'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => DirectChatScreen(peer: uid),
+                  ));
+                },
+                icon: Badge(
+                  isLabelVisible: unread,
+                  smallSize: 8,
+                  child: const Icon(Icons.chat_bubble_outline_rounded),
+                ),
+                label: Text(unread ? l.chatMessageNew : l.chatMessage),
               ),
             ),
             const SizedBox(height: 12),

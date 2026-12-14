@@ -26,13 +26,14 @@ export async function planUserDeletion(db, uid) {
   const statusRef = db.collection('statuses').doc(uid);
   const locationRef = db.collection('locations').doc(uid);
 
-  const [profile, friends, location, status, privateDocs, blocked] = await Promise.all([
+  const [profile, friends, location, status, privateDocs, blocked, ownThreads] = await Promise.all([
     userRef.get(),
     userRef.collection('friends').get(),
     locationRef.get(),
     statusRef.get(),
     userRef.collection('private').get(),
     userRef.collection('blocked').get(),
+    userRef.collection('threads').get(),
   ]);
   const statusReplies = await statusRef.collection('replies').get();
 
@@ -77,6 +78,20 @@ export async function planUserDeletion(db, uid) {
     .filter((d) => d.get('from') === uid || ownedIds.has(d.ref.parent.parent.id))
     .map((d) => d.ref);
 
+  // Birebir sohbet (D130): yazdığım mesajlar (karşı tarafınki onun verisi;
+  // arkadaşlık bitince okunamaz, 7 günde TTL ile gider) ve sohbet dizinleri:
+  // benimki ve başkalarının dizinindeki kaydım (users/*/threads/{uid}).
+  const directRefs = messages.docs
+    .filter((d) => d.ref.parent.parent?.parent.id === 'chats' && d.get('from') === uid)
+    .map((d) => d.ref);
+  const threads = await db.collectionGroup('threads').get();
+  const threadRefs = [
+    ...ownThreads.docs.map((d) => d.ref),
+    ...threads.docs
+      .filter((d) => d.id === uid && d.ref.parent.parent?.parent.id === 'users')
+      .map((d) => d.ref),
+  ];
+
   const deletes = [
     locationRef,
     ...statusReplies.docs.map((d) => d.ref),
@@ -87,6 +102,8 @@ export async function planUserDeletion(db, uid) {
     ...sent.docs.map((d) => d.ref),
     ...received.docs.map((d) => d.ref),
     ...chatRefs,
+    ...directRefs,
+    ...threadRefs,
     ...owned.docs.map((d) => d.ref),
     ...invites.docs.map((d) => d.ref),
     ...lookups.docs.map((d) => d.ref),
@@ -110,6 +127,8 @@ export async function planUserDeletion(db, uid) {
       lookups: lookups.size,
       replies: myReplies.length + statusReplies.size,
       messages: chatRefs.length,
+      directMessages: directRefs.length,
+      threads: threadRefs.length,
       privateDocs: privateDocs.size,
       blocked: blocked.size,
       reportsFrom: reportsFrom.size,

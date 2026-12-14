@@ -27,6 +27,7 @@ import '../data/repositories/account_repository.dart';
 import '../data/repositories/chat_repository.dart';
 import '../data/repositories/data_export_repository.dart';
 import '../data/repositories/consent_repository.dart';
+import '../data/repositories/direct_chat_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/invite_repository.dart';
 import '../data/repositories/location_repository.dart';
@@ -124,6 +125,8 @@ final meetupRepoProvider =
     Provider((ref) => MeetupRepository(ref.watch(backendProvider).db));
 final chatRepoProvider =
     Provider((ref) => ChatRepository(ref.watch(backendProvider).db));
+final directChatRepoProvider =
+    Provider((ref) => DirectChatRepository(ref.watch(backendProvider).db));
 final accountRepoProvider =
     Provider((ref) => AccountRepository(ref.watch(backendProvider).db));
 final dataExportRepoProvider =
@@ -521,6 +524,38 @@ final chatUnreadProvider = Provider.autoDispose.family<int, String>((ref, meetup
   return messages
       .where((m) => m.from != me && m.createdAt.millisecondsSinceEpoch > seen)
       .length;
+});
+
+/// Birebir sohbet (D130), eskiden yeniye.
+final directMessagesProvider =
+    StreamProvider.autoDispose.family<List<ChatMessage>, String>((ref, peer) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(const []);
+  return whileVisible(ref, () => ref.watch(directChatRepoProvider).watch(me, peer));
+});
+
+/// Sohbet dizinim (D130): karşı taraf → son mesajın zamanı ve göndereni.
+final chatThreadsProvider = StreamProvider<Map<String, ChatThread>>((ref) {
+  final me = ref.watch(currentUidProvider);
+  if (me == null) return Stream.value(const {});
+  return whileVisible(ref, () => ref.watch(directChatRepoProvider).watchThreads(me));
+});
+
+/// Okundu bilgisi buluşma sohbetiyle aynı yerde ([ChatSeen]), bu anahtarla.
+String directSeenKey(String peer) => 'dm~$peer';
+
+/// [peer]'in benim son bakışımdan sonra yazdığı mesaj var mı (D130).
+final directUnreadProvider = Provider.family<bool, String>((ref, peer) {
+  final t = ref.watch(chatThreadsProvider.select((s) => s.value?[peer]));
+  if (t == null || t.from != peer) return false;
+  final seen = ref.watch(chatSeenProvider.select((s) => s[directSeenKey(peer)] ?? 0));
+  return t.at.millisecondsSinceEpoch > seen;
+});
+
+/// Okunmamış mesajı olan arkadaş sayısı (ana ekranda Arkadaşlar rozeti).
+final directUnreadCountProvider = Provider<int>((ref) {
+  final friends = ref.watch(friendsProvider).value ?? const [];
+  return friends.where((f) => ref.watch(directUnreadProvider(f.friendUid))).length;
 });
 
 /// Haritada pini görünecek buluşmalar: kabul ettiklerim (ve sahibi olduklarım).

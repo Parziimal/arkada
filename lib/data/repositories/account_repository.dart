@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/auth/auth_service.dart';
 import 'chat_repository.dart';
 import 'consent_repository.dart';
+import 'direct_chat_repository.dart';
 import 'invite_repository.dart';
 import 'poke_repository.dart';
 import 'safety_repository.dart';
@@ -22,7 +23,8 @@ import 'user_repository.dart';
 ///    gönderdiğim son tepkiler (`users/*/pokes/{uid}`, D109)
 /// 3. gelen ve giden arkadaşlık istekleri
 /// 4. sahibi olduğum buluşmalar sohbetiyle silinir; davetli olduklarımdaki
-///    sohbet mesajlarım silinir ve ayrılırım (D122)
+///    sohbet mesajlarım silinir ve ayrılırım (D122); birebir sohbetlerde
+///    yazdığım mesajlar ve sohbet dizini kayıtları, iki taraftaki (D130)
 /// 5. `lookup/` arama kayıtlarım, `users/{uid}/private/consent` rıza kaydım,
 ///    engel listem, bana gelen tepkiler ve gönderdiğim şikâyetler
 /// 6. `users/{uid}` profilim
@@ -94,6 +96,10 @@ class AccountRepository {
         });
       }
     }
+
+    // Birebir sohbet (D130): yazdığım mesajlar ve iki taraftaki dizin kayıtları.
+    // Kendi mesajlarımı arkadaşlık silindikten sonra da okuyup silebilirim.
+    await DirectChatRepository(_db).deleteAll(uid);
 
     // Takip durdurulmadan hemen önce yola çıkmış bir konum yazımı belgeyi
     // yeniden oluşturmuş olabilir: bir kez daha sil.

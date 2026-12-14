@@ -106,6 +106,16 @@ class FriendsScreen extends ConsumerWidget {
                   children: [
                     if (f.status != null)
                       StatusLine(status: f.status!, showUntil: false),
+                    // Okunmamış birebir mesaj (D130).
+                    if (ref.watch(directUnreadProvider(f.uid)))
+                      Text(
+                        key: Key('friend-unread-${f.uid}'),
+                        l.chatNewMessage,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     Text(
                       key: Key('friend-where-${f.uid}'),
                       f.location == null

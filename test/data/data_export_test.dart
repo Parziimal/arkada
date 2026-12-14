@@ -11,6 +11,7 @@ import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/chat_repository.dart';
 import 'package:arkada/data/repositories/consent_repository.dart';
 import 'package:arkada/data/repositories/data_export_repository.dart';
+import 'package:arkada/data/repositories/direct_chat_repository.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/invite_repository.dart';
 import 'package:arkada/data/repositories/location_repository.dart';
@@ -54,6 +55,10 @@ void main() {
     final until = DateTime.now().add(const Duration(hours: 1));
     await chat.send(meetupId: own, from: 'a', name: 'Ali', text: 'Yoldayım 🚶', meetupExpiresAt: until);
     await chat.send(meetupId: own, from: 'b', name: 'Banu', text: 'Banu yazdı', meetupExpiresAt: until);
+    // Birebir sohbet (D130): yazdığım mesaj ve sohbet dizinim; Banu'nunki değil.
+    final direct = DirectChatRepository(db);
+    await direct.send(me: 'a', peer: 'b', name: 'Ali', text: 'Neredesin?');
+    await direct.send(me: 'b', peer: 'a', name: 'Banu', text: 'Banu yazdı DM');
     final statuses = StatusRepository(db);
     await statuses.set('a', emoji: '🙋', preset: StatusPreset.available, hours: 1);
     await statuses.set('b', emoji: '🙋', preset: StatusPreset.available, hours: 1);
@@ -76,7 +81,7 @@ void main() {
     // Dosyaya yazılan metin geçerli JSON ve aynı içerik.
     final json = jsonDecode(DataExportRepository.encode(data)) as Map<String, dynamic>;
 
-    expect(json['format'], 'arkada-export-4');
+    expect(json['format'], 'arkada-export-5');
     expect(json['exportedAt'], '2026-12-12T20:00:00.000Z');
     expect(json['account'], {'uid': 'a', 'email': 'ali@x.com', 'phone': '+905551112233'});
     expect(json['profile']['displayName'], 'Ali');
@@ -94,6 +99,8 @@ void main() {
     expect(json['friendRequests']['received'], isEmpty);
     expect([for (final m in json['meetups']) m['id']], [own]);
     expect([for (final m in json['myMeetupMessages']) (m['meetup'], m['text'])], [(own, 'Yoldayım 🚶')]);
+    expect([for (final m in json['myDirectMessages']) (m['to'], m['text'])], [('b', 'Neredesin?')]);
+    expect([for (final t in json['chatThreads']) (t['id'], t['from'])], [('b', 'b')]);
     expect([for (final b in json['blocked']) b['id']], ['x']);
     expect([for (final r in json['reports']) (r['from'], r['target'])], [('a', 'x')]);
     expect([for (final i in json['invites']) i['id']], [invite.code]);

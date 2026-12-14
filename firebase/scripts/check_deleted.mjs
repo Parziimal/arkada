@@ -60,6 +60,15 @@ const myMessages = (await db.collectionGroup('messages').get()).docs.filter(
   (d) => d.ref.parent.parent?.parent.id === 'meetups' && d.get('from') === uid,
 );
 if (myMessages.length > 0) left.push(...myMessages.map((d) => d.ref.path));
+// Birebir sohbette yazdığı mesajlar ve sohbet dizinindeki kayıtları (D130).
+const myDirect = (await db.collectionGroup('messages').get()).docs.filter(
+  (d) => d.ref.parent.parent?.parent.id === 'chats' && d.get('from') === uid,
+);
+if (myDirect.length > 0) left.push(...myDirect.map((d) => d.ref.path));
+const myThreads = (await db.collectionGroup('threads').get()).docs.filter(
+  (d) => d.ref.parent.parent?.parent.id === 'users' && (d.id === uid || d.ref.parent.parent.id === uid),
+);
+if (myThreads.length > 0) left.push(...myThreads.map((d) => d.ref.path));
 await queryMustBeEmpty('şikâyet', db.collection('reports').where('from', '==', uid));
 
 console.log(JSON.stringify({ uid, left }));

@@ -9,6 +9,7 @@ import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/account_repository.dart';
 import 'package:arkada/data/repositories/chat_repository.dart';
 import 'package:arkada/data/repositories/consent_repository.dart';
+import 'package:arkada/data/repositories/direct_chat_repository.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/location_repository.dart';
 import 'package:arkada/data/repositories/meetup_repository.dart';
@@ -114,6 +115,11 @@ void main() {
     await chat.send(meetupId: own, from: 'b', name: 'Banu', text: 'b', meetupExpiresAt: until);
     await chat.send(meetupId: invited, from: 'a', name: 'Ali', text: 'a', meetupExpiresAt: until);
     await chat.send(meetupId: invited, from: 'c', name: 'Cem', text: 'c', meetupExpiresAt: until);
+    // Birebir sohbet (D130): a ile b yazıştı; b ile c'nin sohbeti ayrı.
+    final direct = DirectChatRepository(db);
+    await direct.send(me: 'a', peer: 'b', name: 'Ali', text: 'selam');
+    await direct.send(me: 'b', peer: 'a', name: 'Banu', text: 'merhaba');
+    await direct.send(me: 'b', peer: 'c', name: 'Banu', text: 'cem?');
 
     await StatusRepository(db).set('a', emoji: '🙋', preset: StatusPreset.available, hours: 1);
     await StatusRepository(db).set('b', emoji: '🙋', preset: StatusPreset.available, hours: 1);
@@ -150,9 +156,17 @@ void main() {
       'statuses/b/replies/a',
       'users/a/pokes/b',
       'users/b/pokes/a',
+      'users/a/threads/b',
+      'users/b/threads/a',
     ]) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }
+    // Birebir sohbette yalnız benim mesajım gider; Banu'nunki onun verisi (TTL).
+    expect([for (final d in (await db.collection('chats/a~b/messages').get()).docs) d['from']],
+        ['b']);
+    expect((await db.collection('chats/b~c/messages').get()).docs, hasLength(1));
+    expect((await db.doc('users/b/threads/c').get()).exists, isTrue);
+    expect((await db.doc('users/c/threads/b').get()).exists, isTrue);
     expect((await db.collection('meetups/$own/messages').get()).docs, isEmpty);
     expect([for (final d in (await db.collection('meetups/$invited/messages').get()).docs) d['from']],
         ['c']);

@@ -177,6 +177,25 @@ service cloud.firestore {
         allow delete: if signedIn() && (me() == uid || me() == from);
       }
 
+      // ------------- Birebir sohbet dizini (D130) -------------
+      // users/{uid}/threads/{peer}: uid ile peer arasındaki son mesajın zamanı
+      // ve kimden geldiği. Okunmamış rozeti ve hesap silerken yazışmaları
+      // bulmak için. Gönderen, mesajla aynı toplu yazımda iki tarafın
+      // dizinini de günceller; yalnız arkadaşken. Silme: iki taraf da.
+      match /threads/{peer} {
+        allow read: if signedIn() && me() == uid;
+
+        allow create, update: if signedIn() && uid != peer
+          && (me() == uid || me() == peer)
+          && exists(friendDoc(uid, peer))
+          && request.resource.data.keys().hasOnly(['at', 'from', 'expireAt'])
+          && request.resource.data.at == request.time
+          && request.resource.data.from == me()
+          && optionalExpireAt(request.resource.data);
+
+        allow delete: if signedIn() && (me() == uid || me() == peer);
+      }
+
       // ------------- Arkadaşlıklar -------------
       // users/{uid}/friends/{fid}: shareLocation = uid konumunu fid ile paylaşıyor mu,
       // approx = paylaşıyorsa yalnız semt kadarını mı (D110; yoksa tam konum).
@@ -553,6 +572,48 @@ service cloud.firestore {
         allow delete: if signedIn()
           && (resource.data.from == me() || me() == meetup().ownerId);
       }
+    }
+
+    // ---------------- Birebir sohbet (D130) ----------------
+    // chats/{a~b}/messages/{mid}: iki arkadaşın yazışması. a ve b uid'ler,
+    // küçükten büyüğe, arada '~'. Yalnız ikisi okur ve yazar, yalnız
+    // arkadaşken (engellemek arkadaşlığı siler, D43). Gönderen kendi
+    // mesajlarını her zaman okuyup silebilir (hesabı silerken arkadaşlık
+    // bitmiş olabilir). Düzenleme yok. TTL (expireAt) 7 gün; yazılan süre en
+    // çok 8 gün (telefon saati şaşabilir).
+    function chatPeer(cid) {
+      let p = cid.split('~');
+      return p.size() == 2 && p[0] < p[1] && me() in p
+        ? (p[0] == me() ? p[1] : p[0])
+        : '';
+    }
+
+    match /chats/{cid}/messages/{mid} {
+      allow read: if signedIn()
+        && ((chatPeer(cid) != '' && exists(friendDoc(me(), chatPeer(cid))))
+            || resource.data.from == me());
+
+      allow create: if signedIn()
+        && chatPeer(cid) != ''
+        && exists(friendDoc(chatPeer(cid), me()))
+        && request.resource.data.keys().hasOnly(['from', 'to', 'name', 'text', 'createdAt', 'expireAt', 'lat', 'lng'])
+        && request.resource.data.keys().hasAll(['from', 'to', 'name', 'text', 'createdAt', 'expireAt'])
+        && request.resource.data.from == me()
+        && request.resource.data.to == chatPeer(cid)
+        // Konum kartı (D127) burada da: enlem ve boylam ikisi birden.
+        && ((!('lat' in request.resource.data) && !('lng' in request.resource.data))
+            || validLatLng(request.resource.data))
+        && shortString(request.resource.data.name, 60)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt < request.time + duration.value(8, 'd');
+
+      allow update: if false;
+
+      allow delete: if signedIn() && resource.data.from == me();
     }
   }
 }

@@ -3,7 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
 import '../../core/geo/geo.dart';
 import 'meetup.dart';
 
-/// `meetups/{id}/messages/{mid}`: buluşma sohbetinde bir mesaj (DECISIONS D122).
+/// Sohbette bir mesaj: buluşma sohbeti `meetups/{id}/messages/{mid}`
+/// (DECISIONS D122) ya da iki arkadaşın sohbeti `chats/{a~b}/messages/{mid}`
+/// (D130).
 class ChatMessage {
   const ChatMessage({
     required this.id,
@@ -47,6 +49,9 @@ class ChatMessage {
         },
       );
 
+  /// Birebir sohbette mesajlar 7 gün sonra Firestore TTL ile silinir (D130).
+  static const keepDirect = Duration(days: 7);
+
   /// Konum kartında ~1 m'lik çözünürlük yeter (5 ondalık).
   static double _round(double v) => (v * 1e5).round() / 1e5;
 
@@ -64,5 +69,24 @@ class ChatMessage {
         if (at != null) ...{'lat': _round(at.lat), 'lng': _round(at.lng)},
         'createdAt': FieldValue.serverTimestamp(),
         'expireAt': Timestamp.fromDate(meetupExpiresAt.add(keepAfterMeetup)),
+      };
+
+  /// Birebir sohbet mesajı (D130): alıcı ([to]) kurallarda yoldaki ikinci
+  /// kişiyle karşılaştırılır.
+  static Map<String, dynamic> directDraft({
+    required String from,
+    required String to,
+    required String name,
+    required String text,
+    GeoPoint? at,
+  }) =>
+      {
+        'from': from,
+        'to': to,
+        'name': name.length > 60 ? name.substring(0, 60) : name,
+        'text': text,
+        if (at != null) ...{'lat': _round(at.lat), 'lng': _round(at.lng)},
+        'createdAt': FieldValue.serverTimestamp(),
+        'expireAt': Timestamp.fromDate(DateTime.now().add(keepDirect)),
       };
 }

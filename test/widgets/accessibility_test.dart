@@ -22,6 +22,7 @@ import 'package:arkada/features/friends/circles_screen.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/friends/invite_sheet.dart';
+import 'package:arkada/features/chat/direct_chat_screen.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/legal/privacy_policy_screen.dart';
 import 'package:arkada/features/map/cluster_sheet.dart';
@@ -157,6 +158,8 @@ final _screens = <String, (bool, Widget Function())>{
   'buluşma ayrıntısı': (true, () => const MeetupDetailScreen(meetupId: 'm_kahve')),
   // Demo verisinde iki mesaj, hazır yanıtlar ve yazma alanı (D122).
   'buluşma sohbeti': (true, () => const MeetupChatScreen(meetupId: 'm_kahve')),
+  // Birebir sohbet (D130): başlıkta avatar ve ad, iki mesaj, hazır yanıtlar.
+  'birebir sohbet': (true, () => const DirectChatScreen(peer: 'u_ayse')),
   // Yarış modu: madalyalı sıralama, varış saatleri, güvenlik notu (D67).
   'buluşma ayrıntısı (yarış)': (true, () => const MeetupDetailScreen(meetupId: 'r1')),
   'buluşma oluştur': (true, () => const Scaffold(body: CreateMeetupSheet(point: _kadikoy))),

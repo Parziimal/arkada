@@ -16,6 +16,7 @@ class SeedData {
     required this.requests,
     required this.meetups,
     this.statuses = const [],
+    this.chats = const [],
   });
 
   final GeoPoint center;
@@ -27,6 +28,9 @@ class SeedData {
   final List<(String, String)> requests;
   final List<SeedMeetup> meetups;
   final List<SeedStatus> statuses;
+
+  /// Birebir sohbet örnekleri (D130).
+  final List<SeedChat> chats;
 
   SeedUser user(String uid) => users.firstWhere((u) => u.uid == uid);
 
@@ -51,6 +55,36 @@ class SeedData {
       statuses: (j['statuses'] as List<dynamic>? ?? const [])
           .map((m) => SeedStatus.fromJson(m as Map<String, dynamic>))
           .toList(),
+      chats: (j['chats'] as List<dynamic>? ?? const [])
+          .map((m) => SeedChat.fromJson(m as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+/// İki arkadaşın örnek sohbeti (D130).
+class SeedChat {
+  const SeedChat({required this.a, required this.b, required this.messages});
+
+  final String a;
+  final String b;
+
+  /// (gönderen, metin, kaç dk önce), eskiden yeniye.
+  final List<(String, String, int)> messages;
+
+  factory SeedChat.fromJson(Map<String, dynamic> j) {
+    final w = (j['with'] as List<dynamic>).cast<String>();
+    return SeedChat(
+      a: w[0],
+      b: w[1],
+      messages: [
+        for (final m in (j['messages'] as List<dynamic>? ?? const []))
+          (
+            (m as Map<String, dynamic>)['from'] as String,
+            m['text'] as String,
+            (m['minutesAgo'] as num?)?.toInt() ?? 0,
+          ),
+      ],
     );
   }
 }

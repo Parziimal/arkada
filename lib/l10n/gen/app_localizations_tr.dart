@@ -764,6 +764,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatHint => 'Mesaj yaz';
 
   @override
+  String get chatMessage => 'Mesaj';
+
+  @override
+  String get chatMessageNew => 'Mesaj · yeni';
+
+  @override
+  String get chatNewMessage => '💬 Yeni mesaj';
+
+  @override
+  String get chatQuickWhere => 'Neredesin? 👀';
+
+  @override
+  String get chatDirectEmpty =>
+      'Henüz mesaj yok. Mesajlar 7 gün sonra silinir.';
+
+  @override
+  String get chatDirectNotFriends =>
+      'Artık arkadaş değilsiniz; buraya yazılamaz.';
+
+  @override
+  String chatLocationConfirmDirect(String name) {
+    return 'Tam konumun $name adlı kişiye gönderilsin mi? 7 gün sonra silinir.';
+  }
+
+  @override
   String get chatSend => 'Gönder';
 
   @override

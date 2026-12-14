@@ -1397,6 +1397,48 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get chatHint;
 
+  /// No description provided for @chatMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatMessage;
+
+  /// No description provided for @chatMessageNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Message · new'**
+  String get chatMessageNew;
+
+  /// No description provided for @chatNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'💬 New message'**
+  String get chatNewMessage;
+
+  /// No description provided for @chatQuickWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you? 👀'**
+  String get chatQuickWhere;
+
+  /// No description provided for @chatDirectEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Messages are deleted after 7 days.'**
+  String get chatDirectEmpty;
+
+  /// No description provided for @chatDirectNotFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re no longer friends, so you can\'t write here.'**
+  String get chatDirectNotFriends;
+
+  /// No description provided for @chatLocationConfirmDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your exact location to {name}? It\'s deleted after 7 days.'**
+  String chatLocationConfirmDirect(String name);
+
   /// No description provided for @chatSend.
   ///
   /// In en, this message translates to:

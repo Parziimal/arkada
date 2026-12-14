@@ -767,6 +767,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatHint => 'Message';
 
   @override
+  String get chatMessage => 'Message';
+
+  @override
+  String get chatMessageNew => 'Message · new';
+
+  @override
+  String get chatNewMessage => '💬 New message';
+
+  @override
+  String get chatQuickWhere => 'Where are you? 👀';
+
+  @override
+  String get chatDirectEmpty =>
+      'No messages yet. Messages are deleted after 7 days.';
+
+  @override
+  String get chatDirectNotFriends =>
+      'You\'re no longer friends, so you can\'t write here.';
+
+  @override
+  String chatLocationConfirmDirect(String name) {
+    return 'Send your exact location to $name? It\'s deleted after 7 days.';
+  }
+
+  @override
   String get chatSend => 'Send';
 
   @override

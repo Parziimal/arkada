@@ -759,7 +759,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     _layers?.animateMoves = _animateMoves;
     final settings = ref.watch(settingsProvider);
     final style = ref.watch(mapStyleProvider);
-    final requests = ref.watch(incomingRequestsProvider).value?.length ?? 0;
+    // Arkadaşlar rozeti: gelen istekler + okunmamış mesajı olan arkadaşlar (D130).
+    final int requests = (ref.watch(incomingRequestsProvider).value?.length ?? 0) +
+        ref.watch(directUnreadCountProvider);
     final invites = ref.watch(pendingInvitesCountProvider);
     final myStatus = ref.watch(myStatusProvider);
     final activeCircle = ref.watch(activeCircleProvider);

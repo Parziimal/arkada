@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/auth/auth_service.dart';
+import 'direct_chat_repository.dart';
 import 'user_repository.dart';
 
 /// "Verilerimi indir" (GELISTIRME_PLANI §3.4, D104): kişinin sunucudaki bütün
@@ -19,8 +20,9 @@ class DataExportRepository {
   final FirebaseFirestore _db;
 
   /// Biçim sürümü: alanlar değişirse artar. 2: tepkiler (D109), 3: yaklaşık
-  /// konum (D110), 4: buluşma sohbeti mesajlarım (D122).
-  static const format = 'arkada-export-4';
+  /// konum (D110), 4: buluşma sohbeti mesajlarım (D122), 5: birebir sohbette
+  /// yazdıklarım ve sohbet dizinim (D130).
+  static const format = 'arkada-export-5';
 
   Future<Map<String, Object?>> collect(AuthUser user, {DateTime? now}) async {
     final uid = user.uid;
@@ -75,6 +77,14 @@ class DataExportRepository {
         myMessages.add({'meetup': m.id, ...msg});
       }
     }
+    // Birebir sohbette yazdığım mesajlar (D130); karşı tarafınki onun verisi.
+    final myDirect = <Map<String, Object?>>[];
+    final direct = await DirectChatRepository(_db).mine(uid, options: server);
+    for (final MapEntry(key: peer, value: docs) in direct.entries) {
+      for (final d in docs) {
+        myDirect.add({'id': d.id, ..._plain(d.data()), 'to': peer});
+      }
+    }
     final requests = _db.collection('friendRequests');
     final status = _db.collection('statuses').doc(uid);
 
@@ -104,6 +114,8 @@ class DataExportRepository {
         _db.collection('meetups').where('invitees', arrayContains: uid),
       ),
       'myMeetupMessages': myMessages,
+      'myDirectMessages': myDirect,
+      'chatThreads': await many(me.collection('threads')),
       'blocked': await many(me.collection('blocked')),
       'reports': await many(_db.collection('reports').where('from', isEqualTo: uid)),
       'invites': await many(_db.collection('invites').where('ownerUid', isEqualTo: uid)),

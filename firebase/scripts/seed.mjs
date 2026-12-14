@@ -99,6 +99,32 @@ async function main() {
       });
     }
   }
+  // Birebir sohbet örnekleri ve iki tarafın sohbet dizini (D130). Sohbet
+  // kimliği uygulamadaki DirectChatRepository.chatId ile aynı: küçükten büyüğe.
+  for (const c of seed.chats ?? []) {
+    const [a, b] = c.with;
+    const cid = a < b ? `${a}~${b}` : `${b}~${a}`;
+    const week = Date.now() + 7 * 86400e3;
+    for (const [i, msg] of (c.messages ?? []).entries()) {
+      batch.set(db.doc(`chats/${cid}/messages/seed${i}`), {
+        from: msg.from,
+        to: msg.from === a ? b : a,
+        name: userById(msg.from).name,
+        text: msg.text,
+        createdAt: Timestamp.fromMillis(Date.now() - (msg.minutesAgo ?? 0) * 60e3),
+        expireAt: Timestamp.fromMillis(week),
+      });
+    }
+    const last = (c.messages ?? []).at(-1);
+    if (!last) continue;
+    const thread = {
+      at: Timestamp.fromMillis(Date.now() - (last.minutesAgo ?? 0) * 60e3),
+      from: last.from,
+      expireAt: Timestamp.fromMillis(week),
+    };
+    batch.set(db.doc(`users/${a}/threads/${b}`), thread);
+    batch.set(db.doc(`users/${b}/threads/${a}`), thread);
+  }
   // "Ne yapıyorum" durumları (D53). Emojiler lib/data/models/user_status.dart ile aynı.
   const presetEmoji = {
     reading: '📖', studying: '📚', eating: '🍔', coffee: '☕',

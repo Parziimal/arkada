@@ -23,6 +23,7 @@ The developer of Arkada is the data controller. Contact: {{contact}}.
 - **Quick reactions:** when you send a friend 👋 ❤️ 😂 🔥 🤗: which reaction you sent to whom and when. Only the latest reaction per person is kept; it has no text and no location.
 - **Meetups:** title, meeting point, end time, invitees, their answers, the remaining distance and estimated arrival time, and when you arrived at the point. Your arrival time is recorded once when you come within 75 meters of the point of a meetup you accepted, and the people in the meetup can see it; it is not recorded in ghost mode. If you accept a meetup in **race mode**, your remaining distance and estimated arrival time are shared with the people in it while you're on the way, also with the app in the background if background sharing is on. Your location itself (coordinates) is never shared in a meetup.
 - **Meetup chat:** the messages you write in a meetup's chat (up to 500 characters), your name and when you sent them. If you tap "Send my location" and confirm, your exact location at that moment is sent as a message too (location card). Messages are deleted automatically together with the meetup, 1 day after it ends. If you report a message, its text is added to your report.
+- **One-to-one chat:** the messages you write to a friend (up to 500 characters; including a location card if you confirm one), your name, when you sent them and who you wrote to. To show "new message" to both of you, we also store who you last wrote with and when. Messages are deleted automatically after 7 days.
 - **Blocks and reports:** the people you blocked (only you can see this list) and the reports you send (who, why, and your optional note). The person you report can't see your report.
 - **Consent record:** which version of this policy you accepted, when, in which language, and that you confirmed you are at least 13.
 - **Crash reports:** if the app crashes or hits an unexpected error, the error details (where in the code it happened), device model, operating system and app version, diagnostic information such as memory and disk state, and a random identifier specific to this installation of the app. Your location, name, email, phone and user ID are not included. You can turn this off in Settings → **Crash reports**.
@@ -45,6 +46,7 @@ We use no advertising, analytics or tracking tools; we use Firebase Crashlytics 
 - **Your "I'm coming" or "Me too" reply:** only the friend you replied to. Someone who can't see your status can't reply to it.
 - **Your quick reaction:** only the friend you sent it to. Someone who isn't your friend can't send you one.
 - **Your meetup chat messages** (including any location card you send): only the people invited to that meetup, even if they aren't your friends. You can delete your message at any time; the meetup's owner can delete it too.
+- **Your one-to-one chat messages:** only the friend you wrote to. If you stop being friends, neither of you can read that chat any more; you can still delete your own messages.
 - **Your profile:** users who know your user ID (friends, people who sent you a request, people in the same meetup).
 - **Nobody** can see your email address or phone number in the app.
 
@@ -66,7 +68,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 - **Status replies:** deleted automatically at most 1 hour after the status they answer ends. Deleted immediately when you undo the reply, when the status owner clears their status or signs out, and when you delete your account.
 - **Quick reactions:** deleted automatically 1 day after they are sent. When you delete your account, the reactions sent to you and the latest ones you sent to your friends are deleted immediately.
 - **Profile, friends, meetups, requests, block list, reports you sent and consent record:** kept while your account exists and deleted when you delete it.
-- **Reports about you:** kept until the review of possible abuse is finished. Meetups and their chats are deleted automatically 1 day after they end, and unanswered friend requests after 30 days.
+- **Reports about you:** kept until the review of possible abuse is finished. Meetups and their chats are deleted automatically 1 day after they end, one-to-one chat messages after 7 days, and unanswered friend requests after 30 days.
 - **Invite links:** valid for 48 hours, then deleted automatically. Deleted immediately when you create a new link or delete your account.
 - **Crash reports:** kept by Google for 90 days, then deleted. When you turn them off in Settings, reports waiting on your phone are deleted without being sent.
 - **Settings on your device:** removed when you uninstall the app.
@@ -77,7 +79,7 @@ These transfers rely on your explicit consent under KVKK art. 9. Without it you 
 Under KVKK art. 11 and the GDPR you can: learn whether your data is processed, request information, ask for correction or deletion, learn which third parties receive it, object, claim compensation for damage, and withdraw consent.
 
 - **Correction:** change your name, photo and emoji in Settings.
-- **Access and portability:** Settings → **Download my data** gives you all your data on the server (profile, friends, requests, meetups and the chat messages you wrote, last location and approximate location, status) in one file (JSON). The file is created only on your phone; you choose where to send it.
+- **Access and portability:** Settings → **Download my data** gives you all your data on the server (profile, friends, requests, meetups, the meetup and one-to-one chat messages you wrote, last location and approximate location, status) in one file (JSON). The file is created only on your phone; you choose where to send it.
 - **Deletion:** Settings → **Delete my account** permanently deletes all your data and your account.
 - **Withdrawing consent:** turn on ghost mode or stop sharing per friend to stop location sharing at once. You can turn off crash reports in Settings. To withdraw consent entirely, delete your account.
 - Other requests: {{contact}}. We answer within 30 days. You may also complain to the Turkish Personal Data Protection Authority or your local data protection authority.

@@ -63,7 +63,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 
 | Kategori → tür | Toplanıyor | İsteğe bağlı | Not |
 |---|---|---|---|
-| Konum → **Kesin konum** | Evet | Hayır (çekirdek özellik) | Yalnız son konum, geçmiş yok. Arka planda paylaşım isteğe bağlı. Buluşmada koordinat değil, noktaya kalan mesafe/ETA ve varış zamanı (D67); yarış modunda arka planda da. Buluşma sohbetinde kullanıcı "Konumumu gönder"e basıp onaylarsa o anki konum bir mesaj olarak yalnız o buluşmanın davetlilerine gider, buluşmayla silinir (D127). |
+| Konum → **Kesin konum** | Evet | Hayır (çekirdek özellik) | Yalnız son konum, geçmiş yok. Arka planda paylaşım isteğe bağlı. Buluşmada koordinat değil, noktaya kalan mesafe/ETA ve varış zamanı (D67); yarış modunda arka planda da. Buluşma sohbetinde kullanıcı "Konumumu gönder"e basıp onaylarsa o anki konum bir mesaj olarak yalnız o buluşmanın davetlilerine gider, buluşmayla silinir (D127); birebir sohbette yalnız o arkadaşa gider, 7 gün sonra silinir (D130). |
 | Konum → **Yaklaşık konum** | Evet | Evet | Yer aramasında ~1 km'ye yuvarlanmış bölge (Photon/ORS). Arkadaş için "Yalnız semt" seçilince ~1 km'lik hücre merkezi (D110). |
 | Kişisel bilgiler → **Ad** | Evet | Hayır | Görünen ad. |
 | Kişisel bilgiler → **E-posta adresi** | Evet | Evet (telefonla da girilebilir) | Giriş için; profilde değil, Firebase Auth'ta. |
@@ -71,7 +71,7 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 | Kişisel bilgiler → **Kullanıcı kimlikleri** | Evet | Hayır | Firebase kullanıcı kimliği. |
 | Fotoğraflar ve videolar → **Fotoğraflar** | Evet | Evet | Profil fotoğrafı (küçültülmüş). |
 | Uygulama etkinliği → **Uygulama içi diğer kullanıcı içeriği** | Evet | Evet | "Ne yapıyorum" durumu ve ona verilen "Geliyorum" ve "Ben de" yanıtları, buluşma başlıkları, şikâyet açıklaması. |
-| Mesajlar → **Uygulama içi diğer mesajlar** | Evet | Evet | Buluşma sohbeti (D122): yalnız o buluşmanın davetlileri görür; buluşmayla birlikte bittikten 1 gün sonra silinir; gönderen ve buluşma sahibi silebilir; şikâyet edilebilir. |
+| Mesajlar → **Uygulama içi diğer mesajlar** | Evet | Evet | Buluşma sohbeti (D122): yalnız o buluşmanın davetlileri görür; buluşmayla birlikte bittikten 1 gün sonra silinir; gönderen ve buluşma sahibi silebilir; şikâyet edilebilir. Birebir sohbet (D130): yalnız iki arkadaş görür, arkadaşlık bitince okunamaz; 7 gün sonra silinir; gönderen silebilir; şikâyet edilebilir. |
 | Uygulama bilgileri ve performans → **Kilitlenme günlükleri** | Evet | Evet (Ayarlar → Çökme raporları) | Firebase Crashlytics (D73). Yalnız rızadan sonra. |
 | Uygulama bilgileri ve performans → **Tanılama** | Evet | Evet | Crashlytics raporundaki cihaz modeli, sistem sürümü, bellek/disk durumu. Ayrıca Ayarlar → "Pil durumumu paylaş" açıksa pil seviyesi (%5'e yuvarlanmış) ve şarjda mı (D116; Play "pil ömrü"nü bu türde sayıyor). Amaç: uygulama işlevselliği. Varsayılan kapalı. |
 | Cihaz veya diğer kimlikler → **Cihaz veya diğer kimlikler** | Evet | Evet | Crashlytics'in kurulum kimliği (uygulama kurulumuna özgü rastgele kimlik). Reklam kimliği değil. |

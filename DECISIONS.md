@@ -3537,3 +3537,51 @@ onay → silme → çıkış.
   temaları da kapsıyor), Neon parıltısının yeri ve rengi, Atlas'ın kahverengi kenarı, Kış'ın
   karlı parkı; mevsimsel tema kışın/yazın, güney yarıkürede, otomatik geceyle birlikte;
   Neon'un hiç değişmemesi; Görünüm'de yeni kartlar ve anahtar.
+
+### D130 — Birebir sohbet
+- **Ne:** GELISTIRME_PLANI §5.7'nin son adımı: iki arkadaşın kendi aralarında yazışması.
+  - Arkadaş kartında "Mesaj" düğmesi (okunmamışsa "Mesaj · yeni" ve rozet); Arkadaşlar
+    listesinde kişinin altında "💬 Yeni mesaj"; ana ekrandaki arkadaşlar rozeti okunmamış
+    mesajı olan arkadaş sayısını da topluyor.
+  - Sohbet ekranı buluşma sohbetiyle aynı parçalardan (`features/chat/chat_widgets.dart`:
+    mesaj listesi, balon, yazma alanı, konum onayı, silme onayı); buluşma sohbeti de bunlara
+    taşındı, davranışı değişmedi.
+  - Hazır mesajlar: "Neredesin? 👀", "Yoldayım 🚶", "Vardım 📍", "Tamam 👍".
+  - Konum kartı (D127) aynı onayla, onayda kişinin adı geçiyor.
+  - Kendi mesajına uzun basınca sil; karşı tarafınkine uzun basınca şikâyet (D43).
+  - Arkadaşlık biterse (silme, engelleme) yazma alanı kalkıyor: "Artık arkadaş değilsiniz".
+- **Veri:**
+  - `chats/{a~b}/messages/{mid}` = `{from, to, name, text, createdAt, expireAt[, lat, lng]}`.
+    Sohbet kimliği iki uid'nin küçükten büyüğe `~` ile birleşimi; kurallar kimliği ayırıp
+    sıralı olduğunu ve benim içinde olduğumu denetliyor.
+  - Okuma: yalnız iki taraf ve yalnız arkadaşken. Arkadaşlık bitince gönderen kendi
+    mesajlarını hâlâ okuyup silebiliyor (hesap silme, veri indirme için).
+  - Yazma: arkadaşken, kendi adına, `to` sohbetin öbür ucu, ad ≤ 60, metin 1–500,
+    `createdAt` sunucu saati, `expireAt` en çok 8 gün sonrası; konum çift olarak ve geçerli
+    aralıkta. Güncelleme yok, silme yalnız gönderen.
+  - **Dizin:** `users/{uid}/threads/{peer}` = `{at, from, expireAt}`; her gönderimde mesajla
+    aynı toplu yazımda iki tarafa. Okunmamış rozeti için arkadaş başına bir sohbeti dinlemek
+    yerine tek koleksiyon dinleniyor (Spark okuma kotası). Yalnız sahibi okur; iki taraf
+    da yazar/siler, ama yalnız arkadaşken ve `from` kendisi, `at` sunucu saati.
+  - Son 200 mesaj okunuyor.
+- **TTL 7 gün** (plandaki gibi): `messages` koleksiyon grubunun TTL alanı zaten vardı,
+  `threads` için eklendi. Kural `expireAt`'ı 8 güne kadar kabul ediyor (saat farkı payı).
+- **Okundu bilgisi** yalnız cihazda (buluşma sohbetinin anahtarıyla, `dm~<uid>`); hesap
+  silinince temizleniyor.
+- **Hesap silme:** kendi mesajların (dizinden bulunan her sohbette) ve iki taraftaki dizin
+  belgeleri siliniyor. Karşı tarafın sana yazdıkları onun verisi; arkadaşlık bittiği için
+  artık kimse okuyamıyor ve 7 günde siliniyor. Yönetici betiği (`user-data.mjs`) ve
+  `check_deleted.mjs` mesajlara ve dizine de bakıyor.
+- **Verilerimi indir:** biçim `arkada-export-5`; birebir sohbetlere yazdığın mesajlar
+  (kime yazıldığıyla) ve kendi dizinin.
+- **Gizlilik metni:** §2, §4, §6, §7 ve Play "Uygulama içi diğer mesajlar" / "Kesin konum"
+  satırları. Rıza sürümü değişmedi (4): D122 ile aynı gerekçe, veri yalnız kullanıcı
+  yazınca oluşuyor, yeni bir izin ya da dış hizmet yok.
+- **Anlık bildirim yok:** Spark'ta Cloud Functions yok (§3). Uygulama açıkken rozetler canlı.
+- **Demo:** Ayşe ile demo kullanıcı arasında iki mesaj (son mesaj demo'dan, rozet yok).
+- **Test:** 4 kural testi (okuma, yazma, silme, dizin; arkadaş olmayan, yanlış kimlik,
+  anonim; 86 test, 2.062 ifade tam kapsam), yönetici betiği testi, ekran testleri (listede
+  "yeni mesaj", karttan sohbete, gönderme ve iki tarafın dizini, okundu, hazır mesaj, silme,
+  şikâyet, arkadaşlık bitince kapanma, konum kartı, ana ekran rozet sayısı), veri indirme,
+  hesap silme, erişilebilirlik taraması.
+- **Kalan (§5.7):** anlık bildirim (Blaze ve Cloud Functions gerekir).

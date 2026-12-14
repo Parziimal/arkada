@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 750 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 757 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -485,6 +485,10 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   📍 düğmesi o anki konumunu kart olarak gönderir (onay ister; gelen kartta uzaklık ve "Yol
   tarifi", D127).
   Mesajlar buluşmayla birlikte bittikten 1 gün sonra silinir
+- **Birebir sohbet** (D130): arkadaş kartında **Mesaj**. Hazır mesajlar ("Neredesin? 👀",
+  "Yoldayım 🚶"…), metin ya da 📍 konum kartı. Yalnız ikiniz görürsünüz; yeni mesaj Arkadaşlar
+  listesinde "💬 Yeni mesaj" ve ana ekrandaki rozetle görünür. Mesajlar 7 gün sonra silinir;
+  arkadaşlık biterse sohbet kapanır
 - **Buluşmaya varış sırası ve 🏁 yarış modu** (D67): katılımcılar noktaya varış sırasıyla
   dizilir ("Varış 18:42"). Oluştururken "Yarış modu" seçilirse ilk gelen 🥇, diğerleri
   "+3 dk 20 sn"; yoldakilerin mesafe/ETA'sı uygulama arka plandayken de güncellenir, biri
@@ -560,18 +564,18 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   dönüş; mock ve Firebase Emulator modlarında
 
 ### ⚠️ Eksik / doğrulanmadı (ayrıntılar [BLOCKERS.md](BLOCKERS.md))
-- İndirme bağlantısındaki demo APK 10 Aralık'tan kalma; sonraki özellikler ilk tam CI
-  çalıştırmasıyla yayınlanacak (BLOCKERS §9).
+- İndirme bağlantısındaki demo APK, bütün testleri geçen son CI çalıştırmasından; sonraki
+  özellikler bir sonraki tam çalıştırmayla yayınlanır (BLOCKERS §9).
 - Testler gerçek telefonda değil, Android 14 emülatöründe koşuyor. Üreticiye özel pil tasarrufu
   (Xiaomi, Samsung vb.) arka planda paylaşımı durdurabilir: telefonda uygulamayı pil
   kısıtlamasından muaf tut.
 - iOS: CI'da simülatörde derlenip test ediliyor (bkz. [iOS](#10-ios)); gerçek iPhone'a kurmak için
   Apple geliştirici hesabıyla imzalama gerekiyor.
 - Uygulama görev listesinden kaydırılıp kapatılınca paylaşım durur.
-- Sesli navigasyon yok. Talimat metni sadece ORS anahtarı varken gösterilir.
+- Dönüş talimatları (yazılı ve sesli) yalnız ORS anahtarı varken gösterilir.
 - Çevrimdışı harita: yapı hazır, Türkiye PMTiles dosyası gömülü değil.
-- Sohbet ve bildirimler (ör. "X eve vardı") bu sürümde yok. Veri modeli ve mimari bunlara açık
-  (`meetups.progress.arrived` alanı varış bildirimi için hazır).
+- Anlık bildirim yok (yeni mesaj, "X eve vardı"): Spark planında Cloud Functions yok. Rozetler
+  uygulama açıkken canlı; `meetups.progress.arrived` alanı varış bildirimi için hazır.
 
 ## 10. iOS
 

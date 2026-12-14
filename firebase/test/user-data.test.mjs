@@ -72,6 +72,13 @@ async function seed() {
   set('meetups/m1/messages/x1', { from: 'B', text: 'b' });
   set('meetups/m2/messages/x2', { from: 'A', text: 'a' });
   set('meetups/m2/messages/x3', { from: 'E', text: 'e' });
+  // Birebir sohbet (D130): A ile B yazışmış; D ile E'nin sohbeti ayrı.
+  set('chats/A~B/messages/d1', { from: 'A', to: 'B', text: 'a' });
+  set('chats/A~B/messages/d2', { from: 'B', to: 'A', text: 'b' });
+  set('chats/D~E/messages/d3', { from: 'D', to: 'E', text: 'd' });
+  set('users/A/threads/B', { at: now, from: 'B' });
+  set('users/B/threads/A', { at: now, from: 'B' });
+  set('users/D/threads/E', { at: now, from: 'D' });
   set('invites/a1', { ownerUid: 'A' });
   set('invites/b1', { ownerUid: 'B' });
   set('lookup/ka', { uid: 'A' });
@@ -101,6 +108,8 @@ describe('yönetici silme betiği', () => {
       lookups: 1,
       replies: 2,
       messages: 2,
+      directMessages: 1,
+      threads: 2,
       privateDocs: 1,
       blocked: 1,
       reportsFrom: 1,
@@ -120,6 +129,7 @@ describe('yönetici silme betiği', () => {
       'friendRequests/A_D', 'friendRequests/E_A', 'meetups/m1',
       'invites/a1', 'lookup/ka', 'reports/r1',
       'meetups/m1/messages/x1', 'meetups/m2/messages/x2',
+      'chats/A~B/messages/d1', 'users/A/threads/B', 'users/B/threads/A',
     ]) {
       assert.equal(await exists(gone), false, `${gone} kalmamalı`);
     }
@@ -129,6 +139,7 @@ describe('yönetici silme betiği', () => {
       'locations/B', 'statuses/B', 'statuses/D', 'statuses/D/replies/E',
       'friendRequests/D_E', 'invites/b1', 'lookup/kb', 'meetups/m2',
       'meetups/m2/messages/x3',
+      'chats/A~B/messages/d2', 'chats/D~E/messages/d3', 'users/D/threads/E',
     ]) {
       assert.ok(await exists(kept), `${kept} kalmalı`);
     }

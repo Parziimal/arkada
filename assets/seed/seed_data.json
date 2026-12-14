@@ -49,5 +49,15 @@
         { "from": "u_ayse", "text": "Cam kenarındaki masayı tuttum ☕", "minutesAgo": 6 },
         { "from": "u_mehmet", "text": "Yoldayım 🚶", "minutesAgo": 2 }
       ] }
+  ],
+  "_chats_comment": "Birebir sohbet örnekleri (D130): iki arkadaş ve mesajlar (gönderen, metin, kaç dk önce). Son mesaj demo kullanıcısından: açılışta okunmamış rozeti çıkmasın.",
+  "chats": [
+    {
+      "with": ["u_ayse", "u_demo"],
+      "messages": [
+        { "from": "u_ayse", "text": "Bu akşam kahveye geliyor musun? ☕", "minutesAgo": 20 },
+        { "from": "u_demo", "text": "Gelirim, haber veririm 👍", "minutesAgo": 15 }
+      ]
+    }
   ]
 }

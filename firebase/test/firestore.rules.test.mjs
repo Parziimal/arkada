@@ -1229,3 +1229,109 @@ describe('giriş yapmamış istemci (D102)', () => {
     await assertFails(setDoc(doc(db('banu'), 'locations/banu'), { ...bare, accuracy: '5' }));
   });
 });
+
+describe('birebir sohbet (D130)', () => {
+  const week = () => Timestamp.fromMillis(Date.now() + 7 * 864e5);
+  const dm = (from, to, extra = {}) => ({
+    from,
+    to,
+    name: from,
+    text: 'Selam',
+    createdAt: serverTimestamp(),
+    expireAt: week(),
+    ...extra,
+  });
+  const thread = (from, extra = {}) => ({ at: serverTimestamp(), from, expireAt: week(), ...extra });
+  const ab = 'chats/ali~banu/messages';
+
+  test('yalnız iki arkadaş yazar ve okur; yol küçükten büyüğe', async () => {
+    await makeFriends('ali', 'banu');
+    await assertSucceeds(setDoc(doc(db('ali'), `${ab}/a1`), dm('ali', 'banu')));
+    await assertSucceeds(setDoc(doc(db('banu'), `${ab}/b1`), dm('banu', 'ali')));
+    await assertSucceeds(getDocs(collection(db('ali'), ab)));
+    await assertSucceeds(getDocs(collection(db('banu'), ab)));
+    // Üçüncü kişi ne okur ne yazar.
+    await assertFails(getDocs(collection(db('cem'), ab)));
+    await assertFails(getDoc(doc(db('cem'), `${ab}/a1`)));
+    await assertFails(setDoc(doc(db('cem'), `${ab}/c1`), dm('cem', 'ali')));
+    await assertFails(getDocs(collection(anon(), ab)));
+    await assertFails(setDoc(doc(anon(), `${ab}/x`), dm('ali', 'banu')));
+    // Yanlış biçimli sohbet kimliği.
+    await assertFails(setDoc(doc(db('ali'), 'chats/ali/messages/x'), dm('ali', 'banu')));
+    await assertFails(setDoc(doc(db('ali'), 'chats/banu~ali/messages/x'), dm('ali', 'banu')));
+    // Arkadaş olmayanla sohbet açılamaz.
+    await assertFails(setDoc(doc(db('cem'), 'chats/ali~cem/messages/x'), dm('cem', 'ali')));
+  });
+
+  test('mesaj alanları denetlenir; konum kartı enlem + boylam', async () => {
+    await makeFriends('ali', 'banu');
+    const put = (data) => setDoc(doc(db('ali'), `${ab}/x`), data);
+    await assertFails(put({ ...dm('ali', 'banu'), extra: 1 }));
+    const { expireAt, ...noExpire } = dm('ali', 'banu');
+    await assertFails(put(noExpire));
+    await assertFails(put(dm('banu', 'ali')));
+    await assertFails(put(dm('ali', 'cem')));
+    await assertFails(put(dm('ali', 'banu', { lng: 29 })));
+    await assertFails(put(dm('ali', 'banu', { lat: 91, lng: 29 })));
+    await assertFails(put(dm('ali', 'banu', { name: 'x'.repeat(61) })));
+    await assertFails(put(dm('ali', 'banu', { text: 5 })));
+    await assertFails(put(dm('ali', 'banu', { text: '' })));
+    await assertFails(put(dm('ali', 'banu', { text: 'x'.repeat(501) })));
+    await assertFails(put(dm('ali', 'banu', { createdAt: Timestamp.now() })));
+    await assertFails(put(dm('ali', 'banu', { expireAt: 'yarın' })));
+    await assertFails(put(dm('ali', 'banu', { expireAt: Timestamp.fromMillis(Date.now() + 30 * 864e5) })));
+    await assertSucceeds(put(dm('ali', 'banu', { text: 'x'.repeat(500), lat: 40.99, lng: 29.03 })));
+    const got = await assertSucceeds(getDoc(doc(db('banu'), `${ab}/x`)));
+    assert.equal(got.data().lat, 40.99);
+    // Düzenleme yok; yalnız gönderen siler.
+    await assertFails(updateDoc(doc(db('ali'), `${ab}/x`), { text: 'değişti' }));
+    await assertFails(deleteDoc(doc(db('banu'), `${ab}/x`)));
+    await assertFails(deleteDoc(doc(anon(), `${ab}/x`)));
+    await assertSucceeds(deleteDoc(doc(db('ali'), `${ab}/x`)));
+  });
+
+  test('arkadaşlık bitince sohbet kapanır; kendi mesajlarını bulup silebilir', async () => {
+    await makeFriends('ali', 'banu');
+    await assertSucceeds(setDoc(doc(db('ali'), `${ab}/a1`), dm('ali', 'banu')));
+    await assertSucceeds(setDoc(doc(db('banu'), `${ab}/b1`), dm('banu', 'ali')));
+    await seed(async (f) => {
+      await deleteDoc(doc(f, 'users/ali/friends/banu'));
+      await deleteDoc(doc(f, 'users/banu/friends/ali'));
+    });
+    await assertFails(getDocs(collection(db('ali'), ab)));
+    await assertFails(setDoc(doc(db('ali'), `${ab}/a2`), dm('ali', 'banu')));
+    const mine = await assertSucceeds(getDocs(query(collection(db('ali'), ab), where('from', '==', 'ali'))));
+    assert.deepEqual(mine.docs.map((d) => d.id), ['a1']);
+    await assertFails(getDoc(doc(db('ali'), `${ab}/b1`)));
+    await assertSucceeds(deleteDoc(doc(db('ali'), `${ab}/a1`)));
+  });
+
+  test('sohbet dizini: gönderen iki tarafınkini de günceller, yalnız sahibi okur', async () => {
+    await makeFriends('ali', 'banu');
+    // Mesaj ve iki dizin tek toplu yazımda.
+    const fb = db('banu');
+    const b = writeBatch(fb);
+    b.set(doc(fb, `${ab}/b1`), dm('banu', 'ali'));
+    b.set(doc(fb, 'users/ali/threads/banu'), thread('banu'));
+    b.set(doc(fb, 'users/banu/threads/ali'), thread('banu'));
+    await assertSucceeds(b.commit());
+    await assertSucceeds(getDocs(collection(db('ali'), 'users/ali/threads')));
+    await assertFails(getDoc(doc(db('banu'), 'users/ali/threads/banu')));
+    await assertFails(getDocs(collection(anon(), 'users/ali/threads')));
+    await assertSucceeds(setDoc(doc(db('ali'), 'users/ali/threads/banu'), thread('ali')));
+    // Yalnız iki taraf, yalnız arkadaşken, kendi adına, sunucu saatiyle.
+    await assertFails(setDoc(doc(db('cem'), 'users/ali/threads/banu'), thread('cem')));
+    await assertFails(setDoc(doc(db('cem'), 'users/ali/threads/cem'), thread('cem')));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/threads/ali'), thread('ali')));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/threads/banu'), thread('ali', { text: 'x' })));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/threads/banu'), thread('ali', { at: Timestamp.now() })));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/threads/banu'), thread('banu')));
+    await assertFails(setDoc(doc(db('ali'), 'users/ali/threads/banu'), thread('ali', { expireAt: 'x' })));
+    await assertFails(setDoc(doc(anon(), 'users/ali/threads/banu'), thread('ali')));
+    // Silme: iki taraf da (hesabı silen, karşı taraftaki dizini de temizler).
+    await assertFails(deleteDoc(doc(db('cem'), 'users/ali/threads/banu')));
+    await assertFails(deleteDoc(doc(anon(), 'users/ali/threads/banu')));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'users/ali/threads/banu')));
+    await assertSucceeds(deleteDoc(doc(db('banu'), 'users/banu/threads/ali')));
+  });
+});

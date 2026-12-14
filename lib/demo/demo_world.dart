@@ -12,6 +12,7 @@ import '../data/models/friendship.dart';
 import '../data/models/meetup.dart';
 import '../data/models/user_location.dart';
 import '../data/models/user_status.dart';
+import '../data/repositories/direct_chat_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/meetup_repository.dart';
 import '../data/repositories/status_repository.dart';
@@ -148,6 +149,30 @@ class DemoWorld implements DemoSimulation {
           'createdAt': Timestamp.fromDate(DateTime.now().subtract(Duration(minutes: ago))),
         });
       }
+    }
+    // Birebir sohbet örnekleri ve iki tarafın sohbet dizini (D130).
+    for (final c in seed.chats) {
+      final chat = db.collection('chats').doc(DirectChatRepository.chatId(c.a, c.b));
+      for (final (i, (from, text, ago)) in c.messages.indexed) {
+        batch.set(chat.collection('messages').doc('seed$i'), {
+          ...ChatMessage.directDraft(
+            from: from,
+            to: from == c.a ? c.b : c.a,
+            name: seed.user(from).name,
+            text: text,
+          ),
+          'createdAt': Timestamp.fromDate(DateTime.now().subtract(Duration(minutes: ago))),
+        });
+      }
+      if (c.messages.isEmpty) continue;
+      final (lastFrom, _, lastAgo) = c.messages.last;
+      final thread = {
+        'at': Timestamp.fromDate(DateTime.now().subtract(Duration(minutes: lastAgo))),
+        'from': lastFrom,
+        'expireAt': Timestamp.fromDate(DateTime.now().add(ChatMessage.keepDirect)),
+      };
+      batch.set(db.doc('users/${c.a}/threads/${c.b}'), thread);
+      batch.set(db.doc('users/${c.b}/threads/${c.a}'), thread);
     }
     for (final st in seed.statuses) {
       final preset = StatusPreset.byName(st.preset);
