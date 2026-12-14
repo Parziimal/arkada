@@ -1571,4 +1571,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get navVoiceOff => 'Sesli yönlendirme: kapalı';
+
+  @override
+  String clusterTitle(int count) {
+    return 'Burada $count arkadaş';
+  }
+
+  @override
+  String get clusterHint => 'Haritada ayrılamayacak kadar yakınlar.';
 }

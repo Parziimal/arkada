@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../core/geo/approx_grid.dart';
+import '../../core/geo/avatar_clusters.dart';
 import '../../core/geo/geo.dart';
 import '../../core/map_style/map_style.dart';
 import '../../data/models/app_user.dart';
@@ -147,6 +148,21 @@ class MapLayers {
   static const _maxSlideMeters = 2000.0;
 
   List<PersonMarker> _people = const [];
+
+  /// Kişilerin gerçek (kayma bitince varılacak) konumları.
+  var _targets = <String, GeoPoint>{};
+
+  /// Kameranın son zoom'u; bilinmeden kümeleme yapılmaz (D123).
+  double? _zoom;
+
+  /// Kümeler: önder uid → üyeler (önder başta); [_hidden] önder dışındakiler.
+  var _clusters = const <String, List<String>>{};
+  var _hidden = const <String>{};
+
+  /// Şu anki kümeler, testler için.
+  @visibleForTesting
+  Map<String, List<String>> get debugClusters => Map.unmodifiable(_clusters);
+
   var _shown = <String, GeoPoint>{};
   var _from = <String, GeoPoint>{};
   var _to = <String, GeoPoint>{};
@@ -378,6 +394,9 @@ class MapLayers {
         textHaloWidth: 1.6,
         textOptional: true,
       ),
+      // Kümede önderin arkasında kalanlar çizilmez (D123); yalnız semt
+      // dairesi (yukarıdaki katman) yine çizilir.
+      filter: ['!', ['has', 'hide']],
     );
     _ready = true;
   }
@@ -387,23 +406,12 @@ class MapLayers {
 
   Future<void> _setPeople(List<PersonMarker> people) async {
     if (!_ready) return;
-    for (final p in people) {
-      if (_imageSignatures[p.imageId] != p.imageSignature) {
-        _imageSignatures[p.imageId] = p.imageSignature;
-        await controller.addImage(
-          p.imageId,
-          await AvatarRenderer.render(
-            p.user,
-            faded: p.stale,
-            highlight: p.isMe,
-            highlightColor: p.ring,
-            badge: p.statusEmoji,
-          ),
-        );
-      }
-    }
-    _peopleGen++;
     final targets = {for (final p in people) p.user.uid: p.point};
+    final clusters = _computeClusters(people, targets);
+    await _ensureImages(people, clusters);
+    _peopleGen++;
+    _targets = targets;
+    _applyClusters(clusters);
     final from = <String, GeoPoint>{};
     if (animateMoves) {
       // Kayma, ekranda o an çizilen yerden başlar (önceki kayma yarıdaysa
@@ -427,6 +435,93 @@ class MapLayers {
     _shown = Map.of(_from);
     _animStart = null;
     _frameCallback ??= SchedulerBinding.instance.scheduleFrameCallback(_slideFrame);
+  }
+
+  /// Avatar görselleri (kümede önderin "+2"li görseli dahil) haritada yoksa
+  /// ya da değiştiyse eklenir.
+  Future<void> _ensureImages(
+    List<PersonMarker> people,
+    Map<String, List<String>> clusters,
+  ) async {
+    for (final p in people) {
+      final more = (clusters[p.user.uid]?.length ?? 1) - 1;
+      for (final m in {0, more}) {
+        final id = _imageIdFor(p, m);
+        final sig = m == 0 ? p.imageSignature : '${p.imageSignature}|+$m';
+        if (_imageSignatures[id] == sig) continue;
+        _imageSignatures[id] = sig;
+        await controller.addImage(
+          id,
+          await AvatarRenderer.render(
+            p.user,
+            faded: p.stale,
+            highlight: p.isMe,
+            highlightColor: p.ring,
+            badge: p.statusEmoji,
+            more: m,
+          ),
+        );
+      }
+    }
+  }
+
+  static String _imageIdFor(PersonMarker p, int more) =>
+      more == 0 ? p.imageId : '${p.imageId}-more$more';
+
+  /// Kümeleri hesaplar (D123). Kendi avatarım kümeye girmez, hep görünür.
+  /// Önder önceliği: konumu taze olan, sonra ada göre; böylece aynı küme her
+  /// güncellemede aynı kişinin avatarıyla görünür.
+  Map<String, List<String>> _computeClusters(
+    List<PersonMarker> people,
+    Map<String, GeoPoint> at,
+  ) {
+    final zoom = _zoom;
+    if (zoom == null) return const {};
+    final friends = [for (final p in people) if (!p.isMe) p]
+      ..sort((a, b) {
+        if (a.stale != b.stale) return a.stale ? 1 : -1;
+        final n = a.user.displayName.toLowerCase().compareTo(b.user.displayName.toLowerCase());
+        return n != 0 ? n : a.user.uid.compareTo(b.user.uid);
+      });
+    return AvatarClusters.compute(
+      [for (final p in friends) (uid: p.user.uid, point: at[p.user.uid]!)],
+      zoom,
+    );
+  }
+
+  void _applyClusters(Map<String, List<String>> clusters) {
+    _clusters = clusters;
+    _hidden = {for (final m in clusters.values) ...m.skip(1)};
+  }
+
+  static bool _sameClusters(Map<String, List<String>> a, Map<String, List<String>> b) =>
+      a.length == b.length &&
+      a.entries.every((e) => listEquals(e.value, b[e.key]));
+
+  /// Kamera durunca ekran verir: zoom değiştiyse kümeler yeniden hesaplanır
+  /// (D123).
+  Future<void> setZoom(double zoom) => _run('setZoom', () async {
+        if (_zoom != null && (zoom - _zoom!).abs() < 0.01) return;
+        _zoom = zoom;
+        if (!_ready) return;
+        final clusters = _computeClusters(_people, _targets);
+        if (_sameClusters(clusters, _clusters)) return;
+        await _ensureImages(_people, clusters);
+        _applyClusters(clusters);
+        // Kayma sürüyorsa sonraki kareler yeni kümelerle gider.
+        if (_frameCallback != null) return;
+        await _sendPeople(_peopleCollection(_people, _shown));
+      });
+
+  /// [uid] bir kümenin önderiyse üyeleri ve konumları (önder başta), yoksa
+  /// null.
+  List<({String uid, GeoPoint point})>? clusterAt(String uid) {
+    final m = _clusters[uid];
+    if (m == null) return null;
+    return [
+      for (final u in m)
+        if (_targets[u] case final p?) (uid: u, point: p),
+    ];
   }
 
   void _slideFrame(Duration now) {
@@ -480,9 +575,12 @@ class MapLayers {
               'id': p.user.uid,
               'properties': {
                 'uid': p.user.uid,
-                'icon': p.imageId,
+                'icon': _imageIdFor(p, (_clusters[p.user.uid]?.length ?? 1) - 1),
                 'name': p.isMe ? '' : p.user.displayName.split(' ').first,
-                'sort': p.isMe ? 1 : 0,
+                // Kendi avatarım en üstte, sonra kümeler (D123).
+                'sort': p.isMe ? 1 : (_clusters.containsKey(p.user.uid) ? 0.5 : 0),
+                if (_hidden.contains(p.user.uid)) 'hide': true,
+                if (_clusters[p.user.uid] case final m?) 'more': m.length - 1,
                 if (p.approx) ...{
                   'approx': true,
                   'r0': approxRadiusAtZoom0(at[p.user.uid]!.lat),

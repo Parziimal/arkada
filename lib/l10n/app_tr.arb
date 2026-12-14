@@ -430,5 +430,7 @@
   "voiceArrived": "Vardın.",
   "voiceRerouted": "Rota yeniden hesaplandı.",
   "navVoiceOn": "Sesli yönlendirme: açık",
-  "navVoiceOff": "Sesli yönlendirme: kapalı"
+  "navVoiceOff": "Sesli yönlendirme: kapalı",
+  "clusterTitle": "Burada {count} arkadaş",
+  "clusterHint": "Haritada ayrılamayacak kadar yakınlar."
 }

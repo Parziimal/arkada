@@ -8,6 +8,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../app.dart';
 import '../../core/async/coalescing_runner.dart';
+import '../../core/geo/avatar_clusters.dart';
 import '../../core/geo/geo.dart';
 import '../../core/location/motion.dart';
 import '../../core/location/location_source.dart' show LocationAccess;
@@ -40,6 +41,7 @@ import '../settings/visibility_screen.dart';
 import '../sharing/permission_flow.dart';
 import '../status/status_sheet.dart';
 import 'android_map_view.dart';
+import 'cluster_sheet.dart';
 import 'map_layers.dart';
 
 class HomeMapScreen extends ConsumerStatefulWidget {
@@ -209,6 +211,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       ..flatBuildings = MapPalette.of(ref.read(effectiveMapThemeProvider)).flatBuildings;
     await layers.init();
     if (!mounted) return;
+    // Kümeleme kameranın zoom'una göre (D123); sonra her kamera duruşunda.
+    if (c.cameraPosition?.zoom case final z?) await layers.setZoom(z);
+    if (!mounted) return;
     _tallerCount = 0;
     await _applyMode(ref.read(settingsProvider).mapMode, animate: false);
     if (!mounted) return;
@@ -216,6 +221,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   }
 
   void _onCameraIdle() {
+    if (_controller?.cameraPosition?.zoom case final z?) unawaited(_layers?.setZoom(z));
     _heightsDebounce?.cancel();
     _heightsDebounce = Timer(const Duration(milliseconds: 400), refreshBuildingHeights);
   }
@@ -433,7 +439,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     Annotation? annotation,
   ) {
     if (layerId == MapLayers.peopleLayer) {
-      _openPerson(id);
+      _openPersonPin(id);
     } else if (layerId == MapLayers.meetupLayer) {
       _openMeetup(id);
     } else if (layerId == MapLayers.placesLayer) {
@@ -444,7 +450,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   Future<void> _onMapClick(math.Point<double> point, LatLng latLng) async {
     final hit = await _layers?.hitTest(point);
     if (hit == null || !mounted) return;
-    if (hit.uid != null) _openPerson(hit.uid!);
+    if (hit.uid != null) _openPersonPin(hit.uid!);
     if (hit.meetupId != null) _openMeetup(hit.meetupId!);
     if (hit.placeIndex != null) _openPlacePin(hit.placeIndex!);
   }
@@ -512,6 +518,56 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   }
 
   bool _sheetOpen = false;
+
+  DateTime _lastClusterOpen = DateTime(2000);
+
+  /// Haritadaki bir avatara dokununca: kümeyse (D123) kümeyi aç, değilse
+  /// kişinin kartını.
+  void _openPersonPin(String uid) {
+    final members = _layers?.clusterAt(uid);
+    if (members == null || members.length < 2) {
+      _openPerson(uid);
+      return;
+    }
+    // onFeatureTapped ve onMapClick aynı dokunuşta ikisi birden gelebilir:
+    // kamera iki kez yaklaşmasın.
+    final now = DateTime.now();
+    if (now.difference(_lastClusterOpen) < const Duration(milliseconds: 800)) return;
+    _lastClusterOpen = now;
+    unawaited(openCluster(members));
+  }
+
+  /// Kümeye dokunuş (D123): kamera üyeleri ayıracak kadar yaklaşır; en yakın
+  /// düzeyde de ayrılmıyorlarsa (aynı yerdeler) liste açılır, seçilenin kartı
+  /// gelir.
+  @visibleForTesting
+  Future<void> openCluster(List<({String uid, GeoPoint point})> members) async {
+    if (_sheetOpen || !mounted) return;
+    final points = [for (final m in members) m.point];
+    final zoom = _controller?.cameraPosition?.zoom;
+    final target = zoom == null
+        ? null
+        : AvatarClusters.expansionZoom(
+            points,
+            zoom,
+            fitDp: MediaQuery.sizeOf(context).shortestSide * 0.6,
+          );
+    if (target != null) {
+      await moveCameraTo(
+        _controller,
+        CameraUpdate.newLatLngZoom(toLatLng(AvatarClusters.center(points)), target),
+        animate: _animateMoves,
+      );
+      return;
+    }
+    _sheetOpen = true;
+    final uid = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => ClusterSheet(uids: [for (final m in members) m.uid]),
+    ).whenComplete(() => _sheetOpen = false);
+    if (uid != null && mounted) _openPerson(uid);
+  }
 
   void _openPerson(String uid) {
     if (_sheetOpen) return;
@@ -653,7 +709,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     if (!mounted) return;
     final uid = hit?.uid;
     if (uid != null && uid != ref.read(currentUidProvider)) {
-      _openPerson(uid);
+      _openPersonPin(uid);
       return;
     }
     final meetupId = hit?.meetupId;

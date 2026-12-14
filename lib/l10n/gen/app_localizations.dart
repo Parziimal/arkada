@@ -2680,6 +2680,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice guidance: off'**
   String get navVoiceOff;
+
+  /// Title of the list of friends at the same spot on the map (D123).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend here} other{{count} friends here}}'**
+  String clusterTitle(int count);
+
+  /// No description provided for @clusterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Too close to tell apart on the map.'**
+  String get clusterHint;
 }
 
 class _AppLocalizationsDelegate

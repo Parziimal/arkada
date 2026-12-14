@@ -992,5 +992,15 @@
   "voiceArrived": "You have arrived.",
   "voiceRerouted": "Rerouting.",
   "navVoiceOn": "Voice guidance: on",
-  "navVoiceOff": "Voice guidance: off"
+  "navVoiceOff": "Voice guidance: off",
+  "clusterTitle": "{count, plural, =1{1 friend here} other{{count} friends here}}",
+  "clusterHint": "Too close to tell apart on the map.",
+  "@clusterTitle": {
+    "description": "Title of the list of friends at the same spot on the map (D123).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

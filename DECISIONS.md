@@ -3364,3 +3364,36 @@ onay → silme → çıkış.
   hazır mesaj, silme, şikâyet, okunmamış rozet, salt okunur), veri indirme, hesap silme,
   erişilebilirlik taraması.
 - **Kalan (§5.7):** konum kartı, birebir sohbet.
+
+### D123 — Üst üste binen avatarlar tek avatarda toplanıyor
+- **Ne:** GELISTIRME_PLANI §4.6 "Kümeleme".
+  - Ekranda merkezleri 28 dp'den yakın arkadaş avatarları tek avatarda toplanıyor: önderin
+    avatarı, sol altta koyu dairede "+2" (arkada kalan kişi sayısı, en çok "+99").
+  - Kümeye dokununca kamera, herkesi ayıracak kadar yaklaşıyor (en yakın ikili arasında 1,2
+    eşik). Küme ekranın %60'ına sığacak kadar, en çok zoom 18'e kadar; en az bir zoom adımı.
+  - Zoom 18'de de tek avatarın içinde kalıyorlarsa (aynı masa, ~12 m) kamera oynamıyor:
+    "Burada 3 arkadaş" listesi açılıyor (avatar, ad, durum); seçilenin kartı geliyor.
+  - Kendi avatarım hiç kümeye girmiyor, hep en üstte.
+- **Neden MapLibre'nin kendi kümelemesi değil:** GeoJSON kaynağındaki `cluster` seçeneği
+  kümeyi sayı balonu olarak verir, kimin olduğunu göstermez; önderin avatarını, durum
+  rozetini, "yalnız semt" dairesini ve kayma animasyonunu (D107) korumak için hesap Dart'ta.
+  Ekran uzayında: MapLibre dünyası zoom 0'da 512 dp, her adımda iki katı.
+- **Önder:** konumu taze olan önce, sonra ada göre. Aynı küme her güncellemede aynı kişinin
+  avatarıyla görünüyor, yer değiştirip zıplamıyor. Küme geçişli değil: önderden uzak olan
+  kendi kümesini kuruyor (zincirleme büyüyen küme yok).
+- **Ne zaman hesaplanıyor:** stil yüklenince ve her kamera duruşunda (`onCameraIdle`).
+  Parmakla yakınlaşırken avatarlar ancak kamera durunca ayrılıyor; her karede hesap pil
+  yerdi. Konum güncellemesinde ve kayma sırasında hedef konumlara göre (kayarken küme
+  değişip titremesin).
+- **Gizleme:** kümedeki öbür kişiler GeoJSON'da kalıyor, `hide` özelliği alıyor; avatar
+  katmanının süzgeci (`['!', ['has', 'hide']]`) onları çizmiyor. Böylece "yalnız semt"
+  dairesi (D110) yine çiziliyor, kayma kaldığı yerden sürüyor.
+- **Görsel:** "+N"li avatar ayrı görsel (`avatar-…-more2`); Android'de yerel çizim
+  (`AvatarPainter.kt`, `more`), iOS ve testlerde Dart (aynı ölçüler). Koyu daire
+  `#5B4B63` üstünde beyaz yazı ~8:1.
+- **Uçtan uca test:** demo botları dolaştığı için Ayşe o an başka biriyle toplanmış olabilir;
+  "avatara dokun" adımı önce kümede mi diye bakıyor, öyleyse kamerayı ona yaklaştırıyor.
+- **Test:** saf hesap (7: izdüşüm, küme, geçişsizlik, genişleme zoom'u, aynı yer, en az bir
+  adım), "+N" görselinin pikseli, haritada akış (zoom 14,5'te üçü bir arada; dokununca
+  `newLatLngZoom`; 17'de biri ayrılıyor; ikinci dokunuşta liste, Mehmet seçilince kartı;
+  19,5'te hepsi ayrı), erişilebilirlik taramasında liste.

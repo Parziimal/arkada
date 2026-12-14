@@ -22,6 +22,7 @@ import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/friends/invite_sheet.dart';
 import 'package:arkada/features/legal/consent_screen.dart';
 import 'package:arkada/features/legal/privacy_policy_screen.dart';
+import 'package:arkada/features/map/cluster_sheet.dart';
 import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/features/meetups/meetup_chat_screen.dart';
@@ -162,6 +163,11 @@ final _screens = <String, (bool, Widget Function())>{
   ),
   'yer kartı': (true, () => const Scaffold(body: PlaceSheet(place: _mcd))),
   'durum': (true, () => const Scaffold(body: StatusSheet())),
+  // Aynı yerdeki arkadaşların listesi (D123).
+  'aynı yerdekiler': (
+    true,
+    () => const Scaffold(body: ClusterSheet(uids: ['u_ayse', 'u_mehmet', 'u_zeynep'])),
+  ),
 };
 
 class _StillMotion extends StatelessWidget {
@@ -283,6 +289,7 @@ void main() {
         if (name.contains('Ben de')) expect(find.byKey(const Key('reply-metoo')), findsOneWidget);
         if (name == 'yer kartı') expect(find.byKey(const Key('place-hours')), findsOneWidget);
         if (name == 'buluşma sohbeti') expect(find.text('Yoldayım 🚶'), findsOneWidget);
+        if (name == 'aynı yerdekiler') expect(find.byKey(const Key('cluster-u_zeynep')), findsOneWidget);
         // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
         // ekranın, QR kodun ölçüldüğünden emin ol (D66).
         if (name == 'davet bağlantısı') expect(find.byKey(const Key('invite-qr')), findsOneWidget);

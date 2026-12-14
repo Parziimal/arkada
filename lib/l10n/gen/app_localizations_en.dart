@@ -1583,4 +1583,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navVoiceOff => 'Voice guidance: off';
+
+  @override
+  String clusterTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends here',
+      one: '1 friend here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clusterHint => 'Too close to tell apart on the map.';
 }

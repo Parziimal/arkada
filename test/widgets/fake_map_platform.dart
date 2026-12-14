@@ -76,15 +76,20 @@ class FakeMapPlatform extends MapLibrePlatform {
   /// Kamera çağrıları sırayla: `animate` (kayarak) ya da `move` (doğrudan).
   final cameraCalls = <String>[];
 
+  /// Kamera güncellemelerinin JSON'u sırayla (ör. `['newLatLngZoom', [lat, lng], 17]`).
+  final cameraUpdates = <Object?>[];
+
   @override
   Future<bool?> animateCamera(CameraUpdate cameraUpdate, {Duration? duration}) async {
     cameraCalls.add('animate');
+    cameraUpdates.add(cameraUpdate.toJson());
     return true;
   }
 
   @override
   Future<bool?> moveCamera(CameraUpdate cameraUpdate) async {
     cameraCalls.add('move');
+    cameraUpdates.add(cameraUpdate.toJson());
     return true;
   }
 

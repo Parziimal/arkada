@@ -1053,6 +1053,23 @@ void main() {
 
       await section(tester, checks, 'avatar + yanına git', () async {
         // ----------------------------------- haritada avatara dokun → kişi kartı
+        // Demo botları dolaşıyor: Ayşe o an başka biriyle tek avatarda
+        // toplanmışsa (D123) dokunuş kümeyi açardı. Kamera onu ayıracak kadar
+        // yaklaşır, kümeler kamera durunca yeniden hesaplanır.
+        bool ayseClustered() =>
+            home.debugLayers?.debugClusters.values.any((m) => m.contains('u_ayse')) ?? false;
+        if (ayseClustered()) {
+          final at = home.debugLayers?.debugShownPeople['u_ayse'];
+          if (at != null) {
+            await c.moveCamera(CameraUpdate.newLatLngZoom(LatLng(at.lat, at.lng), 17.5));
+            final ok = await waitUntil(
+              tester,
+              () => !ayseClustered(),
+              timeout: const Duration(seconds: 10),
+            );
+            debugPrint('E2E_INFO: Ayşe kümedeydi, kamera yaklaştı (ayrıldı=$ok)');
+          }
+        }
         final positions = await peoplePositions(tester, c);
         final ayse = positions['u_ayse'];
         var sheetOpened = false;

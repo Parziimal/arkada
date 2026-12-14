@@ -52,12 +52,15 @@ class AvatarRenderer {
 
   /// [badge]: sağ üstte beyaz daire içinde küçük emoji (durum, D53).
   /// [highlightColor]: [highlight] açıkken halkanın rengi (vurgu rengi, D106).
+  /// [more]: kümede bu avatarın arkasında kalan kişi sayısı; sol altta koyu
+  /// dairede "+2" (D123). 0: yok.
   static Future<Uint8List> render(
     AppUser user, {
     bool faded = false,
     bool highlight = false,
     Color highlightColor = defaultHighlight,
     String? badge,
+    int more = 0,
   }) async {
     final b = (badge?.isNotEmpty ?? false) ? badge : null;
     if (_nativeAvailable) {
@@ -76,6 +79,7 @@ class AvatarRenderer {
           'ring': highlightColor.toARGB32(),
           'faded': faded,
           'badge': b,
+          'more': more,
         });
         if (png != null && png.isNotEmpty) return png;
       } catch (_) {
@@ -88,8 +92,18 @@ class AvatarRenderer {
       highlight: highlight,
       highlightColor: highlightColor,
       badge: b,
+      more: more,
     );
   }
+
+  /// Küme sayacının yazısı: "+2", en çok "+99".
+  static String moreText(int more) => '+${more > 99 ? 99 : more}';
+
+  /// Küme sayacı (D123): sol altta, beyaz çerçeveli koyu daire, beyaz yazı
+  /// (12:1). Yerel çizim aynı ölçüleri kullanır.
+  static const moreCenter = Offset(28, 96);
+  static const moreRadius = 24.0;
+  static const moreColor = Color(0xFF5B4B63);
 
   /// Rozet dairesinin merkezi, yarıçapı ve emoji boyu (128'lik tuval).
   /// Yerel çizim (AvatarPainter.kt) aynı ölçüleri kullanır. Haritada avatar
@@ -106,6 +120,7 @@ class AvatarRenderer {
     bool highlight = false,
     Color highlightColor = defaultHighlight,
     String? badge,
+    int more = 0,
   }) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -221,6 +236,25 @@ class AvatarRenderer {
         maxLines: 1,
       )..layout(maxWidth: badgeRadius * 2);
       tp.paint(canvas, badgeCenter - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    if (more > 0) {
+      canvas.drawCircle(moreCenter, moreRadius + 4, Paint()..color = Colors.white);
+      canvas.drawCircle(moreCenter, moreRadius, Paint()..color = moreColor);
+      final text = moreText(more);
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontSize: text.length > 2 ? 20 : 26,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      tp.paint(canvas, moreCenter - Offset(tp.width / 2, tp.height / 2));
     }
 
     final picture = recorder.endRecording();

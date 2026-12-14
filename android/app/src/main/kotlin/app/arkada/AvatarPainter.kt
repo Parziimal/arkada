@@ -39,6 +39,7 @@ object AvatarPainter {
         faded: Boolean,
         badge: String? = null,
         highlightColor: Int = HIGHLIGHT,
+        more: Int = 0,
     ): ByteArray {
         val s = sizePx.toFloat()
         val k = s / BASE
@@ -123,6 +124,25 @@ object AvatarPainter {
             }
             val bfm = bp.fontMetrics
             c.drawText(badge, bx, by - (bfm.ascent + bfm.descent) / 2, bp)
+        }
+
+        // Küme sayacı (D123): sol altta beyaz çerçeveli koyu daire, "+2".
+        // Ölçüler AvatarRenderer.moreCenter/moreRadius ile aynı.
+        if (more > 0) {
+            val mx = 28 * k
+            val my = 96 * k
+            val mr = 24 * k
+            c.drawCircle(mx, my, mr + 4 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+            c.drawCircle(mx, my, mr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = TEXT_COLOR })
+            val text = "+" + min(more, 99)
+            val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = (if (text.length > 2) 20f else 26f) * k
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+            }
+            val mfm = mp.fontMetrics
+            c.drawText(text, mx, my - (mfm.ascent + mfm.descent) / 2, mp)
         }
         return png(bmp)
     }
