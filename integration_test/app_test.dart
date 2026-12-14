@@ -1105,7 +1105,31 @@ void main() {
         );
         await checkpoint(tester, '05_friend_sheet');
 
+        // ------------------------------------------------- hızlı tepki (D109)
+        // Firebase kolunda gerçek kurallarla: yalnız arkadaşa, listedeki emoji.
+        final poke = find.byKey(const Key('poke-0'));
+        if (poke.evaluate().isNotEmpty) {
+          await tester.ensureVisible(poke);
+          await pumpFor(tester, const Duration(milliseconds: 300));
+          await tester.tap(poke);
+        }
+        final pokeNote = find.byKey(const Key('poke-note'));
+        final pokeSent = await waitUntil(
+          tester,
+          () => find.textContaining('👋 sent ✓').evaluate().isNotEmpty,
+          timeout: const Duration(seconds: 10),
+        );
+        checks.check(
+          'kişi kartından hızlı tepki gönderildi (👋)',
+          pokeSent,
+          pokeNote.evaluate().isEmpty
+              ? 'not yok'
+              : tester.widget<Text>(pokeNote).data ?? '',
+        );
+
         // ------------------------------------------------- yanına git (navigasyon)
+        await tester.ensureVisible(find.byKey(const Key('go-to-friend')));
+        await pumpFor(tester, const Duration(milliseconds: 300));
         await tester.tap(find.byKey(const Key('go-to-friend')));
         await pumpFor(tester, const Duration(seconds: 1));
         final navFinder = find.byType(NavigationScreen);
