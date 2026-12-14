@@ -350,7 +350,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   Future<void> _syncNow(MapLayers layers) async {
     if (!identical(layers, _layers) || !layers.ready || !mounted) return;
     final now = DateTime.now();
-    final me = ref.read(locationTrackerProvider).point;
+    final sample = ref.read(locationTrackerProvider).me;
+    final me = sample?.point;
     final myProfile = ref.read(myProfileProvider).value;
     final friends = ref.read(friendViewsProvider);
     // Seçili çember (D124): haritada yalnız onun üyeleri.
@@ -381,6 +382,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
               (ref.read(settingsProvider).ghostMode ? '👻' : null),
           // Halka seçili vurgu renginde (D106).
           ring: ref.read(settingsProvider).accent.color,
+          // Hareket ederken gidilen yön (D126); dururken GPS yönü anlamsız.
+          heading: sample!.speedMps >= headingMinSpeedMps ? sample.heading : null,
         ),
     ];
     final meetups = [
@@ -525,6 +528,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   }
 
   bool _sheetOpen = false;
+
+  /// Bu hızın altında (≈ yavaş yürüyüş) yön oku gösterilmez (D126).
+  static const headingMinSpeedMps = 0.7;
 
   DateTime _lastClusterOpen = DateTime(2000);
 
@@ -801,6 +807,14 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
         _applyMode(ref.read(settingsProvider).mapMode);
       }
     });
+    // Yön oku (D126): konum aynı kalsa da durunca kalksın, dönünce dönsün.
+    ref.listen(
+      locationTrackerProvider.select((s) {
+        final m = s.me;
+        return m != null && m.speedMps >= headingMinSpeedMps ? m.heading.round() : null;
+      }),
+      (_, _) => _scheduleSync(),
+    );
     ref.listen(settingsProvider.select((s) => s.mapMode), (_, m) => _applyMode(m));
 
     final seedCenter = ref.read(backendProvider).seed?.center ??

@@ -527,6 +527,7 @@ birlikte), mevsimsel tema ve 4–10. temalar.
     içinde kategori simgesi (☕ 🍔 🌳…); buluşma pembe damla 📍 olarak kaldı. Önceden ikisi
     aynı iğneydi. Ev/iş haritada gösterilmiyor (D111, yalnız telefonda); "ben" vurgu
     renkli halkayla ayrılıyor.
+  - ✅ "Ben: ok" (D126): hareket ederken kendi konumumda gidilen yöne bakan vurgu renkli ok.
 - ✅ **Durum yazısı** (D96): avatar dokununca açılan kartta "1,2 km kuzeydoğuda · 🚶 yürüyor"
   (ya da "🚗 araçta"), altında "3 dk önce güncellendi". Hareket yalnız konum 2 dakikadan
   tazeyse yazılır.
@@ -845,8 +846,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D125):
-- 706 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
+**Bugün** (14 Aralık 2026, D126):
+- 708 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

@@ -24,6 +24,7 @@ class PersonMarker {
     this.statusEmoji,
     this.ring = AvatarRenderer.defaultHighlight,
     this.approx = false,
+    this.heading,
   });
 
   final AppUser user;
@@ -40,6 +41,10 @@ class PersonMarker {
 
   /// Kendi avatarımın ([isMe]) halka rengi: seçili vurgu rengi (D106).
   final Color ring;
+
+  /// Gidilen yön (derece, kuzeyden saat yönünde); null: ok yok (D126).
+  /// Yalnız kendi avatarımda, hareket ederken.
+  final double? heading;
 
   String get imageId => 'avatar-${user.uid}-${stale ? 's' : 'f'}${isMe ? '-me' : ''}';
 
@@ -107,6 +112,7 @@ class MapLayers {
   static const peopleSource = 'people';
   static const peopleLayer = 'people-layer';
   static const approxLayer = 'people-approx-layer';
+  static const headingLayer = 'me-heading-layer';
   static const meetupSource = 'meetups';
   static const meetupLayer = 'meetups-layer';
   static const routeSource = 'route';
@@ -409,6 +415,23 @@ class MapLayers {
       // dairesi (yukarıdaki katman) yine çizilir.
       filter: ['!', ['has', 'hide']],
     );
+    // Hareket ederken kendi konumumda gidilen yöne bakan ok (D126): avatarın
+    // sivri ucunda, haritayla döner.
+    await controller.addSymbolLayer(
+      peopleSource,
+      headingLayer,
+      const SymbolLayerProperties(
+        iconImage: ['get', 'arrow'],
+        iconSize: 0.6,
+        iconRotate: ['get', 'heading'],
+        iconRotationAlignment: 'map',
+        iconPitchAlignment: 'map',
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+      ),
+      filter: ['has', 'heading'],
+      enableInteraction: false,
+    );
     _ready = true;
   }
 
@@ -455,6 +478,13 @@ class MapLayers {
     Map<String, List<String>> clusters,
   ) async {
     for (final p in people) {
+      if (p.heading != null) {
+        final id = _arrowIdFor(p.ring);
+        if (_imageSignatures[id] != id) {
+          _imageSignatures[id] = id;
+          await controller.addImage(id, await AvatarRenderer.renderHeadingArrow(p.ring));
+        }
+      }
       final more = (clusters[p.user.uid]?.length ?? 1) - 1;
       for (final m in {0, more}) {
         final id = _imageIdFor(p, m);
@@ -475,6 +505,9 @@ class MapLayers {
       }
     }
   }
+
+  static String _arrowIdFor(Color c) =>
+      'heading-arrow-${c.toARGB32().toRadixString(16)}';
 
   static String _imageIdFor(PersonMarker p, int more) =>
       more == 0 ? p.imageId : '${p.imageId}-more$more';
@@ -592,6 +625,10 @@ class MapLayers {
                 'sort': p.isMe ? 1 : (_clusters.containsKey(p.user.uid) ? 0.5 : 0),
                 if (_hidden.contains(p.user.uid)) 'hide': true,
                 if (_clusters[p.user.uid] case final m?) 'more': m.length - 1,
+                if (p.heading case final h?) ...{
+                  'heading': (h % 360 + 360) % 360,
+                  'arrow': _arrowIdFor(p.ring),
+                },
                 if (p.approx) ...{
                   'approx': true,
                   'r0': approxRadiusAtZoom0(at[p.user.uid]!.lat),

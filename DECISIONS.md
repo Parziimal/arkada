@@ -3445,3 +3445,23 @@ onay → silme → çıkış.
   bir iş olarak kaldı.
 - **Test:** görselin pikselleri (gövde lavanta, dışta 3 px mor çerçeve, üstü boş, pembe
   yok); haritada sonuçların hepsi kafe simgeli kare iğne.
+
+### D126 — Hareket ederken kendi konumumda yön oku
+- **Ne:** GELISTIRME_PLANI §4.6'daki "ben: ok". GPS hızı 0,7 m/sn'nin (yavaş yürüyüş)
+  üstündeyken kendi avatarımın sivri ucunda, gidilen yöne bakan küçük bir ok; dururken yok.
+  - Ok vurgu renginde (D106), beyaz çerçeveli; harita döndükçe ve eğildikçe onunla döner
+    (`icon-rotation-alignment: map`). Avatarların üstünde çiziliyor, ucu her yönde görünür.
+  - Ayrı katman (`me-heading-layer`), aynı kişi kaynağı; yalnız `heading` özelliği olan
+    özellik (benimki) çiziliyor. Kayma animasyonu (D107) okla birlikte sürüyor.
+- **Neden yalnız ben:** arkadaşın yönü zaten konum belgesinde var ama haritada okla
+  göstermek "nereye gidiyor"u büyütür; plan yalnız "ben" diyor. Yalnız semt paylaşan
+  arkadaşta zaten yön yok.
+- **Neden 0,7 m/sn:** dururken GPS yönü rastgele döner; telefonun pusulası (manyetometre)
+  kullanılmıyor (ek eklenti ve pil). Navigasyon ekranı kendi kamera yönünü kullanmaya devam ediyor.
+- **Eşitleme:** harita yalnız konum değişince eşitleniyordu; durunca konum aynı kalabildiği
+  için okun görünürlüğü ve derece cinsinden yönü de dinleniyor.
+- **Görsel:** renk başına bir görsel (`heading-arrow-<renk>`); Android'de yerel çizim
+  (`AvatarPainter.arrow`), iOS ve testlerde Dart.
+- **Test:** görselin pikselleri (gövde vurgu renginde, uçta beyaz çerçeve, kuyruk çentiği
+  boş); haritada yürürken 90°, −10° → 350°, durunca ok yok, arkadaşlarda hiç yok; katman
+  süzgeci ve dönme hizası.
