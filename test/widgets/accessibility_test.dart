@@ -10,6 +10,7 @@ import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:arkada/app.dart' show buildTheme;
 import 'package:arkada/core/auth/auth_service.dart';
+import 'package:arkada/core/device/battery_optimization.dart';
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/location_source.dart';
@@ -40,6 +41,7 @@ import 'package:arkada/features/settings/day_history_screen.dart';
 import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
+import 'package:arkada/features/sharing/battery_guide.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/circles.dart';
 import 'package:arkada/state/day_history.dart';
@@ -169,6 +171,11 @@ final _screens = <String, (bool, Widget Function())>{
   ),
   'yer kartı': (true, () => const Scaffold(body: PlaceSheet(place: _mcd))),
   'durum': (true, () => const Scaffold(body: StatusSheet())),
+  // Pil tasarrufu adımları (D131): genel yol, Samsung'a özel yol, düğme.
+  'pil rehberi': (
+    true,
+    () => const Scaffold(body: BatteryGuideSheet(vendor: PhoneVendor.samsung)),
+  ),
   // Çemberler (D124): liste, bir çember, çipli arkadaş listesi.
   'çemberler': (true, () => const CirclesScreen()),
   'çember': (true, () => const CircleScreen(id: 'c1')),

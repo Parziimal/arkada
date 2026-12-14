@@ -1,8 +1,13 @@
 package app.arkada
 
 import android.Manifest
+import android.app.ActivityManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +41,17 @@ class MainActivity : FlutterActivity() {
                         speech?.stop()
                         result.success(null)
                     }
+                    else -> result.notImplemented()
+                }
+            }
+        // Pil tasarrufu arka planda paylaşımı kesmesin (D131). Muafiyeti
+        // doğrudan isteyen izin (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) Play'de
+        // kısıtlı: yalnız durumu okuyup uygulama bilgisi sayfasını açıyoruz.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arkada/battery")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(batteryStatus())
+                    "open" -> result.success(openBatterySettings())
                     else -> result.notImplemented()
                 }
             }
@@ -91,6 +107,33 @@ class MainActivity : FlutterActivity() {
     override fun popSystemNavigator(): Boolean {
         moveTaskToBack(true)
         return true
+    }
+
+    private fun batteryStatus(): Map<String, Any> {
+        val power = getSystemService(POWER_SERVICE) as PowerManager
+        val activity = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        return mapOf(
+            "optimized" to !power.isIgnoringBatteryOptimizations(packageName),
+            "restricted" to (Build.VERSION.SDK_INT >= 28 && activity.isBackgroundRestricted),
+            "manufacturer" to Build.MANUFACTURER,
+        )
+    }
+
+    // Uygulama bilgisi → Pil (Android 12+'da "Kısıtlanmamış" seçeneği orada);
+    // açılmazsa pil iyileştirme listesi.
+    private fun openBatterySettings(): Boolean {
+        val intents = listOf(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+        )
+        for (intent in intents) {
+            try {
+                startActivity(intent)
+                return true
+            } catch (_: Exception) {
+            }
+        }
+        return false
     }
 
     // Android 13+: arka planda konum paylaşılırken çıkan kalıcı bildirim

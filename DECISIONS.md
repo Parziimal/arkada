@@ -3585,3 +3585,32 @@ onay → silme → çıkış.
   şikâyet, arkadaşlık bitince kapanma, konum kartı, ana ekran rozet sayısı), veri indirme,
   hesap silme, erişilebilirlik taraması.
 - **Kalan (§5.7):** anlık bildirim (Blaze ve Cloud Functions gerekir).
+
+### D131 — Pil tasarrufu rehberi (arka planda paylaşım kesilmesin)
+- **Ne:** GELISTIRME_PLANI §5.12'nin "pil iyileştirme muafiyeti" maddesi. Ayarlar'da
+  "Arka planda paylaş"ın altında, yalnız Android'de ve yalnız gerektiğinde bir satır:
+  "Pil tasarrufu paylaşımı kesebilir". Dokununca adımlar:
+  1. Genel yol: Uygulama bilgisi → Pil → Kısıtlanmamış.
+  2. Telefonun üreticisine özel yol (Xiaomi/Redmi/POCO, Samsung, Huawei/Honor,
+     OPPO/realme/OnePlus, vivo; yollar dontkillmyapp.com'dakilere göre, menü adları sürüme
+     göre biraz değişebilir). Bilinmeyen üreticide bu adım yok.
+  3. "Son uygulamalardan kaydırıp kapatma: paylaşım durur" (BLOCKERS §4).
+  - "Ayarları aç" uygulama bilgisi sayfasını açar (açılmazsa pil iyileştirme listesi).
+    Uygulamaya dönülünce durum yeniden okunur; kısıtlama kalktıysa satır kaybolur.
+- **Ne zaman görünür:** arka planda paylaşım açık, hayalet mod kapalı ve Android uygulamayı
+  pil iyileştirmesinde tutuyor (`isIgnoringBatteryOptimizations` false) ya da "Kısıtlanmış"
+  yapılmış (`isBackgroundRestricted`, Android 9+). Kısıtlanmışsa simge kırmızı ve "paylaşım
+  durur" yazar. iOS'ta hiç görünmez.
+- **Neden muafiyet doğrudan istenmiyor:** `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` izni ve
+  sistemin "izin ver" penceresi Play'de yalnız belirli uygulama türlerine açık; reddedilme
+  riski var. Kullanıcı ayarı kendisi değiştiriyor.
+- **Neden ilk kurulumda gösterilmiyor:** izin akışı zaten üç adım (konum, her zaman,
+  bildirim). Satır yalnız Ayarlar'da; ana ekranda şerit yok (çoğu telefonda varsayılan durum
+  "iyileştirilmiş", herkese sürekli uyarı olurdu).
+- **Yerel kanal:** `arkada/battery` (MainActivity; eklenti yok).
+- **Kalan (§5.12):** uygulama kaydırılıp kapatılınca paylaşım (ayrı motor ya da WorkManager),
+  iOS önemli konum değişikliği.
+- **Test:** üretici eşlemesi, kanal (Android, kanal yok, iOS), Ayarlar'da satır ve adımlar
+  (Xiaomi; bilinmeyen üretici), ayarı açıp dönünce kaybolması, "Kısıtlanmış" metni, arka plan
+  kapalı / hayalet mod / kısıtlama yokken satırın olmaması, erişilebilirlik taraması; Android
+  E2E'de kanalın emülatörde yanıt vermesi.

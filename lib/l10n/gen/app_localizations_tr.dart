@@ -212,6 +212,58 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama arka plandayken de paylaşmaya devam et. Paylaşım sırasında bir bildirim görünür (Android).';
 
   @override
+  String get batteryOptTitle => 'Pil tasarrufu paylaşımı kesebilir';
+
+  @override
+  String get batteryOptDesc => 'Arkada\'yı pil kısıtlamasından muaf tut';
+
+  @override
+  String get batteryOptRestricted =>
+      'Telefonun Arkada\'yı arka planda kısıtlıyor: uygulamadan çıkınca paylaşım durur.';
+
+  @override
+  String get batteryGuideTitle => 'Arka planda paylaşım kesilmesin';
+
+  @override
+  String get batteryGuideIntro =>
+      'Bazı telefonlar pil için arka plandaki uygulamaları kapatır. Arkadaşların seni görmeye devam etsin diye:';
+
+  @override
+  String get batteryGuideStep =>
+      'Uygulama bilgisi → Pil → Kısıtlanmamış (bazı telefonlarda \"Optimize etme\").';
+
+  @override
+  String get batteryGuideXiaomi =>
+      'Xiaomi, Redmi, POCO: Ayarlar → Uygulamalar → Arkada → Otomatik başlatma\'yı aç; Pil tasarrufu → Kısıtlama yok.';
+
+  @override
+  String get batteryGuideSamsung =>
+      'Samsung: Ayarlar → Pil → Arka plan kullanım sınırları → Arkada\'yı Uyku modundaki uygulamalardan çıkar ya da Hiç uyumayan uygulamalara ekle.';
+
+  @override
+  String get batteryGuideHuawei =>
+      'Huawei, Honor: Ayarlar → Pil → Uygulama başlatma → Arkada → Elle yönet, üç seçeneği de aç.';
+
+  @override
+  String get batteryGuideOppo =>
+      'OPPO, realme, OnePlus: Ayarlar → Pil → Arkada → Arka plan etkinliğine izin ver.';
+
+  @override
+  String get batteryGuideVivo =>
+      'vivo: Ayarlar → Pil → Arka planda yüksek güç tüketimi → Arkada\'yı aç.';
+
+  @override
+  String get batteryGuideSwipe =>
+      'Arkada\'yı son uygulamalar listesinden kaydırıp kapatma: yeniden açana kadar paylaşım durur.';
+
+  @override
+  String get batteryGuideMore =>
+      'Başka telefonlar için adımlar: dontkillmyapp.com';
+
+  @override
+  String get batteryGuideOpen => 'Ayarları aç';
+
+  @override
   String permissionStatus(Object status) {
     return 'Konum izni: $status';
   }

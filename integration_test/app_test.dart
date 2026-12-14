@@ -18,6 +18,7 @@ import 'dart:typed_data';
 
 import 'package:arkada/core/backend/backend.dart';
 import 'package:arkada/core/config/app_config.dart' show BackendMode;
+import 'package:arkada/core/device/battery_optimization.dart';
 import 'package:arkada/core/geo/approx_grid.dart';
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
@@ -1855,6 +1856,17 @@ void main() {
             timeout: const Duration(seconds: 5),
           ),
         );
+        // Pil tasarrufu (D131): Android'de yerel kanal durumu ve üreticiyi
+        // veriyor (Ayarlar'daki uyarı satırı buna bakar).
+        if (Platform.isAndroid) {
+          final battery = await const ChannelBatteryOptimization().status();
+          checks.check(
+            'pil kısıtlaması okunuyor',
+            battery.manufacturer.isNotEmpty,
+            'optimized=${battery.optimized} restricted=${battery.restricted} '
+                '${battery.manufacturer}',
+          );
+        }
         await tapIfPresent(tester, find.byKey(const Key('who-sees-me')));
         await waitUntil(
           tester,

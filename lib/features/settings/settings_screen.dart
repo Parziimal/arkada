@@ -10,6 +10,7 @@ import '../../widgets/time_format.dart';
 import '../friends/circles_screen.dart';
 import '../legal/privacy_policy_screen.dart';
 import '../safety/blocked_users_screen.dart';
+import '../sharing/battery_guide.dart';
 import '../sharing/permission_flow.dart';
 import 'account_actions.dart';
 import 'appearance_setting.dart';
@@ -176,6 +177,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     }
                   },
                 ),
+                // Pil tasarrufu paylaşımı kesebilir (D131; yalnız Android).
+                const BatteryWarningTile(),
                 // Düğme sağda değil altta: büyük yazıda (%200) sağdaki düğme
                 // satırın tamamını kaplıyor, ListTile hata veriyordu (D57).
                 ListTile(

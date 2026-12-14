@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 757 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 766 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -444,6 +444,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Yerlerim | Ayarlar → Yerlerim → Ev / İş / Okul için **Buradayım**. Yerler yalnız telefonda kalır; arkadaşların avatarında 🏠 ve kartında "evde" görür |
 | Sesli yönlendirme | Yol tarifinde üst çubuktaki **🔇** düğmesi. Açınca talimatlar sesli okunur ("350 metre sonra, sağa dönün"); seçim hatırlanır. Üst çubukta dönüş oku ve adıma kalan uzaklık; yoldan çıkınca "Rota yeniden hesaplandı" (D119) |
 | Pil durumu | Ayarlar → **🔋 Pil durumumu paylaş** (varsayılan kapalı). Konumunu tam görenler kartında "🔋 %40" görür; %15'in altında avatarında 🔋 |
+| Pil tasarrufu (Android) | Arka planda paylaşım açıkken telefon Arkada'yı pil için kısıtlıyorsa Ayarlar'da **Pil tasarrufu paylaşımı kesebilir** satırı: genel yol, telefonunun markasına göre adımlar ve **Ayarları aç** (D131) |
 | Bugün | Ayarlar → **Bugün** → Günün rotasını tut. Rota ve duraklar yalnız telefonda, 7 gün sonra silinir |
 | Hızlı tepki | Haritada bir arkadaşa dokun → kartta **👋 ❤️ 😂 🔥 🤗**. Arkadaşın uygulamayı açınca haritada görür |
 | Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast**, Okyanus, Orman, Gün batımı, Neon, Retro atlas, Kış; **Mevsimsel tema** |
@@ -568,7 +569,8 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   özellikler bir sonraki tam çalıştırmayla yayınlanır (BLOCKERS §9).
 - Testler gerçek telefonda değil, Android 14 emülatöründe koşuyor. Üreticiye özel pil tasarrufu
   (Xiaomi, Samsung vb.) arka planda paylaşımı durdurabilir: telefonda uygulamayı pil
-  kısıtlamasından muaf tut.
+  kısıtlamasından muaf tut (Ayarlar'daki "Pil tasarrufu paylaşımı kesebilir" satırı telefona
+  göre adımları gösterir, D131).
 - iOS: CI'da simülatörde derlenip test ediliyor (bkz. [iOS](#10-ios)); gerçek iPhone'a kurmak için
   Apple geliştirici hesabıyla imzalama gerekiyor.
 - Uygulama görev listesinden kaydırılıp kapatılınca paylaşım durur.

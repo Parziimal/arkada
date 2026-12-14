@@ -213,6 +213,57 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep sharing while the app is in the background. A notification shows while sharing (Android).';
 
   @override
+  String get batteryOptTitle => 'Battery saver may stop sharing';
+
+  @override
+  String get batteryOptDesc => 'Exempt Arkada from battery restrictions';
+
+  @override
+  String get batteryOptRestricted =>
+      'Your phone restricts Arkada in the background, so sharing stops when you leave the app.';
+
+  @override
+  String get batteryGuideTitle => 'Keep sharing in the background';
+
+  @override
+  String get batteryGuideIntro =>
+      'To save battery, some phones close apps running in the background. So that friends keep seeing you:';
+
+  @override
+  String get batteryGuideStep =>
+      'App info → Battery → Unrestricted (on some phones: \"Don\'t optimize\").';
+
+  @override
+  String get batteryGuideXiaomi =>
+      'Xiaomi, Redmi, POCO: Settings → Apps → Arkada → turn on Autostart; Battery saver → No restrictions.';
+
+  @override
+  String get batteryGuideSamsung =>
+      'Samsung: Settings → Battery → Background usage limits → remove Arkada from Sleeping apps, or add it to Never sleeping apps.';
+
+  @override
+  String get batteryGuideHuawei =>
+      'Huawei, Honor: Settings → Battery → App launch → Arkada → Manage manually, and turn on all three options.';
+
+  @override
+  String get batteryGuideOppo =>
+      'OPPO, realme, OnePlus: Settings → Battery → Arkada → Allow background activity.';
+
+  @override
+  String get batteryGuideVivo =>
+      'vivo: Settings → Battery → High background power consumption → turn on Arkada.';
+
+  @override
+  String get batteryGuideSwipe =>
+      'Don\'t swipe Arkada away from recent apps: that stops sharing until you open it again.';
+
+  @override
+  String get batteryGuideMore => 'Steps for other phones: dontkillmyapp.com';
+
+  @override
+  String get batteryGuideOpen => 'Open settings';
+
+  @override
   String permissionStatus(Object status) {
     return 'Location permission: $status';
   }

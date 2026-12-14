@@ -249,8 +249,8 @@ proje sahibi (ve Google) konumu okuyabilir. Tam gizlilik için:
   geri alma).
 
 ### 2.11 Güvenlik testleri: P1 · S (sürekli)
-- Kural testleri her kural değişikliğinde genişler (şu an 62; ayrıca yönetici silme betiğinin 4
-  testi).
+- Kural testleri her kural değişikliğinde genişler (şu an 86; ayrıca yönetici silme betiğinin
+  testleri).
 - ✅ Kural kapsamı (D102): `npm run test:rules` testlerden sonra emulator'ün kapsam raporunu
   denetliyor (`firebase/scripts/rules_coverage.mjs`). Hiç denenmemiş ya da hep aynı sonucu veren
   bir kural ifadesi varsa CI'ın kural işi düşer. Görsel rapor:
@@ -732,8 +732,9 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
     `START_STICKY`).
   - Ya da her 15 dk'da WorkManager ile "son konumu yükle" (dakikalık hassasiyet yok, ama sıfırdan
     iyi).
-  - Pil iyileştirme muafiyeti isteme ekranı (Xiaomi/Samsung için üreticiye özel yönlendirme,
-    dontkillmyapp.com bilgileri).
+  - ✅ Pil iyileştirme muafiyeti rehberi (D131): Ayarlar'da, gerekiyorsa "Pil tasarrufu
+    paylaşımı kesebilir"; genel yol + üreticiye özel yol (Xiaomi, Samsung, Huawei, OPPO, vivo),
+    "Ayarları aç". İzin doğrudan istenmiyor (Play kısıtı).
 - **iOS:** "önemli konum değişikliği" (significant-change) servisi. Uygulama kapalı olsa bile iOS
   uygulamayı ~500 m'de bir uyandırır.
 
@@ -859,8 +860,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D130):
-- 757 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 86 kural testi.
+**Bugün** (14 Aralık 2026, D131):
+- 766 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 86 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

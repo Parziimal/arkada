@@ -461,6 +461,90 @@ abstract class AppLocalizations {
   /// **'Keep sharing while the app is in the background. A notification shows while sharing (Android).'**
   String get backgroundSharingDesc;
 
+  /// No description provided for @batteryOptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery saver may stop sharing'**
+  String get batteryOptTitle;
+
+  /// No description provided for @batteryOptDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Exempt Arkada from battery restrictions'**
+  String get batteryOptDesc;
+
+  /// No description provided for @batteryOptRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone restricts Arkada in the background, so sharing stops when you leave the app.'**
+  String get batteryOptRestricted;
+
+  /// No description provided for @batteryGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep sharing in the background'**
+  String get batteryGuideTitle;
+
+  /// No description provided for @batteryGuideIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To save battery, some phones close apps running in the background. So that friends keep seeing you:'**
+  String get batteryGuideIntro;
+
+  /// No description provided for @batteryGuideStep.
+  ///
+  /// In en, this message translates to:
+  /// **'App info → Battery → Unrestricted (on some phones: \"Don\'t optimize\").'**
+  String get batteryGuideStep;
+
+  /// No description provided for @batteryGuideXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi, Redmi, POCO: Settings → Apps → Arkada → turn on Autostart; Battery saver → No restrictions.'**
+  String get batteryGuideXiaomi;
+
+  /// No description provided for @batteryGuideSamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung: Settings → Battery → Background usage limits → remove Arkada from Sleeping apps, or add it to Never sleeping apps.'**
+  String get batteryGuideSamsung;
+
+  /// No description provided for @batteryGuideHuawei.
+  ///
+  /// In en, this message translates to:
+  /// **'Huawei, Honor: Settings → Battery → App launch → Arkada → Manage manually, and turn on all three options.'**
+  String get batteryGuideHuawei;
+
+  /// No description provided for @batteryGuideOppo.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO, realme, OnePlus: Settings → Battery → Arkada → Allow background activity.'**
+  String get batteryGuideOppo;
+
+  /// No description provided for @batteryGuideVivo.
+  ///
+  /// In en, this message translates to:
+  /// **'vivo: Settings → Battery → High background power consumption → turn on Arkada.'**
+  String get batteryGuideVivo;
+
+  /// No description provided for @batteryGuideSwipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t swipe Arkada away from recent apps: that stops sharing until you open it again.'**
+  String get batteryGuideSwipe;
+
+  /// No description provided for @batteryGuideMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps for other phones: dontkillmyapp.com'**
+  String get batteryGuideMore;
+
+  /// No description provided for @batteryGuideOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get batteryGuideOpen;
+
   /// No description provided for @permissionStatus.
   ///
   /// In en, this message translates to:
