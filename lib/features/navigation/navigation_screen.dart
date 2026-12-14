@@ -274,7 +274,11 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     await layers.setMeetups([
       if (m != null) MeetupMarker(id: m.id, title: m.title, point: m.point),
     ]);
-    await layers.setPlace(place?.point, title: place?.name ?? '');
+    await layers.setPlace(
+      place?.point,
+      title: place?.name ?? '',
+      emoji: place?.emoji ?? '📍',
+    );
     await layers.setAlternativeRoutes(alts);
     await layers.setRoute(
       route == null ? null : [...route.points, ?target],

@@ -274,6 +274,110 @@ class AvatarRenderer {
     return renderMeetupPinInDart();
   }
 
+  /// Yön oku tuvali (D126): kendi konumumun üstünde, gidilen yöne bakar.
+  static const arrowSize = 64.0;
+
+  /// Kendi avatarımın yön oku (D126): beyaz çerçeveli, vurgu renginde ok;
+  /// kuzeye bakar, harita döndürür.
+  static Future<Uint8List> renderHeadingArrow(Color color) async {
+    if (_nativeAvailable) {
+      try {
+        final png = await _native.invokeMethod<Uint8List>(
+          'arrow',
+          {'size': arrowSize.toInt(), 'color': color.toARGB32()},
+        );
+        if (png != null && png.isNotEmpty) return png;
+      } catch (_) {}
+    }
+    return renderHeadingArrowInDart(color);
+  }
+
+  /// Okun yolu (64'lük tuval): ucu yukarıda, kuyruğunda çentik.
+  static Path headingArrowPath() => Path()
+    ..moveTo(32, 6)
+    ..lineTo(54, 56)
+    ..lineTo(32, 44)
+    ..lineTo(10, 56)
+    ..close();
+
+  static Future<Uint8List> renderHeadingArrowInDart(Color color) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final path = headingArrowPath();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 8
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(path, Paint()..color = color);
+    final picture = recorder.endRecording();
+    final img = await picture.toImage(arrowSize.toInt(), arrowSize.toInt());
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
+
+  /// Yer iğnesi (D125): koyu mor çerçeveli açık lavanta yuvarlak kare +
+  /// kategori simgesi (☕ 🍔 🌳…). Buluşma iğnesi damla ve pembe; ikisi renk
+  /// görmeden de şekilden ayrılır (§4.6, renk körlüğü).
+  static Future<Uint8List> renderPlacePin(String emoji) async {
+    if (_nativeAvailable) {
+      try {
+        final png = await _native.invokeMethod<Uint8List>(
+          'placePin',
+          {'size': size.toInt(), 'emoji': emoji},
+        );
+        if (png != null && png.isNotEmpty) return png;
+      } catch (_) {}
+    }
+    return renderPlacePinInDart(emoji);
+  }
+
+  /// Yer iğnesinin gövdesi ve çerçevesi (krem zeminde çerçeve ~8:1).
+  static const placePinBody = Color(0xFFF3EEFF);
+  static const placePinOutline = Color(0xFF4E3F8F);
+
+  /// Yer iğnesinin karesi (128'lik tuval); yerel çizim aynı ölçüleri kullanır.
+  static const placePinRect = Rect.fromLTWH(28, 10, 72, 72);
+
+  static Future<Uint8List> renderPlacePinInDart(String emoji) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    const s = size;
+    // Kare ve sivri uç aynı yönde (saat yönü), buluşma iğnesindeki gibi.
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(placePinRect, const Radius.circular(16)))
+      ..moveTo(s / 2 + 14, placePinRect.bottom - 2)
+      ..lineTo(s / 2, 112)
+      ..lineTo(s / 2 - 14, placePinRect.bottom - 2)
+      ..close();
+    canvas.drawShadow(path, Colors.black, 4, false);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = placePinOutline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(path, Paint()..color = placePinBody);
+    final tp = TextPainter(
+      text: TextSpan(
+        text: emoji,
+        style: const TextStyle(fontSize: 38, color: Color(0xFF3D2C3A)),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout(maxWidth: placePinRect.width);
+    tp.paint(canvas, placePinRect.center - Offset(tp.width / 2, tp.height / 2));
+    final picture = recorder.endRecording();
+    final img = await picture.toImage(s.toInt(), s.toInt());
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
+
   /// Buluşma iğnesinin gövdesi (CI piksel kontrolü bu rengi arar).
   static const meetupPinBody = Color(0xFFFF8FAB);
 

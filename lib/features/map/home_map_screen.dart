@@ -390,7 +390,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     await layers.setPeople(markers);
     await layers.setMeetups(meetups);
     // Stil yeniden yüklenince (tema değişimi) arama iğneleri de geri gelsin.
-    await layers.setPlaces([for (final p in _places) (point: p.point, title: p.name)]);
+    await layers.setPlaces(_placePins(_places));
   }
 
   Future<void> _applyMode(MapMode mode, {bool animate = true}) async {
@@ -459,6 +459,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     if (hit.placeIndex != null) _openPlacePin(hit.placeIndex!);
   }
 
+  static List<({GeoPoint point, String title, String emoji})> _placePins(List<Place> places) =>
+      [for (final p in places) (point: p.point, title: p.name, emoji: p.emoji)];
+
   /// "Haritada göster" ile haritadaki arama sonuçları (D121).
   List<Place> _places = const [];
   PlaceCategory? _placesCategory;
@@ -485,7 +488,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       _places = places;
       _placesCategory = results.category;
     });
-    await _layers?.setPlaces([for (final p in places) (point: p.point, title: p.name)]);
+    await _layers?.setPlaces(_placePins(places));
     if (!mounted || places.isEmpty) return;
     var south = places.first.point.lat, north = south;
     var west = places.first.point.lng, east = west;
@@ -663,7 +666,7 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   /// Yeri iğneyle gösterir ve kartını açar.
   @visibleForTesting
   Future<void> showPlace(Place place) async {
-    await _layers?.setPlace(place.point, title: place.name);
+    await _layers?.setPlace(place.point, title: place.name, emoji: place.emoji);
     if (!mounted) return;
     unawaited(moveCameraTo(
       _controller,

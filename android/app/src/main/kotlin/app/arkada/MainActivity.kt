@@ -59,6 +59,18 @@ class MainActivity : FlutterActivity() {
                             ),
                         )
                         "pin" -> result.success(AvatarPainter.pin(call.argument<Int>("size") ?: 128))
+                        "arrow" -> result.success(
+                            AvatarPainter.arrow(
+                                call.argument<Int>("size") ?: 64,
+                                (call.argument<Number>("color") ?: 0xFFFF8FAB).toInt(),
+                            ),
+                        )
+                        "placePin" -> result.success(
+                            AvatarPainter.placePin(
+                                call.argument<Int>("size") ?: 128,
+                                call.argument<String>("emoji") ?: "📍",
+                            ),
+                        )
                         else -> result.notImplemented()
                     }
                 } catch (e: Exception) {

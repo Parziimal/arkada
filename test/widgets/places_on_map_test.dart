@@ -1,6 +1,7 @@
 // D121: arama sonuçlarının hepsi haritada, küçük iğnelerle.
 import 'dart:convert';
 import 'dart:math' show Point;
+import 'dart:ui' as ui;
 
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
@@ -10,6 +11,7 @@ import 'package:arkada/features/map/home_map_screen.dart';
 import 'package:arkada/features/map/map_layers.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/state/providers.dart';
+import 'package:arkada/widgets/avatar_renderer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng, MapLibrePlatform;
@@ -75,6 +77,32 @@ Future<void> _settle(WidgetTester tester, [int rounds = 10]) async {
 void main() {
   setUp(rootBundle.clear);
 
+  testWidgets('yer iğnesi: koyu mor çerçeveli lavanta kare (buluşmanın pembe damlası değil)',
+      (tester) async {
+    final png = (await tester.runAsync(() => AvatarRenderer.renderPlacePinInDart('☕')))!;
+    final image = (await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(png);
+      return (await codec.getNextFrame()).image;
+    }))!;
+    final bytes = (await tester.runAsync(() => image.toByteData()))!;
+    ui.Color at(int x, int y) {
+      final i = (y * image.width + x) * 4;
+      return ui.Color.fromARGB(
+        bytes.getUint8(i + 3),
+        bytes.getUint8(i),
+        bytes.getUint8(i + 1),
+        bytes.getUint8(i + 2),
+      );
+    }
+
+    // Karenin içi (simgenin solu), sol kenarı ve köşenin dışı.
+    expect(at(40, 50), AvatarRenderer.placePinBody);
+    expect(at(26, 50), AvatarRenderer.placePinOutline, reason: 'çerçeve gövdenin dışında 3 px');
+    expect(at(64, 6).a, lessThan(0.5), reason: 'karenin üstü boş');
+    // Damlanın gövdesinin olduğu yerde pembe yok.
+    expect(at(40, 50), isNot(AvatarRenderer.meetupPinBody));
+  });
+
   testWidgets('arama: "hepsini haritada göster" sonuçları kategorisiyle döner', (tester) async {
     final env = await TestEnv.create();
     await tester.pumpWidget(env.wrap(const _Host()));
@@ -124,12 +152,18 @@ void main() {
     ];
     final state = tester.state<HomeMapScreenState>(find.byType(HomeMapScreen));
     map.cameraCalls.clear();
-    await state.showPlaces(PlaceResults(places, category: PlaceCategory.cafe));
+    // Yer iğnesi görseli gerçek zamanda çizilir (D125): sahte zamanda doğrudan
+    // beklenmez, önce zaman tanınır.
+    final shown = state.showPlaces(PlaceResults(places, category: PlaceCategory.cafe));
     await _settle(tester);
+    await shown;
     List<dynamic> features() =>
         jsonDecode(map.geoJsonWrites[MapLayers.placesSource]!.last)['features'] as List;
     expect([for (final f in features()) f['properties']['title']], ['Kafe A', 'Kafe B', 'Kafe C']);
     expect([for (final f in features()) f['properties']['placeIndex']], [0, 1, 2]);
+    // Kare yer iğnesi, kategori simgesiyle (D125); buluşmanın damlası değil.
+    expect({for (final f in features()) f['properties']['icon']}, {MapLayers.placePinImage('☕')});
+    expect(MapLayers.placePinImage('☕'), isNot(MapLayers.meetupPinImage));
     expect(map.cameraCalls, isNotEmpty, reason: 'kamera hepsini içine alır');
     expect(find.text('☕ 3 places on the map · Clear'), findsOneWidget);
 

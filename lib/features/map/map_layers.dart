@@ -113,6 +113,10 @@ class MapLayers {
   static const routeLayer = 'route-layer';
   static const routeCasingLayer = 'route-casing';
   static const meetupPinImage = 'meetup-pin';
+
+  /// Yer iğnesinin görsel adı (D125): simgenin kod noktalarıyla.
+  static String placePinImage(String emoji) =>
+      'place-pin-${emoji.runes.map((r) => r.toRadixString(16)).join('-')}';
   static const placeSource = 'place';
   static const placeLayer = 'place-layer';
   static const placesSource = 'places';
@@ -122,6 +126,9 @@ class MapLayers {
 
   bool _ready = false;
   bool _disposed = false;
+
+  /// Haritaya eklenmiş yer iğnesi simgeleri (D125).
+  final _placePins = <String>{};
   Future<void> _tail = Future<void>.value();
   final _imageSignatures = <String, String>{};
 
@@ -216,6 +223,7 @@ class MapLayers {
         if (_disposed) return;
         debugPrint('MapLayers.$what: ${e.code} ${e.message}');
         _imageSignatures.clear();
+        _placePins.clear();
         _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastPlaces = _lastAlt = null;
       }
     });
@@ -228,6 +236,7 @@ class MapLayers {
   Future<void> _init() async {
     _ready = false;
     _imageSignatures.clear();
+    _placePins.clear();
     _lastPeople = _lastMeetups = _lastRoute = _lastPlace = _lastPlaces = _lastAlt = null;
     _stopSlide();
     _shown = {};
@@ -306,7 +315,8 @@ class MapLayers {
       placesSource,
       placesLayer,
       const SymbolLayerProperties(
-        iconImage: meetupPinImage,
+        // Yer iğnesi: kare + kategori simgesi (D125).
+        iconImage: ['get', 'icon'],
         iconSize: 0.55,
         iconAnchor: 'bottom',
         iconAllowOverlap: true,
@@ -323,13 +333,14 @@ class MapLayers {
       ),
     );
 
-    // Aranıp seçilen yer (buluşma iğnesiyle aynı simge, adıyla).
+    // Aranıp seçilen yer, adıyla: kare iğne + kategori simgesi (D125); buluşma
+    // iğnesi damla.
     await controller.addGeoJsonSource(placeSource, empty);
     await controller.addSymbolLayer(
       placeSource,
       placeLayer,
       const SymbolLayerProperties(
-        iconImage: meetupPinImage,
+        iconImage: ['get', 'icon'],
         iconSize: 0.8,
         iconAnchor: 'bottom',
         iconAllowOverlap: true,
@@ -641,17 +652,26 @@ class MapLayers {
     await controller.setGeoJsonSource(meetupSource, fc);
   }
 
-  /// Aranıp seçilen yeri gösterir (null: kaldırır).
-  Future<void> setPlace(GeoPoint? point, {String title = ''}) =>
+  Future<void> _ensurePlacePin(String emoji) async {
+    final id = placePinImage(emoji);
+    if (_placePins.contains(id)) return;
+    await controller.addImage(id, await AvatarRenderer.renderPlacePin(emoji));
+    _placePins.add(id);
+  }
+
+  /// Aranıp seçilen yeri gösterir (null: kaldırır). [emoji]: iğnedeki
+  /// kategori simgesi (D125).
+  Future<void> setPlace(GeoPoint? point, {String title = '', String emoji = '📍'}) =>
       _run('setPlace', () async {
         if (!_ready) return;
+        if (point != null) await _ensurePlacePin(emoji);
         final fc = {
           'type': 'FeatureCollection',
           'features': [
             if (point != null)
               {
                 'type': 'Feature',
-                'properties': {'title': title},
+                'properties': {'title': title, 'icon': placePinImage(emoji)},
                 'geometry': {
                   'type': 'Point',
                   'coordinates': [point.lng, point.lat],
@@ -669,9 +689,12 @@ class MapLayers {
 
   /// Aramanın bütün sonuçları (D121); boş liste kaldırır. Özellik kimliği
   /// listedeki sıra: dokunulunca hangi yerin kartı açılacağı.
-  Future<void> setPlaces(List<({GeoPoint point, String title})> places) =>
+  Future<void> setPlaces(List<({GeoPoint point, String title, String emoji})> places) =>
       _run('setPlaces', () async {
         if (!_ready) return;
+        for (final e in {for (final p in places) p.emoji}) {
+          await _ensurePlacePin(e);
+        }
         final fc = {
           'type': 'FeatureCollection',
           'features': [
@@ -679,7 +702,11 @@ class MapLayers {
               {
                 'type': 'Feature',
                 'id': i,
-                'properties': {'placeIndex': i, 'title': p.title},
+                'properties': {
+                  'placeIndex': i,
+                  'title': p.title,
+                  'icon': placePinImage(p.emoji),
+                },
                 'geometry': {
                   'type': 'Point',
                   'coordinates': [p.point.lng, p.point.lat],

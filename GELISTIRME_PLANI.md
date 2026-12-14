@@ -523,6 +523,10 @@ birlikte), mevsimsel tema ve 4–10. temalar.
   kamera ayıracak kadar yaklaşır, aynı yerdeyseler "Burada 3 arkadaş" listesi açılır.
 - **Renk körlüğü:** iğne türleri yalnız renkle değil şekille de ayrılır (buluşma: damla;
   ev/iş: kare; ben: ok).
+  - ✅ Yerler kare (D125): arama sonuçları ve seçilen yer koyu mor çerçeveli lavanta kare,
+    içinde kategori simgesi (☕ 🍔 🌳…); buluşma pembe damla 📍 olarak kaldı. Önceden ikisi
+    aynı iğneydi. Ev/iş haritada gösterilmiyor (D111, yalnız telefonda); "ben" vurgu
+    renkli halkayla ayrılıyor.
 - ✅ **Durum yazısı** (D96): avatar dokununca açılan kartta "1,2 km kuzeydoğuda · 🚶 yürüyor"
   (ya da "🚗 araçta"), altında "3 dk önce güncellendi". Hareket yalnız konum 2 dakikadan
   tazeyse yazılır.
@@ -769,7 +773,7 @@ Wear OS / Apple Watch: buluşma ETA'sı ve "yanına git" oku.
 | Yazı büyütme | ✅ D57 | 19 ekran %200 yazıda taşmasız (testli). Harita üstü kontroller en çok 1,3 kat büyüyor. |
 | Kontrast | ✅ D57, D113 | Uygulama ekranlarında metin kontrastı WCAG AA (testli, D57). Su etiketi düzeltildi ✅ (§4.5 ¹). Yüksek kontrast harita teması ✅ (§4.5 #4, D113): telefonda "kontrastı artır" açıksa Görünüm'de öneriliyor. |
 | Hareket azaltma | ✅ D107, D108 | §4.7. Sistemde "animasyonları kaldır" açıkken avatarlar kaymıyor (D107), kamera ana haritada ve navigasyonda doğrudan yeni yerine geçiyor (D108). |
-| Renk körlüğü | P2 · S | §4.6: şekil + renk. |
+| Renk körlüğü | ✅ D125 | §4.6: buluşma damla, yer kare + kategori simgesi; arkadaş yuvarlak avatar, ben vurgu halkası. |
 | Dokunma hedefleri | ✅ D57 | En az 48×48 dp; harita üstü düğmeler dahil testli. |
 | Dil | ✅ | TR/EN; yeni metinler her iki dosyaya. Eksik çeviri kontrolü ✅: `test/core/l10n_test.dart` iki dosyada aynı anahtarları, boş metin olmamasını ve aynı yer tutucuları denetliyor. |
 
@@ -841,8 +845,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D124):
-- 705 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
+**Bugün** (14 Aralık 2026, D125):
+- 706 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 81 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

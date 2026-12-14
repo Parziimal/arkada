@@ -3427,3 +3427,21 @@ onay → silme → çıkış.
   `shareLocation`'ı değişiyor) → yeniden adlandırma → silme, sunucuda çember adı yok; arkadaş
   listesinde çip ve haritada süzgeç + şerit; erişilebilirlik taramasında üç ekran.
 - **Kalan (§5.8):** ortak çember (herkesin gördüğü, onaylı üyelik), çember sohbeti.
+
+### D125 — Yer iğnesi kare, buluşma iğnesi damla
+- **Ne:** GELISTIRME_PLANI §4.6 ve §6 "Renk körlüğü". Arama sonuçlarının iğneleri (D121) ve
+  seçilen yerin iğnesi buluşma iğnesiyle aynıydı (pembe damla 📍); biri haritada "buluşma mı,
+  aradığım yer mi" ayıramıyordu.
+  - Yer iğnesi artık koyu mor (`#4E3F8F`, krem zeminde ~8:1) çerçeveli açık lavanta yuvarlak
+    kare, altında küçük uç, içinde yerin simgesi (☕ 🍔 🌳 🚇…; bilinmiyorsa 📍). Buluşma
+    iğnesi pembe damla olarak kaldı (CI'ın piksel denetimi onun rengine bakıyor).
+  - Şekil + simge + renk üçü birden farklı: renk ayırt edemeyen biri de şekilden anlıyor.
+  - Navigasyonda hedef bir yerse aynı kare iğne.
+- **Görsel:** simge başına bir görsel (`place-pin-2615` gibi, simgenin kod noktalarıyla);
+  gerektiğinde bir kez ekleniyor, stil yeniden yüklenince yeniden. Android'de yerel çizim
+  (`AvatarPainter.placePin`), iOS ve testlerde Dart (aynı ölçüler).
+- **Ev / iş / "ben":** ev ve iş haritada gösterilmiyor (D111, yalnız telefonda, etiket);
+  kendi avatarım vurgu renkli halkayla ve hep en üstte. Plandaki "ben: ok" (yön oku) ayrı
+  bir iş olarak kaldı.
+- **Test:** görselin pikselleri (gövde lavanta, dışta 3 px mor çerçeve, üstü boş, pembe
+  yok); haritada sonuçların hepsi kafe simgeli kare iğne.

@@ -28,6 +28,8 @@ object AvatarPainter {
     private const val TEXT_COLOR = 0xFF5B4B63.toInt()
     private const val HIGHLIGHT = 0xFFFF8FAB.toInt()
     private const val PIN_OUTLINE = 0xFFC2185B.toInt()
+    private const val PLACE_BODY = 0xFFF3EEFF.toInt()
+    private const val PLACE_OUTLINE = 0xFF4E3F8F.toInt()
 
     fun avatar(
         sizePx: Int,
@@ -185,6 +187,72 @@ object AvatarPainter {
         }
         val fm = tp.fontMetrics
         c.drawText("📍", cx, cy - (fm.ascent + fm.descent) / 2, tp)
+        return png(bmp)
+    }
+
+    /**
+     * Kendi avatarımın yön oku (D126): beyaz çerçeveli, [color] renginde ok,
+     * kuzeye bakar. Yol AvatarRenderer.headingArrowPath ile aynı (64'lük tuval).
+     */
+    fun arrow(sizePx: Int, color: Int): ByteArray {
+        val k = sizePx / 64f
+        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val path = Path().apply {
+            moveTo(32 * k, 6 * k)
+            lineTo(54 * k, 56 * k)
+            lineTo(32 * k, 44 * k)
+            lineTo(10 * k, 56 * k)
+            close()
+        }
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 8 * k
+            strokeJoin = Paint.Join.ROUND
+        })
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        return png(bmp)
+    }
+
+    /**
+     * Yer iğnesi (D125): koyu mor çerçeveli açık lavanta yuvarlak kare + kategori
+     * simgesi. Ölçüler AvatarRenderer.placePinRect ile aynı.
+     */
+    fun placePin(sizePx: Int, emoji: String): ByteArray {
+        val s = sizePx.toFloat()
+        val k = s / BASE
+        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val rect = RectF(28 * k, 10 * k, 100 * k, 82 * k)
+        val path = Path().apply {
+            addRoundRect(rect, 16 * k, 16 * k, Path.Direction.CW)
+            moveTo(s / 2 + 14 * k, rect.bottom - 2 * k)
+            lineTo(s / 2, 112 * k)
+            lineTo(s / 2 - 14 * k, rect.bottom - 2 * k)
+            close()
+        }
+        c.save()
+        c.translate(0f, 3 * k)
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(60, 0, 0, 0)
+            maskFilter = BlurMaskFilter(4 * k, BlurMaskFilter.Blur.NORMAL)
+        })
+        c.restore()
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = PLACE_OUTLINE
+            style = Paint.Style.STROKE
+            strokeWidth = 6 * k
+            strokeJoin = Paint.Join.ROUND
+        })
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PLACE_BODY })
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF3D2C3A.toInt()
+            textSize = 38 * k
+            textAlign = Paint.Align.CENTER
+        }
+        val fm = tp.fontMetrics
+        c.drawText(emoji, rect.centerX(), rect.centerY() - (fm.ascent + fm.descent) / 2, tp)
         return png(bmp)
     }
 
