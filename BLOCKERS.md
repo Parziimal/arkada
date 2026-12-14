@@ -302,5 +302,16 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        aynı karoyu sorunsuz veriyor. Geçici bir ortam sorunu sanılıyor. Sonraki CI iOS açık
        çalıştırılıyor; tekrarlarsa ayrıca incelenecek.
      - `main-api36` (deneme kolu): yine yalnız izin testi düştü (CI #45'teki gibi).
+  16. CI #47 (14.12.2026, elle, iOS açık; D105–D107): **Android geçti, demo yayınlandı; iOS
+     başka bir nedenle düştü.**
+     - Kural testleri, analiz, birim testleri ve APK geçti. Ana kol (89/89) ve Firebase kolu
+       geçti; `demo` etiketi 72a9b89'a taşındı. Vurgu rengi (D106) ve avatar kayması (D107)
+       E2E'yi bozmadı.
+     - **iOS:** bu kez haritaya hiç gelinmedi. Yavaş simülatörde karşılamanın son "İleri"
+       dokunuşu sayfa geçişinin ortasına denk geldi; karşılama kapanmadı, giriş ekranı
+       bulunamadı. Ekran görüntüsü "Hazır mısın?" sayfasında. E2E düzeltildi: karşılama
+       kapanana kadar (en çok sayfa sayısının iki katı) "İleri"ye dokunuyor. CI #46'daki boş
+       karo sorunu bu yüzden bu koşuda denenemedi; bir sonraki iOS koşusunda bakılacak.
+     - `main-api36`: yine yalnız izin testi.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
