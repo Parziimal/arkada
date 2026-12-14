@@ -159,11 +159,18 @@ class _MapThemePicker extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final chosen = ref.watch(settingsProvider.select((s) => s.mapTheme));
     final auto = ref.watch(settingsProvider.select((s) => s.autoNightMap));
+    final seasonal = ref.watch(settingsProvider.select((s) => s.seasonalMap));
     String name(MapThemeId id) => switch (id) {
           MapThemeId.pastel => l.mapThemePastel,
           MapThemeId.night => l.mapThemeNight,
           MapThemeId.paper => l.mapThemePaper,
           MapThemeId.contrast => l.mapThemeContrast,
+          MapThemeId.ocean => l.mapThemeOcean,
+          MapThemeId.forest => l.mapThemeForest,
+          MapThemeId.sunset => l.mapThemeSunset,
+          MapThemeId.neon => l.mapThemeNeon,
+          MapThemeId.atlas => l.mapThemeAtlas,
+          MapThemeId.winter => l.mapThemeWinter,
         };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -255,6 +262,14 @@ class _MapThemePicker extends ConsumerWidget {
           secondary: const Icon(Icons.nights_stay_outlined),
           title: Text(l.autoNightMap),
           subtitle: Text(l.autoNightMapDesc),
+        ),
+        SwitchListTile(
+          key: const Key('seasonal-map'),
+          value: seasonal,
+          onChanged: (v) => ref.read(settingsProvider.notifier).setSeasonalMap(v),
+          secondary: const Icon(Icons.ac_unit_rounded),
+          title: Text(l.seasonalMap),
+          subtitle: Text(l.seasonalMapDesc),
         ),
       ],
     );

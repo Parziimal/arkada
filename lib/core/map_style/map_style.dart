@@ -382,7 +382,29 @@ class MapStyleBuilder {
       (['primary', 'trunk'], p.roadPrimary, 1.6, 16),
       (['motorway'], p.roadMotorway, 2, 18),
     ];
-    final layers = <Map<String, dynamic>>[];
+    final layers = <Map<String, dynamic>>[
+      // Neon (D129): ana yol ve otoyolun altında kendi renginde geniş, bulanık
+      // bir parıltı; üstüne ince parlak dolgu gelir.
+      if (p.roadGlow)
+        {
+          'id': 'road-glow',
+          'type': 'line',
+          'source': sourceId,
+          'source-layer': 'transportation',
+          'filter': [
+            'all',
+            ['in', ['get', 'class'], ['literal', ['primary', 'trunk', 'motorway']]],
+            ['!=', ['get', 'brunnel'], 'tunnel'],
+          ],
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+          'paint': {
+            'line-color': ['match', ['get', 'class'], 'motorway', p.roadMotorway, p.roadPrimary],
+            'line-opacity': 0.45,
+            'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 6, 18, 48],
+            'line-blur': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 4, 18, 30],
+          },
+        },
+    ];
     for (final (cls, color, w12, w18) in classes) {
       final filter = [
         'all',

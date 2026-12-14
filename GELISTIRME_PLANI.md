@@ -434,7 +434,7 @@ Ayarlarda 6 renk noktası:
 - Vurgu rengi düğmeleri, seçili sekmeyi ve kendi avatarımın halkasını boyar. Arkadaşların
   avatarları kendi seçtikleri rengi korur.
 
-### 4.5 Harita temaları: P1 (ilk 3) ✅ D87 / P2 (gerisi)
+### 4.5 Harita temaları: ✅ D87, D113, D129 (on tema)
 ![On harita teması aynı mahallede](docs/temalar/harita-temalari.png)
 
 **Kontrast ölçütleri:**
@@ -449,12 +449,12 @@ Ayarlarda 6 renk noktası:
 | 2 | **Gece** | Koyu lacivert, yumuşak mor; gece otomatik | `#1E1B2E` | `#22385A` | `#1F3B33` | `#2E2A45` | `#4A4170` | `#5B4B6E` | `#7A5C7E` | `#E3DAF2` (12,4) | `#9CC3E6` (6,4) | `#FF8FAB` (7,8) |
 | 3 | **Kâğıt** (minimal) | Gri-beyaz, sade; avatarlar öne çıkar | `#F7F7F5` | `#D6E2EA` | `#E6EDE3` | `#E4E4E0` | `#CFCFCA` | `#ECE8DF` | `#E3DACB` | `#4F5358` (7,2) | `#3D5E73` (5,2) | `#E84A6F` (3,5) |
 | 4 | **Yüksek kontrast** ✅ D113 | Erişilebilirlik; kalın yol kenarları | `#FFFFFF` | `#5AA9F5` | `#7FD17F` | `#BDBDBD` | `#8A8A8A` | `#FFD400` (siyah kenar) | `#FF7A00` (siyah kenar) | `#000000` (21) | `#002E5E` (5,4) | `#C2005A` (6,1) |
-| 5 | **Okyanus** | Maviler, ferah | `#EEF6FA` | `#86CBEA` | `#CDEBDF` | `#D3E3EE` | `#9FC3DB` | `#BEE3F8` | `#8DC9EE` | `#24506B` (7,9) | `#1D4F6E` (4,9) | `#E0487A` (3,6) |
-| 6 | **Orman** | Toprak ve yeşil | `#F3F1E7` | `#A7D3D9` | `#A9D8A0` | `#D9D3C1` | `#B8AE92` | `#F2D59A` | `#E7B56F` | `#3E4A35` (8,3) | `#245860` (4,9) | `#C94B3B` (4,1) |
-| 7 | **Gün batımı** | Şeftali, pembe, mor | `#FFEFE5` | `#C3B8F0` | `#FAD6C4` | `#F7C8C2` | `#E89BB1` | `#FFC59E` | `#FF9E8C` | `#6A3E5A` (7,6) | `#4E3F8F` (4,7) | `#E2557E` (3,2) |
-| 8 | **Neon** | Koyu, parlak yollar | `#0D0F1A` | `#0F2A44` | `#0F2B22` | `#191D33` | `#2C2F5A` | `#00E5FF` | `#FF2BD6` | `#E6E9FF` (15,9) | `#6FD3FF` (8,7) | `#FF2BD6` (6,0) |
-| 9 | **Retro atlas** | Sepya, eski harita | `#F4E9D2` | `#A9C7C4` | `#CFD8A8` | `#DCC9A6` | `#BFA780` | `#E9C98F` | `#D99A6C` | `#5A4632` (7,4) | `#244B48` (5,4) | `#C8553D` (3,6) |
-| 10 | **Kış** (mevsimsel) | Karlı, buz mavisi; Aralık–Şubat | `#F4F8FB` | `#BFD9EA` | `#E3EEF2` | `#E8EEF5` | `#C8D6E5` | `#DCE8F3` | `#C7D9EA` | `#425566` (7,2) | `#2D5675` (5,3) | `#D94A7A` (3,8) |
+| 5 | **Okyanus** ✅ D129 | Maviler, ferah | `#EEF6FA` | `#86CBEA` | `#CDEBDF` | `#D3E3EE` | `#9FC3DB` | `#BEE3F8` | `#8DC9EE` | `#24506B` (7,9) | `#1D4F6E` (4,9) | `#E0487A` (3,6) |
+| 6 | **Orman** ✅ D129 | Toprak ve yeşil | `#F3F1E7` | `#A7D3D9` | `#A9D8A0` | `#D9D3C1` | `#B8AE92` | `#F2D59A` | `#E7B56F` | `#3E4A35` (8,3) | `#245860` (4,9) | `#C94B3B` (4,1) |
+| 7 | **Gün batımı** ✅ D129 | Şeftali, pembe, mor | `#FFEFE5` | `#C3B8F0` | `#FAD6C4` | `#F7C8C2` | `#E89BB1` | `#FFC59E` | `#FF9E8C` | `#6A3E5A` (7,6) | `#4E3F8F` (4,7) | `#E2557E` (3,2) |
+| 8 | **Neon** ✅ D129 | Koyu, parlak yollar | `#0D0F1A` | `#0F2A44` | `#0F2B22` | `#191D33` | `#2C2F5A` | `#00E5FF` | `#FF2BD6` | `#E6E9FF` (15,9) | `#6FD3FF` (8,7) | `#FF2BD6` (6,0) |
+| 9 | **Retro atlas** ✅ D129 | Sepya, eski harita | `#F4E9D2` | `#A9C7C4` | `#CFD8A8` | `#DCC9A6` | `#BFA780` | `#E9C98F` | `#D99A6C` | `#5A4632` (7,4) | `#244B48` (5,4) | `#C8553D` (3,6) |
+| 10 | **Kış** (mevsimsel) ✅ D129 | Karlı, buz mavisi; Aralık–Şubat | `#F4F8FB` | `#BFD9EA` | `#E3EEF2` | `#E8EEF5` | `#C8D6E5` | `#DCE8F3` | `#C7D9EA` | `#425566` (7,2) | `#2D5675` (5,3) | `#D94A7A` (3,8) |
 
 ¹ Pastel su etiketi `#5C8FA8` sadece 2,6:1 kontrasttaydı (küçük yazı için düşük); bu gece
 `#355F75` yapıldı ✅.
@@ -464,8 +464,12 @@ Ayarlarda 6 renk noktası:
 **Yapıldı (D87):** Pastel, Gece, Kâğıt; otomatik gece (varsayılan kapalı); Ayarlar → Görünüm'de
 önizlemeli kartlar. Önizlemeler PNG değil, temanın paletiyle çizilen küçük bir widget (aşağıdaki
 Playwright adımına gerek kalmadı). İğne çerçevesi ✅ (D91). Koyu harita denetimleri ✅ (D88). Gece dokunuşları ✅ (D93: kıyı
-parıltısı, sıcak tonlu yüksek binalar). Kalanlar: diğer temaların dokunuşları (temalarla
-birlikte), mevsimsel tema ve 4–10. temalar.
+parıltısı, sıcak tonlu yüksek binalar). Yüksek kontrast ✅ (D113). **5–10 ✅ (D129):**
+Okyanus, Orman, Gün batımı, Neon (koyu; yollarda parıltı), Retro atlas (kahverengi yol kenarı),
+Kış (karlı park) ve "Mevsimsel tema" anahtarı. Ara renkler (arazi, yol kenarı, hale…)
+temanın karakterine göre seçildi; etiket kontrastı testli. Paletler tablodakinden ayrı
+iğne rengi kullanmıyor: iğnenin koyu çerçevesi (D91) her zeminde yetiyor. Kalanlar aşağıda
+*henüz yok* diye işaretli.
 
 **Temaya özel dokunuşlar:**
 - **Gece:** ✅ D93
@@ -475,18 +479,21 @@ birlikte), mevsimsel tema ve 4–10. temalar.
   - Su üstünde yumuşak parıltı. Yapılan: kıyı boyunca bulanık açık mavi çizgi (`water-glow`).
   - Otomatik geçiş: cihazda güneşin batış saati hesaplanır (konum + tarih; ağ gerekmez).
     Batıştan 30 dk sonra Gece, doğuştan 30 dk sonra seçili gündüz teması.
-- **Kış:**
-  - Parklar karla kaplı (açık gri-mavi).
+- **Kış:** ✅ D129
+  - ✅ Parklar karla kaplı (açık gri-mavi).
   - İsteğe bağlı kar yağışı: haritanın üstünde, dokunuşları geçiren, hareket azaltma açıksa
-    kapanan hafif bir Flutter katmanı (§6).
-  - Aralık–Şubat arası "Mevsimsel" seçiliyse otomatik.
-- **Retro atlas:**
-  - Serif yazı tipi (glyph sunucusunda varsa "Noto Serif").
-  - Yollar kahverengi kenarlı.
+    kapanan hafif bir Flutter katmanı (§6). *Henüz yok.*
+  - ✅ "Mevsimsel tema" açıksa kış aylarında gündüz Kış: Aralık–Şubat, güney yarıkürede
+    Haziran–Ağustos. Otomatik geceyle birlikte: kış gecesi Gece.
+- **Retro atlas:** ✅ D129 (yazı tipi ve doku hariç)
+  - Serif yazı tipi: OpenFreeMap'in glyph sunucusunda "Noto Serif" yok (14 Aralık'ta
+    denendi, 404); şimdilik Noto Sans.
+  - ✅ Yollar kahverengi kenarlı.
   - Zeminde çok hafif kâğıt dokusu: MapLibre `background-pattern` ile küçük bir sprite.
-- **Neon:**
-  - Ana yollara `line-blur` ile parıltı (iki katman: geniş bulanık + ince parlak).
-  - Avatar halkaları da neon.
+    *Henüz yok* (sprite gerekir).
+- **Neon:** ✅ D129
+  - ✅ Ana yollara `line-blur` ile parıltı: geniş bulanık katman, üstünde ince parlak dolgu.
+  - Avatar halkaları da neon. *Henüz yok.*
 - **Yüksek kontrast:** ✅ D113
   - Yol kenarları siyah ve kalın.
   - Etiket haleleri kalın.
@@ -849,8 +856,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D128):
-- 732 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 82 kural testi.
+**Bugün** (14 Aralık 2026, D129):
+- 750 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 82 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

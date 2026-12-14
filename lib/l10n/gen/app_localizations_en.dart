@@ -1425,6 +1425,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.';
 
   @override
+  String get mapThemeOcean => 'Ocean';
+
+  @override
+  String get mapThemeForest => 'Forest';
+
+  @override
+  String get mapThemeSunset => 'Sunset';
+
+  @override
+  String get mapThemeNeon => 'Neon';
+
+  @override
+  String get mapThemeAtlas => 'Retro atlas';
+
+  @override
+  String get mapThemeWinter => 'Winter';
+
+  @override
+  String get seasonalMap => 'Seasonal theme';
+
+  @override
+  String get seasonalMapDesc =>
+      'In the winter months (December–February; June–August in the southern hemisphere) the daytime map turns to Winter.';
+
+  @override
   String get pokeTitle => 'Quick reaction';
 
   @override

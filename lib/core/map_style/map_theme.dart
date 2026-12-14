@@ -1,12 +1,13 @@
 /// Harita temaları (GELISTIRME_PLANI §4.5, DECISIONS D87).
 ///
 /// Plandaki tablonun ilk üç teması: Pastel (varsayılan), Gece, Kâğıt; ayrıca
-/// erişilebilirlik için Yüksek kontrast (D113). Tabloda
+/// erişilebilirlik için Yüksek kontrast (D113); Okyanus, Orman, Gün batımı,
+/// Neon, Retro atlas ve Kış (D129). Tabloda
 /// olmayan ara renkler (arazi kullanımı, yol kenarı, hale…) her temanın
 /// karakterine göre seçildi. Pastel'in değerleri önceki `PastelPalette` ile
 /// birebir aynı: CI'daki piksel kontrolü (`scripts/ci/map_check.py`) bu
 /// renkleri arıyor.
-enum MapThemeId { pastel, night, paper, contrast }
+enum MapThemeId { pastel, night, paper, contrast, ocean, forest, sunset, neon, atlas, winter }
 
 /// Bir harita temasının renkleri (`#RRGGBB`).
 class MapPalette {
@@ -45,6 +46,7 @@ class MapPalette {
     this.casingExtra = (1, 3),
     this.haloScale = 1,
     this.flatBuildings = false,
+    this.roadGlow = false,
   });
 
   final MapThemeId id;
@@ -99,11 +101,21 @@ class MapPalette {
   /// Yürüyüş modunda bile 3B bina yok: kalabalığı azaltır (Yüksek kontrast).
   final bool flatBuildings;
 
+  /// Ana yollar ve otoyollar kendi renginde bulanık bir parıltıyla çizilir
+  /// (Neon, D129).
+  final bool roadGlow;
+
   static MapPalette of(MapThemeId id) => switch (id) {
         MapThemeId.pastel => pastel,
         MapThemeId.night => night,
         MapThemeId.paper => paper,
         MapThemeId.contrast => contrast,
+        MapThemeId.ocean => ocean,
+        MapThemeId.forest => forest,
+        MapThemeId.sunset => sunset,
+        MapThemeId.neon => neon,
+        MapThemeId.atlas => atlas,
+        MapThemeId.winter => winter,
       };
 
   /// Bugünkü, şekerleme tonlar.
@@ -247,5 +259,212 @@ class MapPalette {
     casingExtra: (2, 6),
     haloScale: 1.7,
     flatBuildings: true,
+  );
+
+  /// Maviler, ferah (D129, plan §4.5 #5).
+  static const ocean = MapPalette(
+    id: MapThemeId.ocean,
+    dark: false,
+    background: '#EEF6FA',
+    water: '#86CBEA',
+    waterLine: '#6FBCE0',
+    park: '#CDEBDF',
+    wood: '#BEE3D3',
+    grass: '#DCF0E8',
+    sand: '#F3EDDA',
+    residential: '#E6F0F6',
+    commercial: '#E9EDF7',
+    industrial: '#E3E9EF',
+    hospital: '#F6E6EC',
+    school: '#EEF3E2',
+    building: '#D3E3EE',
+    buildingOutline: '#BDD3E3',
+    buildingLow: '#DFEBF3',
+    buildingHigh: '#9FC3DB',
+    roadMinor: '#FFFFFF',
+    roadCasing: '#C9DCE8',
+    roadSecondary: '#E2F1FB',
+    roadPrimary: '#BEE3F8',
+    roadMotorway: '#8DC9EE',
+    path: '#A9C9DC',
+    rail: '#B8CAD6',
+    label: '#24506B',
+    labelHalo: '#FFFFFF',
+    waterLabel: '#1D4F6E',
+    poiLabel: '#3B6680',
+    boundary: '#A9C2D3',
+  );
+
+  /// Toprak ve yeşil (D129, #6).
+  static const forest = MapPalette(
+    id: MapThemeId.forest,
+    dark: false,
+    background: '#F3F1E7',
+    water: '#A7D3D9',
+    waterLine: '#8EC3CB',
+    park: '#A9D8A0',
+    wood: '#94CC8A',
+    grass: '#C6E3B5',
+    sand: '#EBDDB5',
+    residential: '#ECE8DA',
+    commercial: '#F0E6D8',
+    industrial: '#E6E2D6',
+    hospital: '#F2E0DA',
+    school: '#F3EBCF',
+    building: '#D9D3C1',
+    buildingOutline: '#C7BFA8',
+    buildingLow: '#E3DECF',
+    buildingHigh: '#B8AE92',
+    roadMinor: '#FFFDF6',
+    roadCasing: '#D3C9AE',
+    roadSecondary: '#F7E7BF',
+    roadPrimary: '#F2D59A',
+    roadMotorway: '#E7B56F',
+    path: '#BFA77F',
+    rail: '#BDB5A0',
+    label: '#3E4A35',
+    labelHalo: '#FFFDF6',
+    waterLabel: '#245860',
+    poiLabel: '#4F5A45',
+    boundary: '#C2B996',
+  );
+
+  /// Şeftali, pembe, mor (D129, #7).
+  static const sunset = MapPalette(
+    id: MapThemeId.sunset,
+    dark: false,
+    background: '#FFEFE5',
+    water: '#C3B8F0',
+    waterLine: '#AFA2EA',
+    park: '#FAD6C4',
+    wood: '#F5C7B0',
+    grass: '#FCE3D4',
+    sand: '#FBE6C8',
+    residential: '#FDE7DD',
+    commercial: '#FDE2E0',
+    industrial: '#F3E1E8',
+    hospital: '#FCDDE4',
+    school: '#FFEED6',
+    building: '#F7C8C2',
+    buildingOutline: '#EDB3AC',
+    buildingLow: '#FAD8D3',
+    buildingHigh: '#E89BB1',
+    roadMinor: '#FFFFFF',
+    roadCasing: '#F0C8BC',
+    roadSecondary: '#FFE0C8',
+    roadPrimary: '#FFC59E',
+    roadMotorway: '#FF9E8C',
+    path: '#E6A9BE',
+    rail: '#DDB7C4',
+    label: '#6A3E5A',
+    labelHalo: '#FFFFFF',
+    waterLabel: '#4E3F8F',
+    poiLabel: '#7A4A68',
+    boundary: '#E0B0C4',
+  );
+
+  /// Koyu zemin, parlayan yollar (D129, #8). Gece gibi koyu: otomatik gece
+  /// bunu değiştirmez, harita denetimleri koyu.
+  static const neon = MapPalette(
+    id: MapThemeId.neon,
+    dark: true,
+    background: '#0D0F1A',
+    water: '#0F2A44',
+    waterLine: '#14385C',
+    park: '#0F2B22',
+    wood: '#0D261E',
+    grass: '#112E25',
+    sand: '#262318',
+    residential: '#111427',
+    commercial: '#17142A',
+    industrial: '#131526',
+    hospital: '#1E1224',
+    school: '#1E1C1A',
+    building: '#191D33',
+    buildingOutline: '#262B4A',
+    buildingLow: '#151930',
+    buildingHigh: '#2C2F5A',
+    roadMinor: '#232846',
+    roadCasing: '#07080F',
+    roadSecondary: '#3A3F7A',
+    roadPrimary: '#00E5FF',
+    roadMotorway: '#FF2BD6',
+    path: '#3A3170',
+    rail: '#2F3358',
+    label: '#E6E9FF',
+    labelHalo: '#0D0F1A',
+    waterLabel: '#6FD3FF',
+    poiLabel: '#B3B9E6',
+    boundary: '#3B3F7A',
+    roadGlow: true,
+  );
+
+  /// Sepya, eski harita; yollar kahverengi kenarlı (D129, #9).
+  static const atlas = MapPalette(
+    id: MapThemeId.atlas,
+    dark: false,
+    background: '#F4E9D2',
+    water: '#A9C7C4',
+    waterLine: '#93B6B2',
+    park: '#CFD8A8',
+    wood: '#BCC994',
+    grass: '#DDE2B9',
+    sand: '#EEDDB4',
+    residential: '#EFE2C8',
+    commercial: '#F2DEC6',
+    industrial: '#E7DCC6',
+    hospital: '#F1D8C8',
+    school: '#F3E4BE',
+    building: '#DCC9A6',
+    buildingOutline: '#C7B088',
+    buildingLow: '#E6D7B9',
+    buildingHigh: '#BFA780',
+    roadMinor: '#FBF4E4',
+    roadCasing: '#A6825A',
+    roadSecondary: '#F2DDB0',
+    roadPrimary: '#E9C98F',
+    roadMotorway: '#D99A6C',
+    path: '#B89870',
+    rail: '#A8957A',
+    label: '#5A4632',
+    labelHalo: '#FBF4E4',
+    waterLabel: '#244B48',
+    poiLabel: '#6B5640',
+    boundary: '#B59A78',
+  );
+
+  /// Karlı, buz mavisi; parklar karla kaplı (D129, #10). "Mevsimsel tema"
+  /// açıksa kış aylarında kendiliğinden.
+  static const winter = MapPalette(
+    id: MapThemeId.winter,
+    dark: false,
+    background: '#F4F8FB',
+    water: '#BFD9EA',
+    waterLine: '#A9CBE0',
+    park: '#E3EEF2',
+    wood: '#D6E4EA',
+    grass: '#EAF2F5',
+    sand: '#EFEDE6',
+    residential: '#EDF2F7',
+    commercial: '#EFEFF6',
+    industrial: '#E9EDF2',
+    hospital: '#F5ECF0',
+    school: '#F2F2EA',
+    building: '#E8EEF5',
+    buildingOutline: '#D3DDE8',
+    buildingLow: '#EFF3F8',
+    buildingHigh: '#C8D6E5',
+    roadMinor: '#FFFFFF',
+    roadCasing: '#D5DFE8',
+    roadSecondary: '#EAF1F8',
+    roadPrimary: '#DCE8F3',
+    roadMotorway: '#C7D9EA',
+    path: '#B9C8D6',
+    rail: '#C3CDD8',
+    label: '#425566',
+    labelHalo: '#FFFFFF',
+    waterLabel: '#2D5675',
+    poiLabel: '#506375',
+    boundary: '#BCC9D6',
   );
 }

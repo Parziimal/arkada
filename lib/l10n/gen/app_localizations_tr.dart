@@ -1414,6 +1414,31 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güneş battıktan yarım saat sonra harita Gece temasına geçer, doğunca geri döner. Saatler konumuna göre telefonda hesaplanır.';
 
   @override
+  String get mapThemeOcean => 'Okyanus';
+
+  @override
+  String get mapThemeForest => 'Orman';
+
+  @override
+  String get mapThemeSunset => 'Gün batımı';
+
+  @override
+  String get mapThemeNeon => 'Neon';
+
+  @override
+  String get mapThemeAtlas => 'Retro atlas';
+
+  @override
+  String get mapThemeWinter => 'Kış';
+
+  @override
+  String get seasonalMap => 'Mevsimsel tema';
+
+  @override
+  String get seasonalMapDesc =>
+      'Kış aylarında (Aralık–Şubat; güney yarıkürede Haziran–Ağustos) gündüz haritası Kış olur.';
+
+  @override
   String get pokeTitle => 'Hızlı tepki';
 
   @override

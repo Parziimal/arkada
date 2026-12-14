@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 732 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 750 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -446,7 +446,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Pil durumu | Ayarlar → **🔋 Pil durumumu paylaş** (varsayılan kapalı). Konumunu tam görenler kartında "🔋 %40" görür; %15'in altında avatarında 🔋 |
 | Bugün | Ayarlar → **Bugün** → Günün rotasını tut. Rota ve duraklar yalnız telefonda, 7 gün sonra silinir |
 | Hızlı tepki | Haritada bir arkadaşa dokun → kartta **👋 ❤️ 😂 🔥 🤗**. Arkadaşın uygulamayı açınca haritada görür |
-| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast** |
+| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast**, Okyanus, Orman, Gün batımı, Neon, Retro atlas, Kış; **Mevsimsel tema** |
 | Dil | Giriş ekranı veya Ayarlar → TR / EN |
 
 ## 9. Ne çalışıyor, ne eksik?
@@ -515,9 +515,11 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   haritanın üstündeki denetimler açık kalır. Açılış ekranı telefonun gece moduna uyar
 - **Vurgu rengi** (D106): Ayarlar → Görünüm → Pembe (varsayılan), Lavanta, Nane, Şeftali,
   Gökyüzü, Limon. Düğmeleri, seçimleri ve haritada kendi avatarının halkasını boyar
-- **Harita temaları** (D87): Ayarlar → Görünüm → Harita teması: Pastel (varsayılan), Gece,
-  Kâğıt; önizlemeli kartlar. **Otomatik gece haritası** (varsayılan kapalı): güneş battıktan
-  30 dk sonra Gece, doğduktan 30 dk sonra seçili tema; saatler konumdan telefonda hesaplanır
+- **Harita temaları** (D87, D113, D129): Ayarlar → Görünüm → Harita teması: Pastel
+  (varsayılan), Gece, Kâğıt, Yüksek kontrast, Okyanus, Orman, Gün batımı, Neon, Retro atlas,
+  Kış; önizlemeli kartlar. **Otomatik gece haritası** (varsayılan kapalı): güneş battıktan
+  30 dk sonra Gece, doğduktan 30 dk sonra seçili tema; saatler konumdan telefonda hesaplanır.
+  **Mevsimsel tema** (varsayılan kapalı): kış aylarında gündüz Kış
 - Mock / Emulator / Firebase modları, seed ve hareket simülatörü
 - Gizlilik ve güvenlik (güvenlik denetimi, D37–D40):
   - E-posta ve telefon profilde tutulmuyor. Arkadaş bulma, listelenemeyen özetlerle çalışıyor;

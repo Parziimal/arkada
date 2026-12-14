@@ -1,3 +1,4 @@
+import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/core/map_style/map_style.dart';
@@ -42,11 +43,16 @@ class _Quiet implements LocationSource {
 final _noon = DateTime.utc(2026, 6, 21, 12);
 final _night = DateTime.utc(2026, 6, 21, 22);
 
-Future<ProviderContainer> _container(TestEnv env, DateTime now) async {
+// 21 Aralık, İstanbul: batış 14:41 UTC, doğuş 05:26 UTC.
+final _winterNoon = DateTime.utc(2026, 12, 21, 10);
+final _winterNight = DateTime.utc(2026, 12, 21, 20);
+
+Future<ProviderContainer> _container(TestEnv env, DateTime now, {GeoPoint? at}) async {
   final c = ProviderContainer(overrides: [
     backendProvider.overrideWithValue(env.backend),
     sharedPrefsProvider.overrideWithValue(env.prefs),
     clockProvider.overrideWithValue(() => now),
+    if (at != null) sunPlaceProvider.overrideWithValue(at),
   ]);
   addTearDown(c.dispose);
   return c;
@@ -76,7 +82,7 @@ void main() {
 
   test('kayıtlı değer yoksa ya da bozuksa Pastel, otomatik gece kapalı', () async {
     final env = await TestEnv.create();
-    await env.prefs.setString('mapTheme', 'neon');
+    await env.prefs.setString('mapTheme', 'nebula');
     final c = await _container(env, _noon);
     expect(c.read(settingsProvider).mapTheme, MapThemeId.pastel);
     expect(c.read(settingsProvider).autoNightMap, isFalse);
@@ -188,4 +194,82 @@ void main() {
       expect(map.visibility[MapStyleBuilder.building2dLayer], flat);
     });
   }
+
+  test('mevsimsel tema (D129): kış aylarında gündüz Kış, yazın seçili tema', () async {
+    final env = await TestEnv.create();
+    await env.prefs.setString('mapTheme', 'forest');
+    final off = await _container(env, _winterNoon);
+    expect(off.read(effectiveMapThemeProvider), MapThemeId.forest, reason: 'anahtar kapalı');
+    await env.prefs.setBool('seasonalMap', true);
+    final winter = await _container(env, _winterNoon);
+    expect(winter.read(settingsProvider).seasonalMap, isTrue);
+    expect(winter.read(effectiveMapThemeProvider), MapThemeId.winter);
+    expect(winter.read(mapStyleProvider), contains(MapPalette.winter.background));
+    final summer = await _container(env, _noon);
+    expect(summer.read(effectiveMapThemeProvider), MapThemeId.forest);
+    // Güney yarıkürede (Cape Town) Haziran kış, Aralık yaz.
+    const south = GeoPoint(-33.9, 18.4);
+    final southJune = await _container(env, _noon, at: south);
+    expect(southJune.read(effectiveMapThemeProvider), MapThemeId.winter);
+    final southDec = await _container(env, _winterNoon, at: south);
+    expect(southDec.read(effectiveMapThemeProvider), MapThemeId.forest);
+  });
+
+  test('mevsimsel + otomatik gece (D129): kış gecesi Gece, kış gündüzü Kış', () async {
+    final env = await TestEnv.create();
+    await env.prefs.setBool('seasonalMap', true);
+    await env.prefs.setBool('autoNightMap', true);
+    final night = await _container(env, _winterNight);
+    expect(night.read(effectiveMapThemeProvider), MapThemeId.night);
+    final day = await _container(env, _winterNoon);
+    expect(day.read(effectiveMapThemeProvider), MapThemeId.winter);
+  });
+
+  test('Neon koyu: otomatik gece ve mevsimsel tema onu değiştirmez (D129)', () async {
+    final env = await TestEnv.create();
+    await env.prefs.setString('mapTheme', 'neon');
+    await env.prefs.setBool('autoNightMap', true);
+    await env.prefs.setBool('seasonalMap', true);
+    for (final at in [_winterNight, _winterNoon, _night, _noon]) {
+      final c = await _container(env, at);
+      expect(c.read(effectiveMapThemeProvider), MapThemeId.neon, reason: '$at');
+    }
+  });
+
+  testWidgets('Ayarlar → Görünüm: yeni temalar ve mevsimsel tema anahtarı (D129)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final env = await TestEnv.create();
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    await tester.pumpWidget(env.wrap(const SettingsScreen()));
+    await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    final cards = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+    );
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('map-theme-pastel')).hitTestable(), 300,
+        scrollable: page.first);
+    for (final id in MapThemeId.values) {
+      expect(find.byKey(Key('map-theme-${id.name}')), findsOneWidget, reason: id.name);
+    }
+    for (final (id, name) in [('neon', 'Neon'), ('winter', 'Winter'), ('atlas', 'Retro atlas')]) {
+      final card = find.byKey(Key('map-theme-$id'));
+      await tester.scrollUntilVisible(card.hitTestable(), 200, scrollable: cards.first);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(env.prefs.getString('mapTheme'), id);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+    }
+
+    final seasonal = find.byKey(const Key('seasonal-map'));
+    await tester.scrollUntilVisible(seasonal.hitTestable(), 200, scrollable: page.first);
+    expect(find.text('Seasonal theme'), findsOneWidget);
+    await tester.tap(seasonal);
+    await tester.pumpAndSettle();
+    expect(env.prefs.getBool('seasonalMap'), isTrue);
+  });
 }

@@ -24,6 +24,7 @@ class AppSettings {
     this.introSeen = true,
     this.mapTheme = MapThemeId.pastel,
     this.autoNightMap = false,
+    this.seasonalMap = false,
     this.accent = AccentColor.pink,
     this.shareBattery = false,
     this.navVoice = false,
@@ -53,6 +54,9 @@ class AppSettings {
   /// Güneş batınca harita kendiliğinden Gece temasına geçsin mi (D87).
   final bool autoNightMap;
 
+  /// Kış aylarında gündüz teması kendiliğinden Kış olsun mu (D129).
+  final bool seasonalMap;
+
   /// Vurgu rengi (D106).
   final AccentColor accent;
 
@@ -75,6 +79,7 @@ class AppSettings {
     bool? introSeen,
     MapThemeId? mapTheme,
     bool? autoNightMap,
+    bool? seasonalMap,
     AccentColor? accent,
     bool? shareBattery,
     bool? navVoice,
@@ -90,6 +95,7 @@ class AppSettings {
         introSeen: introSeen ?? this.introSeen,
         mapTheme: mapTheme ?? this.mapTheme,
         autoNightMap: autoNightMap ?? this.autoNightMap,
+        seasonalMap: seasonalMap ?? this.seasonalMap,
         accent: accent ?? this.accent,
         shareBattery: shareBattery ?? this.shareBattery,
         navVoice: navVoice ?? this.navVoice,
@@ -107,6 +113,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kIntro = 'introSeen';
   static const _kMapTheme = 'mapTheme';
   static const _kAutoNight = 'autoNightMap';
+  static const _kSeasonal = 'seasonalMap';
   static const _kAccent = 'accent';
   static const _kShareBattery = 'shareBattery';
   static const _kNavVoice = 'navVoice';
@@ -135,6 +142,7 @@ class SettingsController extends Notifier<AppSettings> {
         orElse: () => MapThemeId.pastel,
       ),
       autoNightMap: prefs.getBool(_kAutoNight) ?? false,
+      seasonalMap: prefs.getBool(_kSeasonal) ?? false,
       accent: AccentColor.parse(prefs.getString(_kAccent)),
       shareBattery: prefs.getBool(_kShareBattery) ?? false,
       navVoice: prefs.getBool(_kNavVoice) ?? false,
@@ -194,6 +202,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setAutoNightMap(bool value) {
     ref.read(sharedPrefsProvider).setBool(_kAutoNight, value);
     state = state.copyWith(autoNightMap: value);
+  }
+
+  void setSeasonalMap(bool value) {
+    ref.read(sharedPrefsProvider).setBool(_kSeasonal, value);
+    state = state.copyWith(seasonalMap: value);
   }
 
   void setIntroSeen() {

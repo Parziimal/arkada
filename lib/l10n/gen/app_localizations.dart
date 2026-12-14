@@ -2435,6 +2435,54 @@ abstract class AppLocalizations {
   /// **'Half an hour after sunset the map turns to Night, and back after sunrise. Times are worked out on your phone from your location.'**
   String get autoNightMapDesc;
 
+  /// No description provided for @mapThemeOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get mapThemeOcean;
+
+  /// No description provided for @mapThemeForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get mapThemeForest;
+
+  /// No description provided for @mapThemeSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get mapThemeSunset;
+
+  /// No description provided for @mapThemeNeon.
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get mapThemeNeon;
+
+  /// No description provided for @mapThemeAtlas.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro atlas'**
+  String get mapThemeAtlas;
+
+  /// No description provided for @mapThemeWinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter'**
+  String get mapThemeWinter;
+
+  /// No description provided for @seasonalMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal theme'**
+  String get seasonalMap;
+
+  /// No description provided for @seasonalMapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'In the winter months (December–February; June–August in the southern hemisphere) the daytime map turns to Winter.'**
+  String get seasonalMapDesc;
+
   /// No description provided for @pokeTitle.
   ///
   /// In en, this message translates to:

@@ -31,8 +31,10 @@ void main() {
       test('${id.name}: stil geçerli, katmanlar Pastel ile aynı, renkler temadan', () {
         final style = MapStyleBuilder(palette: p).build();
         final layers = (style['layers'] as List).cast<Map<String, dynamic>>();
-        // Gece'de fazladan yalnız kıyı parıltısı var (D93).
-        expect([for (final l in layers) if (l['id'] != 'water-glow') l['id']], pastelIds);
+        // Fazladan yalnız Gece'de kıyı parıltısı (D93), Neon'da yol parıltısı
+        // (D129) var.
+        const extra = {'water-glow', 'road-glow'};
+        expect([for (final l in layers) if (!extra.contains(l['id'])) l['id']], pastelIds);
         expect(layers.first['paint']['background-color'], p.background);
         final water = layers.firstWhere((l) => l['id'] == 'water');
         expect(water['paint']['fill-color'], p.water);
@@ -131,8 +133,49 @@ void main() {
       expect(contrast(c.roadCasing, c.roadMinor), greaterThanOrEqualTo(7));
     });
 
-    test('yalnız Gece koyu', () {
-      expect([for (final id in MapThemeId.values) if (MapPalette.of(id).dark) id], [MapThemeId.night]);
+    test('yalnız Gece ve Neon koyu', () {
+      expect([for (final id in MapThemeId.values) if (MapPalette.of(id).dark) id],
+          [MapThemeId.night, MapThemeId.neon]);
+    });
+
+    test('Neon: ana yol ve otoyolun altında kendi renginde parıltı (D129)', () {
+      for (final id in MapThemeId.values) {
+        final ids = [
+          for (final l in MapStyleBuilder(palette: MapPalette.of(id)).build()['layers'] as List)
+            (l as Map)['id'],
+        ];
+        if (id == MapThemeId.neon) {
+          // Bütün yol katmanlarının altında: ilk yol katmanından (patika) hemen önce.
+          expect(ids.indexOf('road-glow'), ids.indexOf('road-path') - 1);
+          expect(ids.indexOf('road-glow'), lessThan(ids.indexOf('road-minor-casing')));
+        } else {
+          expect(ids, isNot(contains('road-glow')), reason: id.name);
+        }
+      }
+      final glow = (MapStyleBuilder(palette: MapPalette.neon).build()['layers'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((l) => l['id'] == 'road-glow');
+      expect(glow['type'], 'line');
+      expect(glow['source-layer'], 'transportation');
+      expect(glow['paint']['line-color'],
+          ['match', ['get', 'class'], 'motorway', MapPalette.neon.roadMotorway, MapPalette.neon.roadPrimary]);
+      expect(glow['paint']['line-blur'], isNotNull);
+      // Yollar zeminden çok parlak.
+      expect(contrast(MapPalette.neon.roadPrimary, MapPalette.neon.background), greaterThan(10));
+      expect(contrast(MapPalette.neon.roadMotorway, MapPalette.neon.background), greaterThan(5));
+    });
+
+    test('Retro atlas kahverengi yol kenarı, Kış karlı park (D129)', () {
+      int ch(String hex, int i) => int.parse(hex.substring(1 + i * 2, 3 + i * 2), radix: 16);
+      const a = MapPalette.atlas;
+      // Kenar: kırmızı > yeşil > mavi (kahverengi) ve dolgudan belirgin koyu.
+      expect(ch(a.roadCasing, 0), greaterThan(ch(a.roadCasing, 1)));
+      expect(ch(a.roadCasing, 1), greaterThan(ch(a.roadCasing, 2)));
+      expect(contrast(a.roadCasing, a.roadPrimary), greaterThan(2));
+      const w = MapPalette.winter;
+      // Park neredeyse beyaz ve mavimsi: yeşil değil.
+      expect(ch(w.park, 2), greaterThanOrEqualTo(ch(w.park, 1)));
+      expect(contrast(w.park, '#FFFFFF'), lessThan(1.2));
     });
   });
 

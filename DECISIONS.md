@@ -3510,3 +3510,30 @@ onay → silme → çıkış.
   yerinin üstüne çıkıp oturması, hareket azaltmada doğrudan açılması; avatarın zıplayıp eski
   boyuna dönmesi, kaymayla birlikte bitmesi, hareket azaltmada zıplamaması ve ana haritada
   dokununca zıplayıp kartın açılması.
+
+### D129 — Harita temaları 5–10 ve mevsimsel tema
+- **Ne:** GELISTIRME_PLANI §4.5 tablosunun kalan altı teması: Okyanus, Orman, Gün batımı,
+  Neon, Retro atlas, Kış. Zemin, su, park, bina, yol ve etiket renkleri tablodan; ara renkler
+  (arazi kullanımı, yol kenarı, hale, mekân adı…) temanın karakterine göre seçildi.
+  Görünüm'deki kartlar ve önizlemeler kendiliğinden geldi (seçici `MapThemeId.values`).
+- **Dokunuşlar:**
+  - Neon koyu tema: ana yol ve otoyolun altında kendi renginde geniş, bulanık bir parıltı
+    (`road-glow`, bütün yol katmanlarının altında). Gece gibi otomatik gece onu değiştirmiyor,
+    harita denetimleri koyu (D88).
+  - Retro atlas: kahverengi yol kenarı. Serif yazı tipi OpenFreeMap'te yok (404), kâğıt
+    dokusu sprite istiyor: ikisi ertelendi.
+  - Kış: karlı (beyaza yakın, mavimsi) parklar.
+- **Mevsimsel tema** (Ayarlar → Görünüm, varsayılan kapalı): açıksa kış aylarında gündüz
+  teması Kış. Kış ayları kuzey yarıkürede Aralık–Şubat, güneyde Haziran–Ağustos (güneş
+  hesabındaki yaklaşık konumdan, D87). Otomatik gece de açıksa kış gecesi Gece. Seçili tema
+  koyuysa (Gece, Neon) ya da Yüksek kontrastsa değişmiyor. Ay değişimini kaçırmamak için en
+  geç 6 saatte bir yeniden bakılıyor.
+- **İğne rengi:** tablodaki temaya özel iğne renkleri uygulanmadı. Buluşma iğnesinin koyu
+  çerçevesi (D91) her zeminde ≥ 3:1 sağlıyor; iğnenin her temada aynı kalması tanınmasını
+  kolaylaştırıyor.
+- **Görsel kontrol:** `tool/map_preview` ile altı tema gerçek OpenFreeMap karolarında
+  (Kadıköy) çizilip bakıldı.
+- **Test:** her temada stilin geçerliliği ve etiket kontrastı ≥ 4,5:1 (var olan döngü yeni
+  temaları da kapsıyor), Neon parıltısının yeri ve rengi, Atlas'ın kahverengi kenarı, Kış'ın
+  karlı parkı; mevsimsel tema kışın/yazın, güney yarıkürede, otomatik geceyle birlikte;
+  Neon'un hiç değişmemesi; Görünüm'de yeni kartlar ve anahtar.
