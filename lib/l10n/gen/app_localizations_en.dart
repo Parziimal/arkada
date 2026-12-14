@@ -716,6 +716,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setMeetupHere => 'Set up a meetup here';
 
   @override
+  String hoursOpenUntil(String time) {
+    return 'Open · closes $time';
+  }
+
+  @override
+  String hoursClosingSoon(String time) {
+    return 'Closing soon · $time';
+  }
+
+  @override
+  String hoursClosedUntil(String time) {
+    return 'Closed · opens $time';
+  }
+
+  @override
+  String get hoursAlwaysOpen => 'Open 24/7';
+
+  @override
+  String get hoursClosed => 'Closed';
+
+  @override
   String get openInGoogleMaps => 'Open in Google Maps';
 
   @override

@@ -3265,3 +3265,41 @@ onay → silme → çıkış.
   …", 100 m ilerleyince "250 m · …", rotanın 150 m yanına çıkınca "Rerouting.").
 - **Kalan (§5.13):** şerit bilgisi (ORS vermiyor; OSRM'in `lanes` alanı var ama varsayılan
   servis ORS).
+
+### D120 — Yer kartında açılış saatleri
+- **Ne:** GELISTIRME_PLANI §5.16'nın "açık/kapalı saatleri" maddesi. Kafe, dükkân, park gibi
+  yerlerin kartında uzaklığın altında bir satır:
+  - "🟢 Açık · kapanış 23:00", kapanışa bir saatten az kala "🟠 Yakında kapanıyor · 23:00".
+  - "🔴 Kapalı · açılış 08:00" (başka gündeyse "Sal 08:00"), "🟢 7/24 açık", "🔴 Kapalı".
+  - Satır dakikada bir yenileniyor.
+- **Nereden:** OSM'in `opening_hours` etiketi. Photon bu etiketi döndürmüyor (gerçek yanıtla
+  bakıldı). Kart açılınca yalnız o yer için Overpass API'ye soruluyor:
+  `[out:json][timeout:5];node(<id>);out tags;`. Anahtar gerekmiyor.
+- **Gizlilik:** Overpass'a giden tek şey yerin OSM kimliği. Kullanıcının konumu, araması ya da
+  kimliği gitmiyor; Overpass yalnız IP adresini görüyor. Gizlilik politikası (TR/EN) ve Play
+  veri güvenliği notu güncellendi. Politika ve rıza sürümü değişmedi: kişisel veri gitmiyor;
+  IP'yi harita karoları için OpenFreeMap de görüyor ve o da rıza metninde ayrıca sayılmıyor.
+- **Hangi yerlerde soruluyor:** Photon sonucunda `osm_key` `amenity`, `shop`, `leisure`,
+  `tourism`, `craft`, `office` ya da `healthcare` ise `Place.osmRef` (`N123`, `W456`) tutuluyor.
+  Adres, sokak ve semt sonuçlarında tutulmuyor, Overpass'a da sorulmuyor. ORS yedeğinden gelen
+  sonuçlarda yok.
+- **Ayrıştırıcı (`OpeningHours`):** sık kullanılan alt küme. Desteklenenler:
+  - `24/7`; `;` ve günden önce gelen `,` ile ayrılmış kurallar.
+  - Gün listeleri (`Mo-Fr`, `Sa,Su`, haftayı saran `Fr-Mo`) ve öğle aralı saatler.
+  - Gece yarısını aşan saatler (`18:00-02:00`, Pazar gecesinden Pazartesiye de), `off`/`closed`.
+  - Sonraki kural öncekinin günlerini eziyor (OSM kuralı). Tatil (`PH`, `SH`) öğeleri yok
+    sayılıyor.
+  - Ay, hafta, gün doğumu, `+`, açıklama gibi desteklenmeyen bir şey görünce satır hiç
+    çıkmıyor: yanlış "açık" yazmak, hiç yazmamaktan kötü.
+- **Hata ve hız:** 6 sn zaman aşımı; hata, yavaş yanıt ya da etiket yoksa satır yok, kart
+  bekletilmiyor. Başarılı yanıtlar uygulama açıkken saklanıyor (en çok 100 yer). Hatalar
+  saklanmıyor: kart yeniden açılınca tekrar deneniyor.
+- **Demo modu:** demo yerleri 08:00–23:00 açık (`DemoOpeningHours`), sunucuya gidilmiyor.
+- **Test:** ayrıştırıcı (her gün, 7/24, gece yarısı, Pazar→Pazartesi, öğle arası, kapalı gün,
+  ezen kural, virgüllü kural, haftayı saran aralık, desteklenmeyen 10 biçim). Overpass: sorgu
+  yalnız kimlik içeriyor, yanıt saklanıyor, hata saklanmıyor. Photon: kimlik yalnız dükkân/kafe
+  gibi yerlerde. Ekran: "🟢 Open 24/7", "🔴 Closed", tanınmayan biçimde ve adreste satır yok.
+  Erişilebilirlik taramasında yer kartı saat satırıyla.
+- **Gerçek Overpass denenmedi:** bu geliştirme ortamından bağlantı kesiliyordu. Yanıt biçimi
+  Overpass belgelerindeki JSON çıktısı; hata olursa satır çıkmıyor, başka bir şey bozulmuyor.
+- **Kalan (§5.16):** kategoriye göre haritada çoklu iğne.

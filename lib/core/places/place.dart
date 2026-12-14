@@ -7,6 +7,7 @@ class Place {
     required this.point,
     this.category,
     this.address,
+    this.osmRef,
   });
 
   final String name;
@@ -17,6 +18,11 @@ class Place {
 
   /// Okunur adres (sokak, semt, şehir), yoksa null.
   final String? address;
+
+  /// OSM kimliği (`N123`, `W456`): yalnız açılış saati olabilecek yerlerde
+  /// (dükkân, kafe, park...); adreslerde ve semtlerde null. Yer kartı açılış
+  /// saatlerini bununla sorar (D120).
+  final String? osmRef;
 
   String get emoji => placeEmoji(category);
 

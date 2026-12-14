@@ -1,4 +1,5 @@
 import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/places/opening_hours_service.dart';
 import 'package:arkada/core/places/place.dart';
 import 'package:arkada/core/places/place_search_service.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
@@ -216,6 +217,44 @@ void main() {
     expect(find.text('result: PlaceAction.directions'), findsOneWidget);
   });
 
+  testWidgets('yer kartı: açılış saati satırı (D120); bilinmeyen biçimde ve adreste yok',
+      (tester) async {
+    final env = await TestEnv.create();
+    final hours = _Hours();
+    Future<void> show(Place place) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(env.wrap(
+        Scaffold(body: PlaceSheet(place: place)),
+        overrides: [openingHoursServiceProvider.overrideWithValue(hours)],
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    const cafe = Place(name: 'Kafe', point: near, category: 'cafe', osmRef: 'N1');
+    hours.value = '24/7';
+    await show(cafe);
+    expect(find.text('🟢 Open 24/7'), findsOneWidget);
+    expect(hours.asked, ['N1']);
+
+    hours.value = 'off';
+    await show(const Place(name: 'Kapalı', point: near, category: 'cafe', osmRef: 'N2'));
+    expect(find.text('🔴 Closed'), findsOneWidget);
+
+    hours.value = 'sunrise-sunset';
+    await show(const Place(name: 'Park', point: near, category: 'park', osmRef: 'W3'));
+    expect(find.byKey(const Key('place-hours')), findsNothing);
+
+    await show(const Place(name: 'Bahariye Cd. 12', point: near, category: 'house'));
+    expect(find.byKey(const Key('place-hours')), findsNothing);
+    expect(hours.asked, ['N1', 'N2', 'W3'], reason: 'adres için sorulmaz');
+
+    // Açık ya da kapalı, saatiyle (ne zaman çalışırsa çalışsın).
+    hours.value = 'Mo-Su 08:00-23:00';
+    await show(const Place(name: 'Kafe 2', point: near, category: 'cafe', osmRef: 'N4'));
+    expect(find.textContaining(RegExp(r'^(🟢 Open · closes|🟠 Closing soon ·|🔴 Closed · opens)')),
+        findsOneWidget);
+  });
+
   testWidgets('kategori: ☕ Kafe yazmadan yakındaki kafeleri listeler; '
       'tekrar dokununca kapanır, yazınca kategori bırakılır', (tester) async {
     final env = await TestEnv.create();
@@ -310,4 +349,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(svc.calls.last, ('starbucks', besiktas, null));
   });
+}
+
+class _Hours implements OpeningHoursService {
+  String? value;
+  final asked = <String>[];
+
+  @override
+  Future<String?> fetch(String osmRef) async {
+    asked.add(osmRef);
+    return value;
+  }
 }

@@ -78,6 +78,8 @@ const _mcd = Place(
   point: GeoPoint(40.9925, 29.0320),
   category: 'fast_food',
   address: 'Bahariye Cd. 12, Kadıköy, İstanbul',
+  // Demo arama: açılış saati satırı da görünür (D120).
+  osmRef: 'N1',
 );
 
 /// Konum izni kalıcı olarak reddedilmiş (boş durum taraması için).
@@ -276,6 +278,7 @@ void main() {
         }
         if (name.contains('Müsaitim')) expect(find.byKey(const Key('reply-coming')), findsOneWidget);
         if (name.contains('Ben de')) expect(find.byKey(const Key('reply-metoo')), findsOneWidget);
+        if (name == 'yer kartı') expect(find.byKey(const Key('place-hours')), findsOneWidget);
         // Önceden bu kayıt yalnız hata durumunu tarıyordu (profil yüklenmeden); asıl
         // ekranın, QR kodun ölçüldüğünden emin ol (D66).
         if (name == 'davet bağlantısı') expect(find.byKey(const Key('invite-qr')), findsOneWidget);

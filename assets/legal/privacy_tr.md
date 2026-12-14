@@ -52,6 +52,7 @@ Reklam, analitik ya da izleme aracı kullanmıyoruz; yalnızca çökmeleri bulup
 - **OpenFreeMap:** harita görüntüleri. Telefonun harita parçalarını indirirken bu hizmet IP adresini görür. Konumun gönderilmez; yalnızca bakılan harita bölgesi bellidir.
 - **OpenRouteService** (HeiGIT gGmbH, Almanya): yol tarifi istediğinde başlangıç ve varış noktası bu hizmete gönderilir. Yer aramasında yedek olarak aranan metin ve yaklaşık bölge de gönderilebilir.
 - **Photon** (komoot GmbH, Almanya): haritada yer aradığında aranan metin (ya da seçtiğin tür, ör. kafe) ve aramanın yapılacağı yaklaşık bölge bu hizmete gönderilir. Bölge, konumunun yaklaşık 1 km'ye yuvarlanmış hali ya da haritada başka bir yerde arıyorsan haritanın gösterdiği alandır. Tam konumun ve kimliğin gönderilmez; sonuçlar yakınlığa göre telefonunda sıralanır.
+- **Overpass API** (OpenStreetMap verisi, Almanya): arama sonucunda bir kafe, dükkân gibi bir yerin kartını açtığında, açılış saatlerini öğrenmek için yalnızca o yerin OpenStreetMap kimliği bu hizmete gönderilir. Konumun, araman ve kimliğin gönderilmez; hizmet yalnızca IP adresini görür.
 - **Google Maps:** yalnızca "Google Maps'te aç" ya da "Toplu taşıma" düğmesine dokunduğunda, seçtiğin yerin ve (toplu taşımada) bulunduğun noktanın koordinatları Google Maps uygulamasına ya da web sitesine aktarılır. Oradan sonrası Google'ın gizlilik politikasına tabidir.
 
 Bu aktarımlar, KVKK md. 9 kapsamında açık rızana dayanır. Rızanı vermezsen uygulamayı kullanamazsın, çünkü konum paylaşımı bu hizmetler olmadan çalışmaz.

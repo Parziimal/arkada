@@ -77,7 +77,8 @@ Gizlilik politikasıyla (`assets/legal/privacy_*.md`) birebir aynı olmalı.
 
 **"Paylaşma" sayılmayanlar** (Play'in tanımına göre bu yüzden "Paylaşılıyor: Hayır"):
 - **Hizmet sağlayıcılara aktarım:** Google Firebase (Crashlytics ve App Check dahil); yol tarifi için OpenRouteService; yer
-  araması için Photon. Bunlar veriyi bizim adımıza, istenen işlevi sunmak için işliyor.
+  araması için Photon; yer kartındaki açılış saatleri için Overpass (yalnız yerin OSM kimliği
+  gider, D120). Bunlar veriyi bizim adımıza, istenen işlevi sunmak için işliyor.
 - **Kullanıcının başlattığı aktarım:** "Google Maps'te aç" / "Toplu taşıma" düğmesi.
 - Arkadaşların konumu görmesi uygulamanın kendisi; Play bunu "paylaşma" saymaz.
   Yine de açıklamada belirtilir.

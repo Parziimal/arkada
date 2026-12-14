@@ -1325,6 +1325,36 @@ abstract class AppLocalizations {
   /// **'Set up a meetup here'**
   String get setMeetupHere;
 
+  /// No description provided for @hoursOpenUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open · closes {time}'**
+  String hoursOpenUntil(String time);
+
+  /// No description provided for @hoursClosingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing soon · {time}'**
+  String hoursClosingSoon(String time);
+
+  /// No description provided for @hoursClosedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · opens {time}'**
+  String hoursClosedUntil(String time);
+
+  /// No description provided for @hoursAlwaysOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 24/7'**
+  String get hoursAlwaysOpen;
+
+  /// No description provided for @hoursClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get hoursClosed;
+
   /// No description provided for @openInGoogleMaps.
   ///
   /// In en, this message translates to:

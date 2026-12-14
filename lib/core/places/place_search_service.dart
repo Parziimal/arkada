@@ -211,10 +211,18 @@ class PhotonPlaceSearch implements PlaceSearchService {
         point: GeoPoint(c[1].toDouble(), c[0].toDouble()),
         category: (p['osm_value'] as String?) ?? (p['type'] as String?),
         address: parts.isEmpty ? null : parts.join(', '),
+        osmRef: _poiKeys.contains(p['osm_key']) &&
+                const {'N', 'W', 'R'}.contains(p['osm_type']) &&
+                p['osm_id'] is num
+            ? '${p['osm_type']}${(p['osm_id'] as num).toInt()}'
+            : null,
       ));
     }
     return out;
   }
+
+  /// Açılış saati olabilecek OSM anahtarları (D120).
+  static const _poiKeys = {'amenity', 'shop', 'leisure', 'tourism', 'craft', 'office', 'healthcare'};
 }
 
 /// OpenRouteService'in arama servisi (Pelias). ORS anahtarıyla, günde ~1.000
@@ -408,6 +416,7 @@ class DemoPlaceSearch implements PlaceSearchService {
             point: offsetMeters(center, dx, dy),
             category: cat,
             address: addr,
+            osmRef: 'N0',
           ),
     ];
     return sortAndDedupe(found, center, limit);
@@ -430,6 +439,7 @@ class DemoPlaceSearch implements PlaceSearchService {
             point: offsetMeters(center, dx, dy),
             category: cat,
             address: addr,
+            osmRef: 'N0',
           ),
     ];
     return sortAndDedupe(found, near, limit);

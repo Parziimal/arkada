@@ -320,6 +320,32 @@
   "placeSearchAttribution": "Search: Photon · © OpenStreetMap contributors",
   "directions": "Directions",
   "setMeetupHere": "Set up a meetup here",
+  "hoursOpenUntil": "Open · closes {time}",
+  "@hoursOpenUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosingSoon": "Closing soon · {time}",
+  "@hoursClosingSoon": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosedUntil": "Closed · opens {time}",
+  "@hoursClosedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursAlwaysOpen": "Open 24/7",
+  "hoursClosed": "Closed",
   "openInGoogleMaps": "Open in Google Maps",
   "transitInGoogleMaps": "Public transport",
   "transitHelp": "Metro, bus and ferry directions open in Google Maps.",

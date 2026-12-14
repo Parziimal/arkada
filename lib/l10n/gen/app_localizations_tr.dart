@@ -713,6 +713,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get setMeetupHere => 'Burada buluşma ayarla';
 
   @override
+  String hoursOpenUntil(String time) {
+    return 'Açık · kapanış $time';
+  }
+
+  @override
+  String hoursClosingSoon(String time) {
+    return 'Yakında kapanıyor · $time';
+  }
+
+  @override
+  String hoursClosedUntil(String time) {
+    return 'Kapalı · açılış $time';
+  }
+
+  @override
+  String get hoursAlwaysOpen => '7/24 açık';
+
+  @override
+  String get hoursClosed => 'Kapalı';
+
+  @override
   String get openInGoogleMaps => 'Google Maps\'te aç';
 
   @override

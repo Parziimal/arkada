@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/geo/geo.dart';
+import '../../core/places/opening_hours.dart';
 import '../../core/places/place.dart';
+import '../../state/providers.dart';
 import '../../state/location_tracker.dart';
 import '../../widgets/time_format.dart';
 
@@ -53,6 +56,7 @@ class PlaceSheet extends ConsumerWidget {
                           )),
                           style: theme.textTheme.bodySmall,
                         ),
+                      if (place.osmRef case final ref?) _HoursLine(osmRef: ref),
                     ],
                   ),
                 ),
@@ -81,6 +85,42 @@ class PlaceSheet extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "🟢 Açık · kapanış 23:00" satırı (D120). Saat bilinmiyorsa, sorgu
+/// sürüyorsa ya da biçim tanınmıyorsa hiçbir şey yazmaz. Dakikada bir yenilenir.
+class _HoursLine extends ConsumerWidget {
+  const _HoursLine({required this.osmRef});
+
+  final String osmRef;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(minuteTickerProvider);
+    final hours = OpeningHours.parse(ref.watch(placeHoursProvider(osmRef)).value);
+    if (hours == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final now = DateTime.now();
+    final state = hours.stateAt(now);
+    String at(DateTime t) {
+      final time = TimeOfDay.fromDateTime(t).format(context);
+      final sameDay = t.year == now.year && t.month == now.month && t.day == now.day;
+      return sameDay ? time : '${DateFormat.E(context.lang).format(t)} $time';
+    }
+
+    final text = switch (state) {
+      (open: true, change: null) => '🟢 ${l.hoursAlwaysOpen}',
+      (open: true, change: final c?) when c.difference(now) <= const Duration(hours: 1) =>
+        '🟠 ${l.hoursClosingSoon(at(c))}',
+      (open: true, change: final c?) => '🟢 ${l.hoursOpenUntil(at(c))}',
+      (open: false, change: null) => '🔴 ${l.hoursClosed}',
+      (open: false, change: final c?) => '🔴 ${l.hoursClosedUntil(at(c))}',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text(text, key: const Key('place-hours'), style: Theme.of(context).textTheme.bodySmall),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../core/device/speech.dart';
 import '../core/location/location_source.dart';
 import '../core/location/notification_permission.dart';
 import '../core/map_style/map_style.dart';
+import '../core/places/opening_hours_service.dart';
 import '../core/places/place_search_service.dart';
 import '../core/routing/fallback_route_service.dart';
 import '../core/routing/route_service.dart';
@@ -200,6 +201,17 @@ final placeSearchProvider = Provider<PlaceSearchService>((ref) {
     _ => ors == null ? PhotonPlaceSearch() : FallbackPlaceSearch(PhotonPlaceSearch(), ors),
   };
 });
+
+/// Yer kartındaki açılış saatleri (D120): demo aramada sabit, yoksa Overpass.
+final openingHoursServiceProvider = Provider<OpeningHoursService>((ref) =>
+    ref.watch(configProvider).placeSearch.toLowerCase() == 'demo'
+        ? const DemoOpeningHours()
+        : OverpassOpeningHours());
+
+/// Yerin `opening_hours` değeri; kart kapanınca bırakılır (başarılı yanıtı
+/// servis saklar).
+final placeHoursProvider = FutureProvider.autoDispose.family<String?, String>(
+    (ref, osmRef) => ref.watch(openingHoursServiceProvider).fetch(osmRef));
 
 /// Haritanın stil JSON'u: karo kaynağı + şu anki harita teması (D87).
 final mapStyleProvider = Provider<String>((ref) {
