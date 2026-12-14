@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/auth/auth_service.dart';
 import '../../data/repositories/data_export_repository.dart';
 import '../../state/location_tracker.dart';
+import '../../state/day_history.dart';
 import '../../state/places.dart';
 import '../../state/providers.dart';
 import '../../state/viewer_watch.dart';
@@ -116,6 +117,8 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
   String? error;
   try {
     await ref.read(locationTrackerProvider.notifier).stop();
+    // Bekleyen geçmiş noktası şimdi yazılsın ki aşağıda silinsin (D115).
+    ref.read(dayHistoryProvider.notifier).flush();
     await ref
         .read(accountRepoProvider)
         .deleteAllData(user)
@@ -125,6 +128,8 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
     await ViewerWatch.forget(ref.read(sharedPrefsProvider), user.uid);
     // Telefonda kalan yerler (ev, iş, okul; D111).
     await MyPlaces.forget(ref.read(sharedPrefsProvider), user.uid);
+    // Telefonda kalan "Bugün" geçmişi (D115).
+    await DayHistoryNotifier.forget(ref.read(sharedPrefsProvider), user.uid);
   } on AuthFailure catch (e) {
     error = e.code == 'requires-recent-login'
         ? l.deleteAccountReauthBody

@@ -12,6 +12,7 @@ import '../core/location/sharing_engine.dart';
 import '../core/location/upload_policy.dart';
 import '../data/models/my_place.dart';
 import '../data/models/user_location.dart';
+import 'day_history.dart';
 import 'places.dart';
 import 'providers.dart';
 import 'settings_controller.dart';
@@ -239,6 +240,12 @@ class LocationTracker extends Notifier<TrackerState> {
   Future<void> _onSample(LocationSample s) async {
     state = state.copyWith(me: s);
     unawaited(ref.read(backendProvider).demoWorld?.recenterIfFar(s.point));
+    // "Bugün" (D115): yalnız telefonda; hayalet modda kayıt durur.
+    if (!_engine.ghost) {
+      try {
+        ref.read(dayHistoryProvider.notifier).record(s);
+      } catch (_) {}
+    }
     try {
       await _engine.onSample(s);
     } catch (_) {

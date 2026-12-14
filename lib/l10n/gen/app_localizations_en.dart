@@ -1354,4 +1354,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String pokeFromMany(String list) {
     return 'Reactions: $list';
   }
+
+  @override
+  String get historyTitle => 'Today';
+
+  @override
+  String get historyEntryDesc =>
+      'Your route and stops, on this phone only, for 7 days';
+
+  @override
+  String get historyInfo =>
+      'If you turn this on, your route and the places you stopped at are kept only on this phone. They are never sent to the server or shown to friends. Days older than 7 are deleted automatically.';
+
+  @override
+  String get historyKeep => 'Keep my daily route';
+
+  @override
+  String get historyKeepDesc => 'Only on this phone';
+
+  @override
+  String get historyPausedGhost => 'Paused while ghost mode is on';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyEmpty =>
+      'Nothing recorded for this day yet. Your route appears here as you move.';
+
+  @override
+  String historySummary(String distance, int stops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops stops',
+      one: '1 stop',
+      zero: 'no stops',
+    );
+    return '$distance · $_temp0';
+  }
+
+  @override
+  String get historyStop => 'Stop';
+
+  @override
+  String historyStopTime(String from, String to, String duration) {
+    return '$from–$to · $duration';
+  }
+
+  @override
+  String historyRouteLabel(String summary) {
+    return 'Route drawing: $summary';
+  }
+
+  @override
+  String get historyClear => 'Delete history';
+
+  @override
+  String get historyClearTitle => 'Delete your history?';
+
+  @override
+  String get historyClearBody =>
+      'All routes kept on this phone will be deleted. This can\'t be undone.';
+
+  @override
+  String get historyOffTitle => 'Turn off daily route?';
+
+  @override
+  String get historyOffBody =>
+      'Recording stops and the routes kept on this phone are deleted.';
+
+  @override
+  String get historyOff => 'Turn off';
+
+  @override
+  String get historyDeleted => 'History deleted';
 }

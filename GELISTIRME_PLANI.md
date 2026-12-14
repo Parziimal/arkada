@@ -685,8 +685,9 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
   (`approxLocations/{uid}`), okuma kuralı da ona göre.
 - Avatar haritada yarı saydam ve büyük bir daire olarak görünür.
 
-### 5.10 "Bugün" (cihazda kalan geçmiş): P3 · M
-- Opt-in. Günün rotası ve uğranan yerler **yalnız cihazda** (SQLite) tutulur, sunucuya gitmez.
+### 5.10 "Bugün" (cihazda kalan geçmiş): P3 · M ✅ (D115)
+- Opt-in. Günün rotası ve uğranan yerler **yalnız cihazda** tutulur, sunucuya gitmez.
+  SQLite yerine `shared_preferences`, gün başına bir anahtar (D115).
 - 7 gün sonra kendiliğinden silinir. Zenly'nin "geçmiş" hissi, gizlilikten ödün vermeden.
 
 ### 5.11 Rehberden arkadaş bulma: P3 · M
@@ -826,8 +827,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D114):
-- 613 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
+**Bugün** (14 Aralık 2026, D115):
+- 629 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 75 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

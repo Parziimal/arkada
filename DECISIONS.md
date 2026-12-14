@@ -3089,3 +3089,53 @@ onay → silme → çıkış.
 - **Test:** `location_tracker_test.dart`: onayı elle veren sahte depo. Onaysız yazım varken
   dört yeni konum yeni yazım açmıyor; onay gelince yalnız sonuncusu gidiyor; hayalet mod
   bekleyeni düşürüyor.
+
+### D115 — "Bugün": günün rotası yalnız telefonda, 7 gün
+- **Ne:** GELISTIRME_PLANI §5.10. Ayarlar → **Bugün**. İsteğe bağlı, varsayılan kapalı.
+  Açılınca rota ve duraklar yalnız telefonda tutulur. Sunucuya, arkadaşlara ya da harita
+  karosu sunucusuna hiçbir şey gitmez.
+- **SQLite yerine `shared_preferences`:** yeni bir yerel eklenti (Android/iOS derlemesi,
+  iOS gizlilik bildirimi) eklemek istemedik.
+  - Her gün ayrı bir anahtarda: `history.<uid>.d.2026-12-14`. Yazarken yalnız o günün metni
+    değişiyor.
+  - Metin sıkı: `saniye,enlem,boylam;...`, 5 ondalık (≈ 1 m). Gün başına en çok 2.000 nokta;
+    7 gün dolu bile olsa ~350 KB.
+  - Telefona yazım en çok dakikada bir. Arada biriken son nokta, uygulama arka plana geçince
+    (`appForegroundProvider`) ya da sağlayıcı kapanınca yazılıyor.
+- **Kayıt kuralları (`DayHistory.shouldRecord`):**
+  - 100 m'den kötü doğruluktaki örnek alınmıyor (kapalı alanda zikzak).
+  - Yeni nokta için en az 40 m ve 15 sn gerekiyor; araçta her 3 sn'de nokta olmasın, 100 km
+    ≈ 450 nokta.
+  - 500 m'lik sıçrama beklemeden alınıyor; hızlıyken köşeler kaybolmasın.
+  - Kıpırdamadan 10 dk geçince de bir nokta alınıyor; duraktaki süre görünsün.
+  - Hayalet moddayken kayıt duruyor.
+- **Duraklar:** ilk noktanın 150 m çevresinde en az 10 dk kalınan aralık.
+  - Merkez, kalınan süreyle ağırlıklı ortalama. Hareketsizken konum akışı sustuğu için 3 saatlik
+    oturuş tek bir noktadır; ağırlık olmadan yürürken geçilen noktalar merkezi kaydırıyordu.
+  - Merkeze 50 m'den uzak kenar noktaları başlangıç ve bitişe sayılmıyor. Yoksa durak, oraya
+    yürürken geçilen ilk noktadan başlıyordu.
+  - Durak yerlerimden birindeyse (D111) "🏠 Ev" olarak görünüyor, değilse "📍 Durak".
+  - Saniyede 70 m'den hızlı görünen sıçramalar (GPS hatası, uçak) mesafeye eklenmiyor ve
+    çizgide kopuk görünüyor.
+- **Ekran:** son 7 günün seçimi (Bugün, Dün, tarih), rota çizimi, özet ("1,4 km · 2 durak"),
+  durak listesi ve "Geçmişi sil".
+  - Çizim harita karosu olmadan yapılıyor (`RouteSketchPainter`, kuzey yukarıda). Çevrimdışı
+    çalışıyor ve geçmişe bakmak bile ağa istek açmıyor.
+  - Ekran okuyucu çizimi "Rota çizimi: 1,4 km · 2 durak" diye okuyor.
+- **Silme:**
+  - 7 günden eski günler açılışta ve gün dönünce siliniyor.
+  - "Günün rotasını tut" kapatılınca, onaydan sonra hepsi siliniyor ("kapattım ama duruyor"
+    olmasın). "Geçmişi sil" kaydı kapatmadan siliyor.
+  - Hesap silinince de siliniyor (`DayHistoryNotifier.forget`). Önce bekleyen nokta yazılıyor;
+    yoksa sağlayıcı kapanırken silinen günü geri yazabilirdi.
+  - Çıkış yapınca silinmiyor; geçmiş hesaba bağlı, başka hesap göremez.
+- **Veri dışa aktarma (D104) değişmedi:** o, sunucuda tuttuğumuz verinin kopyası. Bu geçmiş
+  zaten yalnız telefonda.
+- **Gizlilik politikası:** "Cihazdaki ayarlar" maddesine eklendi (TR/EN). Sürüm değişmedi,
+  çünkü bize gelen bir veri yok.
+- **Test:**
+  - `test/state/day_history_test.dart` (10 test): kayıt kuralları, metin, 7 gün, duraklar;
+    varsayılan kapalı; dakikada bir yazım ve hayalet modda durma; açılışta eski günlerin
+    silinmesi; ekranda çizim, özet ve duraklar, Dün, sil, kapatma onayı.
+  - Hesap silme testi telefondaki yerleri ve geçmişi de denetliyor.
+  - Erişilebilirlik testine iki ekran eklendi.

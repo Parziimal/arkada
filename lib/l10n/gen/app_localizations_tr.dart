@@ -1344,4 +1344,81 @@ class AppLocalizationsTr extends AppLocalizations {
   String pokeFromMany(String list) {
     return 'Tepkiler: $list';
   }
+
+  @override
+  String get historyTitle => 'Bugün';
+
+  @override
+  String get historyEntryDesc =>
+      'Rotan ve durakların yalnız bu telefonda, 7 gün';
+
+  @override
+  String get historyInfo =>
+      'Açarsan rotan ve durduğun yerler yalnız bu telefonda tutulur. Sunucuya gönderilmez, arkadaşlarına gösterilmez. 7 günden eski günler kendiliğinden silinir.';
+
+  @override
+  String get historyKeep => 'Günün rotasını tut';
+
+  @override
+  String get historyKeepDesc => 'Yalnız bu telefonda';
+
+  @override
+  String get historyPausedGhost => 'Hayalet mod açıkken kaydedilmez';
+
+  @override
+  String get historyToday => 'Bugün';
+
+  @override
+  String get historyYesterday => 'Dün';
+
+  @override
+  String get historyEmpty =>
+      'Bu gün için henüz kayıt yok. Gezdikçe rotan burada görünür.';
+
+  @override
+  String historySummary(String distance, int stops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops durak',
+      zero: 'durak yok',
+    );
+    return '$distance · $_temp0';
+  }
+
+  @override
+  String get historyStop => 'Durak';
+
+  @override
+  String historyStopTime(String from, String to, String duration) {
+    return '$from–$to · $duration';
+  }
+
+  @override
+  String historyRouteLabel(String summary) {
+    return 'Rota çizimi: $summary';
+  }
+
+  @override
+  String get historyClear => 'Geçmişi sil';
+
+  @override
+  String get historyClearTitle => 'Geçmiş silinsin mi?';
+
+  @override
+  String get historyClearBody =>
+      'Bu telefonda tutulan bütün rotalar silinir. Geri alınamaz.';
+
+  @override
+  String get historyOffTitle => 'Günün rotası kapatılsın mı?';
+
+  @override
+  String get historyOffBody =>
+      'Kayıt durur ve bu telefonda tutulan rotalar silinir.';
+
+  @override
+  String get historyOff => 'Kapat';
+
+  @override
+  String get historyDeleted => 'Geçmiş silindi';
 }

@@ -775,5 +775,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "historyTitle": "Today",
+  "historyEntryDesc": "Your route and stops, on this phone only, for 7 days",
+  "historyInfo": "If you turn this on, your route and the places you stopped at are kept only on this phone. They are never sent to the server or shown to friends. Days older than 7 are deleted automatically.",
+  "historyKeep": "Keep my daily route",
+  "historyKeepDesc": "Only on this phone",
+  "historyPausedGhost": "Paused while ghost mode is on",
+  "historyToday": "Today",
+  "historyYesterday": "Yesterday",
+  "historyEmpty": "Nothing recorded for this day yet. Your route appears here as you move.",
+  "historySummary": "{distance} · {stops, plural, =0{no stops} =1{1 stop} other{{stops} stops}}",
+  "@historySummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "stops": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStop": "Stop",
+  "historyStopTime": "{from}–{to} · {duration}",
+  "@historyStopTime": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRouteLabel": "Route drawing: {summary}",
+  "@historyRouteLabel": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "historyClear": "Delete history",
+  "historyClearTitle": "Delete your history?",
+  "historyClearBody": "All routes kept on this phone will be deleted. This can't be undone.",
+  "historyOffTitle": "Turn off daily route?",
+  "historyOffBody": "Recording stops and the routes kept on this phone are deleted.",
+  "historyOff": "Turn off",
+  "historyDeleted": "History deleted"
 }

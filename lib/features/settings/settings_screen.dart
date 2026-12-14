@@ -14,6 +14,7 @@ import 'account_actions.dart';
 import 'appearance_setting.dart';
 import 'language_toggle.dart';
 import 'photo_picker.dart';
+import 'day_history_screen.dart';
 import 'places_screen.dart';
 import 'visibility_screen.dart';
 
@@ -132,6 +133,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: Text(l.myPlacesDesc),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => PlacesScreen.open(context),
+                ),
+                ListTile(
+                  key: const Key('day-history'),
+                  leading: const Icon(Icons.timeline_rounded),
+                  title: Text(l.historyTitle),
+                  subtitle: Text(l.historyEntryDesc),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => DayHistoryScreen.open(context),
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.nightlight_outlined),

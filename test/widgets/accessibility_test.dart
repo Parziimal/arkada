@@ -11,6 +11,7 @@ import 'dart:ui' show SemanticsAction, Tristate;
 import 'package:arkada/app.dart' show buildTheme;
 import 'package:arkada/core/auth/auth_service.dart';
 import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/core/places/place.dart';
@@ -30,10 +31,12 @@ import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/places/place_search_screen.dart';
 import 'package:arkada/features/places/place_sheet.dart';
 import 'package:arkada/features/safety/blocked_users_screen.dart';
+import 'package:arkada/features/settings/day_history_screen.dart';
 import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
 import 'package:arkada/features/status/status_sheet.dart';
+import 'package:arkada/state/day_history.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:arkada/state/viewer_watch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
@@ -138,6 +141,9 @@ final _screens = <String, (bool, Widget Function())>{
   'engellenenler': (true, () => const BlockedUsersScreen()),
   // Ev / iş / okul (D111).
   'yerlerim': (true, () => const PlacesScreen()),
+  // Günün rotası yalnız telefonda (D115): kapalıyken ve rota çizimiyle.
+  'bugün (kapalı)': (true, () => const DayHistoryScreen()),
+  'bugün (rota)': (true, () => const DayHistoryScreen()),
   'buluşmalar': (true, () => const MeetupsScreen()),
   'buluşma ayrıntısı': (true, () => const MeetupDetailScreen(meetupId: 'm_kahve')),
   // Yarış modu: madalyalı sıralama, varış saatleri, güvenlik notu (D67).
@@ -197,6 +203,7 @@ void main() {
         }
         if (name.contains('yarış')) await seedRaceMeetup(env);
         if (name.contains('gece teması')) await env.prefs.setString('mapTheme', 'night');
+        if (name == 'bugün (rota)') await _seedDayHistory(env);
         if (name.contains('yeni izleyici') && build() is HomeMapScreen) {
           final seeded = (await env.db.collection('users/u_demo/friends').get()).docs;
           await env.prefs.setStringList(
@@ -300,4 +307,20 @@ void _expectButtonsTappable(WidgetTester tester) {
     if (root != null) visit(root);
   }
   expect(missing, isEmpty, reason: 'dokunma eylemi olmayan düğmeler');
+}
+
+/// Bugün: evde bir saat, 1 km yürüyüş, kafede yarım saat (D115).
+Future<void> _seedDayHistory(TestEnv env) async {
+  final n = DateTime.now();
+  final t0 = DateTime(n.year, n.month, n.day, 8);
+  const home = GeoPoint(40.9876, 29.0287);
+  final cafe = offsetMeters(home, 600, 800);
+  await env.prefs.setBool(DayHistoryNotifier.onKey('u_demo'), true);
+  await env.prefs.setString(DayHistoryNotifier.dayPrefix('u_demo') + DayHistory.dayKey(t0), DayHistory.encode([
+    TrackPoint(t0, home),
+    TrackPoint(t0.add(const Duration(hours: 1)), offsetMeters(home, 10, 10)),
+    for (var i = 1; i <= 20; i++)
+      TrackPoint(t0.add(Duration(hours: 1, minutes: i)), offsetMeters(home, 30.0 * i, 40.0 * i)),
+    TrackPoint(t0.add(const Duration(hours: 1, minutes: 50)), cafe),
+  ]));
 }

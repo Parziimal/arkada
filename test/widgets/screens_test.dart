@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
+import 'package:arkada/core/location/day_history.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/features/auth/login_screen.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
@@ -9,6 +10,8 @@ import 'package:arkada/features/settings/account_actions.dart';
 import 'package:arkada/features/settings/language_toggle.dart';
 import 'package:arkada/features/settings/settings_screen.dart';
 import 'package:arkada/features/settings/visibility_screen.dart';
+import 'package:arkada/state/day_history.dart';
+import 'package:arkada/state/places.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,6 +138,11 @@ void main() {
   testWidgets('hesabımı sil: onaydan sonra bütün veriler ve hesap silinir', (tester) async {
     final env = await TestEnv.create();
     await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    // Telefonda kalanlar da gitmeli: yerler (D111), "Bugün" geçmişi (D115).
+    await env.prefs.setString(MyPlaces.keyFor('u_demo'), '{"home":[41,29]}');
+    await env.prefs.setBool(DayHistoryNotifier.onKey('u_demo'), true);
+    final day = DayHistoryNotifier.dayPrefix('u_demo') + DayHistory.dayKey(DateTime.now());
+    await env.prefs.setString(day, '1765700000,41.00000,29.00000');
     await tester.pumpWidget(env.wrap(
       const SettingsScreen(),
       overrides: [locationSourceProvider.overrideWithValue(_QuietLocationSource())],
@@ -164,6 +172,9 @@ void main() {
 
     expect(env.auth.currentUser, isNull);
     expect(find.text('Your account has been deleted.'), findsOneWidget);
+    expect(env.prefs.getString(MyPlaces.keyFor('u_demo')), isNull);
+    expect(env.prefs.getBool(DayHistoryNotifier.onKey('u_demo')), isNull);
+    expect(env.prefs.getString(day), isNull);
     expect((await env.db.doc('users/u_demo').get()).exists, isFalse);
     final friendSides = await env.db.collection('users/u_ayse/friends').get();
     expect(friendSides.docs.map((d) => d.id), isNot(contains('u_demo')));

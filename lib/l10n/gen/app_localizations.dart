@@ -2332,6 +2332,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reactions: {list}'**
   String pokeFromMany(String list);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyTitle;
+
+  /// No description provided for @historyEntryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your route and stops, on this phone only, for 7 days'**
+  String get historyEntryDesc;
+
+  /// No description provided for @historyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'If you turn this on, your route and the places you stopped at are kept only on this phone. They are never sent to the server or shown to friends. Days older than 7 are deleted automatically.'**
+  String get historyInfo;
+
+  /// No description provided for @historyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my daily route'**
+  String get historyKeep;
+
+  /// No description provided for @historyKeepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get historyKeepDesc;
+
+  /// No description provided for @historyPausedGhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while ghost mode is on'**
+  String get historyPausedGhost;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded for this day yet. Your route appears here as you move.'**
+  String get historyEmpty;
+
+  /// No description provided for @historySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {stops, plural, =0{no stops} =1{1 stop} other{{stops} stops}}'**
+  String historySummary(String distance, int stops);
+
+  /// No description provided for @historyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get historyStop;
+
+  /// No description provided for @historyStopTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} · {duration}'**
+  String historyStopTime(String from, String to, String duration);
+
+  /// No description provided for @historyRouteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Route drawing: {summary}'**
+  String historyRouteLabel(String summary);
+
+  /// No description provided for @historyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete history'**
+  String get historyClear;
+
+  /// No description provided for @historyClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your history?'**
+  String get historyClearTitle;
+
+  /// No description provided for @historyClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All routes kept on this phone will be deleted. This can\'t be undone.'**
+  String get historyClearBody;
+
+  /// No description provided for @historyOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off daily route?'**
+  String get historyOffTitle;
+
+  /// No description provided for @historyOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stops and the routes kept on this phone are deleted.'**
+  String get historyOffBody;
+
+  /// No description provided for @historyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get historyOff;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'History deleted'**
+  String get historyDeleted;
 }
 
 class _AppLocalizationsDelegate
