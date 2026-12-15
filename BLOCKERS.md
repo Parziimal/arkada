@@ -425,5 +425,11 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
      - `demo` etiketi c35fcdd'ye taşındı. Sonraki iki küçük değişiklik (toplu yazımların aynı
        anda başlaması, navigasyonda ilerlemenin kuyruğu şişirmemesi) bir sonraki CI'da denenecek.
+  27. CI #59 (15.12.2026, elle; b1081bd, D142 eki): **Her şey geçti, demo yayınlandı.**
+     - Kural testleri, analiz, birim testleri, APK geçti. Android ana kol 101/101, Firebase
+       kolu 100/100 (çevrimdışı sohbet dahil), iOS 95/95.
+     - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
+     - `demo` etiketi b1081bd'ye taşındı. D143 eki (arkadaşlıktan çıkarma, isim, engel
+       kaldırmada ret bildirimi) CI #60'ta deneniyor.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
