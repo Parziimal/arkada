@@ -417,5 +417,13 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - Android ana kol ve API 36, yeni CI başlatıldığı için yarıda kaldı.
      - D141–D143 ve E2E düzeltmesi CI #58'de deneniyor; Firebase kolunda yeni bir adım da var:
        gerçek çevrimdışı sohbet (D142).
+  26. CI #58 (15.12.2026, push; c35fcdd, D141–D143): **Her şey geçti, demo yayınlandı.**
+     - Kural testleri, analiz, birim testleri ve APK geçti.
+     - Android ana kol 101/101, Firebase kolu 100/100, iOS 95/95.
+     - Firebase kolunda gerçek çevrimdışı sohbet (D142): `disableNetwork()` iken mesaj
+       gönderildi, yazma kutusu açıldı ve temizlendi; bağlantı gelince mesaj sunucuya ulaştı.
+     - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
+     - `demo` etiketi c35fcdd'ye taşındı. Sonraki iki küçük değişiklik (toplu yazımların aynı
+       anda başlaması, navigasyonda ilerlemenin kuyruğu şişirmemesi) bir sonraki CI'da denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
