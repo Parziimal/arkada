@@ -150,7 +150,8 @@ flutter run --dart-define-from-file=.env
 > `.env` olmadan `flutter run` de çalışır; o zaman tüm ayarlar varsayılan olur (mock + düz çizgi rota).
 
 > **Gizli bilgi koruması:** CI her push'ta `scripts/ci/secret_scan.sh` ile anahtar/şifre/imza
-> dosyası arar (D45). Commit etmeden önce yakalamak için bir kez
+> dosyası arar (D45), ardından gitleaks bütün commit geçmişini tarar (D140). Commit etmeden
+> önce yakalamak için bir kez
 > `git config core.hooksPath scripts/hooks` çalıştır.
 
 ## 3. Çalıştırma modları
@@ -660,6 +661,9 @@ Veri © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları.
   dağıtılan kod geri alınamadığı için şimdilik eklenmedi.
 - **Gizli bilgiler repoda yok:** API anahtarları ve imza anahtarı yalnız GitHub gizli
   değişkenlerinde ya da yerel `.env` dosyasında durur (`.env` repoya girmez). CI her push'ta
-  `scripts/ci/secret_scan.sh` ile repoyu tarar; açılmadan önce tüm geçmiş gitleaks ile de tarandı.
+  `scripts/ci/secret_scan.sh` ile repoyu, gitleaks ile bütün geçmişi tarar (D140).
+- **Dış GitHub eylemleri commit'e sabit** (D140): `subosito/flutter-action` ve
+  `reactivecircus/android-emulator-runner` etiket yerine commit SHA'sıyla çağrılır; etiket
+  sonradan başka koda taşınsa da CI aynı kodu çalıştırır.
 - **Dışarıdan gelen PR'lar** CI'da gizli değişkenleri göremez, APK yayımlayamaz. Önbellekte gizli
   bilgi tutulmaz (D78).

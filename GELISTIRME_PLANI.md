@@ -198,16 +198,20 @@ jetonunu `Authorization` başlığında gönderir.
   yapılandırma konur (Firebase ayarları gibi). Gerçek sırlar (ORS anahtarı, servis hesabı)
   sunucu tarafında durur (§2.5).
 - **gitleaks** taraması:
-  - `.pre-commit-config.yaml` ile yerelde.
-  - CI'da hafif bir iş olarak (~20 sn). Yanlışlıkla commit edilen anahtarı push'tan önce yakalar.
+  - Yerelde `scripts/hooks` kancası (kendi tarayıcımız); gitleaks istenirse elle.
+  - ✅ CI'da (D140): kural işinde, sürümü ve SHA-256'sı sabit ikiliyle bütün commit geçmişi
+    (~3 sn).
 - Anahtar sızarsa: hemen döndür (yenisini üret, eskisini sil), git geçmişinden temizle
   (`git filter-repo`), etkisini kontrol et (§2.12).
 
 ### 2.7 Bağımlılık ve tedarik zinciri: P1/P2 · S
 - **Dependabot yalnız güvenlik uyarıları** (pub, npm, github-actions; açma adımı BLOCKERS §9 🧑).
   Haftalık sürüm güncellemeleri çok sayıda PR açar. Ayda bir elle `flutter pub outdated`.
-- GitHub Action'larını commit SHA'sına sabitleme (`actions/checkout@<sha> # v4`). P2. Dependabot
-  bunları da günceller.
+- GitHub Action'larını commit SHA'sına sabitleme (`actions/checkout@<sha> # v4`). ✅ Dış
+  (üçüncü taraf) eylemler sabit (D140): `subosito/flutter-action` v2.24.0,
+  `reactivecircus/android-emulator-runner` v2.38.0. GitHub'ın kendi `actions/*` eylemleri ana
+  sürüm etiketinde kaldı (güncellemeleri kendiliğinden gelsin). Sabit SHA'ları güncellemek elle:
+  ayda bir `git ls-remote --tags` ile yeni sürüme bakılır.
 - `osv-scanner` ile `pubspec.lock` ve `package-lock.json` taraması (P2, CI'da ayda bir zamanlı).
 - `third_party/fake_cloud_firestore` yamalı kopyası: üst sürüm yeni sürüm çıkarınca yamanın hâlâ
   gerekip gerekmediğine bak.

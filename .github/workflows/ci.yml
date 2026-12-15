@@ -42,14 +42,14 @@ jobs:
       # Runner'ın ağı bazen indirmenin ortasında kopuyor (CI #52, iOS): bir kez
       # daha dene. Yarım indirme kurulmuyor, ikinci deneme baştan indiriyor.
       - id: flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         continue-on-error: true
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
       - if: steps.flutter.outcome == 'failure'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.50.3'
           channel: stable
@@ -206,10 +206,28 @@ jobs:
         working-directory: firebase
     steps:
       - uses: actions/checkout@v7
+        with:
+          # gitleaks bütün geçmişi tarasın.
+          fetch-depth: 0
       # Repoya anahtar / şifre / imza dosyası girmiş mi? (dış araç yok: git + grep)
       - name: Secret scan
         working-directory: .
         run: bash scripts/ci/secret_scan.sh
+      # İkinci göz: gitleaks'in hazır kuralları, bütün commit geçmişinde (D140).
+      # Sürüm ve SHA-256 sabit: indirilen ikili değişirse iş düşer.
+      - name: Secret scan (gitleaks, history)
+        working-directory: .
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"
+          curl -sSfL -o "$d/g.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $d/g.tgz" | sha256sum -c -
+          tar -xzf "$d/g.tgz" -C "$d" gitleaks
+          "$d/gitleaks" git --redact --no-banner .
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -289,14 +307,14 @@ jobs:
       # Runner'ın ağı bazen indirmenin ortasında kopuyor (CI #52, iOS): bir kez
       # daha dene. Yarım indirme kurulmuyor, ikinci deneme baştan indiriyor.
       - id: flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         continue-on-error: true
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
       - if: steps.flutter.outcome == 'failure'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.50.3'
           channel: stable
@@ -405,7 +423,7 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - name: Run on an Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api || 34 }}
           target: google_apis
@@ -607,14 +625,14 @@ jobs:
       # Runner'ın ağı bazen indirmenin ortasında kopuyor (CI #52, iOS): bir kez
       # daha dene. Yarım indirme kurulmuyor, ikinci deneme baştan indiriyor.
       - id: flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         continue-on-error: true
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
       - if: steps.flutter.outcome == 'failure'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.50.3'
           channel: stable

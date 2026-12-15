@@ -3763,3 +3763,14 @@ onay → silme → çıkış.
 - **Görünürlük:** Kış haritasının zemini çok açık; tane beyaz, ince mavi-gri kenarlı.
 - **Test:** ayar/tema/hareket azaltma koşulları, dokunuş geçirme, tanenin yolu (aşağı iner,
   alttan çıkınca üstten girer, salınım sınırda), Görünüm'deki anahtar.
+
+### D140 — CI tedarik zinciri: dış eylemler SHA'ya sabit, gitleaks geçmiş taraması
+- **Dış eylemler:** `subosito/flutter-action` (v2.24.0, `65e58227…`) ve
+  `reactivecircus/android-emulator-runner` (v2.38.0, `a421e438…`) etiket yerine commit
+  SHA'sıyla. Bir etiket ele geçirilip başka koda taşınsa CI'daki imza anahtarı ve gizli
+  değişkenler tehlikeye girerdi. GitHub'ın kendi `actions/*` eylemleri ana sürümde kaldı:
+  güvenlik düzeltmeleri kendiliğinden gelsin, risk düşük. Dependabot sürüm güncellemeleri
+  açık değil (çok PR açar, plan §2.7): SHA'lar ayda bir elle güncellenir.
+- **gitleaks:** kural işinde, kendi tarayıcımızdan (`secret_scan.sh`) sonra, bütün commit
+  geçmişinde. Eylem yerine sürümü ve SHA-256'sı sabit resmi ikili indiriliyor (yeni bir dış
+  eylem eklemeden). Yerelde denendi: 185 commit, sızıntı yok.
