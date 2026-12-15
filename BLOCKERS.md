@@ -441,5 +441,10 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **Önlem:** `scripts/ci/e2e.sh` kurulumda bu servis hatalarını görünce paket
        yöneticisinin gelmesini (en çok ~60 sn) bekleyip bir kez daha deniyor. İmza ya da sürüm
        hatası gibi gerçek sonuçlar olduğu gibi raporlanıyor (yerelde sahte adb ile denendi).
+  29. CI #61 (15.12.2026, push; 86683d0, kurulum yinelemesi): **Her şey geçti, demo yayınlandı.**
+     - Kural testleri, analiz, birim testleri, APK geçti. Android ana kol 101/101, Firebase
+       kolu 100/100, iOS 95/95. `demo` etiketi 86683d0'a taşındı.
+     - **API 36:** kurulum ve güncelleme denetimleri yeniden geçti; ana E2E 101/101. Düşen
+       yine yalnız bilinen izin akışı testi (D84).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
