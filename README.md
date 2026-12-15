@@ -565,14 +565,18 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 452 Dart testi (84'ü erişilebilirlik: %200 yazı, dokunma hedefi,
-  etiket, açık ve koyu temada kontrast; 90'ı gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
-  görüntüsü), 66 Firebase testi (62 kural + 4 yönetici silme betiği; kural kapsamı tam, D102), Android APK
-  derleniyor
+- `flutter analyze` temiz, 830 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+  etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
+  görüntüsü), 88 Firebase testi (84 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
+  Android APK derleniyor
 - Android 14 emülatöründe uçtan uca (CI, her push'ta): kurulum/güncelleme, gerçek izin pencereleri,
   haritanın ekranda çizildiği (piksel analizi), avatarlar, 3B binalar, navigasyon, buluşmalar,
-  hayalet mod, durum, yer arama → yer kartı → yol tarifi, arka planda paylaşım, arka plandan
-  dönüş; mock ve Firebase Emulator modlarında
+  hayalet mod, durum, yer arama → yer kartı → yol tarifi, birebir ve buluşma sohbeti, arka planda
+  paylaşım, arka plandan dönüş; mock ve Firebase Emulator modlarında. Firebase kolunda gerçek
+  çevrimdışı sohbet de deneniyor (D142). iOS simülatöründe ve Android 16 (API 36) emülatöründe de
+  aynı akış koşuyor
+- Çevrimdışıyken arayüz kilitlenmez: mesaj, buluşma, dürt ve durum yanıtı kuyrukta bekleyip
+  bağlantı gelince gider (D142); sunucu bir işlemi reddederse "Yapılamadı" bildirimi (D143)
 
 ### ⚠️ Eksik / doğrulanmadı (ayrıntılar [BLOCKERS.md](BLOCKERS.md))
 - İndirme bağlantısındaki demo APK, bütün testleri geçen son CI çalıştırmasından; sonraki
