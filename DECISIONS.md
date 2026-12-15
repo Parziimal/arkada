@@ -3834,4 +3834,8 @@ onay → silme → çıkış.
   arada kapanmış olsa da görünür. Firestore dışı hatalar çökme kaydına gitmeye devam eder.
 - **Kapsam:** istek kabul/ret/geri çekme, davete yanıt; ayrıca arkadaşlıktan çıkarma, isim
   değiştirme ve engeli kaldırma (bunlar yazımı bekliyor ama hatayı yakalamıyordu).
+- **Denetim:** `unawaited_futures` ve `discarded_futures` kuralları geçici açılıp `lib/` tarandı:
+  90 bulgu, hepsi zararsız (telefondaki ayar yazımları, abonelik iptalleri, titreşim, hatasını
+  kendisi yakalayan akışlar). Hatası kaybolabilecek Firestore yazımı kalmadı. Kurallar kalıcı
+  açılmadı: 84 zararsız yere `unawaited(...)` eklemek okunurluğu düşürür.
 - **Test:** sunucu kabulü reddedince bildirim çıkıyor (düzeltmeden önce düşüyordu).
