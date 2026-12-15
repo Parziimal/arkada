@@ -217,7 +217,7 @@ Ayrıca:
   pahalıydı ve emülatörde haritanın alt kısmını boş bırakıyordu.
 - Kök ekranda **geri tuşu uygulamayı kapatmıyor, arka plana alıyor** (Android 12+'nın kendi
   davranışı); harita ve canlı akışlar korunuyor, geri dönüş anında oluyor.
-- Avatarlar ~24 dp yerine ~37 dp (Zenly'deki gibi belirgin, parmakla rahat dokunulur).
+- Avatarlar ~24 dp yerine ~37 dp (haritada belirgin, parmakla rahat dokunulur).
 
 ### D32 — Emülatör testinde iki GPU modu ve gerçek dokunuşlar
 GitHub makinesinde GPU yok; emülatör yazılımsal GPU kullanıyor:
@@ -2736,7 +2736,7 @@ onay → silme → çıkış.
 ### D103 — Uygulamanın yazı tipi: Nunito
 - GELISTIRME_PLANI §4.8: yuvarlak, sıcak bir yazı tipi. Önceden telefonun yazı tipi (Android'de
   Roboto) kullanılıyordu.
-- **Neden Nunito:** yuvarlak uçlu, Zenly'nin sıcak havasına yakın. Baloo 2 daha gösterişli ama
+- **Neden Nunito:** yuvarlak uçlu, uygulamanın sıcak, sevimli havasına uygun. Baloo 2 daha gösterişli ama
   uzun Türkçe metinlerde (gizlilik, açık rıza) yorucu. Türkçe karakterlerin hepsi var. Lisansı
   SIL OFL 1.1: uygulamaya gömülüp dağıtılabilir, lisans metni yanında durmalı.
 - **Nasıl:**
@@ -3147,7 +3147,7 @@ onay → silme → çıkış.
 - **Ne:** GELISTIRME_PLANI §5.4. Ayarlar → **🔋 Pil durumumu paylaş**. Açıksa her konum
   yazımına `battery` (0–100) ve `charging` ekleniyor. Ayrı bir yazım yok: pil, konumla birlikte
   gidiyor (hareketsizken 10 dk'da bir).
-- **Varsayılan kapalı** (§3.8, varsayılanlar gizlilikten yana). Zenly'de açıktı, ama pil
+- **Varsayılan kapalı** (§3.8, varsayılanlar gizlilikten yana). Benzer uygulamalarda çoğu zaman açık, ama pil
   seviyesi kişinin ne zaman evde olmadığını ya da telefonunun kapanacağını söyleyebilir.
   Kapatınca son konum pilsiz hemen yeniden yazılıyor; açınca hemen pilli. Kapalıyken pil hiç
   okunmuyor.
@@ -3656,7 +3656,7 @@ onay → silme → çıkış.
 
 ### D134 — Süreli hayalet mod
 - **Ne:** Hayalet modu bir süreliğine açmak: 1 saat, 3 saat, sabaha kadar (bir sonraki
-  08:00) ya da ben kapatana kadar. Zenly'deki gibi "bir saatliğine gizlen" ve hayalet modu
+  08:00) ya da ben kapatana kadar. "Bir saatliğine gizlen" kolaylığı ve hayalet modu
   açık unutmamak için.
   - Ayarlar'da hayalet modun altında **Süreli hayalet mod** satırı (süreliyse "15:30 saatine
     kadar"); haritadaki 👻 şeridinde bitiş saati, şeride dokununca aynı seçim penceresi.
@@ -3839,3 +3839,23 @@ onay → silme → çıkış.
   kendisi yakalayan akışlar). Hatası kaybolabilecek Firestore yazımı kalmadı. Kurallar kalıcı
   açılmadı: 84 zararsız yere `unawaited(...)` eklemek okunurluğu düşürür.
 - **Test:** sunucu kabulü reddedince bildirim çıkıyor (düzeltmeden önce düşüyordu).
+
+### D144 — Tarafsız tanıtım dili, daha derli toplu GitHub metinleri, yapılacaklar listesi
+- **Sorun:** README, plan ve kararlarda Arkada başka bir uygulamaya benzetilerek ("…benzeri")
+  anlatılıyordu. Ürün kendi başına tanıtılmalı; kapanmış bir markanın adı gereksiz ve mağaza
+  metinlerinde zaten yasak (`test/store/listing_test.dart`). Sürüm notu da geliştirici
+  ayrıntısıyla (commit listesi) başlıyordu; indirmeye gelen kişi önce uygulamayı görmeli.
+- **Karar:**
+  - Benzetmeler belgelerden ve kod yorumlarından çıkarıldı; yerine ne yaptığı yazıldı
+    ("canlı sosyal harita"). Plan §5'in başlığı ve bağlantısı buna göre değişti. Mağaza
+    testindeki yasaklı kelime listesi koruma amaçlı kaldı.
+  - README başı: tek cümlelik slogan ("Arkadaşlarını haritada gör, buluş, yol tarifi al.
+    Kimin göreceğini sen seç."), kısa tanıtım, demo indirme bağlantısı ve "Neler var?"
+    listesi (harita, buluşmalar, sohbet ve durum, yol tarifi, gizlilik, pil, şifresiz giriş).
+  - Sürüm notu (`ci.yml`) sırası: slogan → demo'nun ne olduğu → kurulum → "Neler
+    deneyebilirsin?" → doğrulama (test, imza, yol tarifi) → değişiklikler katlanır
+    "Geliştirici notları" bölümünde.
+  - Repo açıklaması (About) ve konu etiketleri API ile yazıldı.
+  - Hesap sahibinin elle yapacağı adımlar tek yerde, sırayla ve işaretlenebilir kutularla:
+    [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md). Ayrıntılar yine README §5, Play rehberi ve
+    BLOCKERS'ta; liste onlara bağlanıyor.

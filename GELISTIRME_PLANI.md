@@ -17,7 +17,7 @@ dosyasında.
 2. [Güvenlik altyapısı](#2-güvenlik-altyapısı)
 3. [Gizlilik ve yasal (KVKK, GDPR, mağazalar)](#3-gizlilik-ve-yasal-kvkk-gdpr-mağazalar)
 4. [Tasarım: uygulama teması, harita temaları, görsel dil](#4-tasarım-uygulama-teması-harita-temaları-görsel-dil)
-5. [Yeni özellikler (Zenly benzeri deneyim)](#5-yeni-özellikler-zenly-benzeri-deneyim)
+5. [Yeni özellikler (canlı sosyal harita)](#5-yeni-özellikler-canlı-sosyal-harita)
 6. [Erişilebilirlik](#6-erişilebilirlik)
 7. [Performans, pil ve boyut](#7-performans-pil-ve-boyut)
 8. [Çevrimdışı ve dayanıklılık](#8-çevrimdışı-ve-dayanıklılık)
@@ -361,13 +361,13 @@ yok. Gizlilik politikasının "Hakların" bölümünde anlatılıyor.
 
 - Kayıtta doğum yılı ya da "13 yaşından büyüğüm" onayı.
 - 13–18 arası için KVKK'da veli onayı tartışmalı. En güvenli yol: politika ve mağaza
-  sınıflandırmasında **13+** (Zenly de 13+ idi), açık rıza metninde vurgu.
+  sınıflandırmasında **13+** (konum paylaşma uygulamalarında yaygın sınır), açık rıza metninde vurgu.
 
 ### 3.8 Tasarımdan gizlilik ilkeleri (korunacak)
 - **Konum geçmişi sunucuda tutulmaz**: yalnız son konum. Bu ilke yeni özelliklerde de korunmalı;
   §5.10'daki geçmiş cihazda kalır.
 - Varsayılanlar gizlilikten yana:
-  - Yeni arkadaşla paylaşım açık başlıyor (Zenly gibi), ama tek dokunuşla kapanıyor.
+  - Yeni arkadaşla paylaşım açık başlıyor (arkadaş olmanın amacı bu), ama tek dokunuşla kapanıyor.
   - Hayalet mod ve "kimler görüyor" ekranı ön planda.
 - Her yeni alan için "gerçekten gerekli mi?" sorusu sorulur (veri minimizasyonu).
 
@@ -547,7 +547,7 @@ iğne rengi kullanmıyor: iğnenin koyu çerçevesi (D91) her zeminde yetiyor. K
   tazeyse yazılır.
 
 ### 4.7 Hareket ve etkileşim: P2 · M ✅ (D128)
-- Zenly'nin sevilen "zıplayan" hissi:
+- Sevimli, "zıplayan" bir his:
   - ✅ Alt pencereler yay (spring) eğrisiyle açılır (D128): 420 ms, hedefi ~%3 geçip oturur.
   - ✅ Avatarlar dokununca hafif zıplar (D128): 450 ms'de ~%14 büyüyüp hafifçe çöker.
   - ✅ Ağır işlem bitince küçük bir konfeti (buluşmaya herkes varınca, D112).
@@ -609,7 +609,7 @@ Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
 
 ---
 
-## 5. Yeni özellikler (Zenly benzeri deneyim)
+## 5. Yeni özellikler (canlı sosyal harita)
 
 Sıra, kullanıcıya değer / iş miktarı oranına göre.
 
@@ -724,7 +724,7 @@ Ayrıntılar §2.4'te (hız sınırı kaldı).
 ### 5.10 "Bugün" (cihazda kalan geçmiş): P3 · M ✅ (D115)
 - Opt-in. Günün rotası ve uğranan yerler **yalnız cihazda** tutulur, sunucuya gitmez.
   SQLite yerine `shared_preferences`, gün başına bir anahtar (D115).
-- 7 gün sonra kendiliğinden silinir. Zenly'nin "geçmiş" hissi, gizlilikten ödün vermeden.
+- 7 gün sonra kendiliğinden silinir. Günün izini görmek, gizlilikten ödün vermeden.
 
 ### 5.11 Rehberden arkadaş bulma: P3 · M
 - Rehber izni verilirse telefon numaraları cihazda normalleştirilir ve **özetlenir**.
@@ -992,7 +992,7 @@ Firestore (tek bölge, yaklaşık):
 3. **Bölge:** kullanıcılar Türkiye'de → `europe-west1` (Belçika) ya da `europe-west3` (Frankfurt)
    gecikme ve GDPR için iyi. Firestore konumu proje oluşturulurken seçilir, **sonradan
    değişmez**.
-4. Konum güncellemelerini kendi WebSocket sunucunla dağıtmak (Zenly'nin yaptığı gibi) ancak
+4. Konum güncellemelerini kendi WebSocket sunucunla dağıtmak (büyük konum paylaşma uygulamalarının yaptığı gibi) ancak
    100 bin+ kullanıcıda anlamlı (XL).
 
 ---
@@ -1032,7 +1032,7 @@ Firestore (tek bölge, yaklaşık):
 | **1: Mağaza temeli** | 1–2 hafta | ~~Gizlilik politikası + açık rıza (§3.1–3.2)~~ ✅ · ~~yaş onayı (§3.7)~~ ✅ · App Check (§2.1: kod ✅ D75, konsol 🧑) + API anahtarı kısıtlama (§2.2 🧑) · ~~şifre sıfırlama + politika (§2.3)~~ ✅ · ~~demo kodunu ayırma (§12.2)~~ ✅ · ~~simge + açılış ekranı (§4.8)~~ ✅ · ~~Crashlytics (§2.10)~~ ✅ · AAB + Play iç test (§10.2) | Play'e kapalı teste çıkılabilir |
 | **2: Görünüm** | 1–2 hafta | Tema altyapısı (§4.2; uygulama ✅ D77, harita ✅ D87) · ~~koyu mod (§4.3)~~ ✅ · ~~harita temaları 1–3 + otomatik gece (§4.5)~~ ✅ D87 · ~~iğne çerçevesi (kontrast)~~ ✅ D91 · ~~karşılama ekranları (§4.9)~~ ✅ · ~~liste görünümü (§6)~~ ✅ D92 | Kişiselleştirilebilir, erişilebilir arayüz |
 | **3: Sosyal** | 2 hafta | ~~Davet bağlantısı + QR (§5.2)~~ ✅ · ~~engelle/şikâyet~~ ✅ + hız sınırı (§2.4) · ORS vekil (§2.5) · ~~TTL (§3.3)~~ ✅ · pil seviyesi (§5.4) | Arkadaş eklemek kolay ve güvenli |
-| **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Zenly hissi: bildirimler ve durumlar |
+| **4: Canlılık** ☁️ | 2–3 hafta | Blaze + bütçe uyarısı · bildirimler (§5.1) · dürt (§5.6) · yerler (§5.5) · kapalıyken paylaşım (§5.12) | Canlılık: bildirimler ve durumlar |
 | **5: Büyüme** | sürekli | Harita temaları 4–10 · vurgu rengi · sohbet · gruplar · çevrimdışı harita · sesli navigasyon · RTDB'ye taşıma (gerekirse) | |
 
 ### 13.1 CI arası planı (10–11 Aralık 2026)

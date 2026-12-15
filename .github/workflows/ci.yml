@@ -559,14 +559,21 @@ jobs:
               fi
             fi
           fi
+          # Commit başlıkları geliştiriciler için: katlanır bölümde (kullanıcı önce
+          # uygulamayı ve kurulumu görsün).
+          if [ -n "$CHANGES" ]; then
+            CHANGES=$'<details>\n<summary>Geliştirici notları: bu sürümdeki değişiklikler</summary>\n\n'"$CHANGES"$'\n\n</details>'
+          fi
           cat > notes.md <<NOTES
+          **Arkadaşlarını haritada gör, buluş, yol tarifi al. Kimin göreceğini sen seç.**
+
+          Bu bir **demo** sürüm: giriş ekranında **Demo**'ya dokun. Hazır arkadaşlar (Ayşe, Mehmet,
+          Zeynep…) haritada dolaşır, durum paylaşır, seni buluşmaya çağırır. Gerçek kimseye konum
+          gitmez; demo verisi her açılışta sıfırlanır.
+
           $KEY_NOTE
 
-          **$(basename "$APK")** — Android emülatöründe kurulum, güncelleme, izinler, harita ve
-          bütün akışlar test edildi ([test çalıştırması]($RUN_URL), commit \`${SHA:0:7}\`).
-
-          $CHANGES
-
+          ### Kurulum
           1. Aşağıdaki **Arkada-Demo.apk** dosyasına telefondan dokun, indir, aç → **Yükle**.
              ("Bilinmeyen uygulamaları yükle" izni istenirse ver; Play Protect sorarsa
              "Yine de yükle".)$SMALL_TEXT
@@ -577,9 +584,18 @@ jobs:
           4. "Uygulama yüklenmedi" derse: telefondaki **Arkada Demo**'yu silip tekrar kur
              (imza anahtarı değişmiş olabilir).
 
-          Yol tarifi: $ROUTE_TEXT
+          ### Neler deneyebilirsin?
+          - Haritada bir arkadaşa dokun: uzaklık, durumu, **Yanına git**, **Mesaj**, hızlı tepki.
+          - Haritaya uzun bas: buluşma noktası koy, arkadaşlarını çağır; istersen yarış modu.
+          - Arama çubuğunun yanındaki kendi avatarına dokun: durumunu paylaş ("🙋 Müsaitim, gelin!").
+          - Ayarlar: hayalet mod, konumunu kim görüyor, harita temaları, koyu tema.
 
-          İmza: $KIND_TEXT. Sertifika (SHA-256): \`${NEW_CERT:-?}\`
+          ### Doğrulama
+          **$(basename "$APK")**: Android emülatöründe kurulum, güncelleme, izinler, harita ve
+          bütün akışlar test edildi ([test çalıştırması]($RUN_URL), commit \`${SHA:0:7}\`).
+          Yol tarifi: $ROUTE_TEXT İmza: $KIND_TEXT. Sertifika (SHA-256): \`${NEW_CERT:-?}\`
+
+          $CHANGES
           NOTES
           TITLE="Arkada Demo — son doğrulanmış sürüm"
           if [ -n "$EXISTS" ]; then

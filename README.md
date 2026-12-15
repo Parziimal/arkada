@@ -1,12 +1,40 @@
 # Arkada 🗺️💕
 
-Arkadaşların ve aileyle birbirinizin konumunu **sevimli, pastel bir haritada** gördüğünüz
-Flutter uygulaması (Android + iOS). Zenly benzeri. Tamamen ücretsiz bileşenlerle yapıldı:
-MapLibre + OpenFreeMap (OSM), OpenRouteService (isteğe bağlı) ve Firebase Spark planı.
+**Arkadaşlarını haritada gör, buluş, yol tarifi al. Kimin göreceğini sen seç.**
 
-> Mimari: [PLAN.md](PLAN.md) · Kararlar ve gerekçeleri: [DECISIONS.md](DECISIONS.md) ·
-> Engeller ve eksikler: [BLOCKERS.md](BLOCKERS.md) · Güvenlik açığı bildirimi:
-> [SECURITY.md](SECURITY.md) · Lisans: [§13](#13-güvenlik-ve-lisans)
+Arkada, arkadaşlarının ve ailenin nerede olduğunu pastel renkli, sevimli bir haritada gösteren
+bir uygulama (Android ve iOS, Flutter ile). "Neredesin?" diye yazmana gerek kalmaz: haritaya
+bak, buluşma noktası koy, yola çık.
+
+**[⬇️ Demo APK'yı indir](https://github.com/Parziimal/arkada/releases/tag/demo)** ·
+[Nasıl kurulur?](#1-en-hızlı-deneme-apkyı-kur) ·
+[Yayına çıkış için yapılacaklar](docs/YAPILACAKLAR.md)
+
+### Neler var?
+- 📍 **Canlı harita:** arkadaşların avatarlarıyla haritada; yürürken 3B binalar, araçtayken
+  geniş görünüm. On harita teması, güneş batınca kendiliğinden gece haritası.
+- 🤝 **Buluşmalar:** haritaya uzun bas, nokta koy, arkadaşlarını çağır. Kimin ne kadar uzakta
+  olduğunu canlı gör; istersen yarış modu: kim önce varacak?
+- 💬 **Sohbet ve durum:** birebir ve buluşma sohbeti, konum kartı. "📖 Kitap okuyorum",
+  "🙋 Müsaitim, gelin!" gibi durumlar; tek dokunuşla "Geliyorum 👋", "Ben de ☕" ya da dürt.
+- 🧭 **Yol tarifi:** arkadaşına, buluşma noktasına ya da aradığın yere; sesli yönlendirme.
+  Yakındaki kafe, yemek, park, sinema araması; açılış saatleri.
+- 👻 **Gizlilik sende:** hayalet mod (süresiz ya da 1 saat, 3 saat, sabaha kadar), kişi başına
+  kapatma ya da yalnız semti gösterme, "konumumu kim görüyor" ekranı, durumunu kimlerin
+  göreceği. Konum geçmişi sunucuda tutulmaz. Engelle, şikâyet et; verilerini indir ya da
+  hesabını sil.
+- 🔋 **Pil dostu:** dururken seyrek, hareket ederken sık güncelleme; arka planda paylaşım
+  isteğe bağlı. İnternet koptuğunda uygulama kilitlenmez, gönderdiklerin bağlantı gelince gider.
+- 🔐 **Şifresiz giriş:** telefonuna gelen SMS koduyla ya da e-postana gelen bağlantıyla.
+
+Ücretsiz ve açık bileşenlerle yapıldı: MapLibre + OpenFreeMap (OpenStreetMap verisi),
+OpenRouteService (isteğe bağlı) ve Firebase'in ücretsiz Spark planı. Arkada 13 yaş ve üzeri
+içindir.
+
+> Mimari: [PLAN.md](PLAN.md) · Yol haritası: [GELISTIRME_PLANI.md](GELISTIRME_PLANI.md) ·
+> Kararlar ve gerekçeleri: [DECISIONS.md](DECISIONS.md) · Engeller ve eksikler:
+> [BLOCKERS.md](BLOCKERS.md) · Güvenlik açığı bildirimi: [SECURITY.md](SECURITY.md) ·
+> Lisans: [§13](#13-güvenlik-ve-lisans)
 
 ---
 

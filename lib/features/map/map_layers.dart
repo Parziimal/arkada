@@ -464,7 +464,7 @@ class MapLayers {
       peopleSource,
       peopleLayer,
       const SymbolLayerProperties(
-        // 128 px'lik avatar ≈ 37 dp (Zenly'deki gibi belirgin, parmakla
+        // 128 px'lik avatar ≈ 37 dp (haritada belirgin, parmakla
         // rahat dokunulur).
         iconImage: ['get', 'icon'],
         // Dokunulan avatar zıplarken 's' çarpanı (D128).
