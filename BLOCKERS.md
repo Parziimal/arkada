@@ -405,6 +405,7 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        giriş ve kimlik doğrulama ekranlarındaki demo gelen kutusu). Yeni birim testi
        düzeltmesiz düşüyor, düzeltmeyle geçiyor.
      - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
-     - Düzeltme CI #57'de denenecek.
+     - Aynı türden açıklar (arkadaş arama/istek, dürt, hesap silmede yerel kayıtlar) kodda
+       tarandı ve düzeltildi (D141). Sohbet düzeltmesi CI #57'de, öbürleri sonraki CI'da.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

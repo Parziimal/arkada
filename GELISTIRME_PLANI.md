@@ -217,7 +217,8 @@ jetonunu `Authorization` başlığında gönderir.
   gerekip gerekmediğine bak.
 
 ### 2.8 Uygulama ikilisini sertleştirme: P1 · S
-- `flutter build appbundle --obfuscate --split-debug-info=build/symbols`: Dart kodu karıştırılır.
+- ✅ `flutter build appbundle --obfuscate --split-debug-info=build/symbols`: Dart kodu karıştırılır
+  (`scripts/release/build_store.sh`).
   Sembol dosyaları Crashlytics'e yüklenir, repoya değil.
 - R8 küçültme (Android tarafı, varsayılan açık).
 - Demo/mock kodu (`DemoWorld`, `fake_cloud_firestore`, seed) **üretim derlemesinden
@@ -872,7 +873,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (15 Aralık 2026, D139):
-- 817 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
+- 819 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

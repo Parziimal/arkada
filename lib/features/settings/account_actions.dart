@@ -119,26 +119,27 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
     ),
   ));
 
+  // Hesap silinince oturum kapanır; ekran o arada kapanırsa ref artık
+  // kullanılamaz. Telefondaki kayıtları silmek için gerekeni baştan al.
+  final prefs = ref.read(sharedPrefsProvider);
+  final accounts = ref.read(accountRepoProvider);
   String? error;
   try {
     await ref.read(locationTrackerProvider.notifier).stop();
     // Bekleyen geçmiş noktası şimdi yazılsın ki aşağıda silinsin (D115).
     ref.read(dayHistoryProvider.notifier).flush();
-    await ref
-        .read(accountRepoProvider)
-        .deleteAllData(user)
-        .timeout(const Duration(seconds: 60));
+    await accounts.deleteAllData(user).timeout(const Duration(seconds: 60));
     await auth.deleteAccount();
     // Cihazda kalan izleyici kayıtları (arkadaş kimlikleri, D71).
-    await ViewerWatch.forget(ref.read(sharedPrefsProvider), user.uid);
+    await ViewerWatch.forget(prefs, user.uid);
     // Telefonda kalan yerler (ev, iş, okul; D111).
-    await MyPlaces.forget(ref.read(sharedPrefsProvider), user.uid);
+    await MyPlaces.forget(prefs, user.uid);
     // Telefonda kalan "Bugün" geçmişi (D115).
-    await DayHistoryNotifier.forget(ref.read(sharedPrefsProvider), user.uid);
+    await DayHistoryNotifier.forget(prefs, user.uid);
     // Sohbetlerde son görülen mesaj zamanları (D122).
-    await ChatSeen.forget(ref.read(sharedPrefsProvider), user.uid);
+    await ChatSeen.forget(prefs, user.uid);
     // Telefonda kalan çemberler (D124).
-    await MyCircles.forget(ref.read(sharedPrefsProvider), user.uid);
+    await MyCircles.forget(prefs, user.uid);
   } on AuthFailure catch (e) {
     error = e.code == 'requires-recent-login'
         ? l.deleteAccountReauthBody

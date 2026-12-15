@@ -305,12 +305,14 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
     });
     try {
       final r = await ref.read(userRepoProvider).search(_query.text);
+      // Arama sürerken ekrandan çıkılmış olabilir.
+      if (!mounted) return;
       setState(() {
         _results = r;
         if (r.isEmpty) _message = context.l10n.noResults;
       });
     } catch (e) {
-      setState(() => _message = context.l10n.errorUnknown('$e'));
+      if (mounted) setState(() => _message = context.l10n.errorUnknown('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -326,6 +328,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
           fromName: me.displayName,
           toName: target.displayName,
         );
+    if (!mounted) return;
     setState(() {
       _message = switch (result) {
         FriendRequestResult.sent => l.requestSent,

@@ -3774,3 +3774,20 @@ onay → silme → çıkış.
 - **gitleaks:** kural işinde, kendi tarayıcımızdan (`secret_scan.sh`) sonra, bütün commit
   geçmişinde. Eylem yerine sürümü ve SHA-256'sı sabit resmi ikili indiriliyor (yeni bir dış
   eylem eklemeden). Yerelde denendi: 185 commit, sızıntı yok.
+
+### D141 — Uzun süren işlemden sonra ekran kapanmış olabilir
+- **Neden:** CI #56'nın Firebase kolunda sohbetten mesaj gönderilip hemen çıkılınca uygulama
+  kapanmış ekranın metin kutusunu temizlemeye çalıştı. Gerçek Firebase'de bir yazım ancak
+  sunucu onaylayınca biter (çevrimdışıyken hiç bitmeyebilir); kullanıcı o arada ekrandan
+  çıkabilir. Bu durumda Flutter hata verir, çökme kaydına düşer, sonraki adım (ör. "dürt"
+  bekleme süresinin kaydı) yapılmaz.
+- **Kural:** ağ ya da sunucu beklenen her `await`'ten sonra:
+  - ekranın durumuna dokunmadan önce `mounted` denetlenir (sohbet kutusu, arkadaş arama ve
+    istek, giriş/kimlik doğrulamadaki demo gelen kutusu);
+  - `ref` ile alınacak bir şey varsa `await`'ten **önce** alınır (dürt: bekleme süresi kart
+    kapansa da kaydedilir; hesap silme: telefondaki kayıtlar oturum kapanırken de silinir).
+- **Nasıl bulundu:** CI'daki hatadan sonra `lib/` tarandı (`await`'ten sonra `setState`,
+  denetleyici ya da `ref` kullanan yerler). Diyalogdan dönen yerler (kullanıcı hâlâ
+  ekranda) ve fonksiyon sınırını aşan yanlış alarmlar olduğu gibi bırakıldı.
+- **Test:** sohbet kutusu, arkadaş arama ve dürt için "işlem bitmeden ekran kapanır" testleri;
+  üçü de düzeltmeden önce düşüyordu.

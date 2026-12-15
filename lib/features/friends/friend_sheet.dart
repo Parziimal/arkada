@@ -300,10 +300,13 @@ class _PokeRowState extends ConsumerState<_PokeRow> {
     // Dokunsal geri bildirim (§4.7).
     HapticFeedback.selectionClick();
     setState(() => _busy = true);
+    // Gönderim sürerken kart kapanabilir; ref'e o noktadan sonra dokunulmaz,
+    // bekleme süresi yine kaydedilir.
+    final sent = ref.read(pokesSentProvider.notifier);
     String note;
     try {
       await ref.read(pokeRepoProvider).send(from: me, to: widget.to, emoji: emoji);
-      ref.read(pokesSentProvider.notifier).sent(widget.to, now);
+      sent.sent(widget.to, now);
       note = l.pokeSent(emoji, widget.name);
     } on FirebaseException {
       note = l.pokeFailed;

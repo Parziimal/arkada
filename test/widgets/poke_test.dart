@@ -1,4 +1,6 @@
 // D109: "Dürt" — arkadaşa hızlı tepki; alıcı uygulamayı açınca haritada görür.
+import 'dart:async';
+
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/data/models/poke.dart';
@@ -9,11 +11,23 @@ import 'package:arkada/state/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' hide LocationSource;
 
 import 'helpers.dart';
 import 'fake_map_platform.dart';
+
+/// Sunucu onayı gelmeyen (yavaş bağlantı) tepki gönderimi.
+class _SlowPokes extends PokeRepository {
+  _SlowPokes(super.db);
+
+  final pending = Completer<void>();
+
+  @override
+  Future<void> send({required String from, required String to, required String emoji}) =>
+      pending.future;
+}
 
 class _QuietLocation implements LocationSource {
   @override
@@ -147,5 +161,35 @@ void main() {
     await tester.pumpWidget(map());
     await _settle(tester, rounds: 20);
     expect(find.byKey(const Key('poke-snack')), findsNothing);
+  });
+
+  testWidgets('tepki gönderilirken kart kapanırsa hata yok, bekleme süresi kaydedilir',
+      (tester) async {
+    final env = await signedIn(tester);
+    final pokes = _SlowPokes(env.db);
+    final show = ValueNotifier(true);
+    late WidgetRef ref;
+    await tester.pumpWidget(env.wrap(
+      Consumer(builder: (context, r, _) {
+        ref = r;
+        return ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (_, on, _) =>
+              Scaffold(body: on ? const FriendSheet(uid: 'u_ayse') : const SizedBox()),
+        );
+      }),
+      overrides: [pokeRepoProvider.overrideWithValue(pokes)],
+    ));
+    await _settle(tester);
+    await tester.ensureVisible(find.byKey(const Key('poke-0')));
+    await tester.tap(find.byKey(const Key('poke-0')));
+    await tester.pump();
+
+    show.value = false;
+    await tester.pump();
+    pokes.pending.complete();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(ref.read(pokesSentProvider)['u_ayse'], isNotNull);
   });
 }
