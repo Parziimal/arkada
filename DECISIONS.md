@@ -3861,3 +3861,15 @@ onay → silme → çıkış.
   - Hesap sahibinin elle yapacağı adımlar tek yerde, sırayla ve işaretlenebilir kutularla:
     [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md). Ayrıntılar yine README §5, Play rehberi ve
     BLOCKERS'ta; liste onlara bağlanıyor.
+
+### D145 — Harita gecikmesini ölçmek: veri ile çizim ayrı ayrı
+- **Sorun:** CI emülatöründe yeni buluşma iğnesi ~15 sn sonra sorgulanabiliyordu (test sınırı
+  20 sn). Gecikmenin veride mi (Firestore yazımı ve dinleyici) yoksa haritada mı (eşitleme,
+  yazılım GPU) olduğu bilinmiyordu (plan §9 "Harita performansı").
+- **Karar:** E2E "buluşma oluşturma" bölümünde "Oluştur"a dokunuştan itibaren iki süre ölçülür:
+  - **duruma:** buluşmanın `meetupsProvider`'a gelişi (dinleyiciyle, tam an);
+  - **haritada:** iğnenin `queryRenderedFeatures` ile bulunması (250 ms'lik yoklama).
+  Fark çizim süresidir. Satır `E2E_TIMING:` önekiyle yazılır; Android ve iOS raporunda ⏱️
+  olarak görünür. Testin geçme koşulu değişmedi.
+- **Sonraki adım:** sonuca göre. Fark büyükse harita eşitlemesi (yalnız değişen öğeyi
+  güncellemek), küçükse veri yolu incelenir. Gerçek telefonda da aynı satıra bakılır.

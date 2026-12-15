@@ -131,7 +131,7 @@ if [ -f "$OUT/hang.txt" ]; then
 fi
 [ "$RC" -ne 0 ] && [ ! -f "$OUT/runner_log_try1.txt" ] && diagnose fail
 
-grep -E "E2E_(PASS|FAIL):" "$OUT/integration.log" | sed 's/^.*E2E_PASS: /- ✅ /; s/^.*E2E_FAIL: /- ❌ /' >> "$REPORT" || true
+grep -E "E2E_(PASS|FAIL|TIMING):" "$OUT/integration.log" | sed 's/^.*E2E_PASS: /- ✅ /; s/^.*E2E_FAIL: /- ❌ /; s/^.*E2E_TIMING: /- ⏱️ /' >> "$REPORT" || true
 grep -E "E2E_LAYERS:" "$OUT/integration.log" | tail -1 | sed 's/^.*E2E_LAYERS: /- 🗺️ Ekranda çizili öğe sayıları: /' >> "$REPORT" || true
 if [ "$RC" -eq 0 ]; then
   echo "- ✅ iOS entegrasyon testi geçti" >> "$REPORT"

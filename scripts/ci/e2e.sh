@@ -367,8 +367,9 @@ report_it() {
       E2E_PASS:*) echo "- ✅ $2${l#E2E_PASS: }" >> "$REPORT" ;;
       E2E_FAIL:*) echo "- ❌ $2${l#E2E_FAIL: }" >> "$REPORT" ;;
       E2E_LAYERS:*) echo "- 🗺️ $2Ekranda çizili öğe sayıları: ${l#E2E_LAYERS: }" >> "$REPORT" ;;
+      E2E_TIMING:*) echo "- ⏱️ $2${l#E2E_TIMING: }" >> "$REPORT" ;;
     esac
-  done < <(grep -E "E2E_(PASS|FAIL):" "$1" | sed 's/^.*\(E2E_\)/\1/' | awk '!seen[$0]++'; grep -E "E2E_LAYERS:" "$1" | sed 's/^.*\(E2E_\)/\1/' | tail -1)
+  done < <(grep -E "E2E_(PASS|FAIL|TIMING):" "$1" | sed 's/^.*\(E2E_\)/\1/' | awk '!seen[$0]++'; grep -E "E2E_LAYERS:" "$1" | sed 's/^.*\(E2E_\)/\1/' | tail -1)
 }
 
 # Cihaz ayarları (başta ve emülatör yeniden başlatılınca).

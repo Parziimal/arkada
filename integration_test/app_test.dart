@@ -26,6 +26,7 @@ import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/core/map_style/height_grid.dart';
 import 'package:arkada/core/map_style/map_style.dart';
 import 'package:arkada/data/models/app_user.dart';
+import 'package:arkada/data/models/meetup.dart';
 import 'package:arkada/features/chat/direct_chat_screen.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
@@ -1454,19 +1455,43 @@ void main() {
           await checkpoint(tester, '10_create_meetup');
           final create = find.byKey(const Key('create-meetup'));
           await tester.ensureVisible(create);
+          // Harita performansı ölçümü (plan §9): dokunuştan buluşmanın uygulama
+          // durumuna gelişine ve haritada sorgulanabilir olmasına kadar geçen süre
+          // ayrı ayrı. Durum anı dinleyiciyle tam, çizim anı 250 ms'lik
+          // yoklamayla ölçülür.
+          final sw = Stopwatch()..start();
+          int? stateMs;
+          final stateSub = container.listen<AsyncValue<List<Meetup>>>(
+            meetupsProvider,
+            (_, next) {
+              if (stateMs == null &&
+                  (next.value ?? const <Meetup>[])
+                      .any((m) => m.title == 'Test buluşması')) {
+                stateMs = sw.elapsedMilliseconds;
+              }
+            },
+          );
           await tester.tap(create);
           await pumpFor(tester, const Duration(seconds: 2));
           var titles = <String>[];
+          final drawn = await waitUntil(tester, () async {
+            final f = await rendered(tester, c, [MapLayers.meetupLayer]);
+            pins = f.length;
+            titles = [
+              for (final x in f) '${(x['properties'] as Map?)?['title']}',
+            ];
+            return pins >= 2 && titles.contains('Test buluşması');
+          }, timeout: const Duration(seconds: 20));
+          final drawnMs = sw.elapsedMilliseconds;
+          stateSub.close();
+          debugPrint(
+            'E2E_TIMING: yeni buluşma: duruma ${stateMs ?? '-'} ms, '
+            'haritada ${drawn ? '$drawnMs ms' : 'yok (>$drawnMs ms)'}'
+            '${drawn && stateMs != null ? ', çizim ${drawnMs - stateMs!} ms' : ''}',
+          );
           checks.check(
             'yeni buluşma haritada (eskisiyle birlikte)',
-            await waitUntil(tester, () async {
-              final f = await rendered(tester, c, [MapLayers.meetupLayer]);
-              pins = f.length;
-              titles = [
-                for (final x in f) '${(x['properties'] as Map?)?['title']}',
-              ];
-              return pins >= 2 && titles.contains('Test buluşması');
-            }, timeout: const Duration(seconds: 20)),
+            drawn,
             'pins=$pins [${titles.join(', ')}]',
           );
           await checkpoint(
