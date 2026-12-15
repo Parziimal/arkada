@@ -191,9 +191,12 @@ class CircleScreen extends ConsumerWidget {
       if (me == null) return;
       HapticFeedback.selectionClick();
       final repo = ref.read(friendRepoProvider);
-      for (final f in members) {
-        if (f.link.shareLocation != share) await repo.setShareLocation(me, f.uid, share);
-      }
+      // Hepsi birden başlatılır: çevrimdışıyken sırayla beklenirse yalnız ilki
+      // kuyruğa girer, gerisi bağlantı gelene dek yazılmaz (D142).
+      await Future.wait([
+        for (final f in members)
+          if (f.link.shareLocation != share) repo.setShareLocation(me, f.uid, share),
+      ]);
     }
 
     Future<void> rename() async {

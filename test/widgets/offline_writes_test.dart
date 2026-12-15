@@ -12,6 +12,8 @@ import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
+import 'package:arkada/data/models/friend_circle.dart';
+import 'package:arkada/state/circles.dart';
 import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
@@ -61,6 +63,19 @@ class _OfflineStatus extends StatusRepository {
     required int hours,
   }) =>
       Completer<void>().future;
+}
+
+/// Çevrimdışı: durum görünürlüğü yazımları hiç onaylanmıyor; çağrılar kaydedilir.
+class _OfflineAudience extends FriendRepository {
+  _OfflineAudience(super.db);
+
+  final calls = <String, bool>{};
+
+  @override
+  Future<void> setStatusVisible(String me, String friend, bool visible) {
+    calls[friend] = visible;
+    return Completer<void>().future;
+  }
 }
 
 /// Sunucu kabulü reddediyor (ör. istek o arada geri çekildi).
@@ -194,5 +209,33 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.text('ana ekran'), findsOneWidget);
+  });
+
+  testWidgets('çember seçimi: çevrimdışıyken de bütün arkadaşların yazımı hemen başlar',
+      (tester) async {
+    final env = await signedIn(tester);
+    await env.prefs.setString(
+      MyCircles.keyFor('u_demo'),
+      encodeCircles(const [
+        FriendCircle(id: 'c1', name: 'Aile', emoji: '👪', members: {'u_ayse', 'u_mehmet'}),
+      ]),
+    );
+    final friends = _OfflineAudience(env.db);
+    await tester.pumpWidget(env.wrap(
+      const Scaffold(body: StatusSheet()),
+      overrides: [friendRepoProvider.overrideWithValue(friends)],
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('status-audience')));
+    await tester.tap(find.byKey(const Key('status-audience')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('audience-circle-c1')));
+    await tester.pump();
+    expect(friends.calls, {
+      'u_zeynep': false,
+      'u_can': false,
+      'u_elif': false,
+      'u_selin': false,
+    });
   });
 }

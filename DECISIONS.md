@@ -3806,6 +3806,9 @@ onay → silme → çıkış.
   eskisi gibi gösterilir; sonradan gelen hata yutulur (Firestore yerel yazımı geri alır,
   mesaj ya da buluşma kaybolur). Kullanıldığı yerler: birebir ve buluşma sohbeti, buluşma
   oluşturma ve bitirme, dürt, durum yanıtları.
+- **Toplu yazımlar aynı anda başlar:** çemberle "hepsiyle paylaş" ve "Kimler görsün"de çember
+  seçimi kişi kişi sırayla bekliyordu; çevrimdışıyken yalnız ilk kişi kuyruğa giriyor, gerisi
+  bağlantı gelene dek hiç yazılmıyordu. Artık hepsi birden başlatılıp birlikte bekleniyor.
 - **Bilerek beklemeli kalanlar:**
   - **Engelleme ve şikâyet:** güvenlik işlemi; "engellendi" demeden önce sunucu onayı
     beklenir. Engelleme ayrıca sırayla sunucu sorgusu yapıyor; kuyruğa bırakılamaz.

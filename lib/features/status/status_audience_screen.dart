@@ -36,10 +36,13 @@ class StatusAudienceScreen extends ConsumerWidget {
       if (me == null) return;
       HapticFeedback.selectionClick();
       final repo = ref.read(friendRepoProvider);
-      for (final f in friends) {
-        final visible = who == null || who.contains(f.uid);
-        if (f.link.noStatus == visible) await repo.setStatusVisible(me, f.uid, visible);
-      }
+      // Hepsi birden başlatılır: çevrimdışıyken sırayla beklenirse yalnız ilki
+      // kuyruğa girer, gerisi bağlantı gelene dek yazılmaz (D142).
+      await Future.wait([
+        for (final f in friends)
+          if (f.link.noStatus == (who == null || who.contains(f.uid)))
+            repo.setStatusVisible(me, f.uid, who == null || who.contains(f.uid)),
+      ]);
     }
 
     bool sameAs(Set<String> who) {
