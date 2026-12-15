@@ -855,7 +855,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 - ✅ Profil fotoğrafı bir kez çözülüyor (D137): önceden arayüzdeki avatar her çizimde base64'ü
   yeniden çözüyor, resim önbelleği bulamıyordu. Haritadaki avatar PNG'leri imzayla önbellekte.
   Fotoğraflar küçük (seçilirken en çok 128 px, %70 kalite); ayrı isolate gerekmedi.
-- Arkadaş sayısı arttıkça harita sembol güncellemelerini 250 ms'de bir topluca yapmak.
+- ✅ Harita güncellemeleri topluca yapılıyor: değişiklikler 150 ms bekletilip tek eşitlemede
+  birleşiyor, biri sürerken gelenler tek ek turda toplanıyor (D46, `CoalescingRunner`).
 
 ---
 
