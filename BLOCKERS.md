@@ -407,5 +407,15 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
      - Aynı türden açıklar (arkadaş arama/istek, dürt, hesap silmede yerel kayıtlar) kodda
        tarandı ve düzeltildi (D141). Sohbet düzeltmesi CI #57'de, öbürleri sonraki CI'da.
+  25. CI #57 (15.12.2026, push; 2e8eff3, sohbet düzeltmesi): **iOS geçti; Firebase kolunda bir
+     test zamanlaması düştü, demo yayınlanmadı.**
+     - Kural testleri, analiz, birim testleri, APK geçti. iOS 95/95.
+     - **Firebase kolu 97/98:** CI #56'daki çökme düzeldi (buluşma sohbetinden hemen çıkmak
+       artık sorunsuz). Düşen adım "mesaj sohbette görünüyor": mesaj sunucuya ulaştı ve ekranda
+       da görünüyordu (denetim noktası görüntüsü), ama sunucu onayı ilk denemede geldiği için
+       test ekran bir kare çizmeden baktı. Test artık 5 sn'ye kadar bekliyor.
+     - Android ana kol ve API 36, yeni CI başlatıldığı için yarıda kaldı.
+     - D141–D143 ve E2E düzeltmesi CI #58'de deneniyor; Firebase kolunda yeni bir adım da var:
+       gerçek çevrimdışı sohbet (D142).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

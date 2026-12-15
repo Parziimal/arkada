@@ -1995,11 +1995,18 @@ void main() {
               timeout: const Duration(seconds: 15),
             ),
           );
+          // Sunucu onayı ilk denemede gelirse ekran henüz bir kare çizmemiş
+          // olabilir (CI #57): kısa süre beklenir.
           checks.check(
             'mesaj sohbette görünüyor',
-            find.descendant(of: find.byType(DirectChatScreen), matching: find.text(text))
-                .evaluate()
-                .isNotEmpty,
+            await waitUntil(
+              tester,
+              () => find
+                  .descendant(of: find.byType(DirectChatScreen), matching: find.text(text))
+                  .evaluate()
+                  .isNotEmpty,
+              timeout: const Duration(seconds: 5),
+            ),
           );
           await checkpoint(tester, '13b_direct_chat');
 
