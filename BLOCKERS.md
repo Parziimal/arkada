@@ -446,5 +446,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        kolu 100/100, iOS 95/95. `demo` etiketi 86683d0'a taşındı.
      - **API 36:** kurulum ve güncelleme denetimleri yeniden geçti; ana E2E 101/101. Düşen
        yine yalnız bilinen izin akışı testi (D84).
+  30. 🧑 **Repo açıklaması (About), ana sayfa ve konu etiketleri** (D144): oturumun ağ geçidi
+     repo ayarı yazımını engelliyor (HTTP 403). Hazır metin ve etiketler
+     [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md) adım 0'da; About ⚙️ ile yapıştırılır.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

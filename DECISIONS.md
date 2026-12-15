@@ -3855,7 +3855,9 @@ onay → silme → çıkış.
   - Sürüm notu (`ci.yml`) sırası: slogan → demo'nun ne olduğu → kurulum → "Neler
     deneyebilirsin?" → doğrulama (test, imza, yol tarifi) → değişiklikler katlanır
     "Geliştirici notları" bölümünde.
-  - Repo açıklaması (About) ve konu etiketleri API ile yazıldı.
+  - Repo açıklaması (About), ana sayfa ve konu etiketleri: oturumun ağ geçidi repo ayarı
+    yazımına izin vermiyor (HTTP 403). Hazır metin YAPILACAKLAR adım 0'da; elle yapıştırılır
+    (BLOCKERS §9 madde 30).
   - Hesap sahibinin elle yapacağı adımlar tek yerde, sırayla ve işaretlenebilir kutularla:
     [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md). Ayrıntılar yine README §5, Play rehberi ve
     BLOCKERS'ta; liste onlara bağlanıyor.

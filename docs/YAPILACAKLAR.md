@@ -16,6 +16,15 @@ bağlantıdaki bölümde.
 - [x] Demo için yol tarifi anahtarı (`ORS_API_KEY`) GitHub Secrets'ta; demo APK gerçek
   yollarla tarif veriyor.
 
+## 0. GitHub sayfası (2 dakika)
+
+0. [ ] Repo ana sayfasında sağdaki **About** yanındaki ⚙️ simgesi:
+   - **Description:** `Arkadaşlarını sevimli bir haritada gör: canlı konum, buluşmalar, sohbet, yol tarifi ve hayalet mod. Flutter + MapLibre + Firebase.`
+   - **Website:** `https://github.com/Parziimal/arkada/releases/tag/demo`
+   - **Topics:** `flutter` `dart` `maplibre` `openstreetmap` `firebase` `location-sharing`
+     `social-map` `android` `ios` `privacy` `turkish`
+   - **Save changes.**
+
 ## A. Gerçek Firebase projesi (yaklaşık 1 saat)
 
 1. [ ] **Projeyi oluştur.** <https://console.firebase.google.com> → proje oluştur, plan
