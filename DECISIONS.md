@@ -3811,6 +3811,8 @@ onay → silme → çıkış.
 - **Test:** yardımcının birim testleri (biten, bitmeyen, erken ve geç hata); çevrimdışı
   sohbette kutunun açılıp ikinci mesajın gitmesi, buluşma penceresinin kapanması, dürtün
   "gönderildi" deyip bekleme süresini başlatması. Ekran testleri düzeltmeden önce düşüyordu.
+  Firebase E2E kolunda gerçek Firestore istemcisiyle: `disableNetwork()` → mesaj gönder →
+  kutu 10 sn içinde açılıp temizleniyor mu → `enableNetwork()` → mesaj sunucuda mı.
 
 ### D143 — Arayüzün beklemediği yazım reddedilirse bildirim
 - **Sorun:** Arkadaşlık isteğini kabul/ret, gönderdiğim isteği geri çekme ve buluşma davetine

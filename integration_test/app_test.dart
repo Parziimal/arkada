@@ -2002,6 +2002,52 @@ void main() {
                 .isNotEmpty,
           );
           await checkpoint(tester, '13b_direct_chat');
+
+          // D142: çevrimdışıyken yazım sunucu onayını bağlantı gelene dek
+          // bekler; uygulama kutuyu kilitlememeli, mesaj kuyrukta kalıp
+          // bağlantı gelince gitmeli. Gerçek Firestore istemcisiyle denenir.
+          if (backend.config.backend == BackendMode.emulator) {
+            const queued = 'E2E çevrimdışı 📴';
+            await backend.db.disableNetwork();
+            try {
+              await tester.enterText(find.byKey(const Key('chat-input')), queued);
+              await tester.tap(find.byKey(const Key('chat-send')));
+              String state() {
+                final send = find.byKey(const Key('chat-send')).evaluate();
+                final input = find.byKey(const Key('chat-input')).evaluate();
+                if (send.isEmpty || input.isEmpty) return 'kutu yok';
+                final enabled = (send.single.widget as IconButton).onPressed != null;
+                final text = (input.single.widget as TextField).controller?.text ?? '';
+                return 'enabled=$enabled text="$text"';
+              }
+
+              checks.check(
+                'çevrimdışı: mesaj kuyrukta, yazma kutusu kilitlenmedi (D142)',
+                await waitUntil(
+                  tester,
+                  () => state() == 'enabled=true text=""',
+                  timeout: const Duration(seconds: 10),
+                ),
+                state(),
+              );
+            } finally {
+              await backend.db.enableNetwork();
+            }
+            checks.check(
+              'bağlantı gelince kuyruktaki mesaj sunucuda (D142)',
+              await waitUntil(
+                tester,
+                () async {
+                  final q = await backend.db
+                      .collection('chats/u_ayse~u_demo/messages')
+                      .where('from', isEqualTo: 'u_demo')
+                      .get(const GetOptions(source: Source.server));
+                  return q.docs.any((d) => d.data()['text'] == queued);
+                },
+                timeout: const Duration(seconds: 20),
+              ),
+            );
+          }
         }
         await toHome(tester);
       });
