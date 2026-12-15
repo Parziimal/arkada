@@ -449,5 +449,11 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   30. 🧑 **Repo açıklaması (About), ana sayfa ve konu etiketleri** (D144): oturumun ağ geçidi
      repo ayarı yazımını engelliyor (HTTP 403). Hazır metin ve etiketler
      [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md) adım 0'da; About ⚙️ ile yapıştırılır.
+  31. CI #62 (15.12.2026, push; 75a4a20, D144): **Her şey geçti, demo yayınlandı.**
+     - Kural testleri, analiz, birim testleri, APK, Firebase kolu ve iOS geçti. `demo`
+       etiketi 75a4a20'da.
+     - Yeni sürüm notu düzgün görünüyor: slogan, demo açıklaması, kurulum, "Neler
+       deneyebilirsin?", doğrulama; commit listesi katlanır "Geliştirici notları"nda.
+     - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
