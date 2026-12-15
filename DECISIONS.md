@@ -3871,5 +3871,8 @@ onay → silme → çıkış.
   - **haritada:** iğnenin `queryRenderedFeatures` ile bulunması (250 ms'lik yoklama).
   Fark çizim süresidir. Satır `E2E_TIMING:` önekiyle yazılır; Android ve iOS raporunda ⏱️
   olarak görünür. Testin geçme koşulu değişmedi.
-- **Sonraki adım:** sonuca göre. Fark büyükse harita eşitlemesi (yalnız değişen öğeyi
-  güncellemek), küçükse veri yolu incelenir. Gerçek telefonda da aynı satıra bakılır.
+- **Sonuç (CI #63):** dört kolda da buluşma uygulama durumuna 12–350 ms'de geldi; iğne
+  haritada 2,1–2,6 sn'de bulundu. Bu, testin dokunuştan sonraki 2 sn'lik sabit beklemesinden
+  sonraki **ilk yoklama**: iğne o anda zaten çiziliydi. Eski ~15 sn gecikme (D46 öncesi
+  eşitleme) artık görülmüyor; harita eşitlemesinde ek iş gerekmiyor. Gerçek telefonda da
+  aynı satıra bakılır.

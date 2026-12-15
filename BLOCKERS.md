@@ -455,5 +455,13 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - Yeni sürüm notu düzgün görünüyor: slogan, demo açıklaması, kurulum, "Neler
        deneyebilirsin?", doğrulama; commit listesi katlanır "Geliştirici notları"nda.
      - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
+  32. CI #63 (15.12.2026, push; 79b3dc9, D145): **Android kolları geçti, demo yayınlandı.**
+     - Ana kol 101/101, Firebase kolu 100/100. API 36: ana E2E 101/101, yine yalnız bilinen
+       izin akışı testi (D84).
+     - **iOS:** ilk denemede açılıştaki karo denetimleri düştü (roads=0; aynı koşunun gece
+       teması bölümünde karolar çiziliydi). Yalnız iOS işi yeniden çalıştırıldı: 95/95.
+       macOS makinesinde ilk karoların geç gelmesi; kodla ilgisi yok.
+     - **Ölçüm (D145):** yeni buluşma duruma 12–350 ms'de geldi, haritada 2,1–2,6 sn'de
+       bulundu (ilk yoklama 2 sn'lik sabit beklemeden sonra). Eski ~15 sn gecikme yok.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
