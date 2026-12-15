@@ -431,5 +431,15 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
      - `demo` etiketi b1081bd'ye taşındı. D143 eki (arkadaşlıktan çıkarma, isim, engel
        kaldırmada ret bildirimi) CI #60'ta deneniyor.
+  28. CI #60 (15.12.2026, elle; 5ee5c7b, D143 eki): **Ana kollar geçti, demo yayınlandı.**
+     - Kural testleri, analiz, birim testleri, APK geçti. Android ana kol 101/101, Firebase
+       kolu 100/100, iOS 95/95. `demo` etiketi 5ee5c7b'ye taşındı.
+     - **API 36:** ana E2E 101/101; bilinen izin akışı testinin (D84) yanında bu kez kurulum
+       denetimleri de düştü. Neden uygulama değil emülatör: kurulum bölümü sırasında
+       emülatörün sistem servisleri bir an çöküp yeniden başladı ("Broken pipe", ardından
+       "Can't find service: package"). Ana kolda aynı denetimler geçti.
+     - **Önlem:** `scripts/ci/e2e.sh` kurulumda bu servis hatalarını görünce paket
+       yöneticisinin gelmesini (en çok ~60 sn) bekleyip bir kez daha deniyor. İmza ya da sürüm
+       hatası gibi gerçek sonuçlar olduğu gibi raporlanıyor (yerelde sahte adb ile denendi).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

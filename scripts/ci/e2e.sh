@@ -43,7 +43,29 @@ fail() { echo "E2E_FAIL: $*"; echo "- ❌ $*" >> "$REPORT"; FAIL=1; }
 section() { echo; echo "======== $*"; printf '\n## %s\n\n' "$*" >> "$REPORT"; }
 shot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null || true; }
 # adb install sonucunun son anlamlı satırı (hata satırı sonda, boş satırlar olabiliyor)
-install_apk() { adb install "$@" 2>&1 | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -1; }
+install_once() { adb install "$@" 2>&1 | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -1; }
+# Paket yöneticisi servisi hazır mı (en çok ~60 sn bekler).
+wait_pm() {
+  for _ in $(seq 1 30); do
+    adb shell service check package < /dev/null 2>/dev/null | grep -q ': found' && return 0
+    sleep 2
+  done
+  return 1
+}
+# Emülatörün sistem servisleri yeniden başlıyorsa (API 36, CI #60: "Broken pipe",
+# "Can't find service: package") servis gelince bir kez daha denenir. İmza ya da
+# sürüm hatası gibi gerçek sonuçlar olduğu gibi döner.
+install_apk() {
+  local r
+  r=$(install_once "$@")
+  case "$r" in
+    *"Can't find service"*|*"Broken pipe"*|*"Failure calling service"*)
+      wait_pm
+      r=$(install_once "$@")
+      ;;
+  esac
+  echo "$r"
+}
 cert_of() { "$BT/apksigner" verify --print-certs "$1" 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}'; }
 pkg_of() { "$BT/aapt" dump badging "$1" 2>/dev/null | sed -nE "1s/^package: name='([^']+)'.*/\1/p"; }
 # Şimdiye kadarki sonuçları iş loguna yaz (makine yarıda kapanırsa kaybolmasın).
