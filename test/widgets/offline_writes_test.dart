@@ -3,11 +3,15 @@
 import 'dart:async';
 
 import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/data/models/friendship.dart';
+import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/meetup_repository.dart';
 import 'package:arkada/data/repositories/poke_repository.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
+import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
 import 'package:arkada/state/providers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +44,15 @@ class _OfflinePokes extends PokeRepository {
   @override
   Future<void> send({required String from, required String to, required String emoji}) =>
       Completer<void>().future;
+}
+
+/// Sunucu kabulü reddediyor (ör. istek o arada geri çekildi).
+class _RejectingFriends extends FriendRepository {
+  _RejectingFriends(super.db);
+
+  @override
+  Future<void> accept(FriendRequest request) async =>
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
 }
 
 Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
@@ -113,5 +126,19 @@ void main() {
     await tester.tap(find.byKey(const Key('poke-0')));
     await tester.pump();
     expect(find.textContaining('Wait a few seconds'), findsOneWidget);
+  });
+
+  testWidgets('istek kabulü reddedilirse kısa bildirim (D143)', (tester) async {
+    final env = await TestEnv.create();
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    await tester.pumpWidget(env.wrap(
+      const FriendsScreen(),
+      overrides: [friendRepoProvider.overrideWithValue(_RejectingFriends(env.db))],
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('accept-u_deniz')));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't do that. Check your connection and try again."), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -3190,6 +3190,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ghost mode is on: turn it off to send your location.'**
   String get chatLocationGhost;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t do that. Check your connection and try again.'**
+  String get actionFailed;
 }
 
 class _AppLocalizationsDelegate

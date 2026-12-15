@@ -18,6 +18,7 @@ import 'friend_sheet.dart';
 import 'invite_sheet.dart';
 import '../../theme/arkada_theme.dart';
 import '../../theme/motion.dart';
+import '../../widgets/background_write.dart';
 
 /// Arkadaşlar yakından uzağa; konumu görünmeyenler sonda, ada göre. Liste,
 /// ekran okuyucu kullananlar için haritanın yerini de tutar (D58). Haritadaki
@@ -78,8 +79,8 @@ class FriendsScreen extends ConsumerWidget {
                   leading: const Icon(Icons.hourglass_top_rounded),
                   title: Text(r.toName ?? r.to),
                   trailing: TextButton(
-                    onPressed: () =>
-                        ref.read(friendRepoProvider).deleteRequest(r),
+                    onPressed: () => writeInBackground(
+                        context, ref.read(friendRepoProvider).deleteRequest(r)),
                     child: Text(l.cancel),
                   ),
                 ),
@@ -248,12 +249,13 @@ class _IncomingTile extends ConsumerWidget {
               onPressed: () {
                 // Dokunsal geri bildirim: istek kabul (§4.7, D90).
                 HapticFeedback.lightImpact();
-                ref.read(friendRepoProvider).accept(request);
+                writeInBackground(context, ref.read(friendRepoProvider).accept(request));
               },
               child: Text(l.accept),
             ),
             TextButton(
-              onPressed: () => ref.read(friendRepoProvider).deleteRequest(request),
+              onPressed: () => writeInBackground(
+                  context, ref.read(friendRepoProvider).deleteRequest(request)),
               child: Text(l.decline),
             ),
           ],

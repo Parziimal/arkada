@@ -1889,4 +1889,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatLocationGhost =>
       'Hayalet mod açık: konum göndermek için kapat.';
+
+  @override
+  String get actionFailed => 'Yapılamadı. Bağlantını kontrol edip tekrar dene.';
 }

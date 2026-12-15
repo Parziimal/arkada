@@ -3811,3 +3811,14 @@ onay → silme → çıkış.
 - **Test:** yardımcının birim testleri (biten, bitmeyen, erken ve geç hata); çevrimdışı
   sohbette kutunun açılıp ikinci mesajın gitmesi, buluşma penceresinin kapanması, dürtün
   "gönderildi" deyip bekleme süresini başlatması. Ekran testleri düzeltmeden önce düşüyordu.
+
+### D143 — Arayüzün beklemediği yazım reddedilirse bildirim
+- **Sorun:** Arkadaşlık isteğini kabul/ret, gönderdiğim isteği geri çekme ve buluşma davetine
+  yanıt "gönder ve unut" biçimindeydi. Sunucu reddederse (ör. istek o arada geri çekilmiş ya
+  da buluşma bitmiş) Firestore yerel değişikliği geri alıyor, düğme hiçbir şey yapmamış gibi
+  görünüyordu. Hata yalnız çökme kaydına "yakalanmamış hata" olarak düşüyordu.
+- **Karar:** `writeInBackground` (`lib/widgets/background_write.dart`): yazım beklenmez
+  (çevrimdışıyken de düğme hemen yanıt verir, D142 ile aynı ilke). Ret gelirse uygulamanın
+  kökündeki bildirim çubuğunda "Yapılamadı. Bağlantını kontrol edip tekrar dene." Ekran o
+  arada kapanmış olsa da görünür. Firestore dışı hatalar çökme kaydına gitmeye devam eder.
+- **Test:** sunucu kabulü reddedince bildirim çıkıyor (düzeltmeden önce düşüyordu).

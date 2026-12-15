@@ -1136,5 +1136,6 @@
   "chatLocationSend": "Send",
   "chatLocationText": "📍 My location",
   "chatLocationUnknown": "Your location isn't known yet.",
-  "chatLocationGhost": "Ghost mode is on: turn it off to send your location."
+  "chatLocationGhost": "Ghost mode is on: turn it off to send your location.",
+  "actionFailed": "Couldn't do that. Check your connection and try again."
 }

@@ -10,6 +10,7 @@ import '../../state/meetup_reporter.dart';
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/confetti.dart';
+import '../../widgets/background_write.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../widgets/time_format.dart';
 import '../navigation/navigation_screen.dart';
@@ -163,15 +164,13 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                       children: [
                         FilledButton(
                           key: const Key('accept-meetup'),
-                          onPressed: () => ref
-                              .read(meetupRepoProvider)
-                              .respond(m.id, uid, true),
+                          onPressed: () => writeInBackground(
+                              context, ref.read(meetupRepoProvider).respond(m.id, uid, true)),
                           child: Text(l.accept),
                         ),
                         TextButton(
-                          onPressed: () => ref
-                              .read(meetupRepoProvider)
-                              .respond(m.id, uid, false),
+                          onPressed: () => writeInBackground(
+                              context, ref.read(meetupRepoProvider).respond(m.id, uid, false)),
                           child: Text(l.decline),
                         ),
                       ],

@@ -515,5 +515,6 @@
   "chatLocationSend": "Gönder",
   "chatLocationText": "📍 Konumum",
   "chatLocationUnknown": "Konumun henüz bilinmiyor.",
-  "chatLocationGhost": "Hayalet mod açık: konum göndermek için kapat."
+  "chatLocationGhost": "Hayalet mod açık: konum göndermek için kapat.",
+  "actionFailed": "Yapılamadı. Bağlantını kontrol edip tekrar dene."
 }

@@ -1909,4 +1909,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatLocationGhost =>
       'Ghost mode is on: turn it off to send your location.';
+
+  @override
+  String get actionFailed =>
+      'Couldn\'t do that. Check your connection and try again.';
 }
