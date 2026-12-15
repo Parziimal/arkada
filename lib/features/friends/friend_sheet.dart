@@ -177,14 +177,15 @@ class FriendSheet extends ConsumerWidget {
                     foregroundColor: Theme.of(context).colorScheme.error,
                   ),
                   onPressed: () async {
-                    final navigator = Navigator.of(context);
                     final done = await confirmAndBlock(
                       context,
                       ref,
                       uid: uid,
                       name: user?.displayName ?? '',
                     );
-                    if (done) navigator.pop();
+                    // Engelleme sunucuyu bekler; kart o arada kapandıysa
+                    // alttaki ekranı kapatma.
+                    if (done && context.mounted) Navigator.of(context).pop();
                   },
                   icon: const Icon(Icons.block, size: 18),
                   label: Text(l.block),

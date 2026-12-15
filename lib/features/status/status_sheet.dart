@@ -123,9 +123,10 @@ class _StatusSheetState extends ConsumerState<StatusSheet> {
     final l = context.l10n;
     try {
       await action(uid).timeout(const Duration(seconds: 4));
-      navigator.pop();
+      // Kullanıcı o arada pencereyi kendisi kapattıysa alttaki ekran kapanmasın.
+      if (mounted) navigator.pop();
     } on TimeoutException {
-      navigator.pop();
+      if (mounted) navigator.pop();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(l.statusSaveFailed('$e'))));
       if (mounted) setState(() => _busy = false);

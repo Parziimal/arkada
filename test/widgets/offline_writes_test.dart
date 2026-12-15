@@ -7,9 +7,12 @@ import 'package:arkada/data/models/friendship.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
 import 'package:arkada/data/repositories/meetup_repository.dart';
 import 'package:arkada/data/repositories/poke_repository.dart';
+import 'package:arkada/data/repositories/status_repository.dart';
+import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/features/friends/friend_sheet.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
+import 'package:arkada/features/status/status_sheet.dart';
 import 'package:arkada/state/providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/services.dart';
@@ -43,6 +46,20 @@ class _OfflinePokes extends PokeRepository {
 
   @override
   Future<void> send({required String from, required String to, required String emoji}) =>
+      Completer<void>().future;
+}
+
+class _OfflineStatus extends StatusRepository {
+  _OfflineStatus(super.db);
+
+  @override
+  Future<void> set(
+    String uid, {
+    required String emoji,
+    StatusPreset? preset,
+    String text = '',
+    required int hours,
+  }) =>
       Completer<void>().future;
 }
 
@@ -140,5 +157,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("Couldn't do that. Check your connection and try again."), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('durum: kaydedilirken pencere elle kapatılırsa alttaki ekran kapanmaz',
+      (tester) async {
+    final env = await signedIn(tester);
+    await tester.pumpWidget(env.wrap(
+      Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              key: const Key('host-open'),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => const StatusSheet(),
+              ),
+              child: const Text('ana ekran'),
+            ),
+          ),
+        ),
+      ),
+      overrides: [statusRepoProvider.overrideWithValue(_OfflineStatus(env.db))],
+    ));
+    await tester.tap(find.byKey(const Key('host-open')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('status-preset-studying')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('status-share')));
+    await tester.pump();
+
+    // Kullanıcı beklemeden geri tuşuyla kapatır.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(StatusSheet), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('ana ekran'), findsOneWidget);
   });
 }

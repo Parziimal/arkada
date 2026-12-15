@@ -3786,11 +3786,14 @@ onay → silme → çıkış.
     istek, giriş/kimlik doğrulamadaki demo gelen kutusu);
   - `ref` ile alınacak bir şey varsa `await`'ten **önce** alınır (dürt: bekleme süresi kart
     kapansa da kaydedilir; hesap silme: telefondaki kayıtlar oturum kapanırken de silinir).
+  - Önceden yakalanan `navigator` ile `pop()` ancak ekran hâlâ açıksa yapılır. Durum
+    penceresi kaydı ve kartta "Engelle" sunucuyu beklerken kullanıcı pencereyi kendisi
+    kapatırsa, sonraki `pop()` alttaki ana ekranı kapatıp siyah ekran bırakıyordu.
 - **Nasıl bulundu:** CI'daki hatadan sonra `lib/` tarandı (`await`'ten sonra `setState`,
   denetleyici ya da `ref` kullanan yerler). Diyalogdan dönen yerler (kullanıcı hâlâ
   ekranda) ve fonksiyon sınırını aşan yanlış alarmlar olduğu gibi bırakıldı.
-- **Test:** sohbet kutusu, arkadaş arama ve dürt için "işlem bitmeden ekran kapanır" testleri;
-  üçü de düzeltmeden önce düşüyordu.
+- **Test:** sohbet kutusu, arkadaş arama, dürt ve durum penceresi için "işlem bitmeden ekran
+  kapanır" testleri; dördü de düzeltmeden önce düşüyordu.
 
 ### D142 — Çevrimdışı yazımlar arayüzü kilitlemez
 - **Sorun:** Firestore'da bir yazımın `Future`'ı sunucu onaylayınca biter. Çevrimdışıyken
