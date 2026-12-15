@@ -214,10 +214,15 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       arrived: s.arrived,
     );
     if (!progress.worthPublishingAfter(_lastProgress)) return;
+    // Gönderilmiş sayılır: çevrimdışıyken onay gelmez, beklenirse her konum
+    // güncellemesi kuyruğa yeni bir yazım eklerdi (D142). Reddedilirse geri alınır.
+    final previous = _lastProgress;
+    _lastProgress = progress;
     try {
       await ref.read(meetupRepoProvider).publishProgress(id, uid, progress);
-      _lastProgress = progress;
-    } catch (_) {}
+    } catch (_) {
+      if (identical(_lastProgress, progress)) _lastProgress = previous;
+    }
   }
 
   Future<void> _onStyleLoaded() async {

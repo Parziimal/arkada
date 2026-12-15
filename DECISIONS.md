@@ -3809,6 +3809,9 @@ onay → silme → çıkış.
 - **Toplu yazımlar aynı anda başlar:** çemberle "hepsiyle paylaş" ve "Kimler görsün"de çember
   seçimi kişi kişi sırayla bekliyordu; çevrimdışıyken yalnız ilk kişi kuyruğa giriyor, gerisi
   bağlantı gelene dek hiç yazılmıyordu. Artık hepsi birden başlatılıp birlikte bekleniyor.
+- **Navigasyonda buluşma ilerlemesi:** "son gönderilen" ancak sunucu onaylayınca
+  güncelleniyordu; çevrimdışıyken (tünel) her konum adımı kuyruğa yeni bir yazım ekliyordu.
+  Artık gönderilir gönderilmez "gönderildi" sayılıyor, reddedilirse geri alınıyor.
 - **Bilerek beklemeli kalanlar:**
   - **Engelleme ve şikâyet:** güvenlik işlemi; "engellendi" demeden önce sunucu onayı
     beklenir. Engelleme ayrıca sırayla sunucu sorgusu yapıyor; kuyruğa bırakılamaz.
