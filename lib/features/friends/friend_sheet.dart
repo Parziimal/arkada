@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/async/queued_write.dart';
 import '../../core/geo/geo.dart';
 import '../../core/location/motion.dart';
 import '../../data/models/poke.dart';
@@ -221,7 +222,7 @@ class _StatusReplyButtonState extends ConsumerState<_StatusReplyButton> {
     final failed = context.l10n.replyFailed;
     setState(() => _busy = true);
     try {
-      await action(me);
+      await awaitOrQueue(action(me));
     } on FirebaseException {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     } finally {
@@ -305,7 +306,8 @@ class _PokeRowState extends ConsumerState<_PokeRow> {
     final sent = ref.read(pokesSentProvider.notifier);
     String note;
     try {
-      await ref.read(pokeRepoProvider).send(from: me, to: widget.to, emoji: emoji);
+      // Çevrimdışıyken tepki kuyrukta bekler (D142).
+      await awaitOrQueue(ref.read(pokeRepoProvider).send(from: me, to: widget.to, emoji: emoji));
       sent.sent(widget.to, now);
       note = l.pokeSent(emoji, widget.name);
     } on FirebaseException {

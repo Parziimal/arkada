@@ -867,6 +867,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 | Çevrimdışı şeridi | ✅ D64 | Bağlantı yokken üstte "Çevrimdışı: konumun bağlantı gelince gönderilecek". Firestore bekleyen yazımları zaten kuyrukta tutuyor. |
 | Çevrimdışı harita indirme | P2 · L | BLOCKERS §5. "Bu bölgeyi indir": MapLibre offline region API (ya da şehir PMTiles dosyası). Glyph ve sprite da yerel. Boyut uyarısı. |
 | Rota yedeği | ✅ | ORS yoksa düz çizgi (D16). |
+| Çevrimdışı yazımlar | ✅ D142 | Sohbet, buluşma, dürt ve durum yanıtı sunucu onayını en çok 4 sn bekler; sonra yazım kuyrukta kalır, arayüz kilitlenmez. Engelleme/şikâyet bilerek onay bekler. |
 | Hata sınırları | ✅ D95 | Sürümde bir ekran parçası çizilemezse gri kutu yerine "Bu bölüm gösterilemedi" kartı: "Tekrar dene" (aynı parçayı yeniden çizer) ve "Ana ekrana dön"; hata Crashlytics'e (D73). |
 
 ---
@@ -874,7 +875,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (15 Aralık 2026, D139):
-- 819 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
+- 827 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

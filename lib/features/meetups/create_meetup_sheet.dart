@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/async/queued_write.dart';
 import '../../core/geo/geo.dart';
 import '../../data/models/meetup.dart';
 import '../../state/providers.dart';
@@ -55,7 +56,8 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
     if (me == null) return;
     setState(() => _busy = true);
     try {
-      await ref.read(meetupRepoProvider).create(
+      // Çevrimdışıyken buluşma kuyrukta bekler, haritada şimdiden görünür (D142).
+      await awaitOrQueue(ref.read(meetupRepoProvider).create(
             ownerId: me.uid,
             ownerName: me.displayName,
             title: _title.text.trim().isEmpty ? '📍' : _title.text.trim(),
@@ -63,13 +65,13 @@ class _CreateMeetupSheetState extends ConsumerState<CreateMeetupSheet> {
             inviteeUids: _selected.toList(),
             duration: Duration(hours: _hours),
             race: _race,
-          );
+          ));
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.meetupCreated)));
     } catch (e) {
-      setState(() => _error = l.errorUnknown('$e'));
+      if (mounted) setState(() => _error = l.errorUnknown('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

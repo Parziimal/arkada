@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/async/queued_write.dart';
 import '../../core/geo/geo.dart';
 import '../../data/models/chat_message.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -58,7 +59,8 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
     HapticFeedback.selectionClick();
     setState(() => _sending = true);
     try {
-      await ref.read(directChatRepoProvider).send(
+      // Çevrimdışıyken mesaj kuyrukta bekler; kutu kilitli kalmasın (D142).
+      await awaitOrQueue(ref.read(directChatRepoProvider).send(
             me: me,
             peer: widget.peer,
             name: name,
@@ -66,7 +68,7 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
                 ? text.substring(0, ChatMessage.maxLength)
                 : text,
             at: at,
-          );
+          ));
       return true;
     } on FirebaseException {
       messenger.showSnackBar(SnackBar(content: Text(failed)));

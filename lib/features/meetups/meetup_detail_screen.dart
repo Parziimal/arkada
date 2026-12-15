@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/async/queued_write.dart';
 import '../../core/geo/geo.dart';
 import '../../data/models/meetup.dart';
 import '../../state/location_tracker.dart';
@@ -237,7 +238,8 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                   ),
                 );
                 if (ok == true) {
-                  await ref.read(meetupRepoProvider).end(m.id);
+                  // Çevrimdışıyken kuyrukta bekler; ekran kilitli kalmasın (D142).
+                  await awaitOrQueue(ref.read(meetupRepoProvider).end(m.id));
                   if (context.mounted) Navigator.of(context).pop();
                 }
               },

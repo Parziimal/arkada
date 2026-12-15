@@ -1,8 +1,11 @@
 // D130: iki arkadaşın birebir sohbeti.
+import 'dart:async';
+
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/data/models/chat_message.dart';
+import 'package:arkada/data/repositories/direct_chat_repository.dart';
 import 'package:arkada/features/chat/direct_chat_screen.dart';
 import 'package:arkada/features/friends/friends_screen.dart';
 import 'package:arkada/state/location_tracker.dart';
@@ -42,6 +45,25 @@ const _here = GeoPoint(40.9876, 29.0287);
 class _AtHere extends LocationTracker {
   @override
   TrackerState build() => TrackerState(me: LocationSample(point: _here, time: DateTime.now()));
+}
+
+/// Çevrimdışı: yazım sunucu onayını hiç almıyor (D142).
+class _OfflineChat extends DirectChatRepository {
+  _OfflineChat(super.db);
+
+  final sent = <String>[];
+
+  @override
+  Future<void> send({
+    required String me,
+    required String peer,
+    required String name,
+    required String text,
+    GeoPoint? at,
+  }) {
+    sent.add(text);
+    return Completer<void>().future;
+  }
 }
 
 Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
@@ -215,4 +237,31 @@ void main() {
     await settle();
     expect(c.read(directUnreadCountProvider), 0);
   });
+
+  testWidgets('çevrimdışı: mesaj kuyrukta beklerken yazma kutusu kilitli kalmaz (D142)',
+      (tester) async {
+    final env = await signedIn(tester);
+    final chat = _OfflineChat(env.db);
+    await tester.pumpWidget(env.wrap(
+      const DirectChatScreen(peer: 'u_ayse'),
+      overrides: [...overrides, directChatRepoProvider.overrideWithValue(chat)],
+    ));
+    await _settle(tester);
+    await tester.enterText(find.byKey(const Key('chat-input')), 'yoldayım');
+    await tester.tap(find.byKey(const Key('chat-send')));
+    await tester.pump();
+    expect(chat.sent, ['yoldayım']);
+
+    await tester.pump(const Duration(seconds: 5));
+    final send = tester.widget<IconButton>(find.byKey(const Key('chat-send')));
+    expect(send.onPressed, isNotNull, reason: 'kutu yeniden kullanılabilir');
+    expect(find.text('yoldayım'), findsNothing, reason: 'kutu temizlendi');
+
+    await tester.enterText(find.byKey(const Key('chat-input')), 'geliyorum');
+    await tester.tap(find.byKey(const Key('chat-send')));
+    await tester.pump();
+    expect(chat.sent, ['yoldayım', 'geliyorum']);
+    await tester.pump(const Duration(seconds: 5));
+  });
 }
+

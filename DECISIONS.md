@@ -3791,3 +3791,23 @@ onay → silme → çıkış.
   ekranda) ve fonksiyon sınırını aşan yanlış alarmlar olduğu gibi bırakıldı.
 - **Test:** sohbet kutusu, arkadaş arama ve dürt için "işlem bitmeden ekran kapanır" testleri;
   üçü de düzeltmeden önce düşüyordu.
+
+### D142 — Çevrimdışı yazımlar arayüzü kilitlemez
+- **Sorun:** Firestore'da bir yazımın `Future`'ı sunucu onaylayınca biter. Çevrimdışıyken
+  yazım telefonda hemen görünür ve kuyruğa girer, ama `Future` bağlantı gelene dek bitmez.
+  Bunu bekleyen arayüz kilitleniyordu: sohbet kutusu "gönderiliyor"da kalıyor (ikinci mesaj
+  yazılamıyor), buluşma penceresinin çarkı dönüyor, "dürt" ve "Geliyorum" düğmeleri
+  bekliyordu. Durum penceresinde bu zaten çözülmüştü (4 sn bekle, kapat).
+- **Karar:** ortak `awaitOrQueue` (`lib/core/async/queued_write.dart`): yazımı en çok 4 sn
+  bekler; bitmezse "kuyrukta" sayar, arayüz devam eder. Süre içinde gelen hata (kural reddi)
+  eskisi gibi gösterilir; sonradan gelen hata yutulur (Firestore yerel yazımı geri alır,
+  mesaj ya da buluşma kaybolur). Kullanıldığı yerler: birebir ve buluşma sohbeti, buluşma
+  oluşturma ve bitirme, dürt, durum yanıtları.
+- **Bilerek beklemeli kalanlar:**
+  - **Engelleme ve şikâyet:** güvenlik işlemi; "engellendi" demeden önce sunucu onayı
+    beklenir. Engelleme ayrıca sırayla sunucu sorgusu yapıyor; kuyruğa bırakılamaz.
+  - **Arkadaşlık isteği:** önce sunucudan okuma yapıyor; çevrimdışıyken hemen hata verir.
+  - **İlk profil ve rıza:** ekran, yerel önbellekteki belge görününce zaten ilerliyor.
+- **Test:** yardımcının birim testleri (biten, bitmeyen, erken ve geç hata); çevrimdışı
+  sohbette kutunun açılıp ikinci mesajın gitmesi, buluşma penceresinin kapanması, dürtün
+  "gönderildi" deyip bekleme süresini başlatması. Ekran testleri düzeltmeden önce düşüyordu.

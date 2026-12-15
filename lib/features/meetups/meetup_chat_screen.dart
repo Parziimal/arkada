@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/async/queued_write.dart';
 import '../../core/geo/geo.dart';
 import '../../data/models/chat_message.dart';
 import '../../data/models/meetup.dart';
@@ -53,7 +54,8 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
     HapticFeedback.selectionClick();
     setState(() => _sending = true);
     try {
-      await ref.read(chatRepoProvider).send(
+      // Çevrimdışıyken mesaj kuyrukta bekler; kutu kilitli kalmasın (D142).
+      await awaitOrQueue(ref.read(chatRepoProvider).send(
             meetupId: m.id,
             from: me,
             name: name,
@@ -62,7 +64,7 @@ class _MeetupChatScreenState extends ConsumerState<MeetupChatScreen> {
                 : text,
             meetupExpiresAt: m.expiresAt,
             at: at,
-          );
+          ));
       return true;
     } on FirebaseException {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
