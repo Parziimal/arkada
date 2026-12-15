@@ -154,6 +154,8 @@ class _ChatComposerState extends State<ChatComposer> {
   Future<void> _send(String raw, {bool fromBox = false}) async {
     if (raw.trim().isEmpty || widget.sending) return;
     final ok = await widget.onSend(raw);
+    // Gönderim sürerken ekran kapanmış olabilir (denetleyici atılmış).
+    if (!mounted) return;
     if (ok && fromBox && raw == _text.text) _text.clear();
   }
 

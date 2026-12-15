@@ -81,7 +81,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _demoBusy = true);
     try {
       final code = await _flow.openDemoInbox();
-      if (code != null) {
+      if (code != null && mounted) {
         _code.text = code;
         await _flow.confirmCode(code);
       }

@@ -392,5 +392,19 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        dizinimi okuyor: iki taraf aynı toplu yazımda, benimki sunucudaysa onunki de.
      - **API 36:** ana E2E 98/98; düşen yine yalnız bilinen izin akışı testi (D84).
      - Düzeltme ve D136–D140 CI #56'da denenecek.
+  24. CI #56 (15.12.2026, push; 44f11d0, D136–D140): **Android ana kol ve iOS geçti; Firebase
+     kolunda gerçek bir uygulama hatası çıktı, demo yayınlanmadı.**
+     - Kural testleri (88, kapsam tam), gitleaks geçmiş taraması (sızıntı yok), analiz,
+       birim testleri, APK geçti. SHA'ya sabitlenen eylemler (D140) sorunsuz çalıştı.
+     - Android ana kol 101/101 ("durumumu kimler görsün" adımlarıyla), iOS 95/95.
+     - **Firebase kolu:** buluşma sohbetinde mesaj gönderildikten hemen sonra ekrandan
+       çıkılınca uygulama, kapanmış ekranın metin kutusunu temizlemeye çalıştı
+       ("TextEditingController was used after being disposed"). Gerçek Firebase'de
+       gönderimin onayı gecikir, kullanıcı o arada çıkarsa aynısı telefonda da olur.
+       Düzeltildi: gönderim bitince ekran hâlâ açık mı diye bakılıyor (sohbet yazma kutusu,
+       giriş ve kimlik doğrulama ekranlarındaki demo gelen kutusu). Yeni birim testi
+       düzeltmesiz düşüyor, düzeltmeyle geçiyor.
+     - **API 36:** ana E2E 101/101; düşen yine yalnız bilinen izin akışı testi (D84).
+     - Düzeltme CI #57'de denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
