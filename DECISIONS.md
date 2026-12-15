@@ -3832,4 +3832,6 @@ onay → silme → çıkış.
   (çevrimdışıyken de düğme hemen yanıt verir, D142 ile aynı ilke). Ret gelirse uygulamanın
   kökündeki bildirim çubuğunda "Yapılamadı. Bağlantını kontrol edip tekrar dene." Ekran o
   arada kapanmış olsa da görünür. Firestore dışı hatalar çökme kaydına gitmeye devam eder.
+- **Kapsam:** istek kabul/ret/geri çekme, davete yanıt; ayrıca arkadaşlıktan çıkarma, isim
+  değiştirme ve engeli kaldırma (bunlar yazımı bekliyor ama hatayı yakalamıyordu).
 - **Test:** sunucu kabulü reddedince bildirim çıkıyor (düzeltmeden önce düşüyordu).

@@ -181,8 +181,9 @@ class FriendsScreen extends ConsumerWidget {
                       ),
                     );
                     final me = ref.read(currentUidProvider);
-                    if (ok == true && me != null) {
-                      await ref.read(friendRepoProvider).removeFriend(me, f.uid);
+                    if (ok == true && me != null && context.mounted) {
+                      writeInBackground(
+                          context, ref.read(friendRepoProvider).removeFriend(me, f.uid));
                     }
                   },
                   itemBuilder: (_) => [

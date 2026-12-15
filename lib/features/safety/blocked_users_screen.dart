@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/providers.dart';
 import '../../widgets/avatar_renderer.dart';
+import '../../widgets/background_write.dart';
 import '../../widgets/time_format.dart';
 
 /// Ayarlar → Engellenenler: engeli kaldırma (D43).
@@ -52,7 +53,9 @@ class _BlockedTile extends ConsumerWidget {
           key: Key('unblock-$uid'),
           onPressed: () {
             final me = ref.read(currentUidProvider);
-            if (me != null) ref.read(safetyRepoProvider).unblock(me, uid);
+            if (me != null) {
+              writeInBackground(context, ref.read(safetyRepoProvider).unblock(me, uid));
+            }
           },
           child: Text(l.unblock),
         ),

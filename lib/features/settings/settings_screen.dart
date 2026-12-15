@@ -6,6 +6,7 @@ import '../../data/models/app_user.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
+import '../../widgets/background_write.dart';
 import '../../widgets/time_format.dart';
 import '../friends/circles_screen.dart';
 import '../legal/privacy_policy_screen.dart';
@@ -57,8 +58,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     final me = ref.read(myProfileProvider).value;
-    if (name != null && name.isNotEmpty && me != null) {
-      await ref.read(userRepoProvider).saveProfile(me.copyWith(displayName: name));
+    if (name != null && name.isNotEmpty && me != null && mounted) {
+      writeInBackground(
+          context, ref.read(userRepoProvider).saveProfile(me.copyWith(displayName: name)));
     }
   }
 
