@@ -482,8 +482,8 @@ iğne rengi kullanmıyor: iğnenin koyu çerçevesi (D91) her zeminde yetiyor. K
     Batıştan 30 dk sonra Gece, doğuştan 30 dk sonra seçili gündüz teması.
 - **Kış:** ✅ D129
   - ✅ Parklar karla kaplı (açık gri-mavi).
-  - İsteğe bağlı kar yağışı: haritanın üstünde, dokunuşları geçiren, hareket azaltma açıksa
-    kapanan hafif bir Flutter katmanı (§6). *Henüz yok.*
+  - ✅ İsteğe bağlı kar yağışı (D139): haritanın üstünde, dokunuşları geçiren, hareket azaltma
+    açıksa kapanan hafif bir Flutter katmanı; varsayılan kapalı, saniyede 24 kare.
   - ✅ "Mevsimsel tema" açıksa kış aylarında gündüz Kış: Aralık–Şubat, güney yarıkürede
     Haziran–Ağustos. Otomatik geceyle birlikte: kış gecesi Gece.
 - **Retro atlas:** ✅ D129 (yazı tipi ve doku hariç)
@@ -867,8 +867,8 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 
 ## 9. Test ve kalite
 
-**Bugün** (14 Aralık 2026, D138):
-- 811 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
+**Bugün** (15 Aralık 2026, D139):
+- 815 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 88 kural testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.
 - İzin akışı testi, release APK duman testi.

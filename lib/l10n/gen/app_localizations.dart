@@ -2759,6 +2759,18 @@ abstract class AppLocalizations {
   /// **'In the winter months (December–February; June–August in the southern hemisphere) the daytime map turns to Winter.'**
   String get seasonalMapDesc;
 
+  /// No description provided for @snowfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Snowfall'**
+  String get snowfall;
+
+  /// No description provided for @snowfallDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Light snow over the map when it\'s on Winter. Off when animations are turned off; uses a little more battery.'**
+  String get snowfallDesc;
+
   /// No description provided for @pokeTitle.
   ///
   /// In en, this message translates to:

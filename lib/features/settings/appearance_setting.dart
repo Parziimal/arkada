@@ -271,6 +271,16 @@ class _MapThemePicker extends ConsumerWidget {
           title: Text(l.seasonalMap),
           subtitle: Text(l.seasonalMapDesc),
         ),
+        // Kar yağışı (D139): yalnız Kış ya da mevsimsel tema seçiliyken.
+        if (chosen == MapThemeId.winter || seasonal)
+          SwitchListTile(
+            key: const Key('snowfall'),
+            value: ref.watch(settingsProvider.select((s) => s.snowfall)),
+            onChanged: (v) => ref.read(settingsProvider.notifier).setSnowfall(v),
+            secondary: const Text('❄️', style: TextStyle(fontSize: 22)),
+            title: Text(l.snowfall),
+            subtitle: Text(l.snowfallDesc),
+          ),
       ],
     );
   }

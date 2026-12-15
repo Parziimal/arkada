@@ -3752,3 +3752,14 @@ onay → silme → çıkış.
   temanın havasını zaten veriyor.
 - **Test:** Neon temada arkadaşın imzasında camgöbeği, benimkinde vurgu; çizilen PNG'de halka
   pikseli beyaz / camgöbeği / vurgu.
+
+### D139 — Kış temasında isteğe bağlı kar yağışı
+- **Ne:** Görünüm → Harita'da **❄️ Kar yağışı** anahtarı (yalnız Kış ya da mevsimsel tema
+  seçiliyken görünür). Açıksa harita gerçekten Kış'tayken üstünde ~48 hafif kar tanesi
+  yavaşça düşer ve yana salınır. Dokunuşları geçirir; denetimlerin altında kalır.
+- **Varsayılan kapalı:** sürekli çizim pil harcar. Saniyede 24 kare (zamanlayıcıyla; harita
+  kendi karesini ayrı çizer), ayrı `RepaintBoundary`. Uygulama arka plandayken ve
+  "animasyonları kaldır" açıkken hiç çizilmez (§6 hareket azaltma).
+- **Görünürlük:** Kış haritasının zemini çok açık; tane beyaz, ince mavi-gri kenarlı.
+- **Test:** ayar/tema/hareket azaltma koşulları, dokunuş geçirme, tanenin yolu (aşağı iner,
+  alttan çıkınca üstten girer, salınım sınırda), Görünüm'deki anahtar.

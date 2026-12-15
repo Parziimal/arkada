@@ -444,6 +444,8 @@
   "mapThemeWinter": "Kış",
   "seasonalMap": "Mevsimsel tema",
   "seasonalMapDesc": "Kış aylarında (Aralık–Şubat; güney yarıkürede Haziran–Ağustos) gündüz haritası Kış olur.",
+  "snowfall": "Kar yağışı",
+  "snowfallDesc": "Harita Kış temasındayken üstünde hafif kar. Animasyonlar kapalıysa çizilmez; biraz daha pil harcar.",
   "pokeTitle": "Hızlı tepki",
   "pokeWave": "El salla",
   "pokeHeart": "Kalp",

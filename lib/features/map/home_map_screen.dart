@@ -46,6 +46,7 @@ import '../status/status_sheet.dart';
 import 'android_map_view.dart';
 import 'cluster_sheet.dart';
 import 'map_layers.dart';
+import 'snowfall.dart';
 
 class HomeMapScreen extends ConsumerStatefulWidget {
   const HomeMapScreen({super.key});
@@ -870,6 +871,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             rotateGesturesEnabled: true,
             attributionButtonPosition: AttributionButtonPosition.bottomLeft,
           ),
+          // Kış temasında isteğe bağlı kar (D139): haritanın üstünde,
+          // denetimlerin altında; dokunuşları geçirir.
+          const Positioned.fill(child: SnowfallOverlay()),
           // Harita üstü kontrollerde yazı büyütmesi 1,3 katla sınırlı: %200'de
           // alt çubuk ekrandan 250 px taşıyor, haritanın yarısı kapanıyordu.
           // Ekran okuyucu etiketlerin tamamını yine okur (D57).

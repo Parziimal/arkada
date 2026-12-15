@@ -382,5 +382,15 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - **API 36:** ana E2E 93/93; düşen yine yalnız bilinen izin akışı testi (D84).
      - `demo` etiketi 9438fd9'a taşındı. D133–D135 ve yeni E2E adımları (birebir sohbet,
        buluşma sohbeti, süreli hayalet) CI #55'te deneniyor.
+  23. CI #55 (14.12.2026, push; bcfc3bf, D133–D135): **Android ana kol ve iOS geçti; Firebase
+     kolunda bir adım düştü, demo yayınlanmadı.**
+     - Kural testleri (87, kapsam tam), analiz, birim testleri, APK geçti. Android ana kol
+       98/98 (birebir sohbet, buluşma sohbeti, süreli hayalet adımlarıyla), iOS 92/92.
+     - **Firebase kolu 94/95:** "birebir mesaj gönderildi". Uygulama doğru çalıştı; test
+       Ayşe'nin sohbet dizinini (`users/u_ayse/threads/u_demo`) benim adıma okumaya
+       çalışıyordu, kurallar dizini yalnız sahibine okutuyor (doğrusu bu). Test artık kendi
+       dizinimi okuyor: iki taraf aynı toplu yazımda, benimki sunucudaysa onunki de.
+     - **API 36:** ana E2E 98/98; düşen yine yalnız bilinen izin akışı testi (D84).
+     - Düzeltme ve D136–D140 CI #56'da denenecek.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

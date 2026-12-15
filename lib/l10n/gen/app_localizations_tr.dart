@@ -1617,6 +1617,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kış aylarında (Aralık–Şubat; güney yarıkürede Haziran–Ağustos) gündüz haritası Kış olur.';
 
   @override
+  String get snowfall => 'Kar yağışı';
+
+  @override
+  String get snowfallDesc =>
+      'Harita Kış temasındayken üstünde hafif kar. Animasyonlar kapalıysa çizilmez; biraz daha pil harcar.';
+
+  @override
   String get pokeTitle => 'Hızlı tepki';
 
   @override

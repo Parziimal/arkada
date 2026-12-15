@@ -333,7 +333,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 811 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 815 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -448,7 +448,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Pil tasarrufu (Android) | Arka planda paylaşım açıkken telefon Arkada'yı pil için kısıtlıyorsa Ayarlar'da **Pil tasarrufu paylaşımı kesebilir** satırı: genel yol, telefonunun markasına göre adımlar ve **Ayarları aç** (D131) |
 | Bugün | Ayarlar → **Bugün** → Günün rotasını tut. Rota ve duraklar yalnız telefonda, 7 gün sonra silinir |
 | Hızlı tepki | Haritada bir arkadaşa dokun → kartta **👋 ❤️ 😂 🔥 🤗**. Arkadaşın uygulamayı açınca haritada görür |
-| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast**, Okyanus, Orman, Gün batımı, Neon, Retro atlas, Kış; **Mevsimsel tema** |
+| Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast**, Okyanus, Orman, Gün batımı, Neon, Retro atlas, Kış; **Mevsimsel tema**; Kış'ta isteğe bağlı **kar yağışı** (D139). Neon'da arkadaş halkaları camgöbeği (D138) |
 | Dil | Giriş ekranı veya Ayarlar → TR / EN |
 
 ## 9. Ne çalışıyor, ne eksik?

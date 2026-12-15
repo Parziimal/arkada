@@ -1628,6 +1628,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'In the winter months (December–February; June–August in the southern hemisphere) the daytime map turns to Winter.';
 
   @override
+  String get snowfall => 'Snowfall';
+
+  @override
+  String get snowfallDesc =>
+      'Light snow over the map when it\'s on Winter. Off when animations are turned off; uses a little more battery.';
+
+  @override
   String get pokeTitle => 'Quick reaction';
 
   @override

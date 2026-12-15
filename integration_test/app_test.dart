@@ -1984,8 +1984,10 @@ void main() {
                     .collection('chats/u_ayse~u_demo/messages')
                     .where('from', isEqualTo: 'u_demo')
                     .get(const GetOptions(source: Source.server));
+                // Dizinin yalnız sahibi okur: Ayşe'ninkini ben okuyamam. İki
+                // taraf aynı toplu yazımda: benimki sunucudaysa onunki de.
                 final t = await backend.db
-                    .doc('users/u_ayse/threads/u_demo')
+                    .doc('users/u_demo/threads/u_ayse')
                     .get(const GetOptions(source: Source.server));
                 return q.docs.any((d) => d.data()['text'] == text) &&
                     t.data()?['from'] == 'u_demo';
