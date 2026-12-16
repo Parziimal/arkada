@@ -130,7 +130,8 @@ class GeolocatorLocationSource implements LocationSource {
       settings = AndroidSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: distanceFilterM,
-        intervalDuration: const Duration(seconds: 5),
+        // Mesafe filtresi 0: canlı navigasyon (D147), her saniye konum.
+        intervalDuration: Duration(seconds: distanceFilterM == 0 ? 1 : 5),
         foregroundNotificationConfig: background
             ? ForegroundNotificationConfig(
                 notificationTitle: notificationTitle,

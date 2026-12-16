@@ -46,6 +46,11 @@ final class NavigationSpeech: NSObject, FlutterPlugin, AVSpeechSynthesizerDelega
       synthesizer.stopSpeaking(at: .immediate)
       release()
       result(nil)
+    case "keepScreenOn":
+      // Canlı navigasyonda ekran kararmasın (D147).
+      let args = call.arguments as? [String: Any]
+      UIApplication.shared.isIdleTimerDisabled = args?["on"] as? Bool ?? false
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }

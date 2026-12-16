@@ -1909,6 +1909,39 @@ void main() {
                 find.byKey(const Key('nav-steps')).evaluate().isNotEmpty,
           );
           await checkpoint(tester, '12e_place_navigation');
+          // Canlı yönlendirme (D147): Başlat → üst bant; Bitir → önizleme,
+          // rota haritada kalır.
+          if (await tapIfPresent(tester, find.byKey(const Key('nav-start')))) {
+            checks.check(
+              'yol tarifi: Başlat canlı yönlendirmeyi açtı (bant + Bitir)',
+              await waitUntil(
+                tester,
+                () =>
+                    nav.debugActive &&
+                    find.byKey(const Key('nav-banner')).evaluate().isNotEmpty &&
+                    find.byKey(const Key('nav-end')).evaluate().isNotEmpty,
+                timeout: const Duration(seconds: 8),
+              ),
+            );
+            await checkpoint(tester, '12f_guidance');
+            await tapIfPresent(tester, find.byKey(const Key('nav-end')));
+            var routeLines = 0;
+            final nc = nav.debugController;
+            final back = await waitUntil(tester, () async {
+              if (nav.debugActive) return false;
+              if (find.byKey(const Key('nav-start')).evaluate().isEmpty) return false;
+              if (nc == null) return true;
+              routeLines = await count(tester, nc, [MapLayers.routeLayer]);
+              return routeLines > 0;
+            }, timeout: const Duration(seconds: 15));
+            checks.check(
+              'yol tarifi: Bitir önizlemeye döndü, rota haritada kaldı',
+              back,
+              'route=$routeLines',
+            );
+          } else {
+            checks.check('yol tarifi: Başlat düğmesi görünüyor', false);
+          }
         }
         await toHome(tester);
       });

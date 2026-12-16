@@ -7,6 +7,7 @@ import '../../app.dart';
 import '../../core/geo/geo.dart';
 import '../../core/places/place.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../state/frequent_places.dart';
 import '../../state/providers.dart';
 import '../../widgets/time_format.dart';
 
@@ -231,6 +232,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final lang = context.lang;
+    final top = ref.watch(topPlaceProvider);
     Widget body;
     if (_failed) {
       body = _Message(
@@ -246,11 +248,21 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
     } else if (_results.isEmpty && _searched.isNotEmpty && !_loading) {
       body = _Message(text: l.noPlacesFound);
     } else if (_results.isEmpty &&
-        _recent.isNotEmpty &&
+        (_recent.isNotEmpty || top != null) &&
         _category == null &&
         _ctrl.text.trim().length < 2) {
       body = ListView(
         children: [
+          // En sık yol tarifi alınan yer (D148): tek dokunuşla aranır.
+          if (top != null)
+            ListTile(
+              key: const Key('frequent-place'),
+              leading: const Icon(Icons.star_rounded),
+              title: Text(top, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(l.frequentPlace),
+              onTap: () => _runRecent(top),
+            ),
+          if (_recent.isNotEmpty)
           ListTile(
             title: Text(l.recentSearches, style: Theme.of(context).textTheme.titleSmall),
             trailing: TextButton(

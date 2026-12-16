@@ -3883,3 +3883,35 @@ onay → silme → çıkış.
 - **Karar:** sürüm başlığı `Arkada Demo 0.1.<CI no> · <derleme tarihi, İstanbul> · son
   doğrulanmış sürüm`. Sürüm silinip yeniden açılmadı: `releases/tag/demo` ve indirme
   bağlantıları aynı kalır.
+
+### D147 — Yol tarifinde canlı yönlendirme: önizleme → Başlat → Bitir
+- **Sorun (kullanıcı):** yere yol tarifi açılınca Google Maps gibi "aktif" tarif yoktu: ekran
+  bütün rotayı gösterip öyle kalıyordu, kamera kişiyi izlemiyor ve yöne dönmüyordu. "Bitir"
+  ekranı kapatıyordu, rota kayboluyordu.
+- **Karar:** iki aşama.
+  - **Önizleme:** rota, seçenekler, yürüyüş/araç, adımlar, toplu taşıma; "Bitir" yerine
+    **Başlat**. Ekrandan çıkış üstteki geri oku.
+  - **Canlı yönlendirme:** kamera yakın (yürürken 18, araçta 17), eğik ve gidiş yönüne dönük
+    izler (hızlıyken telefonun yönü, dururken rotada 30 m ilerideki nokta: pusula titremesin).
+    Üstte koyu yeşil bant (beyaz yazı, her temada aynı): büyük dönüş oku, kalan uzaklık,
+    talimat, ses düğmesi. Altta kalan süre, mesafe, varış saati, adımlar, kırmızı **Bitir**.
+    Haritayı kaydırınca **Yeniden ortala**. Varınca "Vardın" + Tamam.
+  - **Bitir / geri tuşu:** önizlemeye döner; rota ekranda kalır, kamera bütün rotayı gösterir.
+  - Açıkken konum **saniyede bir** alınır (mesafe filtresi 0; Android aralığı 1 sn), ekran
+    kararmaz (konuşma kanalına `keepScreenOn`: Android `FLAG_KEEP_SCREEN_ON`, iOS
+    `isIdleTimerDisabled`; ayrı eklenti yok). Akış yalnız ön plandayken yeniden kurulur (D35);
+    yükleme sıklığını yine yükleme politikası belirler.
+- **Adım sayısı (kullanıcı: "zorsa gerekli değil"):** gerçek adım sayar Android'de "Fiziksel
+  etkinlik" izni ve Play beyanı, iOS'ta hareket izni ister. Bunun yerine yürürken **mesafeden
+  tahmin** (adım ~0,75 m), "≈" ile: önizlemede kalan adım, yönlendirmede kalan ve yürünen
+  adım. 3 m altı GPS titremesi ve 80 m üstü sıçramalar sayılmaz.
+- **Test:** ekran testleri (Başlat → bant + hızlı GPS, Bitir → önizleme ve rota duruyor, geri
+  tuşu, adım), ekran görüntüsü `28_canli_yonlendirme` (dikey, yatay, koyu); E2E'de yere yol
+  tarifinde Başlat → bant → Bitir → rota çizgisi haritada.
+
+### D148 — Arama çubuğunda örnek marka yerine en sık gidilen yer
+- **Sorun (kullanıcı):** arama çubuğu "Kafe, park, McDonald's, adres…" yazıyordu.
+- **Karar:** yol tarifi alınan yerlerin sayacı telefonda, hesaba bağlı (`frequentPlaces.<uid>`,
+  en çok 30 yer). Çubukta "En sık: <yer>" (eşitlikte son kullanılan); sayaç boşken "Yer ya da
+  adres ara". Arama ekranında en üstte "En sık gittiğin" satırı tek dokunuşla arar. Sunucuya
+  gitmez; hesap silinince telefondan da silinir.

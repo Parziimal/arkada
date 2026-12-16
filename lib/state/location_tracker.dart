@@ -206,6 +206,20 @@ class LocationTracker extends Notifier<TrackerState> {
     return a;
   }
 
+  bool _navigating = false;
+
+  /// Canlı navigasyon ekranı açık mı (D147). Açıkken konum her saniye alınır;
+  /// akış yalnız uygulama ön plandayken yeniden kurulur (D35).
+  void setNavigating(bool on) {
+    // Ekran kapanırken uygulama da kapanıyor olabilir (sağlayıcı gitmiş).
+    if (!ref.mounted || _navigating == on) return;
+    _navigating = on;
+    if (state.tracking && appInForeground()) _restart();
+  }
+
+  @visibleForTesting
+  bool get debugNavigating => _navigating;
+
   /// İzin verildikten sonra çağrılır.
   Future<void> start() async {
     final access = await refreshAccess();
@@ -233,8 +247,11 @@ class LocationTracker extends Notifier<TrackerState> {
     _sub = _source
         .samples(
           background: background,
-          distanceFilterM:
-              _engine.policy.distanceFilterFor(stationary: stationary),
+          // Canlı navigasyonda filtre yok, saniyede bir örnek (D147). Yükleme
+          // sıklığını yine yükleme politikası belirler.
+          distanceFilterM: _navigating
+              ? 0
+              : _engine.policy.distanceFilterFor(stationary: stationary),
           notificationTitle: notificationTitle,
           notificationText: notificationText,
         )

@@ -19,6 +19,7 @@ import '../../core/places/place.dart';
 import '../../data/models/meetup.dart';
 import '../../data/models/user_status.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../state/frequent_places.dart';
 import '../../state/app_lifecycle.dart';
 import '../../state/circles.dart';
 import '../../state/location_tracker.dart';
@@ -1280,13 +1281,13 @@ class _MyStatusButton extends ConsumerWidget {
   }
 }
 
-class _SearchBar extends StatelessWidget {
+class _SearchBar extends ConsumerWidget {
   const _SearchBar({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context, WidgetRef ref) => Material(
         color: mapChromeSurface(context),
         elevation: 2,
         shape: const StadiumBorder(),
@@ -1302,7 +1303,11 @@ class _SearchBar extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    context.l10n.searchPlacesHint,
+                    // Örnek marka yerine en sık gidilen yer (D148).
+                    switch (ref.watch(topPlaceProvider)) {
+                      final top? => context.l10n.searchFrequentHint(top),
+                      null => context.l10n.searchPlacesHint,
+                    },
                     // %75: beyaz üstünde 4,8:1 kontrast (WCAG AA, D64);
                     // gece kartında da 4,5:1'in üstünde (D88).
                     style: TextStyle(color: mapChromeInk(context).withValues(alpha: 0.75)),

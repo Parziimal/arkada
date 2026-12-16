@@ -381,6 +381,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get endNavigation => 'Bitir';
 
   @override
+  String get navStart => 'Başlat';
+
+  @override
+  String get navRecenter => 'Yeniden ortala';
+
+  @override
+  String get navFollowRoute => 'Rotayı izle';
+
+  @override
+  String approxSteps(String count) {
+    return '≈ $count adım';
+  }
+
+  @override
+  String navWalkedSteps(String count) {
+    return '≈ $count adım yürüdün';
+  }
+
+  @override
   String get waitingLocation => 'Konumlar bekleniyor…';
 
   @override
@@ -810,7 +829,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchPlaces => 'Yer ara';
 
   @override
-  String get searchPlacesHint => 'Kafe, park, McDonald\'s, adres…';
+  String get searchPlacesHint => 'Yer ya da adres ara';
+
+  @override
+  String searchFrequentHint(String name) {
+    return 'En sık: $name';
+  }
+
+  @override
+  String get frequentPlace => 'En sık gittiğin';
 
   @override
   String get searchPlacesIntro =>

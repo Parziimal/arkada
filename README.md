@@ -17,7 +17,8 @@ bak, buluşma noktası koy, yola çık.
   olduğunu canlı gör; istersen yarış modu: kim önce varacak?
 - 💬 **Sohbet ve durum:** birebir ve buluşma sohbeti, konum kartı. "📖 Kitap okuyorum",
   "🙋 Müsaitim, gelin!" gibi durumlar; tek dokunuşla "Geliyorum 👋", "Ben de ☕" ya da dürt.
-- 🧭 **Yol tarifi:** arkadaşına, buluşma noktasına ya da aradığın yere; sesli yönlendirme.
+- 🧭 **Yol tarifi:** arkadaşına, buluşma noktasına ya da aradığın yere. **Başlat** ile canlı
+  yönlendirme: kamera seni izler, büyük dönüş bandı, sesli talimat, yürürken tahmini adım.
   Yakındaki kafe, yemek, park, sinema araması; açılış saatleri.
 - 👻 **Gizlilik sende:** hayalet mod (süresiz ya da 1 saat, 3 saat, sabaha kadar), kişi başına
   kapatma ya da yalnız semti gösterme, "konumumu kim görüyor" ekranı, durumunu kimlerin
@@ -362,7 +363,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 830 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 841 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -461,7 +462,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Arkadaş ekleme | Arkadaşlar → Arkadaş ekle → `burak@arkada.app` veya `+905550000008` → istek gönder → Burak ~4 sn sonra kabul eder |
 | Yanına git | Haritada avatara dokun → **Yanına git** → uygulama içi rota, kalan mesafe/ETA. Arkadaş hareket ettikçe hedef güncellenir, rota ~30 sn'de bir ve hedef 50 m kayınca yeniden hesaplanır |
 | 2D / 3D | Üstteki **Yürüyüş / Araç** seçimi. Yürüyüşte 60° eğik kamera ve kat yüksekliğine göre yükseltilmiş binalar; Araç'ta 2B kuş bakışı |
-| Yer arama | Üstteki arama çubuğu → `mcdonalds` yaz (ya da yazmadan ☕ **Kafe** çipine dokun) → en yakını en üstte → dokun → haritada iğne + kart → **Yol tarifi** (yürüyüş/araç, rota seçenekleri, adımlar, 🚇 toplu taşıma Google Maps'te) ya da **Burada buluşma ayarla** |
+| Yer arama | Üstteki arama çubuğu → bir yer adı yaz (ya da yazmadan ☕ **Kafe** çipine dokun) → en yakını en üstte → dokun → haritada iğne + kart → **Yol tarifi** (yürüyüş/araç, rota seçenekleri, adımlar, 🚇 toplu taşıma Google Maps'te) → **Başlat** (canlı yönlendirme; **Bitir** rotayı bırakmadan önizlemeye döner) ya da **Burada buluşma ayarla**. Yol tarifi aldığın yer arama çubuğunda "En sık: …" olarak görünür |
 | Durum | Arama çubuğunun sağındaki kendi avatarına dokun → ör. **🙋 Müsaitim, gelin!** + 1 saat → Paylaş. Zeynep 📖, Mehmet 🙋, Ayşe ☕ durumlarını haritada avatar rozetinde ve kartlarında görürsün |
 | Hayalet mod | Sağ üstteki 🙂 / 👻 düğmesi. Açıkken konum hiç gönderilmez, sunucudaki konum silinir |
 | Süreli hayalet mod | Ayarlar → **Süreli hayalet mod** ya da haritadaki 👻 şeridine dokun: 1 saat, 3 saat, sabaha (08:00) kadar ya da ben kapatana kadar. Şeritte bitiş saati; süre dolunca kendiliğinden kapanır (D134) |
@@ -593,7 +594,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 830 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 841 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
   görüntüsü), 88 Firebase testi (84 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
   Android APK derleniyor

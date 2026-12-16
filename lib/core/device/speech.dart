@@ -33,3 +33,18 @@ class ChannelSpeaker implements Speaker {
     } catch (_) {}
   }
 }
+
+/// Canlı navigasyonda ekranın kararmaması (D147). Ayrı eklenti yerine
+/// konuşma kanalındaki bir yöntem: Android `FLAG_KEEP_SCREEN_ON`, iOS
+/// `isIdleTimerDisabled`. Kanal yoksa (testler) sessizce geçer.
+class ScreenAwake {
+  const ScreenAwake();
+
+  static const _channel = MethodChannel('arkada/speech');
+
+  Future<void> set(bool on) async {
+    try {
+      await _channel.invokeMethod<void>('keepScreenOn', {'on': on});
+    } catch (_) {}
+  }
+}

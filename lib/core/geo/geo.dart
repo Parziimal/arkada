@@ -135,6 +135,26 @@ double alongPolylineMeters(GeoPoint p, List<GeoPoint> line) {
   return along;
 }
 
+/// Çizgi boyunca baştan [meters] metre ilerideki nokta (çizgi bitince son
+/// nokta). Canlı navigasyonda kamera yönü için (D147).
+GeoPoint pointAlongPolyline(List<GeoPoint> line, double meters) {
+  if (line.isEmpty) throw ArgumentError('boş çizgi');
+  if (meters <= 0 || line.length == 1) return line.first;
+  var left = meters;
+  for (var i = 1; i < line.length; i++) {
+    final seg = haversineMeters(line[i - 1], line[i]);
+    if (seg >= left && seg > 0) {
+      final t = left / seg;
+      return GeoPoint(
+        line[i - 1].lat + (line[i].lat - line[i - 1].lat) * t,
+        line[i - 1].lng + (line[i].lng - line[i - 1].lng) * t,
+      );
+    }
+    left -= seg;
+  }
+  return line.last;
+}
+
 /// Mesafeyi okunur hale getirir: 850 m, 1,2 km.
 String formatDistance(double meters, {String locale = 'tr'}) {
   // 999,6 m "1000 m" değil "1,0 km" yazılsın.

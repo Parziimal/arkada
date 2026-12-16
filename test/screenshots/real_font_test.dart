@@ -16,6 +16,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:arkada/core/places/place.dart';
 import 'package:arkada/app.dart' show buildTheme;
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/location/day_history.dart';
@@ -125,6 +126,38 @@ class _WithMeState extends ConsumerState<_WithMe> {
   @override
   Widget build(BuildContext context) => widget.child;
 }
+
+/// Canlı yönlendirme (D147): konum ve rota gelince "Başlat"a basılmış gibi.
+final _guidingKey = GlobalKey<NavigationScreenState>();
+
+class _Guiding extends StatefulWidget {
+  const _Guiding();
+
+  @override
+  State<_Guiding> createState() => _GuidingState();
+}
+
+class _GuidingState extends State<_Guiding> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      _guidingKey.currentState?.debugStartGuidance();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _WithMe(NavigationScreen.place(key: _guidingKey, place: _guidePlace));
+}
+
+final _guidePlace = Place(
+  name: 'Moda Sahili',
+  point: const GeoPoint(40.9790, 29.0260),
+  category: 'park',
+);
+
+Future<void> _walking(TestEnv env) => env.prefs.setString('mapMode', 'walking');
 
 /// Alt sayfayı uygulamadaki gibi: haritanın üstünde, köşeleri yuvarlak.
 class _AsSheet extends StatelessWidget {
@@ -293,6 +326,12 @@ final _shots = <String, _Shot>{
     signedIn: true,
     build: () => const _WithMe(NavigationScreen.friend(uid: 'u_ayse')),
     prepare: null,
+  ),
+  // Canlı yönlendirme (D147): üst bant, kalan süre, tahmini adım, Bitir.
+  '28_canli_yonlendirme': (
+    signedIn: true,
+    build: () => const _Guiding(),
+    prepare: _walking,
   ),
   '14_bulusma_olustur': (
     signedIn: true,

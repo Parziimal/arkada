@@ -749,6 +749,36 @@ abstract class AppLocalizations {
   /// **'End'**
   String get endNavigation;
 
+  /// No description provided for @navStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get navStart;
+
+  /// No description provided for @navRecenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-centre'**
+  String get navRecenter;
+
+  /// No description provided for @navFollowRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the route'**
+  String get navFollowRoute;
+
+  /// No description provided for @approxSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {count} steps'**
+  String approxSteps(String count);
+
+  /// No description provided for @navWalkedSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve walked ≈ {count} steps'**
+  String navWalkedSteps(String count);
+
   /// No description provided for @waitingLocation.
   ///
   /// In en, this message translates to:
@@ -1478,8 +1508,20 @@ abstract class AppLocalizations {
   /// No description provided for @searchPlacesHint.
   ///
   /// In en, this message translates to:
-  /// **'Café, park, McDonald\'s, address…'**
+  /// **'Search places or addresses'**
   String get searchPlacesHint;
+
+  /// No description provided for @searchFrequentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Most visited: {name}'**
+  String searchFrequentHint(String name);
+
+  /// No description provided for @frequentPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most visited'**
+  String get frequentPlace;
 
   /// No description provided for @searchPlacesIntro.
   ///

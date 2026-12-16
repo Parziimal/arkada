@@ -382,6 +382,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endNavigation => 'End';
 
   @override
+  String get navStart => 'Start';
+
+  @override
+  String get navRecenter => 'Re-centre';
+
+  @override
+  String get navFollowRoute => 'Follow the route';
+
+  @override
+  String approxSteps(String count) {
+    return '≈ $count steps';
+  }
+
+  @override
+  String navWalkedSteps(String count) {
+    return 'You\'ve walked ≈ $count steps';
+  }
+
+  @override
   String get waitingLocation => 'Waiting for locations…';
 
   @override
@@ -812,7 +831,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchPlaces => 'Search places';
 
   @override
-  String get searchPlacesHint => 'Café, park, McDonald\'s, address…';
+  String get searchPlacesHint => 'Search places or addresses';
+
+  @override
+  String searchFrequentHint(String name) {
+    return 'Most visited: $name';
+  }
+
+  @override
+  String get frequentPlace => 'Your most visited';
 
   @override
   String get searchPlacesIntro =>

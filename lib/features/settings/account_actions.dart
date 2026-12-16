@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/auth/auth_service.dart';
 import '../../data/repositories/data_export_repository.dart';
+import '../../state/frequent_places.dart';
 import '../../state/location_tracker.dart';
 import '../../state/circles.dart';
 import '../../state/day_history.dart';
@@ -140,6 +141,8 @@ Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async 
     await ChatSeen.forget(prefs, user.uid);
     // Telefonda kalan çemberler (D124).
     await MyCircles.forget(prefs, user.uid);
+    // En sık gidilen yerlerin sayacı (D148).
+    await FrequentPlaces.forget(prefs, user.uid);
   } on AuthFailure catch (e) {
     error = e.code == 'requires-recent-login'
         ? l.deleteAccountReauthBody

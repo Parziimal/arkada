@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../app.dart';
@@ -17,6 +18,7 @@ import '../../core/places/place.dart';
 import '../../core/routing/route_service.dart';
 import '../../data/models/meetup.dart';
 import '../../state/app_lifecycle.dart';
+import '../../state/frequent_places.dart';
 import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
 import '../../state/map_theme_provider.dart';
@@ -72,6 +74,29 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   NavigationSnapshot get debugSnapshot => _snap;
   bool _followMe = true;
 
+  /// Canlı yönlendirme (D147): önizlemede "Başlat" ile açılır, "Bitir" ile
+  /// önizlemeye dönülür (rota ekranda kalır). Açıkken kamera beni yakından,
+  /// gidiş yönüne dönük izler; konum her saniye alınır; ekran kararmaz.
+  bool _active = false;
+
+  @visibleForTesting
+  bool get debugActive => _active;
+
+  late final LocationTracker _tracker;
+  static const _screen = ScreenAwake();
+
+  /// Bu yönlendirmede yürünen (tahmini adım için) ve son kamera yönü.
+  double _walkedM = 0;
+  GeoPoint? _lastWalkPoint;
+  double? _bearing;
+
+  @visibleForTesting
+  double get debugWalkedM => _walkedM;
+
+  /// Ekran görüntüsü testleri için: "Başlat"a dokunmuş gibi.
+  @visibleForTesting
+  void debugStartGuidance() => _startGuidance();
+
   /// Kamera kayarak mı gidiyor (sistemde "animasyonları kaldır" kapalıysa).
   bool _animateCamera = true;
   Timer? _progressTimer;
@@ -89,9 +114,11 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
       mode: mapMode == MapMode.driving ? TravelMode.driving : TravelMode.walking,
     );
     _speaker = ref.read(speakerProvider);
+    _tracker = ref.read(locationTrackerProvider.notifier);
     _voice = VoiceGuide(driving: _session.mode == TravelMode.driving);
     _sub = _session.stream.listen((s) {
       if (!mounted) return;
+      if (_active) _countWalk(s.me);
       // Varış anı hissedilsin (§4.7, D100): yalnız "vardın"a geçişte bir kez.
       if (s.arrived && !_snap.arrived) unawaited(HapticFeedback.heavyImpact());
       setState(() => _snap = s);
@@ -104,6 +131,10 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     });
     _session.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // En sık gidilen yer (D148): arama çubuğunda örnek yerine yazılır.
+      if (widget.place case final p?) {
+        ref.read(frequentPlacesProvider.notifier).record(p.name);
+      }
       final me = ref.read(locationTrackerProvider).point;
       if (me != null) _session.updateMe(me);
       final t = _currentTarget();
@@ -160,6 +191,61 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   /// Bu ekranda hiç konuşuldu mu: kapanırken yalnız o zaman sustur.
   bool _spoke = false;
 
+  /// Yürünen mesafe: GPS titremesi (3 m altı) ve sıçramalar (80 m üstü)
+  /// sayılmaz.
+  void _countWalk(GeoPoint? me) {
+    if (me == null) return;
+    final last = _lastWalkPoint;
+    if (last == null) {
+      _lastWalkPoint = me;
+      return;
+    }
+    final d = haversineMeters(last, me);
+    if (d < 3) return;
+    if (d < 80) _walkedM += d;
+    _lastWalkPoint = me;
+  }
+
+  void _startGuidance() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _active = true;
+      _followMe = true;
+      _walkedM = 0;
+      _lastWalkPoint = _snap.me;
+    });
+    _tracker.setNavigating(true);
+    unawaited(_screen.set(true));
+    _voice.reset();
+    _announce(_snap);
+    _syncMap();
+  }
+
+  Future<void> _stopGuidance() async {
+    HapticFeedback.selectionClick();
+    setState(() => _active = false);
+    _tracker.setNavigating(false);
+    unawaited(_screen.set(false));
+    if (_spoke) unawaited(_speaker.stop());
+    // Rota ekranda kalır; kamera kuzeye döner ve bütün rotayı gösterir.
+    await moveCameraTo(_controller, CameraUpdate.bearingTo(0), animate: false);
+    if (!mounted) return;
+    await _fitAll();
+  }
+
+  /// Canlı yönlendirmede kameranın yönü: hareket ederken telefonun gidiş
+  /// yönü, dururken rotada 30 m ilerideki nokta (pusula titremesin).
+  double _guidanceBearing(GeoPoint me, RouteResult? route) {
+    final s = ref.read(locationTrackerProvider).me;
+    if (s != null && s.speedMps >= 1.5 && s.heading > 0) return _bearing = s.heading;
+    if (route != null && route.points.length >= 2) {
+      final along = alongPolylineMeters(me, route.points);
+      final ahead = pointAlongPolyline(route.points, along + 30);
+      if (haversineMeters(me, ahead) > 5) return _bearing = bearingDegrees(me, ahead);
+    }
+    return _bearing ?? 0;
+  }
+
   void _toggleVoice() {
     final on = !ref.read(settingsProvider).navVoice;
     HapticFeedback.selectionClick();
@@ -176,6 +262,12 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
   @override
   void dispose() {
     _sub?.cancel();
+    if (_active) {
+      // Sağlayıcı ağaç kapanırken değiştirilmez: bir sonraki turda.
+      final tracker = _tracker;
+      Future.microtask(() => tracker.setNavigating(false));
+      unawaited(_screen.set(false));
+    }
     if (_spoke) unawaited(_speaker.stop());
     _progressTimer?.cancel();
     if (widget.meetupId != null) ActiveMeetupNavigation.leave(widget.meetupId!);
@@ -271,6 +363,9 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     final m = widget.meetupId != null ? _meetup() : null;
     final route = _snap.route;
     final follow = _followMe;
+    final active = _active;
+    final walking = _session.mode == TravelMode.walking;
+    final bearing = active && me != null ? _guidanceBearing(me, route) : null;
     final place = widget.place;
     final alts = [
       for (var i = 0; i < _snap.alternatives.length; i++)
@@ -293,7 +388,14 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     if (follow && me != null && mounted) {
       await moveCameraTo(
         _controller,
-        CameraUpdate.newLatLng(toLatLng(me)),
+        active
+            ? CameraUpdate.newCameraPosition(CameraPosition(
+                target: toLatLng(me),
+                zoom: walking ? 18 : 17,
+                tilt: walking ? 55 : 45,
+                bearing: bearing ?? 0,
+              ))
+            : CameraUpdate.newLatLng(toLatLng(me)),
         animate: _animateCamera,
       );
     }
@@ -400,6 +502,12 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
     // Denetimler haritanın koyuluğunu izler: Gece temasında koyu (D77, D88).
     return MapChromeTheme(
       dark: MapPalette.of(ref.watch(effectiveMapThemeProvider)).dark,
+      // Yönlendirme sürerken geri: önce önizlemeye dön (D147).
+      child: PopScope(
+      canPop: !_active,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _active) _stopGuidance();
+      },
       child: Scaffold(
       // Harita klavye yüzünden yeniden boyutlanmasın (bkz. HomeMapScreen).
       resizeToAvoidBottomInset: false,
@@ -424,14 +532,23 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: LayoutBuilder(builder: (context, box) {
-                final topBar = _TopBar(
+                final voiceOn = ref.watch(settingsProvider.select((s) => s.navVoice));
+                final topBar = _active
+                    ? _GuidanceBanner(
+                        step: _snap.nextStep,
+                        stepM: _snap.nextStepM,
+                        fallback: l.navFollowRoute,
+                        voice: voiceOn,
+                        onVoice: _toggleVoice,
+                      )
+                    : _TopBar(
                   title: widget.place != null ? name : l.navTitle(name),
                   emoji: widget.place?.emoji,
                   avatar: targetUser,
                   step: _snap.nextStep,
                   stepM: _snap.nextStepM,
                   onClose: () => Navigator.of(context).pop(),
-                  voice: ref.watch(settingsProvider.select((s) => s.navVoice)),
+                  voice: voiceOn,
                   onVoice: _toggleVoice,
                 );
                 final approx = _snap.approximate
@@ -457,17 +574,38 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                   },
                   child: const Icon(Icons.my_location),
                 );
-                final panel = _BottomPanel(
-                  snap: _snap,
-                  mode: _session.mode,
-                  onMode: _setMode,
-                  onEnd: () => Navigator.of(context).pop(),
-                  onSelectRoute: (i) {
-                    _session.selectRoute(i);
-                  },
-                  onTransit: _openTransit,
-                  onSteps: _showSteps,
-                );
+                // Rotayı bırakıp haritada gezinince: yeniden ortala (D147).
+                final recenter = _active && !_followMe
+                    ? FilledButton.icon(
+                        key: const Key('nav-recenter'),
+                        onPressed: () {
+                          setState(() => _followMe = true);
+                          _syncMap();
+                        },
+                        icon: const Icon(Icons.navigation_rounded),
+                        label: Text(l.navRecenter),
+                      )
+                    : null;
+                final Widget panel = _active
+                    ? _GuidancePanel(
+                        snap: _snap,
+                        mode: _session.mode,
+                        walkedM: _walkedM,
+                        onEnd: _stopGuidance,
+                        onDone: () => Navigator.of(context).pop(),
+                        onSteps: _showSteps,
+                      )
+                    : _BottomPanel(
+                        snap: _snap,
+                        mode: _session.mode,
+                        onMode: _setMode,
+                        onStart: _startGuidance,
+                        onSelectRoute: (i) {
+                          _session.selectRoute(i);
+                        },
+                        onTransit: _openTransit,
+                        onSteps: _showSteps,
+                      );
                 // Yatay (araç tutucusu, D70): üst çubuk solda, panel sağ altta;
                 // harita ortada görünür kalır. Panel sığmazsa yalnız kendi
                 // alanında kayar (boş alan haritaya dokunmayı engellemez).
@@ -483,7 +621,12 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                             topBar,
                             ?approx,
                             const Spacer(),
-                            Row(children: [fit, const SizedBox(width: 8), follow]),
+                            Row(children: [
+                              fit,
+                              const SizedBox(width: 8),
+                              if (!_active) follow,
+                              ?recenter,
+                            ]),
                           ],
                         ),
                       ),
@@ -503,12 +646,16 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
                     topBar,
                     ?approx,
                     const Spacer(),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [fit, follow],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        ?recenter,
+                        const Spacer(),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [fit, if (!_active) follow],
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     panel,
@@ -518,6 +665,7 @@ class NavigationScreenState extends ConsumerState<NavigationScreen> {
             ),
           ),
         ],
+      ),
       ),
       ),
     );
@@ -642,7 +790,7 @@ class _BottomPanel extends StatelessWidget {
     required this.snap,
     required this.mode,
     required this.onMode,
-    required this.onEnd,
+    required this.onStart,
     required this.onSelectRoute,
     required this.onTransit,
     required this.onSteps,
@@ -651,7 +799,7 @@ class _BottomPanel extends StatelessWidget {
   final NavigationSnapshot snap;
   final TravelMode mode;
   final ValueChanged<TravelMode> onMode;
-  final VoidCallback onEnd;
+  final VoidCallback onStart;
   final ValueChanged<int> onSelectRoute;
   final VoidCallback onTransit;
   final VoidCallback onSteps;
@@ -682,6 +830,9 @@ class _BottomPanel extends StatelessWidget {
             child: _Metric(
               label: l.remaining,
               value: formatDistance(snap.remainingM ?? 0, locale: lang),
+              sub: mode == TravelMode.walking
+                  ? l.approxSteps(formatSteps(snap.remainingM ?? 0, lang))
+                  : null,
             ),
           ),
           Expanded(
@@ -758,12 +909,16 @@ class _BottomPanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                FilledButton.tonal(
+                // Canlı yönlendirmeyi başlatır (D147); çıkış üstteki geri oku.
+                FilledButton.icon(
+                  key: const Key('nav-start'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AccentTheme.of(context).color.withValues(alpha: 0.25),
+                    backgroundColor: _guidanceColor,
+                    foregroundColor: Colors.white,
                   ),
-                  onPressed: onEnd,
-                  child: Text(l.endNavigation),
+                  onPressed: snap.me != null && snap.target != null ? onStart : null,
+                  icon: const Icon(Icons.navigation_rounded),
+                  label: Text(l.navStart),
                 ),
               ],
             ),
@@ -893,3 +1048,211 @@ IconData? maneuverIcon(Maneuver m) => switch (m) {
       Maneuver.arrive => Icons.flag_outlined,
       Maneuver.unknown => null,
     };
+
+/// Canlı yönlendirme bandı ve "Başlat" düğmesi: koyu yeşil üstünde beyaz
+/// yazı (kontrast 7:1 üstü), her temada aynı (D147).
+const _guidanceColor = Color(0xFF1E6B57);
+
+/// Mesafeden tahmini adım (D147): adım başına ~0,75 m. İzin gerektiren adım
+/// sayar yerine; sayı "≈" ile tahmin olarak gösterilir.
+String formatSteps(double meters, String lang) =>
+    NumberFormat.decimalPattern(lang).format((meters / 0.75).round());
+
+/// Canlı yönlendirmede üst bant: büyük ok, sıradaki adıma kalan uzaklık ve
+/// talimat (D147).
+class _GuidanceBanner extends StatelessWidget {
+  const _GuidanceBanner({
+    required this.step,
+    required this.stepM,
+    required this.fallback,
+    required this.voice,
+    required this.onVoice,
+  });
+
+  final RouteStep? step;
+  final double? stepM;
+  final String fallback;
+  final bool voice;
+  final VoidCallback onVoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = step;
+    final instruction =
+        s != null && s.instruction.isNotEmpty ? s.instruction : fallback;
+    final icon = (s != null ? maneuverIcon(s.maneuver) : null) ?? Icons.navigation_rounded;
+    const white = Colors.white;
+    final text = Theme.of(context).textTheme;
+    return Material(
+      key: const Key('nav-banner'),
+      color: _guidanceColor,
+      elevation: 4,
+      borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+        child: Row(
+          children: [
+            Icon(icon, key: const Key('nav-banner-icon'), size: 44, color: white),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (s != null && stepM != null)
+                    Text(
+                      formatDistance(stepM!, locale: context.lang),
+                      style: text.headlineSmall?.copyWith(
+                        color: white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  Text(
+                    instruction,
+                    style: text.titleMedium?.copyWith(color: white),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              key: const Key('nav-voice'),
+              tooltip: voice ? context.l10n.navVoiceOn : context.l10n.navVoiceOff,
+              isSelected: voice,
+              color: white,
+              onPressed: onVoice,
+              icon: const Icon(Icons.volume_off_rounded),
+              selectedIcon: const Icon(Icons.volume_up_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Canlı yönlendirmede alt panel: kalan süre büyük, mesafe ve varış saati,
+/// yürürken tahmini adım; "Bitir" önizlemeye döner (D147).
+class _GuidancePanel extends StatelessWidget {
+  const _GuidancePanel({
+    required this.snap,
+    required this.mode,
+    required this.walkedM,
+    required this.onEnd,
+    required this.onDone,
+    required this.onSteps,
+  });
+
+  final NavigationSnapshot snap;
+  final TravelMode mode;
+  final double walkedM;
+  final VoidCallback onEnd;
+  final VoidCallback onDone;
+  final VoidCallback onSteps;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final lang = context.lang;
+    final text = Theme.of(context).textTheme;
+    final walking = mode == TravelMode.walking;
+    final walked = walking && walkedM >= 15
+        ? Text(
+            '👣 ${l.navWalkedSteps(formatSteps(walkedM, lang))}',
+            key: const Key('nav-walked'),
+            style: text.bodySmall,
+          )
+        : null;
+    final Widget body;
+    if (snap.arrived) {
+      body = Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '🎉 ${l.arrived}',
+                  style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                ?walked,
+              ],
+            ),
+          ),
+          FilledButton(
+            key: const Key('nav-done'),
+            onPressed: onDone,
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
+          ),
+        ],
+      );
+    } else {
+      final remainingM = snap.remainingM ?? 0;
+      final eta = DateTime.now().add(Duration(seconds: (snap.remainingS ?? 0).round()));
+      body = Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  formatDuration(snap.remainingS ?? 0, locale: lang),
+                  style: text.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF7FD8B8)
+                        : _guidanceColor,
+                  ),
+                ),
+                Text(
+                  [
+                    formatDistance(remainingM, locale: lang),
+                    TimeOfDay.fromDateTime(eta).format(context),
+                    if (walking) l.approxSteps(formatSteps(remainingM, lang)),
+                  ].join(' · '),
+                  style: text.bodyMedium,
+                ),
+                ?walked,
+              ],
+            ),
+          ),
+          IconButton(
+            key: const Key('nav-steps'),
+            tooltip: l.routeSteps,
+            onPressed: onSteps,
+            icon: const Icon(Icons.format_list_numbered_rounded),
+          ),
+          const SizedBox(width: 4),
+          FilledButton(
+            key: const Key('nav-end'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: onEnd,
+            child: Text(l.endNavigation),
+          ),
+        ],
+      );
+    }
+    return Material(
+      color: mapChromeSurface(context),
+      elevation: 4,
+      borderRadius: BorderRadius.circular(28),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            body,
+            if (snap.calculating)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(l.recalculating, style: text.bodySmall),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
