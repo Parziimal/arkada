@@ -1160,5 +1160,22 @@
   "alertComingBody": "Is coming 👋",
   "alertMeTooBody": "Said \"me too\" to your status",
   "settingsEventAlerts": "Notifications",
-  "settingsEventAlertsSub": "Requests, invites, messages and pokes while the app is in the background"
+  "settingsEventAlertsSub": "Requests, invites, messages and pokes while the app is in the background",
+  "offlineMapsTitle": "Offline maps",
+  "offlineMapsEntryDesc": "See the map without internet",
+  "offlineMapsIntro": "Save the map of the area around you to your phone: it still shows when there's no internet (on the metro, abroad). Friends' locations and directions still need internet.",
+  "offlineDownloadHere": "Download the area around me",
+  "offlineDownloadSize": "About 20 × 20 km · ~{mb} MB · Wi-Fi recommended",
+  "@offlineDownloadSize": {"placeholders": {"mb": {"type": "int"}}},
+  "offlineDownloading": "Downloading… {percent}%",
+  "@offlineDownloading": {"placeholders": {"percent": {"type": "int"}}},
+  "offlineAreaName": "Around my location",
+  "offlineDone": "Area downloaded: the map works offline here.",
+  "offlineNone": "No areas downloaded yet.",
+  "offlineIncomplete": "incomplete",
+  "offlineDeleteTitle": "Delete this area?",
+  "offlineDeleteBody": "The map of this area is removed from your phone. With internet the map shows as usual.",
+  "offlineDelete": "Delete",
+  "offlineAreaSize": "{mb} MB",
+  "@offlineAreaSize": {"placeholders": {"mb": {"type": "String"}}}
 }

@@ -3298,6 +3298,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requests, invites, messages and pokes while the app is in the background'**
   String get settingsEventAlertsSub;
+
+  /// No description provided for @offlineMapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline maps'**
+  String get offlineMapsTitle;
+
+  /// No description provided for @offlineMapsEntryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See the map without internet'**
+  String get offlineMapsEntryDesc;
+
+  /// No description provided for @offlineMapsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the map of the area around you to your phone: it still shows when there\'s no internet (on the metro, abroad). Friends\' locations and directions still need internet.'**
+  String get offlineMapsIntro;
+
+  /// No description provided for @offlineDownloadHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the area around me'**
+  String get offlineDownloadHere;
+
+  /// No description provided for @offlineDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'About 20 × 20 km · ~{mb} MB · Wi-Fi recommended'**
+  String offlineDownloadSize(int mb);
+
+  /// No description provided for @offlineDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String offlineDownloading(int percent);
+
+  /// No description provided for @offlineAreaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Around my location'**
+  String get offlineAreaName;
+
+  /// No description provided for @offlineDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Area downloaded: the map works offline here.'**
+  String get offlineDone;
+
+  /// No description provided for @offlineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No areas downloaded yet.'**
+  String get offlineNone;
+
+  /// No description provided for @offlineIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'incomplete'**
+  String get offlineIncomplete;
+
+  /// No description provided for @offlineDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this area?'**
+  String get offlineDeleteTitle;
+
+  /// No description provided for @offlineDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The map of this area is removed from your phone. With internet the map shows as usual.'**
+  String get offlineDeleteBody;
+
+  /// No description provided for @offlineDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get offlineDelete;
+
+  /// No description provided for @offlineAreaSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{mb} MB'**
+  String offlineAreaSize(String mb);
 }
 
 class _AppLocalizationsDelegate

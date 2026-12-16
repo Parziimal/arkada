@@ -25,6 +25,8 @@ bak, buluşma noktası koy, yola çık.
   kapatma ya da yalnız semti gösterme, "konumumu kim görüyor" ekranı, durumunu kimlerin
   göreceği. Konum geçmişi sunucuda tutulmaz. Engelle, şikâyet et; verilerini indir ya da
   hesabını sil.
+- 📥 **Çevrimdışı harita:** bulunduğun bölgeyi (≈ 20 × 20 km) telefona indir; metroda ya da
+  yurt dışında internet yokken harita yine görünür.
 - 🔋 **Pil dostu:** dururken seyrek, hareket ederken sık güncelleme; arka planda paylaşım
   isteğe bağlı. İnternet koptuğunda uygulama kilitlenmez, gönderdiklerin bağlantı gelince gider.
 - 🔐 **Şifresiz giriş:** telefonuna gelen SMS koduyla ya da e-postana gelen bağlantıyla.
@@ -364,7 +366,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 844 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 846 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -601,7 +603,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 844 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 846 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
   görüntüsü), 88 Firebase testi (84 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
   Android APK derleniyor
@@ -625,9 +627,10 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   Apple geliştirici hesabıyla imzalama gerekiyor.
 - Uygulama görev listesinden kaydırılıp kapatılınca paylaşım durur.
 - Dönüş talimatları (yazılı ve sesli) yalnız ORS anahtarı varken gösterilir.
-- Çevrimdışı harita: yapı hazır, Türkiye PMTiles dosyası gömülü değil.
-- Anlık bildirim yok (yeni mesaj, "X eve vardı"): Spark planında Cloud Functions yok. Rozetler
-  uygulama açıkken canlı; `meetups.progress.arrived` alanı varış bildirimi için hazır.
+- Çevrimdışı harita: bulunduğun bölgeyi indirme var (D151); Türkiye PMTiles dosyası gömülü değil.
+- Sunucudan anlık bildirim (FCM) yok: Spark planında Cloud Functions yok. Uygulama arka planda
+  çalışırken istek, davet, mesaj ve dürt yerel bildirimle geliyor (D149); uygulama tamamen
+  kapalıyken gelmiyor. `meetups.progress.arrived` alanı varış bildirimi için hazır.
 
 ## 10. iOS
 

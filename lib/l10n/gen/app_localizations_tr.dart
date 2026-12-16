@@ -1956,4 +1956,55 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsEventAlertsSub =>
       'Uygulama arka plandayken istek, davet, mesaj ve dürt';
+
+  @override
+  String get offlineMapsTitle => 'Çevrimdışı harita';
+
+  @override
+  String get offlineMapsEntryDesc => 'İnternet yokken de harita görünsün';
+
+  @override
+  String get offlineMapsIntro =>
+      'Bulunduğun bölgenin haritasını telefona indir: internet yokken (metroda, yurt dışında) harita yine görünür. Arkadaşlarının konumu ve yol tarifi için internet gerekir.';
+
+  @override
+  String get offlineDownloadHere => 'Bulunduğum bölgeyi indir';
+
+  @override
+  String offlineDownloadSize(int mb) {
+    return 'Yaklaşık 20 × 20 km · ~$mb MB · Wi-Fi önerilir';
+  }
+
+  @override
+  String offlineDownloading(int percent) {
+    return 'İndiriliyor… %$percent';
+  }
+
+  @override
+  String get offlineAreaName => 'Konumumun çevresi';
+
+  @override
+  String get offlineDone =>
+      'Bölge indirildi: burada harita internetsiz de görünür.';
+
+  @override
+  String get offlineNone => 'Henüz indirilmiş bölge yok.';
+
+  @override
+  String get offlineIncomplete => 'yarım kaldı';
+
+  @override
+  String get offlineDeleteTitle => 'Bölge silinsin mi?';
+
+  @override
+  String get offlineDeleteBody =>
+      'Bu bölgenin haritası telefondan silinir. İnternet varken harita her zamanki gibi görünür.';
+
+  @override
+  String get offlineDelete => 'Sil';
+
+  @override
+  String offlineAreaSize(String mb) {
+    return '$mb MB';
+  }
 }

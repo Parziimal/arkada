@@ -1977,4 +1977,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsEventAlertsSub =>
       'Requests, invites, messages and pokes while the app is in the background';
+
+  @override
+  String get offlineMapsTitle => 'Offline maps';
+
+  @override
+  String get offlineMapsEntryDesc => 'See the map without internet';
+
+  @override
+  String get offlineMapsIntro =>
+      'Save the map of the area around you to your phone: it still shows when there\'s no internet (on the metro, abroad). Friends\' locations and directions still need internet.';
+
+  @override
+  String get offlineDownloadHere => 'Download the area around me';
+
+  @override
+  String offlineDownloadSize(int mb) {
+    return 'About 20 × 20 km · ~$mb MB · Wi-Fi recommended';
+  }
+
+  @override
+  String offlineDownloading(int percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get offlineAreaName => 'Around my location';
+
+  @override
+  String get offlineDone => 'Area downloaded: the map works offline here.';
+
+  @override
+  String get offlineNone => 'No areas downloaded yet.';
+
+  @override
+  String get offlineIncomplete => 'incomplete';
+
+  @override
+  String get offlineDeleteTitle => 'Delete this area?';
+
+  @override
+  String get offlineDeleteBody =>
+      'The map of this area is removed from your phone. With internet the map shows as usual.';
+
+  @override
+  String get offlineDelete => 'Delete';
+
+  @override
+  String offlineAreaSize(String mb) {
+    return '$mb MB';
+  }
 }

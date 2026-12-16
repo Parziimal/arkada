@@ -3959,3 +3959,23 @@ onay → silme → çıkış.
 - **Demoda deneme:** Arkadaşlar → Ayşe → Mesaj → bir şey yaz → hemen uygulamadan çık (ana
   ekran tuşu) → ~12 sn sonra "Ayşe Yılmaz · Sana mesaj yazdı" bildirimi; dokununca sohbet
   açılır.
+
+### D151 — Çevrimdışı harita: bulunduğun bölgeyi indir
+- **Neden:** internet yokken (metro, yurt dışında veri kapalı) harita boş kalıyordu; yalnız
+  son bakılan yerler MapLibre'nin kendi önbelleğinde kalıyordu (GELISTIRME_PLANI §8, BLOCKERS §5).
+- **Karar:** Ayarlar → **Çevrimdışı harita** → "Bulunduğum bölgeyi indir".
+  - MapLibre'nin çevrimdışı bölge veritabanı (`downloadOfflineRegion`): konumun çevresinde
+    10 km yarıçaplı kare (≈ 20 × 20 km), yakınlaştırma 8–14 (OpenFreeMap vektör karoları z14'e
+    kadar; daha yakını aynı karonun büyütülmesi). Yazı tipleri de iner.
+  - Bölge tanımı bir stil adresi istiyor; stil uygulamada üretildiği için (D15) çevrimdışı
+    veritabanının yanına dosya olarak yazılıp `file://` adresiyle verilir. Harita aynı karo
+    adreslerini istediği için internet yokken veritabanından okunur; tema değişse de karolar
+    aynı.
+  - Ekranda tahmini boyut (~30 MB, "Wi-Fi önerilir"), indirme ilerlemesi (ekrandan çıkılsa da
+    sürer), indirilen bölgeler (tarih, boyut, yarım kaldıysa "yarım kaldı") ve onaylı silme.
+    Yarım kalan indirme silinir.
+  - Arkadaş konumları, yol tarifi ve yer arama için yine internet gerekir (ekranda yazıyor).
+- **Test:** birim/ekran testi (karo sayısı ve boyut tahmini; indir → ilerleme → listede →
+  sil); uçtan uca testte gerçek MapLibre ile 300 m'lik bölge indirilip listelenir ve silinir
+  (Android ve iOS, demo kolu).
+- **Kalan:** "Haritada gördüğün alanı indir" ve şehir PMTiles dosyası (BLOCKERS §5) ileride.

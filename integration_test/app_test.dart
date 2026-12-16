@@ -25,6 +25,7 @@ import 'package:arkada/core/location/location_source.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/core/map_style/height_grid.dart';
 import 'package:arkada/core/map_style/map_style.dart';
+import 'package:arkada/core/map_style/offline_maps.dart';
 import 'package:arkada/data/models/app_user.dart';
 import 'package:arkada/data/models/meetup.dart';
 import 'package:arkada/features/chat/direct_chat_screen.dart';
@@ -2403,6 +2404,57 @@ void main() {
           ),
           'circles=$left',
         );
+      });
+
+      await section(tester, checks, 'çevrimdışı harita', () async {
+        // ------------------------------------------------ D151: bölge indirme
+        // Ekran Ayarlar'dan açılır; gerçek indirme küçük bir alanla (300 m)
+        // doğrudan denenir: 20 km'lik bölge CI'da gereksiz yük.
+        if (backend.config.backend != BackendMode.mock) return;
+        await toHome(tester);
+        await tapSettingsTab(tester);
+        await waitUntil(tester, () => find.byKey(const Key('offline-maps')).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5));
+        final entry = find.byKey(const Key('offline-maps'));
+        await tester.ensureVisible(entry);
+        await pumpFor(tester, const Duration(milliseconds: 300));
+        await tester.tap(entry);
+        checks.check(
+          'çevrimdışı harita ekranı açıldı',
+          await waitUntil(
+            tester,
+            () => find.byKey(const Key('offline-download')).evaluate().isNotEmpty,
+            timeout: const Duration(seconds: 5),
+          ),
+        );
+        const maps = MapLibreOfflineMaps();
+        final center = container.read(locationTrackerProvider).point ??
+            backend.seed?.center ??
+            const GeoPoint(41.0082, 28.9784);
+        OfflineArea? area;
+        String detail = '';
+        try {
+          area = await maps
+              .download(
+                center: center,
+                radiusM: 300,
+                name: 'E2E',
+                styleJson: container.read(mapStyleProvider),
+              )
+              .timeout(const Duration(seconds: 90));
+          detail = 'bytes=${area.bytes} complete=${area.complete}';
+        } catch (e) {
+          detail = '$e'.split('\n').first;
+        }
+        checks.check('çevrimdışı bölge indirildi (karolar veritabanında)',
+            area != null && area.complete && area.bytes > 0, detail);
+        if (area != null) {
+          final listed = (await maps.list()).any((a) => a.id == area!.id && a.name == 'E2E');
+          await maps.delete(area.id);
+          final gone = !(await maps.list()).any((a) => a.id == area!.id);
+          checks.check('çevrimdışı bölge listelendi ve silindi', listed && gone,
+              'listed=$listed gone=$gone');
+        }
       });
 
       await section(tester, checks, 'arka plandan dönüş', () async {

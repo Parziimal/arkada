@@ -20,6 +20,7 @@ import 'appearance_setting.dart';
 import 'language_toggle.dart';
 import 'photo_picker.dart';
 import 'day_history_screen.dart';
+import 'offline_maps_screen.dart';
 import 'places_screen.dart';
 import 'visibility_screen.dart';
 
@@ -168,6 +169,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: Text(l.historyEntryDesc),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => DayHistoryScreen.open(context),
+                ),
+                ListTile(
+                  key: const Key('offline-maps'),
+                  leading: const Icon(Icons.download_for_offline_outlined),
+                  title: Text(l.offlineMapsTitle),
+                  subtitle: Text(l.offlineMapsEntryDesc),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => OfflineMapsScreen.open(context),
                 ),
                 SwitchListTile(
                   key: const Key('share-battery'),

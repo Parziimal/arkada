@@ -533,5 +533,19 @@
   "alertComingBody": "Geliyor 👋",
   "alertMeTooBody": "Durumuna \"Ben de\" dedi",
   "settingsEventAlerts": "Bildirimler",
-  "settingsEventAlertsSub": "Uygulama arka plandayken istek, davet, mesaj ve dürt"
+  "settingsEventAlertsSub": "Uygulama arka plandayken istek, davet, mesaj ve dürt",
+  "offlineMapsTitle": "Çevrimdışı harita",
+  "offlineMapsEntryDesc": "İnternet yokken de harita görünsün",
+  "offlineMapsIntro": "Bulunduğun bölgenin haritasını telefona indir: internet yokken (metroda, yurt dışında) harita yine görünür. Arkadaşlarının konumu ve yol tarifi için internet gerekir.",
+  "offlineDownloadHere": "Bulunduğum bölgeyi indir",
+  "offlineDownloadSize": "Yaklaşık 20 × 20 km · ~{mb} MB · Wi-Fi önerilir",
+  "offlineDownloading": "İndiriliyor… %{percent}",
+  "offlineAreaName": "Konumumun çevresi",
+  "offlineDone": "Bölge indirildi: burada harita internetsiz de görünür.",
+  "offlineNone": "Henüz indirilmiş bölge yok.",
+  "offlineIncomplete": "yarım kaldı",
+  "offlineDeleteTitle": "Bölge silinsin mi?",
+  "offlineDeleteBody": "Bu bölgenin haritası telefondan silinir. İnternet varken harita her zamanki gibi görünür.",
+  "offlineDelete": "Sil",
+  "offlineAreaSize": "{mb} MB"
 }

@@ -68,7 +68,10 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   uygulamanın kendisi gösteriyor. Uygulama çalışmıyorsa bildirim gelmez. Gerçek anlık bildirim
   Blaze + Cloud Functions + FCM ister (GELISTIRME_PLANI §5.1).
 
-## 5. Çevrimdışı harita: sadece yapı hazır
+## 5. Çevrimdışı harita: bölge indirme var (D151), şehir dosyası yok
+- ✅ Ayarlar → Çevrimdışı harita: bulunduğun yerin ≈ 20 × 20 km'si telefona iner (D151).
+  İnternetsiz harita gerçek telefonda uçak modunda denenmeli (CI yalnız indirmenin
+  tamamlandığını doğruluyor).
 - `TILE_SOURCE=pmtiles://file:///...` ile PMTiles arşivi kullanılabiliyor (MapLibre Native `pmtiles://` destekler).
 - Türkiye `.pmtiles` dosyası (OpenMapTiles şemasında, yüzlerce MB) repoya/APK'ya gömülmedi.
   Fontlar (glyph) hâlâ çevrimiçi. Adımlar README > "Çevrimdışı harita".
