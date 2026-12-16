@@ -3876,3 +3876,10 @@ onay → silme → çıkış.
   sonraki **ilk yoklama**: iğne o anda zaten çiziliydi. Eski ~15 sn gecikme (D46 öncesi
   eşitleme) artık görülmüyor; harita eşitlemesinde ek iş gerekmiyor. Gerçek telefonda da
   aynı satıra bakılır.
+
+### D146 — Demo sürüm başlığında numara ve derleme tarihi
+- **Sorun:** CI her yayında aynı `demo` sürümünü günceller; GitHub ise sürümün ilk açıldığı
+  tarihi (10.12.2026) gösterir. Sayfa "6 gün önce" deyince demo eski sanılıyordu.
+- **Karar:** sürüm başlığı `Arkada Demo 0.1.<CI no> · <derleme tarihi, İstanbul> · son
+  doğrulanmış sürüm`. Sürüm silinip yeniden açılmadı: `releases/tag/demo` ve indirme
+  bağlantıları aynı kalır.

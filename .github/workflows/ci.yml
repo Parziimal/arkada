@@ -597,7 +597,9 @@ jobs:
 
           $CHANGES
           NOTES
-          TITLE="Arkada Demo — son doğrulanmış sürüm"
+          # GitHub aynı sürüm düzenlenince ilk yayın tarihini gösteriyor; asıl derleme
+          # tarihi ve numarası başlıkta görünsün.
+          TITLE="Arkada Demo 0.1.${{ github.run_number }} · $(TZ=Europe/Istanbul date +%d.%m.%Y) · son doğrulanmış sürüm"
           if [ -n "$EXISTS" ]; then
             gh release upload demo "${ASSETS[@]}" -R "$REPO" --clobber
             gh release edit demo -R "$REPO" --title "$TITLE" --notes-file notes.md --latest
