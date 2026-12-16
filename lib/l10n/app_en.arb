@@ -1177,5 +1177,10 @@
   "offlineDeleteBody": "The map of this area is removed from your phone. With internet the map shows as usual.",
   "offlineDelete": "Delete",
   "offlineAreaSize": "{mb} MB",
-  "@offlineAreaSize": {"placeholders": {"mb": {"type": "String"}}}
+  "@offlineAreaSize": {"placeholders": {"mb": {"type": "String"}}},
+  "alertArrivedBody": "Arrived at the meetup: {title}",
+  "@alertArrivedBody": {"placeholders": {"title": {"type": "String"}}},
+  "alertFriendTitle": "New friend",
+  "alertFriendBody": "{name} accepted your request",
+  "@alertFriendBody": {"placeholders": {"name": {"type": "String"}}}
 }

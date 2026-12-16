@@ -121,6 +121,26 @@ void main() {
     expect(byBody['Sana 🔥 gönderdi']?.title, startsWith('Mehmet'));
     expect(byBody['Ayşe Yılmaz seni çağırıyor: Kahve']?.route, 'meetups');
 
+    // Demo'nun kendi buluşmasında Ayşe vardı; Deniz isteğimi kabul etti.
+    final mine = await MeetupRepository(env.db).create(
+      ownerId: 'u_demo',
+      ownerName: 'Demo',
+      title: 'Sahil',
+      point: const GeoPoint(41.0, 29.0),
+      inviteeUids: ['u_ayse'],
+      duration: const Duration(hours: 2),
+    );
+    await settle();
+    await env.db.doc('meetups/$mine').update({'arrivals.u_ayse': Timestamp.now()});
+    await env.db
+        .doc('users/u_demo/friends/u_deniz')
+        .set({'shareLocation': true, 'since': Timestamp.now()});
+    await settle();
+    expect(alerts.shown.map((a) => a.body),
+        containsAll(['Buluşma noktasına vardı: Sahil', 'Deniz Koç isteğini kabul etti']));
+    expect(alerts.shown, hasLength(6));
+    alerts.shown.removeRange(4, 6);
+
     // Yeni bir olay öncekileri tekrar bildirtmez.
     await pokes.send(from: 'u_zeynep', to: 'u_demo', emoji: '❤️');
     await settle();

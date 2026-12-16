@@ -19,12 +19,11 @@ final alertClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 /// Uygulama arka plandayken telefon bildirimi (D149).
 ///
 /// Anlık bildirim (FCM) için sunucu kodu gerekir; Spark planında yok. Onun
-/// yerine uygulama arka plana geçince yalnız seyrek
-/// değişen beş şeyi dinler ve yenisi gelince yerel bildirim gösterir
-/// ([AppVisibleNow]: D59'daki 30 sn tolerans beklenmez, çıkar çıkmaz):
-/// arkadaşlık isteği, buluşma daveti, birebir mesaj, dürt, durumuma
-/// "Geliyorum"/"Ben de". Arkadaş konumları gibi sık değişenler arka planda
-/// yine dinlenmez (D59).
+/// yerine uygulama arka plana geçer geçmez ([AppVisibleNow]; D59'daki 30 sn
+/// tolerans beklenmez) yalnız seyrek değişen şeyleri dinler ve yenisi gelince
+/// yerel bildirim gösterir: arkadaşlık isteği, isteğimin kabulü, buluşma
+/// daveti, buluşmada varış, birebir mesaj, dürt, durumuma "Geliyorum"/"Ben de".
+/// Arkadaş konumları gibi sık değişenler arka planda yine dinlenmez (D59).
 ///
 /// - Uygulama ancak çalıştığı sürece bildirir: arka planda konum paylaşırken
 ///   (ön plan servisi) süreç ayakta kalır. Görev listesinden kaydırılınca
@@ -76,11 +75,38 @@ class EventAlerts extends Notifier<int> {
 
     listen(ref.read(meetupRepoProvider).watchMine(uid), (meetups) {
       for (final m in meetups) {
+        final mine = m.statusOf(uid);
+        // Katıldığım buluşmada biri noktaya vardı.
+        if (mine == ParticipantStatus.accepted) {
+          m.arrivals.forEach((who, at) {
+            if (who == uid || !fresh(at) || _blocked(who)) return;
+            final name = _name(who);
+            if (name == null) return;
+            _show('arr:${m.id}:$who', (l) => (name, l.alertArrivedBody(m.title)),
+                route: 'meetups', shown: shown);
+          });
+        }
         if (m.ownerId == uid || !fresh(m.createdAt) || _blocked(m.ownerId)) continue;
-        if (m.statusOf(uid) != ParticipantStatus.invited) continue;
+        if (mine != ParticipantStatus.invited) continue;
         final owner = m.ownerName.isNotEmpty ? m.ownerName : (_name(m.ownerId) ?? '');
         _show('meet:${m.id}', (l) => (l.alertInviteTitle, l.alertInviteBody(owner, m.title)),
             route: 'meetups', shown: shown);
+      }
+    });
+
+    // Gönderdiğim istek kabul edildi: yeni arkadaş. Profili arka planda
+    // dinlenmediği için adı bir kez okunur.
+    listen(ref.read(friendRepoProvider).watchFriends(uid), (friends) {
+      for (final f in friends) {
+        if (!fresh(f.since) || _blocked(f.friendUid)) continue;
+        final key = 'friend:${f.friendUid}';
+        if (shown.contains(key)) continue;
+        ref.read(userRepoProvider).getUser(f.friendUid).then((u) {
+          final name = u?.displayName ?? '';
+          if (name.isEmpty) return;
+          _show(key, (l) => (l.alertFriendTitle, l.alertFriendBody(name)),
+              route: 'friends', shown: shown);
+        }, onError: (_) {});
       }
     });
 

@@ -3382,6 +3382,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{mb} MB'**
   String offlineAreaSize(String mb);
+
+  /// No description provided for @alertArrivedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at the meetup: {title}'**
+  String alertArrivedBody(String title);
+
+  /// No description provided for @alertFriendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New friend'**
+  String get alertFriendTitle;
+
+  /// No description provided for @alertFriendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted your request'**
+  String alertFriendBody(String name);
 }
 
 class _AppLocalizationsDelegate

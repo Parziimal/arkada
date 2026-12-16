@@ -3922,7 +3922,8 @@ onay → silme → çıkış.
   görünüyordu. Anlık bildirim (FCM) sunucu kodu ister; Spark planında Functions yok.
 - **Karar:** sunucusuz yerel bildirim.
   - `EventAlerts` (`lib/state/event_alerts.dart`): uygulama arka plana geçer geçmez (D59'daki
-    30 sn toleransı beklenmez: `AppVisibleNow`) yalnız seyrek değişen beş şeyi dinler: gelen istek, buluşma daveti,
+    30 sn toleransı beklenmez: `AppVisibleNow`) yalnız seyrek değişen şeyleri dinler: gelen
+    istek, isteğimin kabulü (yeni arkadaş), buluşma daveti, katıldığım buluşmada varış,
     birebir sohbet dizini, dürt kutusu, durumuma "Geliyorum"/"Ben de". Arkadaş konumları gibi
     sık değişenler arka planda yine dinlenmez (pil).
   - Yalnız arka plana geçtikten sonra gelenler bildirilir; aynı olay iki kez bildirilmez;

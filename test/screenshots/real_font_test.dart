@@ -39,6 +39,7 @@ import 'package:arkada/features/meetups/meetup_chat_screen.dart';
 import 'package:arkada/features/onboarding/intro_screen.dart';
 import 'package:arkada/features/settings/appearance_setting.dart';
 import 'package:arkada/features/settings/day_history_screen.dart';
+import 'package:arkada/features/settings/offline_maps_screen.dart';
 import 'package:arkada/features/settings/places_screen.dart';
 import 'package:arkada/core/map_style/map_theme.dart';
 import 'package:arkada/state/circles.dart';
@@ -358,6 +359,8 @@ final _shots = <String, _Shot>{
     build: () => const DirectChatScreen(peer: 'u_ayse'),
     prepare: null,
   ),
+  // Ayarlar → Çevrimdışı harita (D151): boş liste, indirme düğmesi, boyut tahmini.
+  '29_cevrimdisi_harita': (signedIn: true, build: () => const OfflineMapsScreen(), prepare: null),
   // Pil tasarrufu adımları (D131), Xiaomi telefonda.
   '27_pil_rehberi': (
     signedIn: true,

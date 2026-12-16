@@ -2027,4 +2027,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String offlineAreaSize(String mb) {
     return '$mb MB';
   }
+
+  @override
+  String alertArrivedBody(String title) {
+    return 'Arrived at the meetup: $title';
+  }
+
+  @override
+  String get alertFriendTitle => 'New friend';
+
+  @override
+  String alertFriendBody(String name) {
+    return '$name accepted your request';
+  }
 }

@@ -114,8 +114,22 @@ class OfflineMapsScreen extends ConsumerWidget {
           const Divider(height: 32),
           if (state.loaded && state.areas.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l.offlineNone, style: theme.textTheme.bodyMedium),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              child: Column(
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(Icons.map_outlined,
+                        size: 56, color: theme.colorScheme.outline),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l.offlineNone,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
           for (final a in state.areas)
             ListTile(

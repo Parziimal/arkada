@@ -2007,4 +2007,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String offlineAreaSize(String mb) {
     return '$mb MB';
   }
+
+  @override
+  String alertArrivedBody(String title) {
+    return 'Buluşma noktasına vardı: $title';
+  }
+
+  @override
+  String get alertFriendTitle => 'Yeni arkadaş';
+
+  @override
+  String alertFriendBody(String name) {
+    return '$name isteğini kabul etti';
+  }
 }

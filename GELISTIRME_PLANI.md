@@ -614,9 +614,9 @@ Her boş liste için küçük bir illüstrasyon ve tek bir eylem:
 Sıra, kullanıcıya değer / iş miktarı oranına göre.
 
 ### 5.1 Anlık bildirimler (FCM): P1 · M–L · ☁️ (yerel ara çözüm ✅ D149)
-✅ **Ara çözüm (D149):** uygulama arka planda çalışırken (konum paylaşımı) istek, buluşma
-daveti, birebir mesaj, dürt ve "Geliyorum"/"Ben de" için yerel bildirim gösteriyor; dokununca
-ilgili ekran açılıyor; Ayarlar'da "Bildirimler" anahtarı. Uygulama kapalıyken gelmez; aşağıdaki
+✅ **Ara çözüm (D149):** uygulama arka planda çalışırken (konum paylaşımı) istek, isteğin
+kabulü, buluşma daveti, buluşmada varış, birebir mesaj, dürt ve "Geliyorum"/"Ben de" için
+yerel bildirim gösteriyor; dokununca ilgili ekran açılıyor; Ayarlar'da "Bildirimler" anahtarı. Uygulama kapalıyken gelmez; aşağıdaki
 sunucu yolu onu çözer.
 
 Bildirimler:
@@ -880,7 +880,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (15 Aralık 2026, D143):
-- 846 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 84 kural testi ve 4
+- 851 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 84 kural testi ve 4
   yönetici betiği testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.

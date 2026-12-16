@@ -366,7 +366,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 846 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 851 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -529,8 +529,9 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   "Yoldayım 🚶"…), metin ya da 📍 konum kartı. Yalnız ikiniz görürsünüz; yeni mesaj Arkadaşlar
   listesinde "💬 Yeni mesaj" ve ana ekrandaki rozetle görünür. Mesajlar 7 gün sonra silinir;
   arkadaşlık biterse sohbet kapanır
-- **Bildirimler** (D149): uygulama arka plandayken gelen arkadaşlık isteği, buluşma daveti,
-  birebir mesaj, dürt ve "Geliyorum"/"Ben de" telefona bildirim olarak düşer; dokununca ilgili
+- **Bildirimler** (D149): uygulama arka plandayken gelen arkadaşlık isteği, isteğinin kabulü,
+  buluşma daveti, buluşmada "X vardı", birebir mesaj, dürt ve "Geliyorum"/"Ben de" telefona
+  bildirim olarak düşer; dokununca ilgili
   ekran açılır. Mesajın metni bildirimde yazmaz. Ayarlar → **Bildirimler** ile kapatılır (iOS'ta
   açınca izin ister). Sunucusuz: uygulama çalışırken (arka planda konum paylaşırken) gelir,
   görev listesinden kaydırılınca gelmez. **Demoda:** arkadaşlar mesaja ~12 sn'de yanıt verir,
@@ -603,7 +604,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 846 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 851 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
   görüntüsü), 88 Firebase testi (84 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
   Android APK derleniyor

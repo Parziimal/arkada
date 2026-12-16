@@ -547,5 +547,8 @@
   "offlineDeleteTitle": "Bölge silinsin mi?",
   "offlineDeleteBody": "Bu bölgenin haritası telefondan silinir. İnternet varken harita her zamanki gibi görünür.",
   "offlineDelete": "Sil",
-  "offlineAreaSize": "{mb} MB"
+  "offlineAreaSize": "{mb} MB",
+  "alertArrivedBody": "Buluşma noktasına vardı: {title}",
+  "alertFriendTitle": "Yeni arkadaş",
+  "alertFriendBody": "{name} isteğini kabul etti"
 }
