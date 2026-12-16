@@ -260,6 +260,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   leading: const Icon(Icons.info_outline),
                   title: Text(l.about),
                   subtitle: Text(
+                    // Hangi demo kurulu, hemen görülsün (CI sürüm adı).
+                    '${l.appVersion(const String.fromEnvironment('APP_VERSION', defaultValue: 'dev'))}\n'
                     '${l.mapAttribution}\n'
                     'Backend: ${backend.mode.name}'
                     '${backend.mode != BackendMode.firebase ? ' (demo)' : ''} · '

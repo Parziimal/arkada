@@ -2040,4 +2040,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String alertFriendBody(String name) {
     return '$name accepted your request';
   }
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
 }

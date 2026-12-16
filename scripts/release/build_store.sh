@@ -51,6 +51,7 @@ flutter build appbundle --release \
   --build-number="$BUILD_NUMBER" \
   --build-name="$BUILD_NAME" \
   --dart-define=APP_BUILD="$BUILD_NUMBER" \
+  --dart-define=APP_VERSION="$BUILD_NAME" \
   --obfuscate \
   --split-debug-info="build/store-symbols/$BUILD_NUMBER"
 

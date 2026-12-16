@@ -1182,5 +1182,7 @@
   "@alertArrivedBody": {"placeholders": {"title": {"type": "String"}}},
   "alertFriendTitle": "New friend",
   "alertFriendBody": "{name} accepted your request",
-  "@alertFriendBody": {"placeholders": {"name": {"type": "String"}}}
+  "@alertFriendBody": {"placeholders": {"name": {"type": "String"}}},
+  "appVersion": "Version {version}",
+  "@appVersion": {"placeholders": {"version": {"type": "String"}}}
 }

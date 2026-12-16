@@ -550,5 +550,6 @@
   "offlineAreaSize": "{mb} MB",
   "alertArrivedBody": "Buluşma noktasına vardı: {title}",
   "alertFriendTitle": "Yeni arkadaş",
-  "alertFriendBody": "{name} isteğini kabul etti"
+  "alertFriendBody": "{name} isteğini kabul etti",
+  "appVersion": "Sürüm {version}"
 }

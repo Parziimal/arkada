@@ -2020,4 +2020,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String alertFriendBody(String name) {
     return '$name isteğini kabul etti';
   }
+
+  @override
+  String appVersion(String version) {
+    return 'Sürüm $version';
+  }
 }
