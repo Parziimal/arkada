@@ -87,6 +87,12 @@ Ayrıntılar ve form cevapları: [docs/play/README.md](play/README.md).
     - Crashlytics'e bir test çökmesi düşüyor mu?
     - App Check → APIs'te "doğrulanmış istek" sayısı artıyor mu?
     - Simge, bildirim simgesi ve koyu tema gerçek telefonda nasıl görünüyor?
+    - **Bildirimler** (D149): Ayşe'ye mesaj yaz, hemen uygulamadan çık; ~12 sn sonra
+      bildirim geliyor mu, dokununca sohbet açılıyor mu? (Demoda arkadaşlar yanıt verir.)
+    - **Çevrimdışı harita** (D151): Ayarlar → Çevrimdışı harita → bölgeyi indir, sonra uçak
+      modunu aç: harita hâlâ görünüyor mu?
+    - **Canlı yol tarifi** (D147): bir yer seç → Başlat → yürü; kamera yönünü döndürüyor mu,
+      bant ve adım sayısı doğru mu?
 21. [ ] **1–2 hafta sonra App Check'i zorunlu yap:** doğrulanmış istek oranı yüksekse
     Firestore ve Authentication için **Enforce**.
 
