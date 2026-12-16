@@ -523,5 +523,15 @@
   "chatLocationText": "📍 Konumum",
   "chatLocationUnknown": "Konumun henüz bilinmiyor.",
   "chatLocationGhost": "Hayalet mod açık: konum göndermek için kapat.",
-  "actionFailed": "Yapılamadı. Bağlantını kontrol edip tekrar dene."
+  "actionFailed": "Yapılamadı. Bağlantını kontrol edip tekrar dene.",
+  "alertRequestTitle": "Arkadaşlık isteği",
+  "alertRequestBody": "{name} seni arkadaş olarak eklemek istiyor",
+  "alertInviteTitle": "Buluşma daveti",
+  "alertInviteBody": "{name} seni çağırıyor: {title}",
+  "alertMessageBody": "Sana mesaj yazdı",
+  "alertPokeBody": "Sana {emoji} gönderdi",
+  "alertComingBody": "Geliyor 👋",
+  "alertMeTooBody": "Durumuna \"Ben de\" dedi",
+  "settingsEventAlerts": "Bildirimler",
+  "settingsEventAlertsSub": "Uygulama arka plandayken istek, davet, mesaj ve dürt"
 }

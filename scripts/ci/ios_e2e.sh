@@ -89,7 +89,7 @@ run_it() {
   watchdog "$log" &
   local wd=$!
   flutter test --reporter expanded integration_test/app_test.dart -d "$UDID" \
-    --dart-define=PLACE_SEARCH=demo "$@" 2>&1 | while IFS= read -r line; do
+    --dart-define=PLACE_SEARCH=demo --dart-define=DEMO_BOT_CHAT=false "$@" 2>&1 | while IFS= read -r line; do
     printf '%s\n' "$line"
     printf '%s\n' "$line" >> "$log"
     case "$line" in

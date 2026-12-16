@@ -22,6 +22,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../state/frequent_places.dart';
 import '../../state/app_lifecycle.dart';
 import '../../state/circles.dart';
+import '../../state/event_alerts.dart';
 import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
 import '../../state/map_theme_provider.dart';
@@ -30,6 +31,7 @@ import '../../state/settings_controller.dart';
 import '../../theme/motion.dart';
 import '../../widgets/avatar_renderer.dart';
 import '../../widgets/time_format.dart';
+import '../chat/direct_chat_screen.dart';
 import '../friends/friend_sheet.dart';
 import '../friends/friends_screen.dart';
 import '../friends/invite_sheet.dart';
@@ -96,11 +98,18 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
         ref.read(effectiveMapThemeProvider.notifier).recheck();
       }
       _refreshPermissionOnResume();
+      _openAlertRoute();
+      // iOS dokunuşu uygulama öne geldikten hemen sonra bildiriyor.
+      Future.delayed(const Duration(seconds: 1), () {
+        if (mounted) _openAlertRoute();
+      });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startSharing();
       // Giriş yapılmadan açılmış bir davet bağlantısı bekliyor olabilir (D63).
       _openPendingInvite();
+      // Uygulama bir bildirime dokunularak açıldıysa ilgili ekran (D149).
+      _openAlertRoute();
     });
     // Arkadaşlardan gelen tepkiler (D109): uygulama kapalıyken gelenler de
     // açılınca bir kez gösterilir.
@@ -134,6 +143,23 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             pokes.map((p) => p.at).reduce((a, b) => a.isAfter(b) ? a : b),
           );
     });
+  }
+
+  /// Dokunulan bildirimin ekranı (D149): istek → Arkadaşlar, davet →
+  /// Buluşmalar, mesaj → o kişiyle sohbet. Yön bir kez alınır.
+  Future<void> _openAlertRoute() async {
+    final route = await ref.read(localAlertsProvider).takeRoute();
+    if (route == null || !mounted) return;
+    final nav = Navigator.of(context);
+    if (route == 'friends') {
+      openFriends();
+    } else if (route == 'meetups') {
+      nav.push(MaterialPageRoute<void>(builder: (_) => const MeetupsScreen()));
+    } else if (route.startsWith('chat:')) {
+      final peer = route.substring(5);
+      if (ref.read(friendViewProvider(peer)) == null) return;
+      nav.push(MaterialPageRoute<void>(builder: (_) => DirectChatScreen(peer: peer)));
+    }
   }
 
   void _openPendingInvite() {
@@ -793,6 +819,8 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     // Varış kaydı ve yarış modunda yoldayken ETA yayını (D67); yarışta biri
     // varınca kısa bildirim.
     ref.watch(meetupReporterProvider);
+    // Arka planda istek/davet/mesaj/dürt bildirimi (D149).
+    ref.watch(eventAlertsProvider);
     ref.listen(acceptedMeetupsProvider, (previous, next) {
       if (previous != null) _announceArrivals(l, previous, next);
     });

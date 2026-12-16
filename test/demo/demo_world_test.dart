@@ -7,7 +7,9 @@ import 'package:arkada/data/models/friendship.dart';
 import 'package:arkada/data/models/meetup.dart';
 import 'package:arkada/data/models/user_status.dart';
 import 'package:arkada/data/repositories/friend_repository.dart';
+import 'package:arkada/data/repositories/direct_chat_repository.dart';
 import 'package:arkada/data/repositories/meetup_repository.dart';
+import 'package:arkada/data/repositories/poke_repository.dart';
 import 'package:arkada/data/repositories/status_repository.dart';
 import 'package:arkada/demo/demo_world.dart';
 import 'package:arkada/demo/seed_data.dart';
@@ -150,6 +152,51 @@ void main() {
     final after = (await db.doc('locations/u_ayse').get()).data()!;
     expect(haversineMeters(GeoPoint(after['lat'] as double, after['lng'] as double), point),
         greaterThan(50));
+    world.dispose();
+  });
+
+  test('bot birebir mesaja yanıt yazar, dürtene karşılık verir; tohum sohbeti yanıtlanmaz (D150)',
+      () async {
+    final db = FakeFirebaseFirestore();
+    final world = DemoWorld(db, seed,
+        tick: const Duration(hours: 1), chatReplyDelay: const Duration(milliseconds: 100));
+    await world.writeSeed();
+    world.start();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final chats = DirectChatRepository(db);
+    Future<List<String>> fromAyse() async => [
+          for (final m in await chats.watch(seed.meUid, 'u_ayse').first)
+            if (m.from == 'u_ayse') m.text,
+        ];
+    final before = await fromAyse();
+    expect(before, hasLength(1), reason: 'tohumdaki tek mesaj; yeni yanıt yok');
+
+    await chats.send(me: seed.meUid, peer: 'u_ayse', name: 'Demo', text: 'Selam!');
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final after = await fromAyse();
+    expect(after, hasLength(2));
+    expect(DemoWorld.chatReplies, contains(after.last));
+    final thread = await db.doc('users/${seed.meUid}/threads/u_ayse').get();
+    expect(thread.data()!['from'], 'u_ayse', reason: 'okunmamış rozeti ve bildirim için');
+
+    await PokeRepository(db).send(from: seed.meUid, to: 'u_mehmet', emoji: '🔥');
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final back = await db.doc('users/${seed.meUid}/pokes/u_mehmet').get();
+    expect(back.data()?['emoji'], '🔥');
+    world.dispose();
+  });
+
+  test('chatty kapalıyken (uçtan uca testler) bot yanıt vermez', () async {
+    final db = FakeFirebaseFirestore();
+    final world = DemoWorld(db, seed,
+        tick: const Duration(hours: 1),
+        chatReplyDelay: const Duration(milliseconds: 50),
+        chatty: false);
+    await world.writeSeed();
+    world.start();
+    await PokeRepository(db).send(from: seed.meUid, to: 'u_mehmet', emoji: '🔥');
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect((await db.doc('users/${seed.meUid}/pokes/u_mehmet').get()).exists, isFalse);
     world.dispose();
   });
 

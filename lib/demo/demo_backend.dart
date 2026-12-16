@@ -13,7 +13,12 @@ Future<Backend> initDemoBackend(AppConfig config) async {
   final seed = await Backend.loadSeed();
   final db = FakeFirebaseFirestore();
   final auth = MockAuthService();
-  final world = DemoWorld(db, seed);
+  final world = DemoWorld(
+    db,
+    seed,
+    // Uçtan uca testler botların mesaj yanıtını ve geri dürtünü kapatır (D150).
+    chatty: const bool.fromEnvironment('DEMO_BOT_CHAT', defaultValue: true),
+  );
   world.registerAccounts(auth);
   await world.writeSeed();
   world.start();

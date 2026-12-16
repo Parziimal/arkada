@@ -1919,4 +1919,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get actionFailed => 'Yapılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get alertRequestTitle => 'Arkadaşlık isteği';
+
+  @override
+  String alertRequestBody(String name) {
+    return '$name seni arkadaş olarak eklemek istiyor';
+  }
+
+  @override
+  String get alertInviteTitle => 'Buluşma daveti';
+
+  @override
+  String alertInviteBody(String name, String title) {
+    return '$name seni çağırıyor: $title';
+  }
+
+  @override
+  String get alertMessageBody => 'Sana mesaj yazdı';
+
+  @override
+  String alertPokeBody(String emoji) {
+    return 'Sana $emoji gönderdi';
+  }
+
+  @override
+  String get alertComingBody => 'Geliyor 👋';
+
+  @override
+  String get alertMeTooBody => 'Durumuna \"Ben de\" dedi';
+
+  @override
+  String get settingsEventAlerts => 'Bildirimler';
+
+  @override
+  String get settingsEventAlertsSub =>
+      'Uygulama arka plandayken istek, davet, mesaj ve dürt';
 }

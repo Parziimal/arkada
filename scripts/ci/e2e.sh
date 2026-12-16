@@ -511,7 +511,7 @@ section "C) Bütün akışlar — mock mod (karşılama, harita, 3B, avatar, yol
 adb shell pm clear "$APP_PKG" >/dev/null 2>&1 || true
 run_flutter_test "it_" "$APP_PKG" "$OUT/integration.log" \
   integration_test/app_test.dart -d "$DEVICE" --no-pub --dart-define=E2E_GPU="${E2E_GPU:-}" \
-  --dart-define=PLACE_SEARCH=demo
+  --dart-define=PLACE_SEARCH=demo --dart-define=DEMO_BOT_CHAT=false
 IT=$?
 report_it "$OUT/integration.log" ""
 [ -f "$OUT/shots/it_17_after_resume.png" ] && check_resume_map "$OUT/shots/it_17_after_resume.png" "Mock mod"

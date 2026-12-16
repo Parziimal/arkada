@@ -17,6 +17,7 @@ bak, buluşma noktası koy, yola çık.
   olduğunu canlı gör; istersen yarış modu: kim önce varacak?
 - 💬 **Sohbet ve durum:** birebir ve buluşma sohbeti, konum kartı. "📖 Kitap okuyorum",
   "🙋 Müsaitim, gelin!" gibi durumlar; tek dokunuşla "Geliyorum 👋", "Ben de ☕" ya da dürt.
+  Uygulama arka plandayken gelen istek, davet, mesaj ve dürt telefona bildirim olarak düşer.
 - 🧭 **Yol tarifi:** arkadaşına, buluşma noktasına ya da aradığın yere. **Başlat** ile canlı
   yönlendirme: kamera seni izler, büyük dönüş bandı, sesli talimat, yürürken tahmini adım.
   Yakındaki kafe, yemek, park, sinema araması; açılış saatleri.
@@ -363,7 +364,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 841 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 844 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -500,7 +501,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   gönder ya da QR'ı yanındakinin kamerasına okut; açan kişi sana istek gönderir, sen kabul edersin.
   E-posta/telefon paylaşılmaz, bağlantı 48 saat geçerli, "Yeni bağlantı" eskisini iptal eder
 - **"Geliyorum 👋"** (D65): arkadaşın durumu "🙋 Müsaitim" ise kartından tek dokunuşla yanıt
-  ver; o, haritadaki durum şeridinde "Ayşe geliyor" görür (uygulama açıkken; anlık bildirim yok).
+  ver; o, haritadaki durum şeridinde "Ayşe geliyor" görür (arka plandaysa bildirim olarak, D149).
   Öbür durumlara "Ben de ☕" (D118): o, "☕ Ayşe: ben de!" görür
 - **Çemberler** (D124): Ayarlar → Çemberlerim → "Aile", "Okul"… Arkadaş listesinde çembere
   dokun: liste ve harita yalnız onları gösterir ("👪 Haritada yalnız Aile", dokununca herkes).
@@ -526,6 +527,12 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
   "Yoldayım 🚶"…), metin ya da 📍 konum kartı. Yalnız ikiniz görürsünüz; yeni mesaj Arkadaşlar
   listesinde "💬 Yeni mesaj" ve ana ekrandaki rozetle görünür. Mesajlar 7 gün sonra silinir;
   arkadaşlık biterse sohbet kapanır
+- **Bildirimler** (D149): uygulama arka plandayken gelen arkadaşlık isteği, buluşma daveti,
+  birebir mesaj, dürt ve "Geliyorum"/"Ben de" telefona bildirim olarak düşer; dokununca ilgili
+  ekran açılır. Mesajın metni bildirimde yazmaz. Ayarlar → **Bildirimler** ile kapatılır (iOS'ta
+  açınca izin ister). Sunucusuz: uygulama çalışırken (arka planda konum paylaşırken) gelir,
+  görev listesinden kaydırılınca gelmez. **Demoda:** arkadaşlar mesaja ~12 sn'de yanıt verir,
+  dürtene karşılık verir (D150): Ayşe'ye yaz, hemen uygulamadan çık, bildirimi bekle
 - **Buluşmaya varış sırası ve 🏁 yarış modu** (D67): katılımcılar noktaya varış sırasıyla
   dizilir ("Varış 18:42"). Oluştururken "Yarış modu" seçilirse ilk gelen 🥇, diğerleri
   "+3 dk 20 sn"; yoldakilerin mesafe/ETA'sı uygulama arka plandayken de güncellenir, biri
@@ -594,7 +601,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 841 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 844 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
   görüntüsü), 88 Firebase testi (84 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
   Android APK derleniyor

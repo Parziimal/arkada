@@ -3238,6 +3238,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t do that. Check your connection and try again.'**
   String get actionFailed;
+
+  /// No description provided for @alertRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request'**
+  String get alertRequestTitle;
+
+  /// No description provided for @alertRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to add you as a friend'**
+  String alertRequestBody(String name);
+
+  /// No description provided for @alertInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup invite'**
+  String get alertInviteTitle;
+
+  /// No description provided for @alertInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you: {title}'**
+  String alertInviteBody(String name, String title);
+
+  /// No description provided for @alertMessageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent you a message'**
+  String get alertMessageBody;
+
+  /// No description provided for @alertPokeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent you {emoji}'**
+  String alertPokeBody(String emoji);
+
+  /// No description provided for @alertComingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Is coming 👋'**
+  String get alertComingBody;
+
+  /// No description provided for @alertMeTooBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Said \"me too\" to your status'**
+  String get alertMeTooBody;
+
+  /// No description provided for @settingsEventAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsEventAlerts;
+
+  /// No description provided for @settingsEventAlertsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests, invites, messages and pokes while the app is in the background'**
+  String get settingsEventAlertsSub;
 }
 
 class _AppLocalizationsDelegate

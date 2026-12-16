@@ -1147,5 +1147,18 @@
   "chatLocationText": "📍 My location",
   "chatLocationUnknown": "Your location isn't known yet.",
   "chatLocationGhost": "Ghost mode is on: turn it off to send your location.",
-  "actionFailed": "Couldn't do that. Check your connection and try again."
+  "actionFailed": "Couldn't do that. Check your connection and try again.",
+  "alertRequestTitle": "Friend request",
+  "alertRequestBody": "{name} wants to add you as a friend",
+  "@alertRequestBody": {"placeholders": {"name": {"type": "String"}}},
+  "alertInviteTitle": "Meetup invite",
+  "alertInviteBody": "{name} invited you: {title}",
+  "@alertInviteBody": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "alertMessageBody": "Sent you a message",
+  "alertPokeBody": "Sent you {emoji}",
+  "@alertPokeBody": {"placeholders": {"emoji": {"type": "String"}}},
+  "alertComingBody": "Is coming 👋",
+  "alertMeTooBody": "Said \"me too\" to your status",
+  "settingsEventAlerts": "Notifications",
+  "settingsEventAlertsSub": "Requests, invites, messages and pokes while the app is in the background"
 }

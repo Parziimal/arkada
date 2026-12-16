@@ -3915,3 +3915,47 @@ onay → silme → çıkış.
   en çok 30 yer). Çubukta "En sık: <yer>" (eşitlikte son kullanılan); sayaç boşken "Yer ya da
   adres ara". Arama ekranında en üstte "En sık gittiğin" satırı tek dokunuşla arar. Sunucuya
   gitmez; hesap silinince telefondan da silinir.
+
+### D149 — Arka planda yerel bildirim (istek, davet, mesaj, dürt)
+- **Sorun:** "Bitmiş uygulama" seviyesinde en büyük eksik bildirimdi. Uygulama arka plandayken
+  gelen arkadaşlık isteği, buluşma daveti, mesaj ya da dürt ancak uygulama açılınca
+  görünüyordu. Anlık bildirim (FCM) sunucu kodu ister; Spark planında Functions yok.
+- **Karar:** sunucusuz yerel bildirim.
+  - `EventAlerts` (`lib/state/event_alerts.dart`): uygulama arka plana geçer geçmez (D59'daki
+    30 sn toleransı beklenmez: `AppVisibleNow`) yalnız seyrek değişen beş şeyi dinler: gelen istek, buluşma daveti,
+    birebir sohbet dizini, dürt kutusu, durumuma "Geliyorum"/"Ben de". Arkadaş konumları gibi
+    sık değişenler arka planda yine dinlenmez (pil).
+  - Yalnız arka plana geçtikten sonra gelenler bildirilir; aynı olay iki kez bildirilmez;
+    engellenenlerden ve arkadaş olmayanlardan (eski arkadaş) gelenler bildirilmez.
+  - Mesaj metni bildirimde yazmaz ("Ayşe sana mesaj yazdı"): kilit ekranında görünmesin.
+  - Uygulamaya dönünce perdedeki bildirimler kalkar (rozetler zaten görünüyor).
+  - Dokununca ilgili ekran açılır: istek → Arkadaşlar, davet → Buluşmalar, mesaj → o kişiyle
+    sohbet.
+  - Yerel taraf eklentisiz (D117'deki gibi küçük kanal, 'arkada/notifications'): Android'de
+    ayrı "Arkadaşlardan" bildirim kanalı (kullanıcı yalnız bunu kapatabilir; konum
+    paylaşımının kalıcı bildirimi ayrı), iOS'ta `UNUserNotificationCenter`.
+  - Ayarlar > "Bildirimler" anahtarı. Android'de varsayılan açık (bildirim izni konum izin
+    akışında zaten soruluyor); iOS'ta varsayılan kapalı, açınca izin istenir (uçtan uca
+    testlerde beklenmedik izin penceresi çıkmasın).
+- **Sınır:** uygulama çalışmıyorsa bildirim gelmez. Arka planda konum paylaşılırken süreç
+  ayakta kaldığı için çoğu durumda çalışır; görev listesinden kaydırılınca durur (BLOCKERS §4).
+  Gerçek anlık bildirim Blaze + Cloud Functions ile (GELISTIRME_PLANI §5.1).
+- **Test:** `test/state/event_alerts_test.dart`: ön planda bildirim yok; arka planda dört olay
+  dört bildirim (başlık, metin, yön); mesaj metni sızmıyor; öncekiler tekrar bildirilmiyor;
+  dönünce perde temizleniyor; ayar kapalıyken bildirim yok.
+
+### D150 — Demoda arkadaşlar mesaja yanıt verir, dürtene karşılık verir
+- **Neden:** Demo (mock) modunda sahte arkadaşlar hareket ediyor, istek ve davet kabul
+  ediyordu ama mesaja ya da dürte hiç karşılık vermiyordu. Hem uygulama ölü hissettiriyordu hem
+  de bildirimler (D149) demoda denenemiyordu.
+- **Karar:** `DemoWorld` (yalnız demo derlemesi, D61):
+  - Demo kullanıcısı bir arkadaşa birebir yazınca arkadaş **12 sn** sonra kısa bir yanıt
+    yazar (sırayla beş hazır cümle). Süre, uygulamayı arka plana alıp bildirimi görmeye
+    yetecek kadar uzun.
+  - Dürtülen arkadaş 12 sn sonra aynı tepkiyle karşılık verir.
+  - Tohumdaki eski sohbet yanıtlanmaz; yalnız bu oturumda yazılanlar.
+  - Uçtan uca testler `--dart-define=DEMO_BOT_CHAT=false` ile kapatır: kendiliğinden gelen
+    kısa notlar test akışına karışmasın (D65'teki "Geliyorum" gecikmesiyle aynı gerekçe).
+- **Demoda deneme:** Arkadaşlar → Ayşe → Mesaj → bir şey yaz → hemen uygulamadan çık (ana
+  ekran tuşu) → ~12 sn sonra "Ayşe Yılmaz · Sana mesaj yazdı" bildirimi; dokununca sohbet
+  açılır.

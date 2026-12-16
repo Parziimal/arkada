@@ -64,6 +64,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   paylaşım sürüyor. Kullanıcı uygulamayı görev listesinden kaydırıp kapatırsa paylaşım duruyor.
 - Bunu aşmak için ayrı bir "headless" servis veya iOS'ta önemli konum değişikliği izleme gerekir;
   ilk sürüm için kapsam dışı bırakıldı.
+- Aynı sınır bildirimler için de geçerli (D149): istek, davet, mesaj ve dürt bildirimini
+  uygulamanın kendisi gösteriyor. Uygulama çalışmıyorsa bildirim gelmez. Gerçek anlık bildirim
+  Blaze + Cloud Functions + FCM ister (GELISTIRME_PLANI §5.1).
 
 ## 5. Çevrimdışı harita: sadece yapı hazır
 - `TILE_SOURCE=pmtiles://file:///...` ile PMTiles arşivi kullanılabiliyor (MapLibre Native `pmtiles://` destekler).

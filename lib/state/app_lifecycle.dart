@@ -61,3 +61,31 @@ final appForegroundProvider = NotifierProvider<AppForeground, bool>(AppForegroun
 /// kurulurken önceki değer korunduğu için ekranlar son bilinen hali gösterir.
 Stream<T> whileVisible<T>(Ref ref, Stream<T> Function() open) =>
     ref.watch(appForegroundProvider) ? open() : Stream<T>.fromFuture(Completer<T>().future);
+
+/// Uygulama şu an görünüyor mu, toleranssız (D149): arka plana geçer geçmez
+/// `false`. Bildirimler bunu izler: çıkıştan hemen sonra gelen mesaj da
+/// bildirilsin. (Arka planda çizim olmadığı için ekranlar o arada mesajı
+/// "görüldü" saymaz.)
+class AppVisibleNow extends Notifier<bool> with WidgetsBindingObserver {
+  @override
+  bool build() {
+    final WidgetsBinding binding;
+    try {
+      binding = WidgetsBinding.instance;
+    } catch (_) {
+      return true;
+    }
+    binding.addObserver(this);
+    ref.onDispose(() => binding.removeObserver(this));
+    final s = binding.lifecycleState;
+    return s == null || AppForeground.isVisible(s);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final visible = AppForeground.isVisible(state);
+    if (visible != this.state) this.state = visible;
+  }
+}
+
+final appVisibleNowProvider = NotifierProvider<AppVisibleNow, bool>(AppVisibleNow.new);

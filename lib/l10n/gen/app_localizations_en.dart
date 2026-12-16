@@ -1940,4 +1940,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actionFailed =>
       'Couldn\'t do that. Check your connection and try again.';
+
+  @override
+  String get alertRequestTitle => 'Friend request';
+
+  @override
+  String alertRequestBody(String name) {
+    return '$name wants to add you as a friend';
+  }
+
+  @override
+  String get alertInviteTitle => 'Meetup invite';
+
+  @override
+  String alertInviteBody(String name, String title) {
+    return '$name invited you: $title';
+  }
+
+  @override
+  String get alertMessageBody => 'Sent you a message';
+
+  @override
+  String alertPokeBody(String emoji) {
+    return 'Sent you $emoji';
+  }
+
+  @override
+  String get alertComingBody => 'Is coming 👋';
+
+  @override
+  String get alertMeTooBody => 'Said \"me too\" to your status';
+
+  @override
+  String get settingsEventAlerts => 'Notifications';
+
+  @override
+  String get settingsEventAlertsSub =>
+      'Requests, invites, messages and pokes while the app is in the background';
 }

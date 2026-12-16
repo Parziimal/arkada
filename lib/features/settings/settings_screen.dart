@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
 import '../../data/models/app_user.dart';
+import '../../state/event_alerts.dart';
 import '../../state/location_tracker.dart';
 import '../../state/providers.dart';
 import '../../state/settings_controller.dart';
@@ -191,6 +192,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           .requestAccess(background: true);
                       await ref.read(locationTrackerProvider.notifier).refreshAccess();
                     }
+                  },
+                ),
+                // Arka planda istek/davet/mesaj/dürt bildirimi (D149).
+                SwitchListTile(
+                  key: const Key('event-alerts'),
+                  secondary: const Icon(Icons.notifications_active_outlined),
+                  title: Text(l.settingsEventAlerts),
+                  subtitle: Text(l.settingsEventAlertsSub),
+                  value: settings.eventAlerts,
+                  onChanged: (v) {
+                    ref.read(settingsProvider.notifier).setEventAlerts(v);
+                    if (v) ref.read(localAlertsProvider).requestPermission();
                   },
                 ),
                 // Pil tasarrufu paylaşımı kesebilir (D131; yalnız Android).

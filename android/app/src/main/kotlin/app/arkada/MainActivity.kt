@@ -2,12 +2,17 @@ package app.arkada
 
 import android.Manifest
 import android.app.ActivityManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.os.Bundle
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -17,12 +22,43 @@ class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
     private var speech: NavigationSpeech? = null
 
+    // Dokunulan bildirimin yönü (D149); Dart "takeRoute" ile bir kez alır.
+    private var alertRoute: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        alertRoute = intent?.getStringExtra(EXTRA_ROUTE) ?: alertRoute
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_ROUTE)?.let { alertRoute = it }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "arkada/notifications")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "request" -> requestNotifications(result)
+                    // Arka planda istek/davet/mesaj/dürt bildirimi (D149).
+                    "show" -> {
+                        showAlert(
+                            call.argument<Int>("id") ?: 0,
+                            call.argument<String>("title") ?: "",
+                            call.argument<String>("body") ?: "",
+                            call.argument<String>("route"),
+                        )
+                        result.success(null)
+                    }
+                    "cancelAll" -> {
+                        cancelAlerts()
+                        result.success(null)
+                    }
+                    "takeRoute" -> {
+                        result.success(alertRoute)
+                        alertRoute = null
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -120,6 +156,70 @@ class MainActivity : FlutterActivity() {
         return true
     }
 
+    private fun alertManager() = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+    // Yalnız bizim bildirimlerimiz: konum paylaşımının kalıcı bildirimi kalır.
+    private fun cancelAlerts() {
+        if (Build.VERSION.SDK_INT < 23) return
+        val manager = alertManager()
+        for (n in manager.activeNotifications) {
+            if (n.tag == ALERT_TAG) manager.cancel(n.tag, n.id)
+        }
+    }
+
+    // Ön plan servisinin kalıcı bildiriminden ayrı kanal: kullanıcı yalnız
+    // bunları kapatabilsin. İzin yoksa (Android 13+) sessizce gösterilmez.
+    private fun showAlert(id: Int, title: String, body: String, route: String?) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val manager = alertManager()
+        if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(ALERT_CHANNEL) == null) {
+            val tr = java.util.Locale.getDefault().language == "tr"
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    ALERT_CHANNEL,
+                    if (tr) "Arkadaşlardan" else "From friends",
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = if (tr) {
+                        "İstek, buluşma daveti, mesaj ve dürt"
+                    } else {
+                        "Requests, meetup invites, messages and pokes"
+                    }
+                },
+            )
+        }
+        val open = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (route != null) putExtra(EXTRA_ROUTE, route)
+        }
+        val tap = PendingIntent.getActivity(
+            this, id, open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        @Suppress("DEPRECATION")
+        val builder = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(this, ALERT_CHANNEL)
+        } else {
+            Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH)
+        }
+        val notification = builder
+            .setSmallIcon(R.drawable.ic_stat_arkada)
+            .setColor(0xFFFF8FAB.toInt())
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_SOCIAL)
+            .setAutoCancel(true)
+            .setContentIntent(tap)
+            .build()
+        manager.notify(ALERT_TAG, id, notification)
+    }
+
     private fun batteryStatus(): Map<String, Any> {
         val power = getSystemService(POWER_SERVICE) as PowerManager
         val activity = getSystemService(ACTIVITY_SERVICE) as ActivityManager
@@ -179,5 +279,8 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val REQUEST_CODE = 4711
+        private const val ALERT_CHANNEL = "arkada_social"
+        private const val ALERT_TAG = "arkada_alert"
+        private const val EXTRA_ROUTE = "arkada_route"
     }
 }

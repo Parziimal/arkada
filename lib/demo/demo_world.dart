@@ -15,6 +15,7 @@ import '../data/models/user_status.dart';
 import '../data/repositories/direct_chat_repository.dart';
 import '../data/repositories/friend_repository.dart';
 import '../data/repositories/meetup_repository.dart';
+import '../data/repositories/poke_repository.dart';
 import '../data/repositories/status_repository.dart';
 import 'seed_data.dart';
 
@@ -24,13 +25,17 @@ import 'seed_data.dart';
 /// - kendi konumlarını periyodik olarak yayınlar (hayalet olanlar hariç),
 /// - kendilerine gelen arkadaşlık isteklerini birkaç saniye sonra kabul eder,
 /// - buluşma davetlerini kabul eder ve buluşmaya olan mesafe/ETA'larını yayınlar,
-/// - demo kullanıcısı "🙋 Müsaitim" derse bir arkadaşı "Geliyorum 👋" der (D65).
+/// - demo kullanıcısı "🙋 Müsaitim" derse bir arkadaşı "Geliyorum 👋" der (D65),
+/// - birebir mesaja kısa bir yanıt yazar, dürtene aynı tepkiyle karşılık verir
+///   (D150): bildirimler (D149) demoda da denenebilsin.
 class DemoWorld implements DemoSimulation {
   DemoWorld(
     this.db,
     this.seed, {
     this.tick = const Duration(seconds: 3),
     this.replyDelay = const Duration(seconds: 20),
+    this.chatReplyDelay = const Duration(seconds: 12),
+    this.chatty = true,
     this.acceptDelay = const Duration(seconds: 5),
     this.raceTime = const Duration(seconds: 60),
   });
@@ -43,6 +48,27 @@ class DemoWorld implements DemoSimulation {
   /// birkaç saniyede kaldırır; yanıt o teste karışmasın diye uzun.
   final Duration replyDelay;
   final _answeredStatuses = <DateTime>{};
+
+  /// Bot birebir mesaja ve dürte bu kadar sonra karşılık verir (D150).
+  /// Uygulamayı arka plana alıp bildirimi görmeye yetecek kadar uzun.
+  final Duration chatReplyDelay;
+
+  /// Mesaja yanıt ve geri dürt açık mı. Uçtan uca testler kapatır
+  /// (`DEMO_BOT_CHAT=false`): kendiliğinden gelen kısa notlar akışa karışmasın.
+  final bool chatty;
+  final _pending = <Timer>[];
+  final _answeredChats = <String>{};
+  final _answeredPokes = <String>{};
+  int _replyIndex = 0;
+
+  /// Botların kısa yanıtları, sırayla.
+  static const chatReplies = [
+    'Tamam 👍',
+    'Haritada görüyorum seni 😊',
+    'Birazdan oradayım!',
+    'Olur, haber ver ☕',
+    '😂👌',
+  ];
 
   /// Bot buluşma davetini bu kadar "düşünüp" kabul eder.
   final Duration acceptDelay;
@@ -216,6 +242,63 @@ class DemoWorld implements DemoSimulation {
     _subs.add(
       db.collection('statuses').doc(seed.meUid).snapshots().listen(_onMyStatus),
     );
+    if (!chatty) return;
+    _subs.add(
+      db.collection('users').doc(seed.meUid).collection('threads').snapshots().listen(_onThreads),
+    );
+    for (final b in bots) {
+      _subs.add(db
+          .collection('users')
+          .doc(b.uid)
+          .collection('pokes')
+          .doc(seed.meUid)
+          .snapshots()
+          .listen((s) => _onPoked(b, s)));
+    }
+  }
+
+  bool _isFriend(String uid) => seed.friendships
+      .any((f) => (f.$1 == seed.meUid && f.$2 == uid) || (f.$2 == seed.meUid && f.$1 == uid));
+
+  void _later(void Function() run) {
+    late final Timer t;
+    t = Timer(chatReplyDelay, () {
+      _pending.remove(t);
+      run();
+    });
+    _pending.add(t);
+  }
+
+  /// Demo kullanıcısı bir bota yazdı: bot kısa bir yanıt verir (D150).
+  void _onThreads(QuerySnapshot<Map<String, dynamic>> q) {
+    for (final d in q.docs) {
+      final peer = d.id;
+      final data = d.data();
+      final at = data['at'];
+      if (data['from'] != seed.meUid || at == null || !isBot(peer) || !_isFriend(peer)) continue;
+      final key = '$peer:${at is Timestamp ? at.millisecondsSinceEpoch : at}';
+      // Tohum sohbeti yanıtlanmaz: yalnız bu oturumda yazılanlar.
+      if (at is Timestamp && at.toDate().isBefore(_start)) continue;
+      if (!_answeredChats.add(key)) continue;
+      final bot = seed.user(peer);
+      final text = chatReplies[_replyIndex++ % chatReplies.length];
+      _later(() => DirectChatRepository(db)
+          .send(me: bot.uid, peer: seed.meUid, name: bot.name, text: text)
+          .catchError((_) {}));
+    }
+  }
+
+  /// Demo kullanıcısı bir botu dürttü: bot aynı tepkiyle karşılık verir.
+  void _onPoked(SeedUser bot, DocumentSnapshot<Map<String, dynamic>> s) {
+    final d = s.data();
+    if (d == null || !_isFriend(bot.uid)) return;
+    final at = d['createdAt'];
+    if (at is! Timestamp || at.toDate().isBefore(_start)) return;
+    if (!_answeredPokes.add('${bot.uid}:${at.millisecondsSinceEpoch}')) return;
+    final emoji = d['emoji'] as String? ?? '👋';
+    _later(() => PokeRepository(db)
+        .send(from: bot.uid, to: seed.meUid, emoji: emoji)
+        .catchError((_) {}));
   }
 
   /// Konumu görünen ilk bot arkadaş, demo kullanıcısının "Müsaitim" durumuna
@@ -382,6 +465,10 @@ class DemoWorld implements DemoSimulation {
 
   void dispose() {
     _timer?.cancel();
+    for (final t in _pending) {
+      t.cancel();
+    }
+    _pending.clear();
     for (final s in _subs) {
       s.cancel();
     }

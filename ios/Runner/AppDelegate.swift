@@ -1,6 +1,7 @@
 import AVFoundation
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -16,6 +17,77 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NavigationSpeech") {
       NavigationSpeech.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LocalAlerts") {
+      LocalAlerts.register(with: registrar)
+    }
+  }
+}
+
+/// Arka planda istek/davet/mesaj/dürt bildirimi (D149). Sunucu yok: uygulama
+/// arka planda çalışırken (konum paylaşımı) olayı görüp yerel bildirim
+/// gösterir. Dokunulunca açılacak ekran "takeRoute" ile bir kez alınır.
+final class LocalAlerts: NSObject, FlutterPlugin, UNUserNotificationCenterDelegate {
+  private var route: String?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "arkada/notifications", binaryMessenger: registrar.messenger())
+    let instance = LocalAlerts()
+    UNUserNotificationCenter.current().delegate = instance
+    registrar.addMethodCallDelegate(instance, channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any]
+    switch call.method {
+    case "request":
+      // Arka plan paylaşımının kalıcı bildirimi yalnız Android'de var.
+      result(true)
+    case "requestAlerts":
+      UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
+        granted, _ in
+        DispatchQueue.main.async { result(granted) }
+      }
+    case "show":
+      let content = UNMutableNotificationContent()
+      content.title = args?["title"] as? String ?? ""
+      content.body = args?["body"] as? String ?? ""
+      content.sound = .default
+      if let route = args?["route"] as? String {
+        content.userInfo = ["route": route]
+      }
+      let id = args?["id"] as? Int ?? 0
+      let request = UNNotificationRequest(
+        identifier: "arkada-\(id)", content: content, trigger: nil)
+      UNUserNotificationCenter.current().add(request)
+      result(nil)
+    case "cancelAll":
+      UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+      result(nil)
+    case "takeRoute":
+      result(route)
+      route = nil
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  // Uygulama açıkken bildirim gösterilmez (rozetler ve kısa notlar var).
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    completionHandler([])
+  }
+
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    if let r = response.notification.request.content.userInfo["route"] as? String {
+      route = r
+    }
+    completionHandler()
   }
 }
 

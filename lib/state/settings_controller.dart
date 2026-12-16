@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,6 +33,7 @@ class AppSettings {
     this.shareBattery = false,
     this.navVoice = false,
     this.snowfall = false,
+    this.eventAlerts = true,
   });
 
   final String localeCode; // 'tr' | 'en'
@@ -78,6 +80,11 @@ class AppSettings {
   /// gerektirdiği için (pil) varsayılan kapalı.
   final bool snowfall;
 
+  /// Uygulama arka plandayken istek, davet, dürt ve mesaj için telefon
+  /// bildirimi (D149). Android'de varsayılan açık, iOS'ta kullanıcı açınca izin
+  /// istenir; telefonun bildirim izni ayrıca gerekir.
+  final bool eventAlerts;
+
   Locale get locale => Locale(localeCode);
 
   static const _keep = Object();
@@ -99,6 +106,7 @@ class AppSettings {
     bool? shareBattery,
     bool? navVoice,
     bool? snowfall,
+    bool? eventAlerts,
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
@@ -117,6 +125,7 @@ class AppSettings {
         shareBattery: shareBattery ?? this.shareBattery,
         navVoice: navVoice ?? this.navVoice,
         snowfall: snowfall ?? this.snowfall,
+        eventAlerts: eventAlerts ?? this.eventAlerts,
       );
 }
 
@@ -137,6 +146,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kShareBattery = 'shareBattery';
   static const _kNavVoice = 'navVoice';
   static const _kSnowfall = 'snowfall';
+  static const _kEventAlerts = 'eventAlerts';
 
   Timer? _ghostTimer;
 
@@ -185,6 +195,9 @@ class SettingsController extends Notifier<AppSettings> {
       shareBattery: prefs.getBool(_kShareBattery) ?? false,
       navVoice: prefs.getBool(_kNavVoice) ?? false,
       snowfall: prefs.getBool(_kSnowfall) ?? false,
+      // iOS'ta izin ancak kullanıcı açınca istenir (izin penceresi); Android'de
+      // bildirim izni konum izin akışında zaten soruldu.
+      eventAlerts: prefs.getBool(_kEventAlerts) ?? defaultTargetPlatform != TargetPlatform.iOS,
     );
   }
 
@@ -201,6 +214,11 @@ class SettingsController extends Notifier<AppSettings> {
   void setNavVoice(bool value) {
     ref.read(sharedPrefsProvider).setBool(_kNavVoice, value);
     state = state.copyWith(navVoice: value);
+  }
+
+  void setEventAlerts(bool value) {
+    ref.read(sharedPrefsProvider).setBool(_kEventAlerts, value);
+    state = state.copyWith(eventAlerts: value);
   }
 
   void setSnowfall(bool value) {
