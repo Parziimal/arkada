@@ -463,5 +463,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        macOS makinesinde ilk karoların geç gelmesi; kodla ilgisi yok.
      - **Ölçüm (D145):** yeni buluşma duruma 12–350 ms'de geldi, haritada 2,1–2,6 sn'de
        bulundu (ilk yoklama 2 sn'lik sabit beklemeden sonra). Eski ~15 sn gecikme yok.
+  33. CI #64 (16.12.2026, push; 136b171, D146): **Her şey geçti, demo yayınlandı.**
+     - Ana kol, Firebase kolu, iOS geçti. API 36: ana E2E 101/101, yine yalnız bilinen izin
+       akışı testi (D84).
+     - Sürüm başlığı artık `Arkada Demo 0.1.64 · 16.12.2026 · son doğrulanmış sürüm`.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
