@@ -467,5 +467,12 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      - Ana kol, Firebase kolu, iOS geçti. API 36: ana E2E 101/101, yine yalnız bilinen izin
        akışı testi (D84).
      - Sürüm başlığı artık `Arkada Demo 0.1.64 · 16.12.2026 · son doğrulanmış sürüm`.
+  34. CI #65 (16.12.2026, push; 64b1d39, D147–D148): **Her şey geçti, demo 0.1.65 yayınlandı.**
+     - Firebase kolu ilk denemede emülatör imajı indirilirken düştü ("Premature EOF", test
+       başlamadı); tek iş yeniden çalıştırıldı, 102/102 geçti.
+     - Ana kol 103/103, iOS geçti. API 36: ana E2E 103/103, yine yalnız bilinen izin akışı
+       testi (D84).
+     - Yeni kontroller iki Android kolunda da geçti: "Başlat canlı yönlendirmeyi açtı (bant +
+       Bitir)" ve "Bitir önizlemeye döndü, rota haritada kaldı".
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
