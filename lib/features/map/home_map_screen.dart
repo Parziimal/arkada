@@ -44,6 +44,7 @@ import '../places/place_search_screen.dart';
 import '../places/place_sheet.dart';
 import '../settings/settings_screen.dart';
 import '../settings/visibility_screen.dart';
+import '../settings/whats_new.dart';
 import '../sharing/ghost_duration.dart';
 import '../sharing/permission_flow.dart';
 import '../status/status_sheet.dart';
@@ -111,6 +112,10 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       _openPendingInvite();
       // Uygulama bir bildirime dokunularak açıldıysa ilgili ekran (D149).
       _openAlertRoute();
+      // Güncellemeden sonra bir kez "Yenilikler" (D155).
+      if (shouldShowWhatsNew(ref.read(sharedPrefsProvider))) {
+        unawaited(WhatsNewSheet.open(context, ref));
+      }
     });
     // Arkadaşlardan gelen tepkiler (D109): uygulama kapalıyken gelenler de
     // açılınca bir kez gösterilir.

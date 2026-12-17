@@ -563,5 +563,19 @@
   "whenTomorrow": "yarın {time}",
   "whenOn": "{date} {time}",
   "meetupDurationFromStart": "Süre başlangıçtan sayılır.",
-  "alertStartsSoonBody": "Başlangıç {time} · yola çıkma vakti"
+  "alertStartsSoonBody": "Başlangıç {time} · yola çıkma vakti",
+  "whatsNewTitle": "Yenilikler",
+  "whatsNewOk": "Harika",
+  "whatsNewEntry": "Yenilikler",
+  "whatsNewEntryDesc": "Son sürümlerde neler geldi",
+  "whatsNewScheduledTitle": "İleri saatli buluşma",
+  "whatsNewScheduledBody": "Buluşmayı akşam 19:00 için kur; başlamadan 15 dk önce hatırlatılırsın.",
+  "whatsNewShortcutsTitle": "Simge kısayolları",
+  "whatsNewShortcutsBody": "Arkada simgesine uzun bas: hayalet mod, buluşmalar, arkadaşlar.",
+  "whatsNewOfflineTitle": "Çevrimdışı harita",
+  "whatsNewOfflineBody": "Bulunduğun ya da gideceğin bölgeyi indir; internet yokken de harita görünür.",
+  "whatsNewAlertsTitle": "Bildirimler",
+  "whatsNewAlertsBody": "Uygulama arka plandayken istek, davet, mesaj ve dürt telefona düşer.",
+  "whatsNewNavTitle": "Canlı yol tarifi",
+  "whatsNewNavBody": "Başlat'a bas: kamera seni izler, dönüşleri sesli söyler."
 }

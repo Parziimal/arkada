@@ -795,6 +795,9 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 ### 5.19 Simge kısayolları: ✅ D152
 - Uygulama simgesine uzun basınca hayalet mod, buluşmalar, arkadaşlar.
 
+### 5.20 Yenilikler penceresi: ✅ D155
+- Güncellemeden sonra bir kez; Ayarlar → Yenilikler ile yeniden.
+
 ### 5.14 Ana ekran widget'ı: P3 · L
 - Android `home_widget`: en yakın 3 arkadaş ve mesafeleri.
 - iOS WidgetKit: Swift tarafında ayrı kod.
@@ -890,7 +893,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (15 Aralık 2026, D143):
-- 860 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 85 kural testi ve 4
+- 864 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 85 kural testi ve 4
   yönetici betiği testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.

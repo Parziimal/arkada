@@ -3478,6 +3478,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starts at {time} · time to head out'**
   String alertStartsSoonBody(String time);
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewTitle;
+
+  /// No description provided for @whatsNewOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get whatsNewOk;
+
+  /// No description provided for @whatsNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewEntry;
+
+  /// No description provided for @whatsNewEntryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What came in recent versions'**
+  String get whatsNewEntryDesc;
+
+  /// No description provided for @whatsNewScheduledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan meetups ahead'**
+  String get whatsNewScheduledTitle;
+
+  /// No description provided for @whatsNewScheduledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a meetup for 7 pm; you get a reminder 15 minutes before it starts.'**
+  String get whatsNewScheduledBody;
+
+  /// No description provided for @whatsNewShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon shortcuts'**
+  String get whatsNewShortcutsTitle;
+
+  /// No description provided for @whatsNewShortcutsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the Arkada icon: ghost mode, meetups, friends.'**
+  String get whatsNewShortcutsBody;
+
+  /// No description provided for @whatsNewOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline maps'**
+  String get whatsNewOfflineTitle;
+
+  /// No description provided for @whatsNewOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Download where you are or where you\'re going; the map works without internet.'**
+  String get whatsNewOfflineBody;
+
+  /// No description provided for @whatsNewAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get whatsNewAlertsTitle;
+
+  /// No description provided for @whatsNewAlertsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While the app is in the background, requests, invites, messages and pokes reach your phone.'**
+  String get whatsNewAlertsBody;
+
+  /// No description provided for @whatsNewNavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live directions'**
+  String get whatsNewNavTitle;
+
+  /// No description provided for @whatsNewNavBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Start: the camera follows you and turns are spoken aloud.'**
+  String get whatsNewNavBody;
 }
 
 class _AppLocalizationsDelegate

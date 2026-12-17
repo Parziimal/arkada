@@ -2072,4 +2072,51 @@ class AppLocalizationsTr extends AppLocalizations {
   String alertStartsSoonBody(String time) {
     return 'Başlangıç $time · yola çıkma vakti';
   }
+
+  @override
+  String get whatsNewTitle => 'Yenilikler';
+
+  @override
+  String get whatsNewOk => 'Harika';
+
+  @override
+  String get whatsNewEntry => 'Yenilikler';
+
+  @override
+  String get whatsNewEntryDesc => 'Son sürümlerde neler geldi';
+
+  @override
+  String get whatsNewScheduledTitle => 'İleri saatli buluşma';
+
+  @override
+  String get whatsNewScheduledBody =>
+      'Buluşmayı akşam 19:00 için kur; başlamadan 15 dk önce hatırlatılırsın.';
+
+  @override
+  String get whatsNewShortcutsTitle => 'Simge kısayolları';
+
+  @override
+  String get whatsNewShortcutsBody =>
+      'Arkada simgesine uzun bas: hayalet mod, buluşmalar, arkadaşlar.';
+
+  @override
+  String get whatsNewOfflineTitle => 'Çevrimdışı harita';
+
+  @override
+  String get whatsNewOfflineBody =>
+      'Bulunduğun ya da gideceğin bölgeyi indir; internet yokken de harita görünür.';
+
+  @override
+  String get whatsNewAlertsTitle => 'Bildirimler';
+
+  @override
+  String get whatsNewAlertsBody =>
+      'Uygulama arka plandayken istek, davet, mesaj ve dürt telefona düşer.';
+
+  @override
+  String get whatsNewNavTitle => 'Canlı yol tarifi';
+
+  @override
+  String get whatsNewNavBody =>
+      'Başlat\'a bas: kamera seni izler, dönüşleri sesli söyler.';
 }

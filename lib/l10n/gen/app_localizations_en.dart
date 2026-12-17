@@ -2091,4 +2091,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String alertStartsSoonBody(String time) {
     return 'Starts at $time · time to head out';
   }
+
+  @override
+  String get whatsNewTitle => 'What\'s new';
+
+  @override
+  String get whatsNewOk => 'Great';
+
+  @override
+  String get whatsNewEntry => 'What\'s new';
+
+  @override
+  String get whatsNewEntryDesc => 'What came in recent versions';
+
+  @override
+  String get whatsNewScheduledTitle => 'Plan meetups ahead';
+
+  @override
+  String get whatsNewScheduledBody =>
+      'Set a meetup for 7 pm; you get a reminder 15 minutes before it starts.';
+
+  @override
+  String get whatsNewShortcutsTitle => 'Icon shortcuts';
+
+  @override
+  String get whatsNewShortcutsBody =>
+      'Long-press the Arkada icon: ghost mode, meetups, friends.';
+
+  @override
+  String get whatsNewOfflineTitle => 'Offline maps';
+
+  @override
+  String get whatsNewOfflineBody =>
+      'Download where you are or where you\'re going; the map works without internet.';
+
+  @override
+  String get whatsNewAlertsTitle => 'Notifications';
+
+  @override
+  String get whatsNewAlertsBody =>
+      'While the app is in the background, requests, invites, messages and pokes reach your phone.';
+
+  @override
+  String get whatsNewNavTitle => 'Live directions';
+
+  @override
+  String get whatsNewNavBody =>
+      'Tap Start: the camera follows you and turns are spoken aloud.';
 }

@@ -1201,5 +1201,19 @@
   "@whenOn": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
   "meetupDurationFromStart": "Counted from the start time.",
   "alertStartsSoonBody": "Starts at {time} · time to head out",
-  "@alertStartsSoonBody": {"placeholders": {"time": {"type": "String"}}}
+  "@alertStartsSoonBody": {"placeholders": {"time": {"type": "String"}}},
+  "whatsNewTitle": "What's new",
+  "whatsNewOk": "Great",
+  "whatsNewEntry": "What's new",
+  "whatsNewEntryDesc": "What came in recent versions",
+  "whatsNewScheduledTitle": "Plan meetups ahead",
+  "whatsNewScheduledBody": "Set a meetup for 7 pm; you get a reminder 15 minutes before it starts.",
+  "whatsNewShortcutsTitle": "Icon shortcuts",
+  "whatsNewShortcutsBody": "Long-press the Arkada icon: ghost mode, meetups, friends.",
+  "whatsNewOfflineTitle": "Offline maps",
+  "whatsNewOfflineBody": "Download where you are or where you're going; the map works without internet.",
+  "whatsNewAlertsTitle": "Notifications",
+  "whatsNewAlertsBody": "While the app is in the background, requests, invites, messages and pokes reach your phone.",
+  "whatsNewNavTitle": "Live directions",
+  "whatsNewNavBody": "Tap Start: the camera follows you and turns are spoken aloud."
 }

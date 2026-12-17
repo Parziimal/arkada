@@ -4050,3 +4050,19 @@ onay → silme → çıkış.
   politikasındaki Photon maddesine eklendi.
 - **Test:** Photon yanıtından ad (gerçek iki yanıt örneğiyle), ekranda adla listelenme.
 
+### D155 — Güncellemeden sonra "Yenilikler"
+- **Neden:** yeni özellikler (kısayollar, ileri saatli buluşma, çevrimdışı harita) bilinmezse
+  kullanılmaz. Demo sık güncelleniyor; test eden kişi neyin geldiğini uygulamada görmeli.
+- **Karar:**
+  - Uygulama yeni bir sürüme geçince ana ekranda bir kez "Yenilikler" penceresi: son gelen
+    en çok 6 özellik, emoji + başlık + tek cümle. "Harika" ile kapanır.
+  - Ayarlar → **Yenilikler** ile istenince tekrar açılır.
+  - İlk kurulumda çıkmaz: açılışta (arayüz kurulmadan) karşılamayı bitirmemiş kullanıcı için
+    sürüm "görüldü" yazılır. Karşılamayı bitirmiş ama kaydı olmayan kullanıcı (bu özellikten
+    önceki sürümden güncelleyen) ilk açılışta görür.
+  - Sürüm `APP_VERSION` derleme değişkeninden (CI demo ve mağaza derlemesi verir). Yerel ve
+    test derlemesinde boş: pencere hiç çıkmaz, uçtan uca testler etkilenmez.
+  - Liste kodda (`whatsNewItems`): yeni bir özellik eklenince başa bir satır, en eskisi çıkar.
+- **Test:** ilk kurulum, güncelleyen eski kullanıcı, yerel derleme; liste dolu; pencere açılır
+  ve kapanır.
+

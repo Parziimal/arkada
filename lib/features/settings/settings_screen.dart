@@ -23,6 +23,7 @@ import 'day_history_screen.dart';
 import 'offline_maps_screen.dart';
 import 'places_screen.dart';
 import 'visibility_screen.dart';
+import 'whats_new.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -169,6 +170,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: Text(l.historyEntryDesc),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => DayHistoryScreen.open(context),
+                ),
+                ListTile(
+                  key: const Key('whats-new'),
+                  leading: const ExcludeSemantics(
+                    child: Text('✨', style: TextStyle(fontSize: 24)),
+                  ),
+                  title: Text(l.whatsNewEntry),
+                  subtitle: Text(l.whatsNewEntryDesc),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => WhatsNewSheet.open(context, ref),
                 ),
                 ListTile(
                   key: const Key('offline-maps'),

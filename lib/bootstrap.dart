@@ -12,6 +12,7 @@ import 'state/crash_reporting.dart';
 import 'state/providers.dart';
 import 'theme/font_license.dart';
 import 'widgets/friendly_error.dart';
+import 'features/settings/whats_new.dart';
 
 /// Uygulamayı verilen arka uçla başlatır. İki giriş noktası bunu kullanır:
 /// - `main.dart`: geliştirme ve demo (mock / emulator / firebase),
@@ -36,6 +37,8 @@ Future<void> bootstrap(
     return;
   }
   final prefs = await prefsLoading;
+  // İlk kurulumda "Yenilikler" gösterilmez (D155).
+  markFreshInstallSeen(prefs);
   // Çökme raporları yalnız gerçek Firebase'de (D73). Gönderilip
   // gönderilmeyeceğine rıza ve Ayarlar karar verir (crashReportingSyncProvider).
   final CrashReporter crashReporter = backend.mode == BackendMode.firebase
