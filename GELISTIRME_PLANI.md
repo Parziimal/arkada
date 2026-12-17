@@ -790,6 +790,7 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
   başlangıçtan sayılır; listede ve ayrıntıda "Başlangıç: yarın 19:00".
 - Kabul edene başlamadan 15 dk önce yerel hatırlatma (uygulama arka planda çalışırken, D149).
 - Kurallar: başlangıç gelecekte ve bitişten önce; sonradan değiştirilemez.
+- ✅ Paylaş (D156): başlık, başlangıç ve Google Maps bağlantısı.
 - Sonra (P3): başlangıç saatini değiştirmek, birkaç gün sonrası için tarih seçmek.
 
 ### 5.19 Simge kısayolları: ✅ D152
@@ -893,7 +894,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (15 Aralık 2026, D143):
-- 864 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 85 kural testi ve 4
+- 865 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 85 kural testi ve 4
   yönetici betiği testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.

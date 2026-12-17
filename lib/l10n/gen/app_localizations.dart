@@ -3562,6 +3562,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap Start: the camera follows you and turns are spoken aloud.'**
   String get whatsNewNavBody;
+
+  /// No description provided for @meetupShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get meetupShare;
+
+  /// No description provided for @meetupShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s meet: {title}'**
+  String meetupShareText(String title);
 }
 
 class _AppLocalizationsDelegate

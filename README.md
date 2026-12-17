@@ -368,7 +368,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 864 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 865 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -485,6 +485,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
 | Hızlı tepki | Haritada bir arkadaşa dokun → kartta **👋 ❤️ 😂 🔥 🤗**. Arkadaşın uygulamayı açınca haritada görür |
 | Görünüm | Ayarlar → Görünüm → Sistem / Açık / Koyu; altında **vurgu rengi** (6 pastel renk) ve harita teması: Pastel, Gece, Kâğıt, **Yüksek kontrast**, Okyanus, Orman, Gün batımı, Neon, Retro atlas, Kış; **Mevsimsel tema**; Kış'ta isteğe bağlı **kar yağışı** (D139). Neon'da arkadaş halkaları camgöbeği (D138) |
 | İleri saatli buluşma | Buluşma kurarken **Ne zaman? → Saat seç** (bugün geçtiyse yarın). Listede "Başlangıç: bugün 19:00", haritada iğnenin adında saat; kabul edenlere 15 dk önce hatırlatma (D153) |
+| Buluşmayı paylaş | Buluşma ayrıntısında sağ üstte **Paylaş**: başlık, başlangıç ve Google Maps bağlantısı; uygulaması olmayan biri de yeri görür (D156) |
 | Simge kısayolları | Ana ekranda Arkada simgesine uzun bas → **Hayalet mod** (kapalıysa süre seçimi, açıksa kapatır), **Buluşmalar**, **Arkadaşlar** (D152) |
 | Çevrimdışı harita | Ayarlar → **Çevrimdışı harita** → bulunduğun bölgeyi ya da haritayı kaydırdığın bölgeyi indir; liste semt adıyla ("Kadıköy, İstanbul") (D151, D152, D154) |
 | Yenilikler | Güncellemeden sonra bir kez açılır; istersen Ayarlar → **Yenilikler** (D155) |
@@ -610,7 +611,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 864 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 865 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
   görüntüsü), 89 Firebase testi (85 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
   Android APK derleniyor

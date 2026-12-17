@@ -577,5 +577,7 @@
   "whatsNewAlertsTitle": "Bildirimler",
   "whatsNewAlertsBody": "Uygulama arka plandayken istek, davet, mesaj ve dürt telefona düşer.",
   "whatsNewNavTitle": "Canlı yol tarifi",
-  "whatsNewNavBody": "Başlat'a bas: kamera seni izler, dönüşleri sesli söyler."
+  "whatsNewNavBody": "Başlat'a bas: kamera seni izler, dönüşleri sesli söyler.",
+  "meetupShare": "Paylaş",
+  "meetupShareText": "Buluşalım: {title}"
 }

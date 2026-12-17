@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/async/queued_write.dart';
 import '../../core/geo/geo.dart';
+import '../../core/places/external_maps.dart';
 import '../../data/models/meetup.dart';
 import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
@@ -111,7 +113,21 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(m.title)),
+      appBar: AppBar(
+        title: Text(m.title),
+        actions: [
+          // Uygulamada olmayan biriyle de paylaşılabilsin (D156): başlık,
+          // başlangıç ve Google Maps bağlantısı.
+          IconButton(
+            key: const Key('meetup-share'),
+            tooltip: l.meetupShare,
+            icon: const Icon(Icons.share_rounded),
+            onPressed: () => SharePlus.instance.share(ShareParams(
+              text: meetupShareText(l, m, m.upcoming(now) ? startsText(context, m.startsAt!) : null),
+            )),
+          ),
+        ],
+      ),
       body: Stack(
         children: [
           Positioned.fill(child: _body(context, l, m, uid, status, isOwner, now, me, standings)),
@@ -388,3 +404,12 @@ class _ParticipantTile extends ConsumerWidget {
     );
   }
 }
+
+/// Paylaşılan metin: "Moda sahil\nBaşlangıç: bugün 19:00\nhttps://www.google.com/maps/…".
+@visibleForTesting
+String meetupShareText(AppLocalizations l, Meetup m, String? when) => [
+      l.meetupShareText(m.title),
+      if (when != null) l.meetupStartsLabel(when),
+      ExternalMaps.place(m.point).toString(),
+    ].join('\n');
+

@@ -1,5 +1,8 @@
 // D153: ileri saatli buluşma — saat seçimi, başlangıç yazısı, süre başlangıçtan.
 import 'package:arkada/features/meetups/create_meetup_sheet.dart';
+import 'package:arkada/core/geo/geo.dart';
+import 'package:arkada/data/models/meetup.dart';
+import 'package:arkada/features/meetups/meetup_detail_screen.dart';
 import 'package:arkada/features/meetups/meetups_screen.dart';
 import 'package:arkada/l10n/gen/app_localizations.dart';
 import 'package:arkada/widgets/time_format.dart';
@@ -94,5 +97,24 @@ void main() {
     final line = tester.widget<Text>(find.byKey(Key('meetup-where-${snap.id}'))).data!;
     expect(line, contains('Starts t'));
     expect(line, isNot(contains('Ends in')));
+  });
+
+  test('paylaşılan metin: başlık, başlangıç, harita bağlantısı (D156)', () {
+    final l = lookupAppLocalizations(const Locale('tr'));
+    final m = Meetup(
+      id: 'm1',
+      ownerId: 'u_demo',
+      ownerName: 'Demo',
+      title: 'Moda sahil',
+      point: const GeoPoint(40.98, 29.025),
+      expiresAt: DateTime(2026, 12, 17, 21),
+      active: true,
+      invitees: const ['u_demo'],
+      participants: const {},
+    );
+    expect(meetupShareText(l, m, 'bugün 19:00'),
+        'Buluşalım: Moda sahil\nBaşlangıç: bugün 19:00\n'
+        'https://www.google.com/maps/search/?api=1&query=40.980000%2C29.025000');
+    expect(meetupShareText(l, m, null).split('\n'), hasLength(2));
   });
 }

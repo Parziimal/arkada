@@ -4066,3 +4066,12 @@ onay → silme → çıkış.
 - **Test:** ilk kurulum, güncelleyen eski kullanıcı, yerel derleme; liste dolu; pencere açılır
   ve kapanır.
 
+### D156 — Buluşmayı paylaş
+- **Neden:** buluşmaya Arkada'yı kullanmayan biri de gelebilir; noktayı ayrıca yazıp
+  göndermek zahmetli.
+- **Karar:** buluşma ayrıntısında üstte **Paylaş**: telefonun paylaşım menüsüyle "Buluşalım:
+  Moda sahil · Başlangıç: bugün 19:00 · Google Maps bağlantısı" (koordinatla, D52'deki gibi).
+  Yalnız kullanıcı dokununca; uygulama kimseye kendiliğinden göndermez. Davet bağlantısı değil:
+  alan kişi buluşmaya katılmaz, yalnız yeri görür.
+- **Test:** paylaşılan metnin biçimi (başlangıçlı ve başlangıçsız).
+

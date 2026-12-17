@@ -2138,4 +2138,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewNavBody =>
       'Tap Start: the camera follows you and turns are spoken aloud.';
+
+  @override
+  String get meetupShare => 'Share';
+
+  @override
+  String meetupShareText(String title) {
+    return 'Let\'s meet: $title';
+  }
 }

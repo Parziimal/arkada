@@ -2119,4 +2119,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get whatsNewNavBody =>
       'Başlat\'a bas: kamera seni izler, dönüşleri sesli söyler.';
+
+  @override
+  String get meetupShare => 'Paylaş';
+
+  @override
+  String meetupShareText(String title) {
+    return 'Buluşalım: $title';
+  }
 }
