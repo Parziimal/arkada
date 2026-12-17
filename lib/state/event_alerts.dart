@@ -7,6 +7,7 @@ import '../core/device/local_alerts.dart';
 import '../data/models/meetup.dart';
 import '../data/models/status_reply.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../widgets/time_format.dart';
 import 'app_lifecycle.dart';
 import 'providers.dart';
 import 'settings_controller.dart';
@@ -103,9 +104,7 @@ class EventAlerts extends Notifier<int> {
           final wait = start.subtract(startReminderLead).difference(DateTime.now());
           reminders[m.id] = Timer(wait.isNegative ? Duration.zero : wait, () {
             if (!_reminded.add(m.id)) return;
-            // Yerel ayar verisi gerektirmeyen 24 saat biçimi (arka planda).
-            String two(int n) => n.toString().padLeft(2, '0');
-            final time = '${two(start.hour)}:${two(start.minute)}';
+            final time = _clock(start);
             _show('soon:${m.id}', (l) => (m.title, l.alertStartsSoonBody(time)),
                 route: 'meetups', shown: shown);
           });
@@ -123,8 +122,19 @@ class EventAlerts extends Notifier<int> {
         if (m.ownerId == uid || !fresh(m.createdAt) || _blocked(m.ownerId)) continue;
         if (mine != ParticipantStatus.invited) continue;
         final owner = m.ownerName.isNotEmpty ? m.ownerName : (_name(m.ownerId) ?? '');
-        _show('meet:${m.id}', (l) => (l.alertInviteTitle, l.alertInviteBody(owner, m.title)),
-            route: 'meetups', shown: shown);
+        _show(
+            'meet:${m.id}',
+            (l) => (
+                  l.alertInviteTitle,
+                  [
+                    l.alertInviteBody(owner, m.title),
+                    // İleri saatli davet (D153): ne zaman olduğu da yazar.
+                    if (m.upcoming(DateTime.now()))
+                      l.meetupStartsLabel(_when(l, m.startsAt!)),
+                  ].join(' · '),
+                ),
+            route: 'meetups',
+            shown: shown);
       }
     });
 
@@ -189,6 +199,18 @@ class EventAlerts extends Notifier<int> {
 
   /// Hatırlatması gösterilmiş buluşmalar: arka plana her geçişte yinelenmez.
   final _reminded = <String>{};
+
+  /// Yerel ayar verisi gerektirmeyen 24 saat biçimi (arka planda).
+  static String _clock(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  String _when(AppLocalizations l, DateTime at) {
+    try {
+      return dayAndTime(l, l.localeName, at, DateTime.now(), _clock(at));
+    } catch (_) {
+      return _clock(at);
+    }
+  }
 
   bool _blocked(String uid) =>
       (ref.read(blockedUidsProvider).value ?? const <String>{}).contains(uid);

@@ -213,6 +213,20 @@ void main() {
     expect(alerts.shown.map((a) => (a.title, a.body, a.route)),
         [('Sinema', 'Başlangıç $time · yola çıkma vakti', 'meetups')]);
 
+    // Arka plandayken gelen ileri saatli davet saatiyle yazar.
+    await repo.create(
+      ownerId: 'u_ayse',
+      ownerName: 'Ayşe Yılmaz',
+      title: 'Kahvaltı',
+      point: const GeoPoint(41.0, 29.0),
+      inviteeUids: ['u_demo'],
+      duration: const Duration(hours: 2),
+      startsAt: DateTime.now().add(const Duration(hours: 20)),
+    );
+    await settle();
+    expect(alerts.shown.last.body, startsWith('Ayşe Yılmaz seni çağırıyor: Kahvaltı · Başlangıç: '));
+    alerts.shown.removeLast();
+
     // Öne gelip yeniden arka plana geçince tekrar hatırlatılmaz.
     await setLifecycle(AppLifecycleState.resumed);
     await settle();
