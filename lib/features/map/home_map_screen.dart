@@ -443,7 +443,12 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     ];
     final meetups = [
       for (final m in ref.read(acceptedMeetupsProvider))
-        MeetupMarker(id: m.id, title: m.title, point: m.point),
+        MeetupMarker(
+          id: m.id,
+          // İleri saatliyse ne zaman başlayacağı da yazar (D153).
+          title: m.upcoming(DateTime.now()) ? '${m.title} · ${startsText(context, m.startsAt!)}' : m.title,
+          point: m.point,
+        ),
     ];
     await layers.setPeople(markers);
     await layers.setMeetups(meetups);

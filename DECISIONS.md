@@ -4028,6 +4028,7 @@ onay → silme → çıkış.
     "Sinema · Başlangıç 19:00 · yola çıkma vakti" (D149 kanalı; uygulama arka planda
     çalışırken). Bir kez: arka plana her geçişte yinelenmez. Reddedilen, bitirilen ya da
     silinen buluşmanın hatırlatması iptal edilir.
+  - Haritada buluşma iğnesinin adı başlangıcı da yazar: "Sinema · bugün 19:00".
   - Arka planda gelen ileri saatli davet bildirimi saati de yazar: "Ayşe seni çağırıyor:
     Kahvaltı · Başlangıç: yarın 09:30".
 - **Kurallar:** `startsAt` zaman damgası, sunucu saatine göre gelecekte ve `expiresAt`'ten önce.
