@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:arkada/core/geo/geo.dart';
 import 'package:arkada/core/map_style/offline_maps.dart';
+import 'package:arkada/core/places/area_namer.dart';
 import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/features/settings/offline_maps_screen.dart';
 import 'package:arkada/state/location_tracker.dart';
@@ -53,6 +54,11 @@ class _FakeOfflineMaps implements OfflineMaps {
   Future<void> delete(int id) async => areas.removeWhere((a) => a.id == id);
 }
 
+class _Namer implements AreaNamer {
+  @override
+  Future<String?> nameOf(GeoPoint p) async => p.lat < 40.5 ? 'Çankaya, Ankara' : null;
+}
+
 class _Here extends LocationTracker {
   @override
   TrackerState build() => TrackerState(
@@ -60,6 +66,34 @@ class _Here extends LocationTracker {
 }
 
 void main() {
+  test('Photon ters aramasından ilçe ve il (D154)', () {
+    Map<String, dynamic> one(Map<String, String> p) => {
+          'features': [
+            {'properties': p},
+          ],
+        };
+    expect(
+        PhotonAreaNamer.parse(one({
+          'name': 'Türk Telekom',
+          'locality': 'Yeldeğirmeni',
+          'city': 'Kadıköy',
+          'state': 'İstanbul',
+          'country': 'Türkiye',
+        })),
+        'Kadıköy, İstanbul');
+    expect(
+        PhotonAreaNamer.parse(one({
+          'locality': 'Hamamönü',
+          'district': 'Hacettepe',
+          'city': 'Altındağ',
+          'state': 'Ankara',
+        })),
+        'Altındağ, Ankara');
+    expect(PhotonAreaNamer.parse(one({'city': 'Ankara', 'state': 'Ankara'})), 'Ankara');
+    expect(PhotonAreaNamer.parse(one({'country': 'Türkiye'})), 'Türkiye');
+    expect(PhotonAreaNamer.parse({'features': []}), isNull);
+  });
+
   test('karo sayısı ve boyut tahmini makul (z8–14, 20 × 20 km)', () {
     const istanbul = GeoPoint(41.0082, 28.9784);
     final tiles = offlineTileCount(istanbul, 10000);
@@ -78,6 +112,7 @@ void main() {
       overrides: [
         offlineMapsProvider.overrideWithValue(fake),
         locationTrackerProvider.overrideWith(_Here.new),
+        areaNamerProvider.overrideWithValue(const NoAreaNamer()),
       ],
     ));
     await tester.pumpAndSettle();
@@ -117,6 +152,7 @@ void main() {
           overrides: [
             offlineMapsProvider.overrideWithValue(fake),
             locationTrackerProvider.overrideWith(_Here.new),
+            areaNamerProvider.overrideWithValue(_Namer()),
           ],
         );
     await tester.pumpWidget(screen());
@@ -140,6 +176,8 @@ void main() {
     expect(fake.lastCenter, ankara);
     fake.gate!.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Haritada seçilen bölge'), findsOneWidget);
+    // Bölge semt ve şehir adıyla listelenir (D154).
+    expect(find.text('Çankaya, Ankara'), findsOneWidget);
+    expect(find.text('Haritada seçilen bölge'), findsNothing);
   });
 }

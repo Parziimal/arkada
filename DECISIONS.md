@@ -4040,3 +4040,13 @@ onay → silme → çıkış.
   seçimi ve belgedeki başlangıç/bitiş; listede "Starts …"; arka planda tek hatırlatma ve
   yalnız kabul edilen buluşma için.
 
+### D154 — Çevrimdışı bölgelere semt adı
+- **Neden:** indirilen bölgeler "Konumumun çevresi" ya da "Haritada seçilen bölge" diye
+  listeleniyordu. İki üç bölge olunca hangisinin nere olduğu anlaşılmıyordu.
+- **Karar:** indirme başlarken bölgenin merkezi için Photon ters araması (`/reverse`,
+  anahtarsız); ad "ilçe, il": "Kadıköy, İstanbul", "Altındağ, Ankara". İlçe yoksa semt; ikisi de
+  yoksa ülke. 4 sn'de yanıt gelmezse ya da ağ yoksa eski ad kalır.
+- **Gizlilik:** servise giden nokta yer aramadaki gibi ~1 km'ye yuvarlanır (D56); gizlilik
+  politikasındaki Photon maddesine eklendi.
+- **Test:** Photon yanıtından ad (gerçek iki yanıt örneğiyle), ekranda adla listelenme.
+

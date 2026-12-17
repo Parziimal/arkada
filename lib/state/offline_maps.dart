@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/geo/geo.dart';
 import '../core/map_style/offline_maps.dart';
+import '../core/places/area_namer.dart';
 import 'providers.dart';
 
 final offlineMapsProvider = Provider<OfflineMaps>((ref) => const MapLibreOfflineMaps());
+
+/// İndirilen bölgenin adı için semt/şehir (D154).
+final areaNamerProvider = Provider<AreaNamer>((ref) => PhotonAreaNamer());
 
 /// İndirilen bölgeler ve süren indirme (D151). Ekrandan çıkılsa da indirme
 /// sürer; dönünce ilerleme görünür.
@@ -63,12 +67,15 @@ class OfflineMapsController extends Notifier<OfflineMapsState> {
     }
   }
 
-  /// [center] çevresini indirir; başarılıysa `true`.
-  Future<bool> download(GeoPoint center, String name) async {
+  /// [center] çevresini indirir; başarılıysa `true`. Bölgenin adı semt ve
+  /// şehirden ("Kadıköy, İstanbul"); bulunamazsa [fallbackName].
+  Future<bool> download(GeoPoint center, String fallbackName) async {
     if (state.downloading) return false;
     state = state.copyWith(progress: () => 0, failed: false);
     var ok = true;
     try {
+      final name = await ref.read(areaNamerProvider).nameOf(center) ?? fallbackName;
+      if (!ref.mounted) return false;
       await ref.read(offlineMapsProvider).download(
             center: center,
             radiusM: radiusM,
