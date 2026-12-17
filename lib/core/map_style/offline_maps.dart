@@ -102,9 +102,18 @@ class MapLibreOfflineMaps implements OfflineMaps {
     );
   }
 
-  /// Bölge tanımı bir stil adresi ister: uygulamanın ürettiği stil, çevrimdışı
-  /// veritabanının yanına dosya olarak yazılır.
+  /// OpenFreeMap'in kendi stili: aynı karo kaynağı (`/planet`) ve aynı yazı
+  /// tipleri (Noto Sans Regular/Italic/Bold), yani aynı adresler indirilir.
+  static const openFreeMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
+
+  /// Bölge tanımı bir stil adresi ister. Android'deki MapLibre `file://`
+  /// adresini indirme sırasında açamıyor ("Unable to parse resourceUrl", CI
+  /// #69): orada karoları aynı adresten isteyen OpenFreeMap stili verilir.
+  /// iOS'ta uygulamanın ürettiği stil dosya olarak yazılıp verilir.
   Future<String> _styleUrl(String styleJson) async {
+    if (Platform.isAndroid && styleJson.contains('tiles.openfreemap.org/planet')) {
+      return openFreeMapStyle;
+    }
     final db = await ml.getOfflineDatabasePath();
     final dir = db == null ? Directory.systemTemp : File(db).parent;
     final file = File('${dir.path}/arkada_offline_style.json');

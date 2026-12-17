@@ -2445,6 +2445,13 @@ void main() {
           detail = 'bytes=${area.bytes} complete=${area.complete}';
         } catch (e) {
           detail = '$e'.split('\n').first;
+          // Takılırsa nerede kaldığı görünsün.
+          try {
+            for (final a in await maps.list()) {
+              detail += ' · ${a.name}: bytes=${a.bytes} complete=${a.complete}';
+              if (a.name == 'E2E') await maps.delete(a.id);
+            }
+          } catch (_) {}
         }
         checks.check('çevrimdışı bölge indirildi (karolar veritabanında)',
             area != null && area.complete && area.bytes > 0, detail);

@@ -480,5 +480,12 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        testi (D84).
      - Yeni kontroller iki Android kolunda da geçti: "Başlat canlı yönlendirmeyi açtı (bant +
        Bitir)" ve "Bitir önizlemeye döndü, rota haritada kaldı".
+  35. CI #69 (17.12.2026, push; b81adb9, D149–D151): **Android'de çevrimdışı indirme takıldı.**
+     - iOS 100/100 (çevrimdışı bölge 7,4 MB indi, listelendi, silindi), Firebase kolu geçti.
+     - İki Android kolunda tek hata: çevrimdışı bölge 90 sn'de inmedi. Günlükte
+       `Mbgl-HttpRequest: Unable to parse resourceUrl file:///…/arkada_offline_style.json`:
+       Android MapLibre indirmede `file://` stil adresini açamıyor. Düzeltme: Android'de
+       OpenFreeMap'in kendi stili (aynı karo ve yazı tipi adresleri), D151. API 36'da ayrıca
+       bilinen izin akışı testi (D84).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.

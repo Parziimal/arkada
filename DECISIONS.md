@@ -3968,10 +3968,15 @@ onay → silme → çıkış.
   - MapLibre'nin çevrimdışı bölge veritabanı (`downloadOfflineRegion`): konumun çevresinde
     10 km yarıçaplı kare (≈ 20 × 20 km), yakınlaştırma 8–14 (OpenFreeMap vektör karoları z14'e
     kadar; daha yakını aynı karonun büyütülmesi). Yazı tipleri de iner.
-  - Bölge tanımı bir stil adresi istiyor; stil uygulamada üretildiği için (D15) çevrimdışı
-    veritabanının yanına dosya olarak yazılıp `file://` adresiyle verilir. Harita aynı karo
-    adreslerini istediği için internet yokken veritabanından okunur; tema değişse de karolar
-    aynı.
+  - Bölge tanımı bir stil adresi istiyor; stil uygulamada üretildiği için (D15):
+    - iOS'ta stil çevrimdışı veritabanının yanına dosya olarak yazılıp `file://` adresiyle
+      verilir.
+    - Android'deki MapLibre indirme sırasında `file://` adresini açamıyor ("Unable to parse
+      resourceUrl", CI #69'da indirme 90 sn'de bitmedi). Orada OpenFreeMap'in kendi stili
+      (`styles/liberty`) verilir: aynı karo kaynağı (`/planet`) ve aynı yazı tipleri (Noto
+      Sans Regular/Italic/Bold), yani aynı adresler iner.
+    - Harita aynı karo adreslerini istediği için internet yokken veritabanından okunur; tema
+      değişse de karolar aynı.
   - Ekranda tahmini boyut (~30 MB, "Wi-Fi önerilir"), indirme ilerlemesi (ekrandan çıkılsa da
     sürer), indirilen bölgeler (tarih, boyut, yarım kaldıysa "yarım kaldı") ve onaylı silme.
     Yarım kalan indirme silinir.
