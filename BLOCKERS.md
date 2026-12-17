@@ -494,5 +494,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   36. CI #70 (17.12.2026, push; dd4d05d): **düzeltme doğrulandı, demo 0.1.70 yayında.**
      - Android main ve API 36'da çevrimdışı bölge indi (7,5 MB, tamam), listelendi, silindi.
      - API 36 ana E2E 106/0; tek hata yine bilinen izin akışı testi (D84). iOS, Firebase, kurallar geçti.
+  37. CI #72 (17.12.2026, push; fc6d81c, D152–D153): **yeşil, demo 0.1.72 yayında.** CI #71
+     yerine geçtiği için iptal edildi. Android ve iOS'ta simge kısayolu kodu derlendi; iOS, Android
+     main ve Firebase kolları geçti; API 36'da tek hata bilinen izin akışı testi (D84, ana E2E
+     106/0). D154–D156 sonraki çalıştırmada doğrulanır.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
