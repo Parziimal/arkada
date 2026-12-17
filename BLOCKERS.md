@@ -498,5 +498,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
      yerine geçtiği için iptal edildi. Android ve iOS'ta simge kısayolu kodu derlendi; iOS, Android
      main ve Firebase kolları geçti; API 36'da tek hata bilinen izin akışı testi (D84, ana E2E
      106/0). D154–D156 sonraki çalıştırmada doğrulanır.
+  38. CI #73 (17.12.2026, elle başlatıldı; f774577, D154–D156): **yeşil, demo 0.1.73 yayında.**
+     iOS, Android main ve Firebase kolları geçti; API 36'da tek hata bilinen izin akışı testi
+     (D84, ana E2E 106/0).
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
