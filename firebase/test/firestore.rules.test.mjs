@@ -737,6 +737,21 @@ describe('buluşmaya varış ve yarış modu (D67)', () => {
     await assertFails(updateDoc(doc(db('ali'), 'meetups/r2'), { race: false }));
   });
 
+  test('ileri saatli buluşma: başlangıç gelecekte ve bitişten önce; sonradan değişmez (D153)', async () => {
+    const ok = meetup('ali', ['ali', 'cem']);
+    const inMs = (ms) => Timestamp.fromMillis(Date.now() + ms);
+    await assertSucceeds(setDoc(doc(db('ali'), 'meetups/s1'), {
+      ...ok, startsAt: inMs(1800e3), expiresAt: inMs(3 * 3600e3),
+    }));
+    // Geçmişte, bitişten sonra ya da zaman olmayan başlangıç olmaz.
+    await assertFails(setDoc(doc(db('ali'), 'meetups/s2'), { ...ok, startsAt: inMs(-600e3) }));
+    await assertFails(setDoc(doc(db('ali'), 'meetups/s2'), {
+      ...ok, startsAt: inMs(5 * 3600e3), expiresAt: inMs(3600e3),
+    }));
+    await assertFails(setDoc(doc(db('ali'), 'meetups/s2'), { ...ok, startsAt: '19:00' }));
+    await assertFails(updateDoc(doc(db('ali'), 'meetups/s1'), { startsAt: inMs(7200e3) }));
+  });
+
   test('yalnız kabul eden kendi varışını, bir kez ve sunucu saatiyle yazar', async () => {
     // Davetli (henüz kabul etmedi) varış yazamaz.
     await assertFails(arrive('banu'));

@@ -785,6 +785,16 @@ BLOCKERS §4: kullanıcı uygulamayı görev listesinden kaydırınca paylaşım
 - Sonra (P2 · S–M): "🙋 Müsaitim" diyen yakındaki arkadaş için ve "Geliyorum" için anlık
   bildirim (FCM, §5.1).
 
+### 5.18 İleri saatli buluşma: ✅ D153
+- Buluşma oluştururken "Ne zaman?": şimdi ya da saat seç (bugün geçtiyse yarın). Süre
+  başlangıçtan sayılır; listede ve ayrıntıda "Başlangıç: yarın 19:00".
+- Kabul edene başlamadan 15 dk önce yerel hatırlatma (uygulama arka planda çalışırken, D149).
+- Kurallar: başlangıç gelecekte ve bitişten önce; sonradan değiştirilemez.
+- Sonra (P3): başlangıç saatini değiştirmek, birkaç gün sonrası için tarih seçmek.
+
+### 5.19 Simge kısayolları: ✅ D152
+- Uygulama simgesine uzun basınca hayalet mod, buluşmalar, arkadaşlar.
+
 ### 5.14 Ana ekran widget'ı: P3 · L
 - Android `home_widget`: en yakın 3 arkadaş ve mesafeleri.
 - iOS WidgetKit: Swift tarafında ayrı kod.
@@ -880,7 +890,7 @@ Bugünkü politika (D59): hareketsizken 10 dk, hareketliyken ~15 sn, araçta ~10
 ## 9. Test ve kalite
 
 **Bugün** (15 Aralık 2026, D143):
-- 855 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 84 kural testi ve 4
+- 859 Dart birim/ekran testi (gerçek yazı tipiyle ekran görüntüleri dahil), 84 kural testi ve 4
   yönetici betiği testi.
 - Android emülatöründe iki modda (demo ve Firebase emülatörü) uçtan uca test, piksel
   kontrollü; API 36'da ayrıca bir koşu.

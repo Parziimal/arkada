@@ -3424,6 +3424,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String appVersion(String version);
+
+  /// No description provided for @meetupWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get meetupWhen;
+
+  /// No description provided for @meetupWhenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get meetupWhenNow;
+
+  /// No description provided for @meetupWhenPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get meetupWhenPick;
+
+  /// No description provided for @meetupStartsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {when}'**
+  String meetupStartsLabel(String when);
+
+  /// No description provided for @whenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today at {time}'**
+  String whenToday(String time);
+
+  /// No description provided for @whenTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow at {time}'**
+  String whenTomorrow(String time);
+
+  /// No description provided for @whenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
+  String whenOn(String date, String time);
+
+  /// No description provided for @meetupDurationFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from the start time.'**
+  String get meetupDurationFromStart;
+
+  /// No description provided for @alertStartsSoonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at {time} · time to head out'**
+  String alertStartsSoonBody(String time);
 }
 
 class _AppLocalizationsDelegate

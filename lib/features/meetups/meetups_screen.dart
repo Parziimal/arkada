@@ -45,10 +45,13 @@ class MeetupsScreen extends ConsumerWidget {
                           ),
                         if (m.race) l.raceMode,
                         if (m.ownerId != uid) l.invitedBy(m.ownerName),
-                        l.expiresIn(formatDuration(
-                          m.expiresAt.difference(DateTime.now()).inSeconds.toDouble(),
-                          locale: context.lang,
-                        )),
+                        if (m.upcoming(DateTime.now()))
+                          l.meetupStartsLabel(startsText(context, m.startsAt!))
+                        else
+                          l.expiresIn(formatDuration(
+                            m.expiresAt.difference(DateTime.now()).inSeconds.toDouble(),
+                            locale: context.lang,
+                          )),
                       ].join(' · ')),
                       trailing: uid == null
                           ? null

@@ -147,6 +147,12 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l.invitedBy(m.ownerName)),
+                  if (m.upcoming(now))
+                    Text(
+                      key: const Key('meetup-starts'),
+                      l.meetupStartsLabel(startsText(context, m.startsAt!)),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   Text(l.expiresIn(formatDuration(
                     m.expiresAt.difference(now).inSeconds.toDouble(),
                     locale: context.lang,

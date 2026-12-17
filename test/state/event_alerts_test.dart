@@ -165,4 +165,60 @@ void main() {
     expect(env.prefs.getBool('eventAlerts'), isFalse);
     container.dispose();
   });
+
+  testWidgets('ileri saatli buluşma: kabul ettiysem başlamadan önce bir kez hatırlatılır (D153)',
+      (tester) async {
+    final env = await TestEnv.create(locale: 'tr');
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    final alerts = FakeAlerts();
+    final container = ProviderContainer(overrides: [
+      backendProvider.overrideWithValue(env.backend),
+      sharedPrefsProvider.overrideWithValue(env.prefs),
+      localAlertsProvider.overrideWithValue(alerts),
+      alertClockProvider.overrideWithValue(
+          () => DateTime.now().add(const Duration(milliseconds: 1))),
+    ]);
+    addTearDown(container.dispose);
+    await setLifecycle(AppLifecycleState.resumed);
+    container.listen(friendViewsProvider, (_, _) {});
+    container.listen(eventAlertsProvider, (_, _) {});
+
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+    }
+
+    final repo = MeetupRepository(env.db);
+    final starts = DateTime.now().add(const Duration(minutes: 10));
+    Future<String> plan(String title) => repo.create(
+          ownerId: 'u_ayse',
+          ownerName: 'Ayşe Yılmaz',
+          title: title,
+          point: const GeoPoint(41.0, 29.0),
+          inviteeUids: ['u_demo'],
+          duration: const Duration(hours: 2),
+          startsAt: starts,
+        );
+    final yes = await plan('Sinema');
+    await plan('Davetli kaldım');
+    await repo.respond(yes, 'u_demo', true);
+    await settle();
+
+    await setLifecycle(AppLifecycleState.paused);
+    await settle();
+    final time = '${starts.hour.toString().padLeft(2, '0')}:'
+        '${starts.minute.toString().padLeft(2, '0')}';
+    expect(alerts.shown.map((a) => (a.title, a.body, a.route)),
+        [('Sinema', 'Başlangıç $time · yola çıkma vakti', 'meetups')]);
+
+    // Öne gelip yeniden arka plana geçince tekrar hatırlatılmaz.
+    await setLifecycle(AppLifecycleState.resumed);
+    await settle();
+    await setLifecycle(AppLifecycleState.paused);
+    await settle();
+    expect(alerts.shown, hasLength(1));
+    container.dispose();
+  });
 }

@@ -554,5 +554,14 @@
   "alertArrivedBody": "Buluşma noktasına vardı: {title}",
   "alertFriendTitle": "Yeni arkadaş",
   "alertFriendBody": "{name} isteğini kabul etti",
-  "appVersion": "Sürüm {version}"
+  "appVersion": "Sürüm {version}",
+  "meetupWhen": "Ne zaman?",
+  "meetupWhenNow": "Şimdi",
+  "meetupWhenPick": "Saat seç",
+  "meetupStartsLabel": "Başlangıç: {when}",
+  "whenToday": "bugün {time}",
+  "whenTomorrow": "yarın {time}",
+  "whenOn": "{date} {time}",
+  "meetupDurationFromStart": "Süre başlangıçtan sayılır.",
+  "alertStartsSoonBody": "Başlangıç {time} · yola çıkma vakti"
 }

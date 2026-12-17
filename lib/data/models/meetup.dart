@@ -125,6 +125,7 @@ class Meetup {
     this.arrivals = const {},
     this.race = false,
     this.createdAt,
+    this.startsAt,
   });
 
   final String id;
@@ -147,6 +148,13 @@ class Meetup {
   /// Yarış modu: katılımcılar varış sırasına göre sıralanır, yoldakiler
   /// mesafe/ETA'larını uygulama arka plandayken de yayınlar (D67).
   final bool race;
+
+  /// İleri saatli buluşmanın başlangıcı (D153); `null` ise oluşturulunca
+  /// başladı. Sonradan değişmez.
+  final DateTime? startsAt;
+
+  /// Başlangıcı henüz gelmemiş mi.
+  bool upcoming(DateTime now) => startsAt != null && startsAt!.isAfter(now);
 
   /// Pin haritada görünmeli mi (aktif ve süresi dolmamış).
   bool isLive(DateTime now) => active && expiresAt.isAfter(now);
@@ -249,6 +257,7 @@ class Meetup {
       progress: prog,
       arrivals: arrivals,
       race: d['race'] as bool? ?? false,
+      startsAt: (d['startsAt'] as Timestamp?)?.toDate(),
     );
   }
 }

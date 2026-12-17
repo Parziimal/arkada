@@ -93,6 +93,8 @@ Ayrıntılar ve form cevapları: [docs/play/README.md](play/README.md).
       modunu aç: harita hâlâ görünüyor mu?
     - **Simge kısayolları** (D152): uygulama simgesine uzun bas → "Hayalet mod": süre
       seçimi açılıyor mu? iPhone'da uygulama tamamen kapalıyken de dene.
+    - **İleri saatli buluşma** (D153): 20 dk sonrası için buluşma kur, arkadaşın kabul etsin,
+      uygulamadan çık; 15 dk kala hatırlatma geliyor mu?
     - **Canlı yol tarifi** (D147): bir yer seç → Başlat → yürü; kamera yönünü döndürüyor mu,
       bant ve adım sayısı doğru mu?
 21. [ ] **1–2 hafta sonra App Check'i zorunlu yap:** doğrulanmış istek oranı yüksekse

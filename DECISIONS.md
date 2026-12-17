@@ -4012,3 +4012,28 @@ onay → silme → çıkış.
 - **Test:** ekran testleri: kısayol "ghost" (kapalıyken süre seçimi, açıkken kapatma ve not),
   "meetups"; haritadaki bölge yakındaysa düğme yok, başka şehirdeyse o merkez indirilir.
 
+### D153 — İleri saatli buluşma ve hatırlatma
+- **Neden:** buluşmalar hep "şimdi" başlıyordu. Arkadaşlar çoğu zaman akşam ya da ertesi gün
+  için plan yapar; bitmiş bir uygulamada "19:00'da Moda'da" diyebilmek gerekir.
+- **Karar:**
+  - Buluşma belgesine isteğe bağlı `startsAt`. Yoksa eski davranış (hemen başlar).
+  - Oluştururken "Ne zaman?": **Şimdi** ya da **Saat seç** (saat seçici, bir sonraki buçuk
+    saat önerilir). Seçilen saat bugün geçtiyse yarın; şu ana 5 dakikadan yakınsa "şimdi"
+    sayılır. Tarih seçici yok: planların çoğu bugün ya da yarın (sonrası için P3).
+  - Bitiş süresi (1–24 sa) başlangıçtan sayılır. Kuraldaki "bitiş en çok 7 gün sonra" sınırı
+    aynen geçerli.
+  - Listede ve ayrıntıda kalan süre yerine "Başlangıç: bugün 19:00" ("yarın", sonra tarih).
+    Türkçe ek sorunu ("19:00'da/'de") olmasın diye "Başlangıç:" kalıbı.
+  - Hatırlatma: kabul ettiğim, bitirilmemiş buluşmada başlangıçtan 15 dk önce yerel bildirim
+    "Sinema · Başlangıç 19:00 · yola çıkma vakti" (D149 kanalı; uygulama arka planda
+    çalışırken). Bir kez: arka plana her geçişte yinelenmez. Reddedilen, bitirilen ya da
+    silinen buluşmanın hatırlatması iptal edilir.
+- **Kurallar:** `startsAt` zaman damgası, sunucu saatine göre gelecekte ve `expiresAt`'ten önce.
+  Güncelleme listesinde yok: sonradan değiştirilemez (davetliler kabul ettikleri saate güvenir).
+  Kural kapsamı 2.109 ifade, hepsi iki yönde denendi.
+- **Bilerek yapılmayan:** başlamamış buluşmada konum ya da ETA yayınını kısıtlamak. Yarış modu
+  ve "yoldayım" başlangıçtan önce de çalışır; insanlar erken yola çıkar.
+- **Test:** saat önerisi, geçmiş saatin yarına kayması, gün yazısı; oluşturma ekranında saat
+  seçimi ve belgedeki başlangıç/bitiş; listede "Starts …"; arka planda tek hatırlatma ve
+  yalnız kabul edilen buluşma için.
+

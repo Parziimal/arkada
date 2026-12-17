@@ -2035,4 +2035,41 @@ class AppLocalizationsTr extends AppLocalizations {
   String appVersion(String version) {
     return 'Sürüm $version';
   }
+
+  @override
+  String get meetupWhen => 'Ne zaman?';
+
+  @override
+  String get meetupWhenNow => 'Şimdi';
+
+  @override
+  String get meetupWhenPick => 'Saat seç';
+
+  @override
+  String meetupStartsLabel(String when) {
+    return 'Başlangıç: $when';
+  }
+
+  @override
+  String whenToday(String time) {
+    return 'bugün $time';
+  }
+
+  @override
+  String whenTomorrow(String time) {
+    return 'yarın $time';
+  }
+
+  @override
+  String whenOn(String date, String time) {
+    return '$date $time';
+  }
+
+  @override
+  String get meetupDurationFromStart => 'Süre başlangıçtan sayılır.';
+
+  @override
+  String alertStartsSoonBody(String time) {
+    return 'Başlangıç $time · yola çıkma vakti';
+  }
 }

@@ -73,9 +73,43 @@ class EventAlerts extends Notifier<int> {
       }
     });
 
+    final reminders = <String, Timer>{};
+    ref.onDispose(() {
+      for (final t in reminders.values) {
+        t.cancel();
+      }
+    });
+
     listen(ref.read(meetupRepoProvider).watchMine(uid), (meetups) {
+      // Silinen, bitirilen ya da reddedilen buluşmanın hatırlatması kalkar.
+      final keep = {
+        for (final m in meetups)
+          if (m.active && m.statusOf(uid) == ParticipantStatus.accepted) m.id,
+      };
+      reminders.removeWhere((id, t) {
+        if (keep.contains(id)) return false;
+        t.cancel();
+        return true;
+      });
       for (final m in meetups) {
         final mine = m.statusOf(uid);
+        // İleri saatli buluşma yaklaşıyor (D153): başlamadan 15 dk önce.
+        final start = m.startsAt;
+        if (keep.contains(m.id) &&
+            start != null &&
+            start.isAfter(DateTime.now()) &&
+            !_reminded.contains(m.id) &&
+            !reminders.containsKey(m.id)) {
+          final wait = start.subtract(startReminderLead).difference(DateTime.now());
+          reminders[m.id] = Timer(wait.isNegative ? Duration.zero : wait, () {
+            if (!_reminded.add(m.id)) return;
+            // Yerel ayar verisi gerektirmeyen 24 saat biçimi (arka planda).
+            String two(int n) => n.toString().padLeft(2, '0');
+            final time = '${two(start.hour)}:${two(start.minute)}';
+            _show('soon:${m.id}', (l) => (m.title, l.alertStartsSoonBody(time)),
+                route: 'meetups', shown: shown);
+          });
+        }
         // Katıldığım buluşmada biri noktaya vardı.
         if (mine == ParticipantStatus.accepted) {
           m.arrivals.forEach((who, at) {
@@ -153,6 +187,9 @@ class EventAlerts extends Notifier<int> {
     return 0;
   }
 
+  /// Hatırlatması gösterilmiş buluşmalar: arka plana her geçişte yinelenmez.
+  final _reminded = <String>{};
+
   bool _blocked(String uid) =>
       (ref.read(blockedUidsProvider).value ?? const <String>{}).contains(uid);
 
@@ -181,5 +218,8 @@ class EventAlerts extends Notifier<int> {
     state = state + 1;
   }
 }
+
+/// İleri saatli buluşma hatırlatması başlangıçtan bu kadar önce (D153).
+const startReminderLead = Duration(minutes: 15);
 
 final eventAlertsProvider = NotifierProvider<EventAlerts, int>(EventAlerts.new);

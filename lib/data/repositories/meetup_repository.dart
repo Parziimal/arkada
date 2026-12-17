@@ -32,10 +32,12 @@ class MeetupRepository {
     required List<String> inviteeUids,
     required Duration duration,
     bool race = false,
+    DateTime? startsAt,
   }) async {
     final doc = _meetups.doc();
     final invitees = {ownerId, ...inviteeUids}.toList();
-    final expiresAt = DateTime.now().add(duration);
+    // İleri saatliyse süre başlangıçtan sayılır (D153).
+    final expiresAt = (startsAt ?? DateTime.now()).add(duration);
     await doc.set({
       'ownerId': ownerId,
       'ownerName': ownerName,
@@ -55,6 +57,7 @@ class MeetupRepository {
       'progress': <String, dynamic>{},
       'arrivals': <String, dynamic>{},
       if (race) 'race': true,
+      if (startsAt != null) 'startsAt': Timestamp.fromDate(startsAt),
     });
     return doc.id;
   }

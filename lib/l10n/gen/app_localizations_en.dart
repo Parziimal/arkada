@@ -2054,4 +2054,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String appVersion(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get meetupWhen => 'When?';
+
+  @override
+  String get meetupWhenNow => 'Now';
+
+  @override
+  String get meetupWhenPick => 'Pick a time';
+
+  @override
+  String meetupStartsLabel(String when) {
+    return 'Starts $when';
+  }
+
+  @override
+  String whenToday(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String whenTomorrow(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String whenOn(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get meetupDurationFromStart => 'Counted from the start time.';
+
+  @override
+  String alertStartsSoonBody(String time) {
+    return 'Starts at $time · time to head out';
+  }
 }

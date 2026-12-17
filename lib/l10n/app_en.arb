@@ -1187,5 +1187,19 @@
   "alertFriendBody": "{name} accepted your request",
   "@alertFriendBody": {"placeholders": {"name": {"type": "String"}}},
   "appVersion": "Version {version}",
-  "@appVersion": {"placeholders": {"version": {"type": "String"}}}
+  "@appVersion": {"placeholders": {"version": {"type": "String"}}},
+  "meetupWhen": "When?",
+  "meetupWhenNow": "Now",
+  "meetupWhenPick": "Pick a time",
+  "meetupStartsLabel": "Starts {when}",
+  "@meetupStartsLabel": {"placeholders": {"when": {"type": "String"}}},
+  "whenToday": "today at {time}",
+  "@whenToday": {"placeholders": {"time": {"type": "String"}}},
+  "whenTomorrow": "tomorrow at {time}",
+  "@whenTomorrow": {"placeholders": {"time": {"type": "String"}}},
+  "whenOn": "{date} at {time}",
+  "@whenOn": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "meetupDurationFromStart": "Counted from the start time.",
+  "alertStartsSoonBody": "Starts at {time} · time to head out",
+  "@alertStartsSoonBody": {"placeholders": {"time": {"type": "String"}}}
 }
