@@ -33,6 +33,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 - **Kalan:** Gerçek iPhone'a kurmak için Apple geliştirici hesabı ve imzalama (Xcode → Signing &
   Capabilities) gerekiyor. iOS'ta test sürücüsünün dokunuşları yerel haritaya (UIKit) ulaşmadığı
   için haritaya dokunma/uzun basma iOS'ta elle denenmeli (akışın geri kalanı testte).
+  Simge kısayolu (D152) uygulama tamamen kapalıyken seçilirse ekranı açması, motorun sahneden
+  önce kurulmasına bağlı; simülatör testinde kısayol seçilemiyor, gerçek iPhone'da denenmeli
+  (olmazsa uygulama haritada açılır, ikinci dokunuş çalışır).
   Arka planda paylaşırken iOS'un konum güncellemelerini kendiliğinden durdurması kapatıldı
   (DECISIONS D35): paylaşım donmaz ama pil tüketimi gerçek iPhone'da ölçülmedi.
 
@@ -69,7 +72,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
   Blaze + Cloud Functions + FCM ister (GELISTIRME_PLANI §5.1).
 
 ## 5. Çevrimdışı harita: bölge indirme var (D151), şehir dosyası yok
-- ✅ Ayarlar → Çevrimdışı harita: bulunduğun yerin ≈ 20 × 20 km'si telefona iner (D151).
+- ✅ Ayarlar → Çevrimdışı harita: bulunduğun yerin ya da haritada baktığın yerin
+  ≈ 20 × 20 km'si telefona iner (D151, D152).
   İnternetsiz harita gerçek telefonda uçak modunda denenmeli (CI yalnız indirmenin
   tamamlandığını doğruluyor).
 - `TILE_SOURCE=pmtiles://file:///...` ile PMTiles arşivi kullanılabiliyor (MapLibre Native `pmtiles://` destekler).
@@ -100,9 +104,9 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
 - Arka plan tahmini kuş uçuşu ×1,3; yol tarifi ekranı açık değilse ETA kaba.
 - Yarış modu E2E'ye eklendi; ilk doğrulama repo açıldıktan sonraki ilk CI çalıştırmasında (§9).
 
-## 6. Sesli/adım adım navigasyon yok
-- Rota, kalan mesafe, tahmini varış süresi ve (ORS varsa) sıradaki talimat metni var. Sesli yönlendirme
-  ve şerit bilgisi yok.
+## 6. Navigasyon: şerit bilgisi ve uygulama içi toplu taşıma yok
+- ✅ Canlı yönlendirme (D147), sesli talimat (D117), dönüş okları ve yeniden rota (D119) var.
+- Şerit bilgisi yok (OpenRouteService vermiyor). Toplu taşıma Google Maps'e devrediliyor (D52).
 
 ## 7. Üretim öncesi yapılması gerekenler
 - ~~`android:usesCleartextTraffic="true"` kaldırılmalı/daraltılmalı~~ **Yapıldı (D39):** release'de

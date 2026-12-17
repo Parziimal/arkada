@@ -7,6 +7,7 @@ import 'package:arkada/core/location/upload_policy.dart';
 import 'package:arkada/features/settings/offline_maps_screen.dart';
 import 'package:arkada/state/location_tracker.dart';
 import 'package:arkada/state/offline_maps.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -104,5 +105,41 @@ void main() {
     await tester.tap(find.byKey(const Key('offline-delete-confirm')));
     await tester.pumpAndSettle();
     expect(find.text('Henüz indirilmiş bölge yok.'), findsOneWidget);
+  });
+
+  testWidgets('harita başka bir şehirdeyse orası da indirilebilir (D152)', (tester) async {
+    final env = await TestEnv.create(locale: 'tr');
+    await env.auth.signInWithEmail('demo@arkada.app', 'demo1234');
+    final fake = _FakeOfflineMaps();
+    Widget screen() => env.wrap(
+          const OfflineMapsScreen(),
+          locale: 'tr',
+          overrides: [
+            offlineMapsProvider.overrideWithValue(fake),
+            locationTrackerProvider.overrideWith(_Here.new),
+          ],
+        );
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    // Harita henüz bir yerde durmadı: yalnız "bulunduğum bölge".
+    expect(find.byKey(const Key('offline-download-map')), findsNothing);
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(OfflineMapsScreen)));
+    // Yakın bir yer (2 km): ayrı düğmeye gerek yok.
+    container.read(lastMapCenterProvider.notifier).set(const GeoPoint(41.02, 28.99));
+    await tester.pump();
+    expect(find.byKey(const Key('offline-download-map')), findsNothing);
+
+    // Ankara: haritadaki bölge indirilir.
+    const ankara = GeoPoint(39.9334, 32.8597);
+    container.read(lastMapCenterProvider.notifier).set(ankara);
+    await tester.pump();
+    expect(find.text('Haritada baktığım bölgeyi indir'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('offline-download-map')));
+    await tester.pump();
+    expect(fake.lastCenter, ankara);
+    fake.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Haritada seçilen bölge'), findsOneWidget);
   });
 }

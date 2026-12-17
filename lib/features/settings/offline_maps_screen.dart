@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/geo/geo.dart';
 import '../../core/map_style/offline_maps.dart';
 import '../../state/location_tracker.dart';
 import '../../state/offline_maps.dart';
@@ -18,18 +19,19 @@ class OfflineMapsScreen extends ConsumerWidget {
         MaterialPageRoute<void>(builder: (_) => const OfflineMapsScreen()),
       );
 
-  Future<void> _download(BuildContext context, WidgetRef ref) async {
+  /// [center] verilmezse bulunduğum yerin çevresi indirilir.
+  Future<void> _download(BuildContext context, WidgetRef ref, {GeoPoint? center}) async {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final me = ref.read(locationTrackerProvider).point;
-    if (me == null) {
+    final at = center ?? ref.read(locationTrackerProvider).point;
+    if (at == null) {
       messenger.showSnackBar(SnackBar(content: Text(l.chatLocationUnknown)));
       return;
     }
     HapticFeedback.selectionClick();
     final ok = await ref
         .read(offlineMapsControllerProvider.notifier)
-        .download(me, l.offlineAreaName);
+        .download(at, center == null ? l.offlineAreaName : l.offlineAreaMapName);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
@@ -65,6 +67,11 @@ class OfflineMapsScreen extends ConsumerWidget {
     final me = ref.watch(locationTrackerProvider.select((s) => s.point)) ??
         ref.watch(backendProvider).seed?.center;
     final mb = me == null ? null : offlineEstimateMb(me, OfflineMapsController.radiusM);
+    // Harita başka bir yerde duruyorsa orayı da indirebilmeli (D152).
+    final seen = ref.watch(lastMapCenterProvider);
+    final mine = ref.watch(locationTrackerProvider.select((s) => s.point));
+    final elsewhere = seen != null &&
+        (mine == null || haversineMeters(mine, seen) > OfflineMapsController.radiusM / 2);
     final theme = Theme.of(context);
     final date = DateFormat.yMMMd(context.lang);
     String size(int bytes) =>
@@ -97,6 +104,27 @@ class OfflineMapsScreen extends ConsumerWidget {
                 style: theme.textTheme.bodySmall,
               ),
             ),
+          if (elsewhere) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: OutlinedButton.icon(
+                key: const Key('offline-download-map'),
+                onPressed: state.downloading
+                    ? null
+                    : () => _download(context, ref, center: seen),
+                icon: const Icon(Icons.travel_explore),
+                label: Text(l.offlineDownloadMap),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: Text(
+                l.offlineDownloadSize(offlineEstimateMb(seen, OfflineMapsController.radiusM)),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
           if (state.progress case final p?)
             Padding(
               key: const Key('offline-progress'),

@@ -95,5 +95,16 @@ class OfflineMapsController extends Notifier<OfflineMapsState> {
   }
 }
 
+/// Haritanın son durduğu yer (kamera merkezi). Çevrimdışı harita ekranı
+/// "haritada baktığım bölgeyi indir" için kullanır (D152).
+class LastMapCenter extends Notifier<GeoPoint?> {
+  @override
+  GeoPoint? build() => null;
+
+  void set(GeoPoint p) => state = p;
+}
+
+final lastMapCenterProvider = NotifierProvider<LastMapCenter, GeoPoint?>(LastMapCenter.new);
+
 final offlineMapsControllerProvider =
     NotifierProvider<OfflineMapsController, OfflineMapsState>(OfflineMapsController.new);

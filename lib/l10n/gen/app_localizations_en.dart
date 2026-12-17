@@ -64,6 +64,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ghostModeOn => 'Ghost mode is on — nobody sees you';
 
   @override
+  String get ghostOffNow => 'Ghost mode is off — friends can see you again';
+
+  @override
   String get ghostModeDesc =>
       'When on, your location is never sent. Friends see nothing.';
 
@@ -2000,6 +2003,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String offlineDownloading(int percent) {
     return 'Downloading… $percent%';
   }
+
+  @override
+  String get offlineDownloadMap => 'Download the area shown on the map';
+
+  @override
+  String get offlineAreaMapName => 'Area chosen on the map';
 
   @override
   String get offlineAreaName => 'Around my location';

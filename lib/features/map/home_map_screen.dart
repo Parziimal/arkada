@@ -27,6 +27,7 @@ import '../../state/location_tracker.dart';
 import '../../state/meetup_reporter.dart';
 import '../../state/map_theme_provider.dart';
 import '../../state/providers.dart';
+import '../../state/offline_maps.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/motion.dart';
 import '../../widgets/avatar_renderer.dart';
@@ -155,6 +156,18 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       openFriends();
     } else if (route == 'meetups') {
       nav.push(MaterialPageRoute<void>(builder: (_) => const MeetupsScreen()));
+    } else if (route == 'ghost') {
+      // Simgeye uzun basma kısayolu (D152): kapalıysa süre seçilir,
+      // açıksa kapatılır.
+      if (ref.read(settingsProvider).ghostMode) {
+        ref.read(settingsProvider.notifier).setGhostMode(false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          key: const Key('ghost-off-snack'),
+          content: Text(context.l10n.ghostOffNow),
+        ));
+      } else {
+        unawaited(GhostDurationSheet.open(context));
+      }
     } else if (route.startsWith('chat:')) {
       final peer = route.substring(5);
       if (ref.read(friendViewProvider(peer)) == null) return;
@@ -254,6 +267,9 @@ class HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   void _onCameraIdle() {
     if (_controller?.cameraPosition?.zoom case final z?) unawaited(_layers?.setZoom(z));
+    if (_controller?.cameraPosition?.target case final t?) {
+      ref.read(lastMapCenterProvider.notifier).set(toGeo(t));
+    }
     _heightsDebounce?.cancel();
     _heightsDebounce = Timer(const Duration(milliseconds: 400), refreshBuildingHeights);
   }

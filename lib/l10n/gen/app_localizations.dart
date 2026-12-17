@@ -197,6 +197,12 @@ abstract class AppLocalizations {
   /// **'Ghost mode is on — nobody sees you'**
   String get ghostModeOn;
 
+  /// No description provided for @ghostOffNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost mode is off — friends can see you again'**
+  String get ghostOffNow;
+
   /// No description provided for @ghostModeDesc.
   ///
   /// In en, this message translates to:
@@ -3334,6 +3340,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloading… {percent}%'**
   String offlineDownloading(int percent);
+
+  /// No description provided for @offlineDownloadMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the area shown on the map'**
+  String get offlineDownloadMap;
+
+  /// No description provided for @offlineAreaMapName.
+  ///
+  /// In en, this message translates to:
+  /// **'Area chosen on the map'**
+  String get offlineAreaMapName;
 
   /// No description provided for @offlineAreaName.
   ///

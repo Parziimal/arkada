@@ -63,6 +63,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ghostModeOn => 'Hayalet mod açık — kimse seni görmüyor';
 
   @override
+  String get ghostOffNow =>
+      'Hayalet mod kapandı, arkadaşların seni yeniden görüyor';
+
+  @override
   String get ghostModeDesc =>
       'Açıkken konumun hiç gönderilmez. Arkadaşların hiçbir şey görmez.';
 
@@ -1979,6 +1983,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String offlineDownloading(int percent) {
     return 'İndiriliyor… %$percent';
   }
+
+  @override
+  String get offlineDownloadMap => 'Haritada baktığım bölgeyi indir';
+
+  @override
+  String get offlineAreaMapName => 'Haritada seçilen bölge';
 
   @override
   String get offlineAreaName => 'Konumumun çevresi';

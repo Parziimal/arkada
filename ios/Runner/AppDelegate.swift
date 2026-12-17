@@ -26,7 +26,9 @@ import UserNotifications
 /// Arka planda istek/davet/mesaj/dürt bildirimi (D149). Sunucu yok: uygulama
 /// arka planda çalışırken (konum paylaşımı) olayı görüp yerel bildirim
 /// gösterir. Dokunulunca açılacak ekran "takeRoute" ile bir kez alınır.
-final class LocalAlerts: NSObject, FlutterPlugin, UNUserNotificationCenterDelegate {
+final class LocalAlerts: NSObject, FlutterPlugin, UNUserNotificationCenterDelegate,
+  FlutterSceneLifeCycleDelegate
+{
   private var route: String?
 
   static func register(with registrar: FlutterPluginRegistrar) {
@@ -35,6 +37,43 @@ final class LocalAlerts: NSObject, FlutterPlugin, UNUserNotificationCenterDelega
     let instance = LocalAlerts()
     UNUserNotificationCenter.current().delegate = instance
     registrar.addMethodCallDelegate(instance, channel: channel)
+    registrar.addSceneDelegate(instance)
+    publishShortcuts()
+  }
+
+  /// Simgeye uzun basınca çıkan kısayollar (D152); yön bildirimlerle aynı
+  /// yoldan ("takeRoute") gider.
+  private static func publishShortcuts() {
+    let tr = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+    func item(_ type: String, _ title: String, _ symbol: String) -> UIApplicationShortcutItem {
+      UIApplicationShortcutItem(
+        type: type, localizedTitle: title, localizedSubtitle: nil,
+        icon: UIApplicationShortcutIcon(systemImageName: symbol), userInfo: nil)
+    }
+    UIApplication.shared.shortcutItems = [
+      item("ghost", tr ? "Hayalet mod" : "Ghost mode", "eye.slash"),
+      item("meetups", tr ? "Buluşmalar" : "Meetups", "mappin.and.ellipse"),
+      item("friends", tr ? "Arkadaşlar" : "Friends", "person.2"),
+    ]
+  }
+
+  func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    if let item = connectionOptions?.shortcutItem {
+      route = item.type
+    }
+    return false
+  }
+
+  func windowScene(
+    _ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
+    completionHandler: @escaping (Bool) -> Void
+  ) -> Bool {
+    route = shortcutItem.type
+    completionHandler(true)
+    return true
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

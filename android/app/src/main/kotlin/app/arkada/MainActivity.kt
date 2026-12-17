@@ -1,6 +1,7 @@
 package app.arkada
 
 import android.Manifest
+import android.annotation.TargetApi
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,6 +9,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -27,7 +31,59 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        alertRoute = intent?.getStringExtra(EXTRA_ROUTE) ?: alertRoute
+        // Süreç yeniden kurulunca ya da son uygulamalardan açılınca eski yön
+        // tekrar işlenmesin.
+        val fromHistory =
+            ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (savedInstanceState == null && !fromHistory) {
+            alertRoute = intent?.getStringExtra(EXTRA_ROUTE) ?: alertRoute
+        }
+        if (Build.VERSION.SDK_INT >= 25) publishShortcuts()
+    }
+
+    // Simgeye uzun basınca çıkan kısayollar (D152): hayalet mod, buluşmalar,
+    // arkadaşlar. Yön bildirimlerle aynı yoldan ("takeRoute") gider.
+    @TargetApi(25)
+    private fun publishShortcuts() {
+        try {
+            val tr = java.util.Locale.getDefault().language == "tr"
+            fun shortcut(id: String, short: String, long: String, icon: Int) =
+                ShortcutInfo.Builder(this, id)
+                    .setShortLabel(short)
+                    .setLongLabel(long)
+                    .setIcon(Icon.createWithResource(this, icon))
+                    .setIntent(
+                        Intent(this, MainActivity::class.java).apply {
+                            action = Intent.ACTION_VIEW
+                            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            putExtra(EXTRA_ROUTE, id)
+                        },
+                    )
+                    .build()
+            val list = listOf(
+                shortcut(
+                    "ghost",
+                    if (tr) "Hayalet mod" else "Ghost mode",
+                    if (tr) "Hayalet mod: gizlen" else "Ghost mode: hide",
+                    R.drawable.ic_shortcut_ghost,
+                ),
+                shortcut(
+                    "meetups",
+                    if (tr) "Buluşmalar" else "Meetups",
+                    if (tr) "Buluşmalar" else "Meetups",
+                    R.drawable.ic_shortcut_meetups,
+                ),
+                shortcut(
+                    "friends",
+                    if (tr) "Arkadaşlar" else "Friends",
+                    if (tr) "Arkadaşlar" else "Friends",
+                    R.drawable.ic_shortcut_friends,
+                ),
+            )
+            getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = list
+        } catch (_: Exception) {
+            // Kısayollar süs: başlatıcı kabul etmezse uygulama etkilenmez.
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

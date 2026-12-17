@@ -3984,4 +3984,31 @@ onay → silme → çıkış.
 - **Test:** birim/ekran testi (karo sayısı ve boyut tahmini; indir → ilerleme → listede →
   sil); uçtan uca testte gerçek MapLibre ile 300 m'lik bölge indirilip listelenir ve silinir
   (Android ve iOS, demo kolu).
-- **Kalan:** "Haritada gördüğün alanı indir" ve şehir PMTiles dosyası (BLOCKERS §5) ileride.
+- **Kalan:** şehir PMTiles dosyası (BLOCKERS §5) ileride. "Haritada baktığın bölge" D152'de geldi.
+
+### D152 — Simge kısayolları ve haritadaki bölgeyi çevrimdışı indirme
+- **Neden:** bitmiş bir uygulamada en sık işler tek dokunuşla açılır. Hayalet modu açmak için
+  uygulamayı açıp düğmeyi aramak gerekiyordu. Çevrimdışı harita da yalnız bulunduğun yeri
+  indiriyordu; gideceğin şehri önceden indirmek mümkün değildi.
+- **Karar: simgeye uzun basma kısayolları.**
+  - Üç kısayol: **Hayalet mod**, **Buluşmalar**, **Arkadaşlar**.
+  - Android: `ShortcutManager` ile kodda kurulan dinamik kısayollar (API 25+), kendi pastel
+    simgeleriyle. Statik `shortcuts.xml` seçilmedi: demo ve mağaza sürümünün paket adı farklı
+    (`app.arkada.demo`), statik kısayol paket adını sabit ister.
+  - iOS: Ana ekran hızlı eylemleri (`UIApplicationShortcutItem`, SF Symbols simgeleri). Seçim
+    `FlutterSceneLifeCycleDelegate` ile alınır; sahne temsilcisini değiştirmeye gerek yok.
+  - Seçilen kısayol bildirimlerle aynı yoldan gider (`takeRoute`, D149); yeni kanal yok.
+  - "Hayalet mod": kapalıysa süre seçimi açılır (1 saat, 3 saat, sabaha kadar, ben kapatana
+    kadar); açıksa kapatılır ve "arkadaşların seni yeniden görüyor" yazılır.
+  - Kısayol adları telefonun diline göre (uygulama içi dil seçimi değil): başlatıcı adları
+    uygulama açılmadan gösterir.
+  - Android'de son uygulamalardan ya da süreç yeniden kurulunca açılışta eski yön (bildirim ya da
+    kısayol) bir daha işlenmez.
+- **Karar: haritada baktığın bölgeyi indir.**
+  - Harita her durduğunda kamera merkezi akılda tutulur (yalnız bellekte).
+  - Çevrimdışı harita ekranında, harita bulunduğun yerden 5 km'den uzaktaysa ikinci düğme:
+    "Haritada baktığım bölgeyi indir", kendi boyut tahminiyle. Liste adı "Haritada seçilen bölge".
+  - Örnek: yarın Ankara'ya gideceksen haritayı Ankara'ya kaydır, Ayarlar → Çevrimdışı harita.
+- **Test:** ekran testleri: kısayol "ghost" (kapalıyken süre seçimi, açıkken kapatma ve not),
+  "meetups"; haritadaki bölge yakındaysa düğme yok, başka şehirdeyse o merkez indirilir.
+

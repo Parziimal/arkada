@@ -25,8 +25,9 @@ bak, buluşma noktası koy, yola çık.
   kapatma ya da yalnız semti gösterme, "konumumu kim görüyor" ekranı, durumunu kimlerin
   göreceği. Konum geçmişi sunucuda tutulmaz. Engelle, şikâyet et; verilerini indir ya da
   hesabını sil.
-- 📥 **Çevrimdışı harita:** bulunduğun bölgeyi (≈ 20 × 20 km) telefona indir; metroda ya da
-  yurt dışında internet yokken harita yine görünür.
+- 📥 **Çevrimdışı harita:** bulunduğun ya da haritada baktığın bölgeyi (≈ 20 × 20 km) telefona
+  indir; metroda ya da yurt dışında internet yokken harita yine görünür.
+- ⚡ **Simge kısayolları:** uygulama simgesine uzun bas: hayalet mod, buluşmalar, arkadaşlar.
 - 🔋 **Pil dostu:** dururken seyrek, hareket ederken sık güncelleme; arka planda paylaşım
   isteğe bağlı. İnternet koptuğunda uygulama kilitlenmez, gönderdiklerin bağlantı gelince gider.
 - 🔐 **Şifresiz giriş:** telefonuna gelen SMS koduyla ya da e-postana gelen bağlantıyla.
@@ -366,7 +367,7 @@ Kod değişikliği gerekmez, sadece `.env` doldurulur.
 
 ```bash
 flutter analyze                     # statik analiz: temiz
-flutter test                        # 851 test: geo, rota, pil politikası, hayalet mod, izin akışı,
+flutter test                        # 855 test: geo, rota, pil politikası, hayalet mod, izin akışı,
                                     # arka planda kesintisiz paylaşım, navigasyon, repolar,
                                     # demo dünyası, ekranlar, erişilebilirlik, koyu tema,
                                     # mağaza görselleri, release güvenliği
@@ -604,7 +605,7 @@ girişte gelir; gerçek Firebase'de bir kez gelir).
     kullanım, hatalı kural, kota saldırısı, KVKK 72 saat bildirimi. Yönetici betiği
     `firebase/scripts/delete-user.mjs` bir hesabı kapatır ya da bütün izini siler (önce
     yalnız plan gösterir).
-- `flutter analyze` temiz, 851 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
+- `flutter analyze` temiz, 855 Dart testi (153'ü erişilebilirlik: %200 yazı, dokunma hedefi,
   etiket, açık ve koyu temada kontrast; 155'i gerçek yazı tipiyle dikey, yatay ve koyu tema ekran
   görüntüsü), 88 Firebase testi (84 kural + 4 yönetici silme betiği; kural kapsamı tam, D102),
   Android APK derleniyor
