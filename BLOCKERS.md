@@ -487,5 +487,8 @@ doğrulanamayan konular. Her birinin yanında kurulan geçici çözüm (varsa) y
        Android MapLibre indirmede `file://` stil adresini açamıyor. Düzeltme: Android'de
        OpenFreeMap'in kendi stili (aynı karo ve yazı tipi adresleri), D151. API 36'da ayrıca
        bilinen izin akışı testi (D84).
+  36. CI #70 (17.12.2026, push; dd4d05d): **düzeltme doğrulandı, demo 0.1.70 yayında.**
+     - Android main ve API 36'da çevrimdışı bölge indi (7,5 MB, tamam), listelendi, silindi.
+     - API 36 ana E2E 106/0; tek hata yine bilinen izin akışı testi (D84). iOS, Firebase, kurallar geçti.
 - **CI'ı elle başlatmak:** Actions → **CI** → **Run workflow** → dal `ccr-08a1e7d4-np27ef`. Son
   commit test edilir, geçerse APK yayınlanır.
