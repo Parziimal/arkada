@@ -706,10 +706,12 @@ Veri © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları.
 
 - **Güvenlik açığı bulursan** herkese açık issue açma: **Security → Report a vulnerability**
   (ayrıntılar [SECURITY.md](SECURITY.md)).
-- **Repo herkese açık ama açık kaynak lisansı yok (D78):** tüm hakları saklıdır. Kodu okuyabilir,
-  inceleyebilir ve GitHub'ın kullanım koşullarının izin verdiği ölçüde fork'layabilirsin. Kopyalama,
-  değiştirme ya da dağıtma izni verilmez. Lisans ileride eklenebilir; bir kez açık kaynak lisansıyla
-  dağıtılan kod geri alınamadığı için şimdilik eklenmedi.
+- **Lisans: [MIT](LICENSE) (D157).** Kodu kullanabilir, değiştirebilir, dağıtabilir ve kendi
+  projende (ticari dahil) kullanabilirsin; tek şart lisans ve telif notunun kopyada kalması. Garanti
+  yoktur. Kodun içindeki üçüncü taraf parçalar kendi lisanslarıyla gelir: Nunito yazı tipi SIL Open
+  Font License 1.1 ([OFL.txt](assets/fonts/OFL.txt)), harita verisi © OpenStreetMap katkıcıları
+  (ODbL), harita karoları OpenFreeMap/OpenMapTiles, bağımlılıklar kendi lisanslarıyla (uygulamada
+  Ayarlar → Lisanslar).
 - **Gizli bilgiler repoda yok:** API anahtarları ve imza anahtarı yalnız GitHub gizli
   değişkenlerinde ya da yerel `.env` dosyasında durur (`.env` repoya girmez). CI her push'ta
   `scripts/ci/secret_scan.sh` ile repoyu, gitleaks ile bütün geçmişi tarar (D140).

@@ -2048,7 +2048,7 @@ onay → silme → çıkış.
     yayınlanmaz". İpuçlarında artık açık repoda çalışmayan iş akışı yerine README'deki `keytool`
     adımları gösteriliyor. Senaryo testleri geçiyor.
   - actionlint 1.7.7 dört iş akışında da temiz.
-- **Lisans: yok, tüm hakları saklıdır.**
+- **Lisans: yok, tüm hakları saklıdır.** (Yerine geçti: D157, MIT.)
   - Geri alınabilir tercih: lisans sonradan eklenebilir. Bir kez açık kaynak lisansıyla
     dağıtılan kodun o sürümü ise geri alınamaz.
   - GitHub koşulları gereği herkes görüntüleyebilir ve GitHub içinde fork'layabilir.
@@ -4074,4 +4074,18 @@ onay → silme → çıkış.
   Yalnız kullanıcı dokununca; uygulama kimseye kendiliğinden göndermez. Davet bağlantısı değil:
   alan kişi buluşmaya katılmaz, yalnız yeri görür.
 - **Test:** paylaşılan metnin biçimi (başlangıçlı ve başlangıçsız).
+
+### D157 — Açık kaynak lisansı: MIT
+- **Neden:** repo herkese açıktı ama lisanssızdı (D78: tüm hakları saklı). Lisanssız kod hukuken
+  açık kaynak sayılmaz: kimse kopyalayamaz, değiştiremez, katkı da veremez. Açık kaynak destek
+  programlarına başvuru için de OSI onaylı bir lisans gerekiyor.
+- **Karar:** MIT. En kısa ve en yaygın serbest lisans; Flutter ekosisteminde de çoğunluk bu.
+  Apache-2.0'ın ek patent maddesi bu proje için gerekli görülmedi. GPL gibi "aynı lisansla
+  paylaş" şartı istenmedi: amaç, gizliliğe saygılı konum uygulamaları için başkalarının rahatça
+  kullanabileceği bir örnek olmak.
+- **Telif sahibi:** "Parziimal and Arkada contributors" (GitHub hesabı; gerçek ad yazılmadı).
+- **Kapsam dışı:** Nunito yazı tipi (OFL 1.1), OpenStreetMap verisi (ODbL), OpenFreeMap/OpenMapTiles
+  karoları ve paket bağımlılıkları kendi lisanslarıyla kalır (README §13).
+- **Geri alınamaz:** bu sürüme kadarki kod MIT ile dağıtılmış sayılır. İleride lisans
+  değiştirilse bile önceki sürümler MIT kalır. D78'in lisans maddesinin yerine geçer.
 
